@@ -1,4 +1,4 @@
-// === TTC-App · Version 560 · netlify/functions/calendar.js · erstellt 24.10.2026 (V560: Betreuer 3) ===
+// === TTC-App · Version 580 · netlify/functions/calendar.js · erstellt 28.11.2026 (V580: vereinsinterne Spiele – Puffer) ===
 // Netlify Function: /.netlify/functions/calendar.ics
 // Liefert einen personalisierten iCalendar-Feed zum Abonnieren.
 // Query-Parameter:
@@ -18,6 +18,8 @@ const API_KEY    = process.env.FIREBASE_API_KEY || ""; // optional
 function icsEscape(s){return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
 // Muss identisch zur App sein, damit der spielKey exakt übereinstimmt.
 function normName(s){return (s||"").toLowerCase().replace(/\s+/g,"").replace(/[.,]/g,"");}
+// V579/V580: vereinsinternes Spiel – Gegner ist eine eigene Mannschaft (z. B. „Mädchen 11“).
+function istIntern(s){return /^(Herren|Damen|Jugend|Jungen|M(ä|ae)dchen)(\s+\d{1,2})?$/i.test(String((s&&s.gegner)||"").trim());}
 function icsDateTime(isoDate,uhrzeit){const p=(isoDate||"").split("-");const t=((uhrzeit||"00:00").split(":"));if(p.length<3)return null;return `${p[0]}${p[1]}${p[2]}T${(t[0]||"00").padStart(2,"0")}${(t[1]||"00").padStart(2,"0")}00`;}
 function icsAddMinutes(isoDate,uhrzeit,minutes){const[y,m,d]=(isoDate||"").split("-").map(Number);const[hh,mi]=((uhrzeit||"00:00").split(":")).map(Number);const dt=new Date(y,(m||1)-1,d||1,hh||0,mi||0);dt.setMinutes(dt.getMinutes()+minutes);const p=n=>String(n).padStart(2,"0");return `${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}T${p(dt.getHours())}${p(dt.getMinutes())}00`;}
 function icsUid(parts){return parts.map(x=>String(x||"").replace(/[^A-Za-z0-9]/g,"")).join("-")+"@"+(VEREIN_ID||"ttc-niederzeuzheim");}
@@ -112,15 +114,21 @@ function buildICS(opts){
     if(!teamPasst(s)) continue;
     const spielStart=icsDateTime(s.datum,s.uhrzeit); if(!spielStart) continue;
     const heim=/heim/i.test(s.ort||""); const auswaerts=/ausw/i.test(s.ort||"");
+    // V579/V580: vereinsinternes Spiel (Gegner = eigene Mannschaft) findet in der eigenen Halle
+    // statt: Puffer wie Heimspiel, keine Fahrer. Steht auch die Heim-Seite im Abo, nur ein Termin.
+    const intern=istIntern(s);
+    if(intern && !heim && spiele.some(x=>x!==s && /heim/i.test(x.ort||"") && x.datum===s.datum
+      && x.mannschaft===String(s.gegner||"").trim() && normName(x.gegner)===normName(s.mannschaft) && teamPasst(x))) continue;
+    const pufferHeim=heim||intern, pufferAusw=auswaerts&&!intern;
     let vorMin=0,nachMin=0;
-    if(puffer){ if(heim){vorMin=heimVor;nachMin=heimNach;} else if(auswaerts){vorMin=auswVor;nachMin=auswNach;} }
+    if(puffer){ if(pufferHeim){vorMin=heimVor;nachMin=heimNach;} else if(pufferAusw){vorMin=auswVor;nachMin=auswNach;} }
     const start=vorMin>0?icsAddMinutes(s.datum,s.uhrzeit,-vorMin):spielStart;
     const end=icsAddMinutes(s.datum,s.uhrzeit,dauerMin+nachMin);
     const titel=`🏓 ${s.mannschaft} vs. ${s.gegner||"?"}`;
     const ortText=s.ort&&!/heim|ausw/i.test(s.ort)?s.ort:(heim?"Heimspiel":"Auswärtsspiel");
     const descParts=[`Spielbeginn: ${s.uhrzeit} Uhr`];
-    if(puffer&&heim&&(vorMin||nachMin)) descParts.push(`inkl. Aufbau ${vorMin} Min vorher, Abbau ${nachMin} Min nachher`);
-    if(puffer&&auswaerts&&(vorMin||nachMin)) descParts.push(`inkl. Hinfahrt ${vorMin} Min, Rückfahrt ${nachMin} Min`);
+    if(puffer&&pufferHeim&&(vorMin||nachMin)) descParts.push(`inkl. Aufbau ${vorMin} Min vorher, Abbau ${nachMin} Min nachher`);
+    if(puffer&&pufferAusw&&(vorMin||nachMin)) descParts.push(`inkl. Hinfahrt ${vorMin} Min, Rückfahrt ${nachMin} Min`);
     if(s.ergebnis) descParts.push(`Ergebnis: ${s.ergebnis}`);
     // Fahrer/Betreuer aus dem Spiegeldokument (Struktur {b1,b2,f,f2}). spielKey identisch zur App.
     const sk=`${s.datum}_${s.mannschaft}_${normName(s.gegner)}`.replace(/[.#$/\[\]]/g,"_");
@@ -129,7 +137,7 @@ function buildICS(opts){
     //  Auswärts: "Fahrer: …" dann "Betreuer: …"
     //  Heim:     "Betreuer 1: …" dann "Betreuer 2: …"
     const bfZeilen=[];
-    if(heim){
+    if(heim||intern){
       if(ei.b1) bfZeilen.push(`Betreuer 1: ${ei.b1}`);
       if(ei.b2) bfZeilen.push(`Betreuer 2: ${ei.b2}`);
       if(ei.b3) bfZeilen.push(`Betreuer 3: ${ei.b3}`);   // V560

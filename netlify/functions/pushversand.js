@@ -1,4 +1,4 @@
-// === TTC-App · Version 560 · netlify/functions/pushversand.js · erstellt 24.10.2026 (V560: Betreuer 3) ===
+// === TTC-App · Version 579 · netlify/functions/pushversand.js · erstellt 28.11.2026 (V579: vereinsinterne Spiele) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -459,6 +459,11 @@ function aufstellungsNamen(s, ei, ctx){
     .map(x=>`${x.p.firstName||""} ${x.p.lastName||""}`.replace(/\s+/g," ").trim())
     .filter(Boolean);
 }
+// V579: vereinsinternes Spiel (Gegner ist eine eigene Mannschaft, z. B. „Mädchen 11“) –
+// gespielt wird in der eigenen Halle, daher ohne Fahrer und mit Heimspiel-Text.
+function istVereinsinternesSpiel(s){
+  return /^(Herren|Damen|Jugend|Jungen|M(ä|ae)dchen)(\s+\d{1,2})?$/i.test(String((s&&s.gegner)||"").trim());
+}
 function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const wann = diff===0 ? "heute" : `in ${diff} Tag${diff===1?"":"en"}`;
   const betreuer = [ei._betreuer1, ei._betreuer2, ei._betreuer3].filter(Boolean);
@@ -468,7 +473,8 @@ function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const dat = deDatum(s.datum);
   const beginn = (s.uhrzeit||"").trim();
   const treff = uhrzeitMinusStunden(beginn, 1);
-  const istHeim = /heim/i.test(s.ort||"");
+  const intern = istVereinsinternesSpiel(s);   // V579
+  const istHeim = /heim/i.test(s.ort||"") || intern;
   const gegner = s.gegner || "unseren Gegner";
   const betreuerSatz = betreuer.length>=2
     ? `Betreuer sind ${betreuer.slice(0,-1).join(", ")} und ${betreuer[betreuer.length-1]}.`   // V560: bis zu drei
@@ -483,7 +489,7 @@ function nachwuchsSpielNachricht(s, ei, diff, ctx){
     text =
 `🏓 Guten Morgen,
 
-am ${wtag}, den ${dat} habt ihr euer nächstes Heimspiel gegen ${gegner}. Das Spiel ist in ${VEREIN.ort} und Spielbeginn ist ${beginn} Uhr. Ihr trefft euch am besten um ${treff} Uhr an der Halle, um gemeinsam aufzubauen und euch einzuspielen.
+am ${wtag}, den ${dat} habt ihr euer nächstes ${intern?"vereinsinternes Spiel":"Heimspiel"} gegen ${gegner}. Das Spiel ist in ${VEREIN.ort} und Spielbeginn ist ${beginn} Uhr. Ihr trefft euch am besten um ${treff} Uhr an der Halle, um gemeinsam aufzubauen und euch einzuspielen.
 ${betreuerSatz}
 ${aufstellungSatz}
 
@@ -505,7 +511,7 @@ ${aufstellungSatz}
 
 Viel Erfolg 🏓`;
   }
-  return { titel:pushTextSauber(`🏓 ${s.mannschaft} – ${istHeim?"Heimspiel":"Auswärtsspiel"} ${wann}`), text:pushTextSauber(text) };
+  return { titel:pushTextSauber(`🏓 ${s.mannschaft} – ${intern?"Vereinsinternes Spiel":(istHeim?"Heimspiel":"Auswärtsspiel")} ${wann}`), text:pushTextSauber(text) };
 }
 
 // ── Bestehende Glocken-Nachrichten zu Nachwuchsspielen nachziehen (V485) ──
