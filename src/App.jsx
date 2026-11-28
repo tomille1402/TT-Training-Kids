@@ -1,4 +1,4 @@
-// === TTC-App · Version 578 · erstellt 22.11.2026 ===
+// === TTC-App · Version 580 · erstellt 28.11.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "578";
+const APP_VERSION = "580";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -9154,7 +9154,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
     const spielplanUrl = team?teamLinks(team,(SEASONS.find(x=>x.current)||SEASONS[0]).code).spielplan:"";
     const e=einsaetze[spielKeyFromSpiel(s)]||{};
     const betreuerText=[e._betreuer1,e._betreuer2,e._betreuer3].filter(Boolean).join(", ");
-    const fahrerText=(!heim?fahrerTextVon(e):"");
+    const fahrerText=(!heim&&!istVereinsinternesSpiel(s)?fahrerTextVon(e):"");   // V579
     const labelFarbe = rot?"var(--club-hell, #ffd7dd)":"var(--text3)";
     const titelFarbe = rot?"#fff":"var(--text)";
     const chip = rot?{background:"#fff",color:"#1a2b4a",border:"none"}
@@ -9958,7 +9958,7 @@ function abrechnungBetreut(player, spiel, einsaetzeData){
   const eigen=normName(personAnzeigeName(player));
   if(!eigen) return false;
   const ei=einsaetzeData[spielKeyFromSpiel(spiel)]||{};
-  const namen=[ei._betreuer1, ...(spiel.ort==="Heim" ? [ei._betreuer2, ei._betreuer3] : [])];
+  const namen=[ei._betreuer1, ...(betreuungWieHeim(spiel) ? [ei._betreuer2, ei._betreuer3] : [])];   // V579: auch vereinsintern
   return namen.some(n=>n && normName(n)===eigen);
 }
 function spielLeistungText(sp){
@@ -10113,6 +10113,10 @@ function TrainerAbrechnungView({ players, attendance, user, isSuperAdmin, showTo
   // Punktspiele Mädchen 11 / Jungen 11 im Zeitraum – V560: nur Spiele, bei denen die
   // Person laut Reiter Einsätze die Betreuung hat (siehe abrechnungBetreut).
   const spiele=alleSpiele.filter(sp=>sp.datum>=von && sp.datum<=bis && !!person && abrechnungBetreut(person, sp, einsaetze))
+    // V580: Ein vereinsinternes Spiel steht zweimal im Spielplan (Heim und Auswärts) –
+    // abgerechnet wird es nur einmal (die Heim-Seite, falls sie ebenfalls betreut ist).
+    .filter((sp,i,liste)=>!(sp.ort!=="Heim" && istVereinsinternesSpiel(sp) &&
+      liste.some(x=>x!==sp && x.ort==="Heim" && x.datum===sp.datum && x.mannschaft===String(sp.gegner||"").trim() && normName(x.gegner)===normName(sp.mannschaft))))
     .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||"")));
   const zeileS=(sp)=>{ const k="s:"+sp._key;
     return { an: st[k]?.an ?? !abgerechnet[k], h: st[k]?.h ?? "2", betreut:true }; };
@@ -18789,7 +18793,7 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
     // Betreuer/Fahrer aus den Einsätzen (Fahrer nur bei Auswärtsspielen).
     const einsatz = einsaetze[spielKeyFromSpiel(sp)]||{};
     const betreuerText = [einsatz._betreuer1, einsatz._betreuer2, einsatz._betreuer3].filter(Boolean).join(", ");
-    const fahrerText = (!heim ? fahrerTextVon(einsatz) : "");
+    const fahrerText = (!heim && !istVereinsinternesSpiel(sp) ? fahrerTextVon(einsatz) : "");   // V579
     const berichtUrl = code ? `https://ttde-apps.liga.nu/nuliga/nuscore-tt/meetings-list?gamecode=${encodeURIComponent(code)}` : "";
     const team = teamZuSpiel(sp);
     const spielplanUrl = team ? teamLinks(team, (SEASONS.find(x=>x.current)||SEASONS[0]).code).spielplan : "";
@@ -24573,6 +24577,24 @@ function personAnzeigeName(player){
 // analog zu den zwei Betreuern.
 function fahrerListeVon(ei){ return [ei?._fahrer, ei?._fahrer2].filter(Boolean); }
 function fahrerTextVon(ei){ return fahrerListeVon(ei).join(", "); }
+// V579: Vereinsinternes Spiel (zwei eigene Mannschaften gegeneinander, z. B. Jugend 11 gegen
+// Mädchen 11). Der Spielplan-Import legt es doppelt an – einmal „Heim“, einmal „Auswärts“ –
+// und trägt als Gegner die eigene Mannschaftsbezeichnung ein. Gespielt wird in der eigenen
+// Halle: keine Fahrer, bei beiden Mannschaften bis zu drei Betreuer wie bei Heimspielen.
+const EIGENE_MANNSCHAFT_RE=/^(Herren|Damen|Jugend|Jungen|M(ä|ae)dchen)(\s+\d{1,2})?$/i;
+function istVereinsinternesSpiel(s){
+  if(!s) return false;
+  const g=String(s.gegner||"").trim();
+  if(EIGENE_MANNSCHAFT_RE.test(g)) return true;
+  const such=String(VEREIN.suchname||"").trim().toLowerCase();
+  return !!such && g.toLowerCase().includes(such);
+}
+// V580: Gegenstück eines vereinsinternen Spiels (gleiches Datum, Mannschaft und Gegner vertauscht).
+function partnerSpielKey(s){
+  return `${s.datum}_${String(s.gegner||"").trim()}_${normName(s.mannschaft)}`.replace(/[.#$/\[\]]/g,"_");
+}
+// Betreuer 2/3 statt Fahrer: Heimspiele und vereinsinterne Spiele.
+function betreuungWieHeim(s){ return !!s && (s.ort==="Heim" || istVereinsinternesSpiel(s)); }
 
 // einsaetzeData: {spielKey:{_betreuer1,_betreuer2,_betreuer3,_fahrer,_fahrer2}}. Vergleich normalisiert,
 // damit Leerzeichen-/Punkt-Unterschiede nicht stören.
@@ -24959,6 +24981,10 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     const sk=spielKey(spiel);
     const cur = einsaetze[sk]||{};
     const updated = {...einsaetze, [sk]:{...cur, [feld]:wert}};
+    // V580: Vereinsinternes Spiel – es ist dasselbe Spiel bei beiden Mannschaften, daher
+    // die Betreuer auch beim Gegenstück (andere eigene Mannschaft) eintragen.
+    const partnerSk = (/^_betreuer/.test(feld) && istVereinsinternesSpiel(spiel)) ? partnerSpielKey(spiel) : null;
+    if(partnerSk && partnerSk!==sk) updated[partnerSk]={...(einsaetze[partnerSk]||{}), [feld]:wert};
     setEinsaetze(updated);
     try { await setDoc(doc(db,"einsaetze",selSeasonId),{data:updated,lastUpdated:Date.now()},{merge:true}); } catch(e){}
     // Zusätzlich das datensparsame, öffentlich lesbare Spiegeldokument pflegen,
@@ -24971,6 +24997,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       try{
         fetch("/.netlify/functions/nachrichtaktualisieren",{method:"POST",
           headers:{"Content-Type":"application/json"}, body:JSON.stringify({spielKey:sk, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),})}).catch(()=>{});
+        if(partnerSk && partnerSk!==sk) fetch("/.netlify/functions/nachrichtaktualisieren",{method:"POST",   // V580
+          headers:{"Content-Type":"application/json"}, body:JSON.stringify({spielKey:partnerSk, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),})}).catch(()=>{});
       }catch(e){}
     }
     try {
@@ -25126,7 +25154,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     if(!selTeamIstNachwuchs) return null;
     const sk=spielKey(spiel);
     const cur=einsaetze[sk]||{};
-    const istHeim=(spiel.ort==="Heim");
+    const istHeim=betreuungWieHeim(spiel);   // V579: vereinsinterne Spiele wie Heimspiele
     const editable=kannBetreuerFahrer;
     const selStyle={padding:"5px 8px",fontSize:12,borderRadius:7,background:"var(--bg)",
       border:"1px solid var(--border2)",color:"var(--text)",minWidth:0,flex:"1 1 140px",maxWidth:"100%"};
@@ -25238,7 +25266,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       // Eingetragene Betreuer/Fahrer (für die kompakte Kopfanzeige, auch eingeklappt).
       const eiKopf=einsaetze[sk]||{};
       const betreuerKopf=[eiKopf._betreuer1,eiKopf._betreuer2,eiKopf._betreuer3].filter(Boolean);
-      const fahrerKopf=(spiel.ort!=="Heim")?fahrerTextVon(eiKopf):"";
+      const fahrerKopf=!betreuungWieHeim(spiel)?fahrerTextVon(eiKopf):"";   // V579
       const tag=wochentagKurz(spiel.datum);
       // Welche Spieler-Zeilen werden gezeigt?
       // Admin/Trainer/MF (viewerCanEditAll): alle spielberechtigten.
@@ -26075,11 +26103,18 @@ function buildICS(options){
     if(!spielStart) continue;
     const heim = /heim/i.test(s.ort||"");
     const auswaerts = /ausw/i.test(s.ort||"");
+    // V580: Vereinsinternes Spiel – findet in der eigenen Halle statt: Puffer wie beim
+    // Heimspiel (Auf-/Abbau). Steht auch die Heim-Seite im Kalender (z. B. als Betreuer
+    // beider Mannschaften), nur einen Termin eintragen.
+    const intern = istVereinsinternesSpiel(s);
+    if(intern && !heim && spiele.some(x=>x!==s && /heim/i.test(x.ort||"") && x.datum===s.datum
+      && x.mannschaft===String(s.gegner||"").trim() && normName(x.gegner)===normName(s.mannschaft) && teamPasst(x))) continue;
+    const pufferHeim = heim || intern, pufferAusw = auswaerts && !intern;
     // Puffer: Kalendereintrag beginnt vor Spielbeginn und endet nach Spielende
     let vorMin=0, nachMin=0;
     if(puffer){
-      if(heim){ vorMin=heimVor; nachMin=heimNach; }
-      else if(auswaerts){ vorMin=auswVor; nachMin=auswNach; }
+      if(pufferHeim){ vorMin=heimVor; nachMin=heimNach; }
+      else if(pufferAusw){ vorMin=auswVor; nachMin=auswNach; }
       // wenn Ort weder klar Heim noch Auswärts: kein Puffer
     }
     const start = vorMin>0 ? icsAddMinutes(s.datum, s.uhrzeit, -vorMin) : spielStart;
@@ -26088,8 +26123,8 @@ function buildICS(options){
     const ortText = s.ort && !/heim|ausw/i.test(s.ort) ? s.ort : (heim?"Heimspiel":"Auswärtsspiel");
     // Beschreibung: Spielbeginn explizit nennen + Puffer erläutern
     const descParts=[`Spielbeginn: ${s.uhrzeit} Uhr`];
-    if(puffer && heim && (vorMin||nachMin)) descParts.push(`inkl. Aufbau ${vorMin} Min vorher, Abbau ${nachMin} Min nachher`);
-    if(puffer && auswaerts && (vorMin||nachMin)) descParts.push(`inkl. Hinfahrt ${vorMin} Min, Rückfahrt ${nachMin} Min`);
+    if(puffer && pufferHeim && (vorMin||nachMin)) descParts.push(`inkl. Aufbau ${vorMin} Min vorher, Abbau ${nachMin} Min nachher`);
+    if(puffer && pufferAusw && (vorMin||nachMin)) descParts.push(`inkl. Hinfahrt ${vorMin} Min, Rückfahrt ${nachMin} Min`);
     if(s.ergebnis) descParts.push(`Ergebnis: ${s.ergebnis}`);
     // Fahrer/Betreuer aus den Einsätzen (nur Nachwuchsspiele haben diese Felder).
     // spielKey identisch zur EinsätzeView berechnen.
@@ -26100,7 +26135,7 @@ function buildICS(options){
     //  Auswärts: "Fahrer: …" dann "Betreuer: …"
     //  Heim:     "Betreuer 1: …" dann "Betreuer 2: …"
     const bfZeilen=[];
-    if(heim){
+    if(heim || intern){   // V579: vereinsintern wie Heim
       if(ei._betreuer1) bfZeilen.push(`Betreuer 1: ${ei._betreuer1}`);
       if(ei._betreuer2) bfZeilen.push(`Betreuer 2: ${ei._betreuer2}`);
       if(ei._betreuer3) bfZeilen.push(`Betreuer 3: ${ei._betreuer3}`);   // V560
@@ -27187,7 +27222,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
   };
   // Fahrer-Text eines Spiels (nur Nachwuchs-Auswärtsspiele sinnvoll); leerer String, wenn keiner.
   const fahrerVon=(s)=>{
-    if(!istNachwuchsTeam(s.mannschaft) || s.ort==="Heim") return "";
+    if(!istNachwuchsTeam(s.mannschaft) || betreuungWieHeim(s)) return "";   // V579
     const ei=einsaetzeData[spielKeyVon(s)]||{};
     return fahrerTextVon(ei);
   };
@@ -27554,7 +27589,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
                 // beide ausgegraut. Fahrer zusätzlich bei Heimspielen ausgegraut.
                 // Werte kommen aus den Einsätzen (einsaetzeData[spielKey]).
                 const istNachwuchs = istNachwuchsTeam(s.mannschaft);
-                const istHeim = s.ort==="Heim";
+                const istHeim = betreuungWieHeim(s);   // V579: vereinsintern → kein Fahrer
                 const grau = {padding:"5px 6px",fontSize:10,color:"var(--text4)",background:"var(--bg3)",opacity:0.5,whiteSpace:"nowrap"};
                 const aktiv = {padding:"5px 6px",fontSize:10,color:"var(--text2)"};
                 const betreuerAus = !istNachwuchs;           // bei Herren ausgegraut
@@ -28773,7 +28808,7 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
     // Betreuer/Fahrer (bei Nachwuchsspielen) und die final nominierte Aufstellung.
     const einsatz = s ? (einsaetze[spielKeyFromSpiel(s)]||{}) : {};
     const betreuerText = [einsatz._betreuer1, einsatz._betreuer2, einsatz._betreuer3].filter(Boolean).join(", ");
-    const fahrerText = (!heim ? fahrerTextVon(einsatz) : "");
+    const fahrerText = (!heim && !istVereinsinternesSpiel(s) ? fahrerTextVon(einsatz) : "");   // V579
 
     return <div style={{background:bg, border:rahmen, borderRadius:14, padding:"16px 16px", marginBottom:12, boxShadow:schatten}}>
       <div style={{fontSize:12, color:labelFarbe, marginBottom:3, fontWeight:600}}>{titelText} · {spielMeta(s)}{s._nominiertFremd?" · ⭐ nominiert":""}</div>
