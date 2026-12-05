@@ -1,4 +1,4 @@
-// === TTC-App · Version 580 · erstellt 28.11.2026 ===
+// === TTC-App · Version 583 · erstellt 05.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "580";
+const APP_VERSION = "583";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -9154,7 +9154,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
     const spielplanUrl = team?teamLinks(team,(SEASONS.find(x=>x.current)||SEASONS[0]).code).spielplan:"";
     const e=einsaetze[spielKeyFromSpiel(s)]||{};
     const betreuerText=[e._betreuer1,e._betreuer2,e._betreuer3].filter(Boolean).join(", ");
-    const fahrerText=(!heim&&!istVereinsinternesSpiel(s)?fahrerTextVon(e):"");   // V579
+    const fahrerText=(!betreuungWieHeim(s)?fahrerTextVon(e):"");   // V579/V583
     const labelFarbe = rot?"var(--club-hell, #ffd7dd)":"var(--text3)";
     const titelFarbe = rot?"#fff":"var(--text)";
     const chip = rot?{background:"#fff",color:"#1a2b4a",border:"none"}
@@ -14668,6 +14668,8 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
   const [showHalleninfo,setShowHalleninfo]=useState(false); // Halleninfos section
   const [showTrainingszeiten,setShowTrainingszeiten]=useState(false); // Trainingszeiten section
   const [showSpiellokale,setShowSpiellokale]=useState(false); // Spiellokale section
+  const [showManuelleSpiele,setShowManuelleSpiele]=useState(false); // V581
+  const [showAustragungsort,setShowAustragungsort]=useState(false); // V582
   const [showTermine,setShowTermine]=useState(false);    // Termin-Verwaltung section
   const [showPushRegeln,setShowPushRegeln]=useState(false); // Push-Regeln section
   const [showDupletten,setShowDupletten]=useState(false);   // Doppelprofile-Abschnitt (standardmäßig zu)
@@ -16846,6 +16848,28 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div></ErrorBoundary>}
     </div>
 
+    {/* V581: Spiele manuell eintragen (nur Admins – die Verwaltung ist Admin-Bereich) */}
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+      <div onClick={()=>setShowManuelleSpiele(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>✍️ Spiele manuell eintragen</div>
+        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showManuelleSpiele?"▲":"▼"}</span>
+      </div>
+      {showManuelleSpiele&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
+        <ManuelleSpieleVerwaltung showToast={showToast}/>
+      </div></ErrorBoundary>}
+    </div>
+
+    {/* V582: Neutraler Austragungsort */}
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+      <div onClick={()=>setShowAustragungsort(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📍 Neutraler Austragungsort</div>
+        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showAustragungsort?"▲":"▼"}</span>
+      </div>
+      {showAustragungsort&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
+        <AustragungsortVerwaltung showToast={showToast}/>
+      </div></ErrorBoundary>}
+    </div>
+
     {/* Spiellokale Abschnitt */}
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowSpiellokale(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
@@ -18793,7 +18817,7 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
     // Betreuer/Fahrer aus den Einsätzen (Fahrer nur bei Auswärtsspielen).
     const einsatz = einsaetze[spielKeyFromSpiel(sp)]||{};
     const betreuerText = [einsatz._betreuer1, einsatz._betreuer2, einsatz._betreuer3].filter(Boolean).join(", ");
-    const fahrerText = (!heim && !istVereinsinternesSpiel(sp) ? fahrerTextVon(einsatz) : "");   // V579
+    const fahrerText = (!betreuungWieHeim(sp) ? fahrerTextVon(einsatz) : "");   // V579/V583
     const berichtUrl = code ? `https://ttde-apps.liga.nu/nuliga/nuscore-tt/meetings-list?gamecode=${encodeURIComponent(code)}` : "";
     const team = teamZuSpiel(sp);
     const spielplanUrl = team ? teamLinks(team, (SEASONS.find(x=>x.current)||SEASONS[0]).code).spielplan : "";
@@ -22695,6 +22719,16 @@ function lokalAdresse(l){
   if(!l) return "";
   return [l.strasse, [l.plz, l.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 }
+// V582: Neutraler Austragungsort (z. B. Pokalendrunde). Am Spiel gespeichert als
+// austragungsort:{name,strasse,plz,ort}; hat Vorrang vor dem Spiellokal des Heimvereins.
+function austragungsortVon(s){
+  const a=s&&s.austragungsort;
+  return (a && (String(a.name||"").trim()||String(a.ort||"").trim())) ? a : null;
+}
+function austragungsortText(a){
+  if(!a) return "";
+  return [String(a.name||"").trim(), lokalAdresse(a)].filter(Boolean).join(", ");
+}
 
 // ── Kartenlinks (V487) ───────────────────────────────────────────────────────
 // Bis V486 wurde „Hallenname, Strasse, PLZ Ort“ als freie Suche an Google Maps und
@@ -22945,7 +22979,8 @@ function SpielPersonenZeilen({ betreuerText, fahrerText, aufstellung, farbe }){
 // Spiellokal-Hinweis fuer Spielankuendigungen: Name, Anschrift und Routenplaner-Links.
 // aufRot=true fuer die rote Hero-Kachel (helle Schrift), sonst neutrale Farben.
 function SpiellokalHinweis({ spiel, vereine, aufRot=false }){
-  const lok = findeSpiellokal(vereine, spiel && spiel.heimVerein, spiel && spiel.halleNr);
+  const neutral = austragungsortVon(spiel);   // V582
+  const lok = neutral || findeSpiellokal(vereine, spiel && spiel.heimVerein, spiel && spiel.halleNr);
   if(!lok) return null;
   const labelFarbe = aufRot ? "var(--club-hell, #ffd7dd)" : "var(--text3)";
   const textFarbe  = aufRot ? "#fff"    : "var(--text)";
@@ -22958,7 +22993,7 @@ function SpiellokalHinweis({ spiel, vereine, aufRot=false }){
   const adresse = lokalAdresse(lok);
   return <div style={{marginTop:8,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
     <div style={{fontSize:11,color:labelFarbe,lineHeight:1.4,flex:"1 1 200px",minWidth:0}}>
-      🏟️ {lok.name||"Spiellokal"}{adresse?`, ${adresse}`:""}
+      {neutral?"📍 ":"🏟️ "}{lok.name||lok.ort||"Spiellokal"}{adresse?`, ${adresse}`:""}{neutral?T(" (neutraler Austragungsort)"):""}
     </div>
     <div style={{display:"flex",gap:6,flexShrink:0,marginInlineStart:"auto"}}>
       <a href={googleMapsUrl(lok)} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()}
@@ -24594,7 +24629,8 @@ function partnerSpielKey(s){
   return `${s.datum}_${String(s.gegner||"").trim()}_${normName(s.mannschaft)}`.replace(/[.#$/\[\]]/g,"_");
 }
 // Betreuer 2/3 statt Fahrer: Heimspiele und vereinsinterne Spiele.
-function betreuungWieHeim(s){ return !!s && (s.ort==="Heim" || istVereinsinternesSpiel(s)); }
+// V583: Spiel an neutralem Austragungsort gilt immer als Auswärtsspiel (Fahrer + Betreuer).
+function betreuungWieHeim(s){ return !!s && !austragungsortVon(s) && (s.ort==="Heim" || istVereinsinternesSpiel(s)); }
 
 // einsaetzeData: {spielKey:{_betreuer1,_betreuer2,_betreuer3,_fahrer,_fahrer2}}. Vergleich normalisiert,
 // damit Leerzeichen-/Punkt-Unterschiede nicht stören.
@@ -26109,7 +26145,7 @@ function buildICS(options){
     const intern = istVereinsinternesSpiel(s);
     if(intern && !heim && spiele.some(x=>x!==s && /heim/i.test(x.ort||"") && x.datum===s.datum
       && x.mannschaft===String(s.gegner||"").trim() && normName(x.gegner)===normName(s.mannschaft) && teamPasst(x))) continue;
-    const pufferHeim = heim || intern, pufferAusw = auswaerts && !intern;
+    const pufferHeim = betreuungWieHeim(s), pufferAusw = !pufferHeim && (auswaerts || !!austragungsortVon(s));   // V583: neutral = auswärts
     // Puffer: Kalendereintrag beginnt vor Spielbeginn und endet nach Spielende
     let vorMin=0, nachMin=0;
     if(puffer){
@@ -26120,7 +26156,8 @@ function buildICS(options){
     const start = vorMin>0 ? icsAddMinutes(s.datum, s.uhrzeit, -vorMin) : spielStart;
     const end   = icsAddMinutes(s.datum, s.uhrzeit, dauerMin + nachMin);
     const titel=`🏓 ${s.mannschaft} vs. ${s.gegner||"?"}`;
-    const ortText = s.ort && !/heim|ausw/i.test(s.ort) ? s.ort : (heim?"Heimspiel":"Auswärtsspiel");
+    const ortText = austragungsortVon(s) ? austragungsortText(austragungsortVon(s))   // V582
+      : (s.ort && !/heim|ausw/i.test(s.ort) ? s.ort : (heim?"Heimspiel":"Auswärtsspiel"));
     // Beschreibung: Spielbeginn explizit nennen + Puffer erläutern
     const descParts=[`Spielbeginn: ${s.uhrzeit} Uhr`];
     if(puffer && pufferHeim && (vorMin||nachMin)) descParts.push(`inkl. Aufbau ${vorMin} Min vorher, Abbau ${nachMin} Min nachher`);
@@ -26135,7 +26172,7 @@ function buildICS(options){
     //  Auswärts: "Fahrer: …" dann "Betreuer: …"
     //  Heim:     "Betreuer 1: …" dann "Betreuer 2: …"
     const bfZeilen=[];
-    if(heim || intern){   // V579: vereinsintern wie Heim
+    if(pufferHeim){   // V579: vereinsintern wie Heim; V583: neutraler Ort wie auswärts
       if(ei._betreuer1) bfZeilen.push(`Betreuer 1: ${ei._betreuer1}`);
       if(ei._betreuer2) bfZeilen.push(`Betreuer 2: ${ei._betreuer2}`);
       if(ei._betreuer3) bfZeilen.push(`Betreuer 3: ${ei._betreuer3}`);   // V560
@@ -27606,9 +27643,14 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
               </td>
               <td style={{padding:"5px 6px"}}>
                 <span style={{color:s.ort==="Heim"?"#10b981":"#3b82f6",fontWeight:600,fontSize:10}}>{s.ort}</span>
+                {austragungsortVon(s) && <span style={{color:"#f59e0b",fontWeight:600,fontSize:10}}>{T(" · neutral")}</span>}
               </td>
               <td style={{padding:"5px 6px",fontSize:11}}>{s.gegner}</td>
               <td style={{padding:"5px 6px",fontSize:11,whiteSpace:"nowrap"}}>{(()=>{
+                // V582: Neutraler Austragungsort → 📍 mit Link zur Karte
+                const neutral=austragungsortVon(s);
+                if(neutral) return <a href={googleMapsUrl(neutral)} target="_blank" rel="noopener noreferrer" title={austragungsortText(neutral)}
+                  style={{background:"#f59e0b22",color:"#b45309",borderRadius:5,padding:"2px 8px",fontSize:10,fontWeight:800,textDecoration:"none"}}>📍 {neutral.ort||neutral.name}</a>;
                 // Spiellokal-Nummer: verlinkt auf den Eintrag in der Rubrik "Spiellokale".
                 const nr=String(s.halleNr||"").trim();
                 if(!nr) return <span style={{color:"var(--text4)"}}>–</span>;
@@ -27765,6 +27807,264 @@ function UebungsvideoPlayer({url,exName}) {
 }
 
 // SpielplanUpload - PDF upload parses and saves to Firestore
+// V583: Halle aus den Spiellokalen übernehmen (füllt Name, Straße, PLZ, Ort, Koordinaten)
+function SpiellokalAuswahl({ onWaehle, stil }){
+  const vereine = useSpiellokale();
+  const liste=[];
+  for(const v of (vereine||[])) for(const l of (v.lokale||[]))
+    liste.push({id:`${v.verein}|${l.nr||""}|${l.name||""}`, v, l});
+  liste.sort((a,b)=>String(a.v.verein||"").localeCompare(String(b.v.verein||""),"de")||String(a.l.nr||"").localeCompare(String(b.l.nr||""),"de",{numeric:true}));
+  return <select value="" onChange={e=>{
+      const t=liste.find(x=>x.id===e.target.value); if(!t) return;
+      onWaehle({name:t.l.name||"", strasse:t.l.strasse||"", plz:t.l.plz||"", ort:t.l.ort||"",
+        ...(t.l.koordinaten?{koordinaten:t.l.koordinaten}:{}), verein:t.v.verein||"", nr:t.l.nr||""});
+    }} style={stil}>
+    <option value="">{T("– Halle aus den Spiellokalen wählen –")}</option>
+    {liste.map(x=><option key={x.id} value={x.id}>{`${x.v.verein}${x.l.nr?` · ${x.l.nr}`:""}: ${[x.l.name,x.l.ort].filter(Boolean).join(", ")}`}</option>)}
+  </select>;
+}
+
+// ─── V582: Neutraler Austragungsort für ein beliebiges Spiel (auch aus dem CSV-Import) ──
+function AustragungsortVerwaltung({showToast}){
+  const saisonListe=(SEASONS||[]).map(s=>({key:spielplanKeyVon(s), label:s.key||spielplanKeyVon(s).replace("spielplan_","").replace("_","/")}));
+  const [key,setKey]=useState(aktSpielplanKey());
+  const [docDaten,setDocDaten]=useState(null);
+  const [nurPokal,setNurPokal]=useState(true);
+  const [wahl,setWahl]=useState("");
+  const leer={name:"",strasse:"",plz:"",ort:""};
+  const [ao,setAo]=useState(leer);
+  const [speichert,setSpeichert]=useState(false);
+  useEffect(()=>{
+    setDocDaten(null); setWahl(""); setAo(leer);
+    const u=onSnapshot(doc(db,"config",key), s=>setDocDaten(s.exists()?s.data():{spiele:[]}), ()=>setDocDaten({spiele:[]}));
+    return ()=>u();
+  },[key]);
+  const spiele=(docDaten&&docDaten.spiele)||[];
+  const idOf=(s)=>`${s.datum}|${s.mannschaft}|${normName(s.gegner)}`;
+  const datumDe=(d)=>{ const p=String(d||"").split("-"); return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d; };
+  const auswahl=spiele.filter(s=>!nurPokal||s.art==="Pokal")
+    .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||"")));
+  const mitOrt=spiele.filter(s=>austragungsortVon(s))
+    .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||"")));
+  const gewaehlt=spiele.find(s=>idOf(s)===wahl)||null;
+  function waehle(id){
+    setWahl(id);
+    const s=spiele.find(x=>idOf(x)===id);
+    setAo(s&&s.austragungsort?{...leer,...s.austragungsort}:leer);
+  }
+  // Gegenstück eines vereinsinternen Spiels bekommt denselben Ort
+  const gehoertDazu=(x,s)=>idOf(x)===idOf(s) || (istVereinsinternesSpiel(s) && x.datum===s.datum
+    && x.mannschaft===String(s.gegner||"").trim() && normName(x.gegner)===normName(s.mannschaft));
+  async function schreiben(s, wert){
+    setSpeichert(true);
+    try{
+      const liste=spiele.map(x=>{
+        if(!gehoertDazu(x,s)) return x;
+        const {austragungsort, ...rest}=x;
+        return wert?{...rest,austragungsort:wert}:rest;
+      });
+      await setDoc(doc(db,"config",key),{spiele:liste,lastUpdated:Date.now()},{merge:true});
+      showToast(wert?"Austragungsort gespeichert":"Austragungsort entfernt","📍");
+      if(!wert){ setAo(leer); }
+    }catch(e){ showToast(T("Fehler: ")+(e.message||e),"❌"); }
+    setSpeichert(false);
+  }
+  function speichern(){
+    if(!gewaehlt){ showToast("Bitte zuerst ein Spiel wählen","❌"); return; }
+    const w={...ao,name:String(ao.name||"").trim(),strasse:String(ao.strasse||"").trim(),plz:String(ao.plz||"").trim(),ort:String(ao.ort||"").trim()};
+    if(!w.name&&!w.ort){ showToast("Bitte mindestens Halle/Name oder Ort angeben","❌"); return; }
+    schreiben(gewaehlt,w);
+  }
+  const feld={width:"100%",padding:"8px 10px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:13,outline:"none",boxSizing:"border-box"};
+  const lab={fontSize:11,color:"var(--text3)",display:"block",marginBottom:3,fontWeight:600};
+  const zelle=(label,inhalt)=><div><label style={lab}>{label}</label>{inhalt}</div>;
+  const spielText=(s)=>`${s.tag||""} ${datumDe(s.datum)} ${s.uhrzeit||""} · ${s.mannschaft} – ${s.gegner}${s.art==="Pokal"?" 🏆":""}`;
+  return <div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.5}}>
+      Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.
+    </div>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+      {zelle("Saison", <select value={key} onChange={e=>setKey(e.target.value)} style={feld}>
+        {saisonListe.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}</select>)}
+      <label style={{display:"flex",alignItems:"flex-end",gap:6,fontSize:12,color:"var(--text2)",paddingBottom:8,cursor:"pointer"}}>
+        <input type="checkbox" checked={nurPokal} onChange={e=>setNurPokal(e.target.checked)}/> nur Pokalspiele
+      </label>
+    </div>
+    <div style={{marginTop:8}}>{zelle("Spiel", <select value={wahl} onChange={e=>waehle(e.target.value)} style={feld}>
+      <option value="">{T("– Spiel wählen –")}</option>
+      {auswahl.map(s=><option key={idOf(s)} value={idOf(s)}>{spielText(s)}{austragungsortVon(s)?" 📍":""}</option>)}
+    </select>)}</div>
+    {gewaehlt && <>
+      <div style={{marginTop:8}}><SpiellokalAuswahl stil={feld} onWaehle={l=>setAo(l)}/></div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:8}}>
+        {zelle("Halle / Name", <input value={ao.name} onChange={e=>setAo(a=>({...a,name:e.target.value}))} style={feld}/>)}
+        {zelle("Straße und Nr.", <input value={ao.strasse} onChange={e=>setAo(a=>({...a,strasse:e.target.value}))} style={feld}/>)}
+        {zelle("PLZ", <input value={ao.plz} onChange={e=>setAo(a=>({...a,plz:e.target.value}))} inputMode="numeric" style={feld}/>)}
+        {zelle("Ort", <input value={ao.ort} onChange={e=>setAo(a=>({...a,ort:e.target.value}))} style={feld}/>)}
+      </div>
+      {istVereinsinternesSpiel(gewaehlt) && <div style={{fontSize:11,color:"#b45309",marginTop:6}}>{T`Vereinsinternes Spiel: Der Ort gilt auch für ${gewaehlt.gegner}.`}</div>}
+      <div style={{display:"flex",gap:8,marginTop:10}}>
+        <button onClick={speichern} disabled={speichert} style={{flex:1,padding:9,background:speichert?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:speichert?"not-allowed":"pointer"}}>
+          {speichert?"Wird gespeichert…":"💾 Austragungsort speichern"}
+        </button>
+        {austragungsortVon(gewaehlt) && <button onClick={()=>schreiben(gewaehlt,null)} disabled={speichert} style={{padding:"9px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"#ef4444",fontSize:13,cursor:"pointer"}}>Entfernen</button>}
+      </div>
+    </>}
+    <div style={{fontSize:12,fontWeight:700,color:"var(--text2)",margin:"14px 0 6px"}}>{T`Spiele mit neutralem Austragungsort (${mitOrt.length})`}</div>
+    {!docDaten ? <div style={{fontSize:11,color:"var(--text4)"}}>Lade…</div>
+     : mitOrt.length===0 ? <div style={{fontSize:11,color:"var(--text4)"}}>Noch keine Spiele mit neutralem Austragungsort in dieser Saison.</div>
+     : mitOrt.map(s=><div key={idOf(s)} onClick={()=>{ if(nurPokal&&s.art!=="Pokal") setNurPokal(false); waehle(idOf(s)); }}
+         style={{padding:"7px 9px",marginBottom:5,background:"var(--bg)",border:"1px solid var(--border)",borderRadius:8,cursor:"pointer"}}>
+        <div style={{fontSize:12,color:"var(--text)",fontWeight:600}}>{spielText(s)}</div>
+        <div style={{fontSize:11,color:"var(--text3)"}}>📍 {austragungsortText(s.austragungsort)}</div>
+      </div>)}
+  </div>;
+}
+
+// ─── V581: Spiele manuell eintragen (nur Admins, Verwaltung → Wettkampf) ─────────
+// Für Spiele, die nicht im myTischtennis-Spielplan (CSV) stehen. Sie werden im selben
+// Spielplan-Dokument der Saison gespeichert wie importierte Spiele (gleiche Felder) und
+// mit manuell:true / manuellId markiert. Ein späterer CSV-Import behält sie (siehe
+// manuelleSpieleErhalten). Ist der Gegner eine eigene Mannschaft (vereinsinternes Spiel),
+// wird wie beim Import automatisch das Gegenstück bei der anderen Mannschaft angelegt.
+const SPIEL_TAGE_KURZ=["So","Mo","Di","Mi","Do","Fr","Sa"];
+function manuelleSpieleErhalten(alteSpiele, neueSpiele){
+  const normG=(x)=>String(x||"").toLowerCase().replace(/\s+/g,"").replace(/[.,]/g,"");
+  const schonDa=new Set(neueSpiele.map(s=>`${s.datum}|${s.mannschaft}|${normG(s.gegner)}`));
+  const manuelle=(alteSpiele||[]).filter(s=>s && s.manuell && !schonDa.has(`${s.datum}|${s.mannschaft}|${normG(s.gegner)}`));
+  return { spiele:[...neueSpiele, ...manuelle].sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||String(a.mannschaft).localeCompare(String(b.mannschaft))),
+           anzahl:manuelle.length };
+}
+function ManuelleSpieleVerwaltung({showToast}){
+  const saisonListe=(SEASONS||[]).map(s=>({key:spielplanKeyVon(s), label:s.key||spielplanKeyVon(s).replace("spielplan_","").replace("_","/")}));
+  const [key,setKey]=useState(aktSpielplanKey());
+  const [docDaten,setDocDaten]=useState(null);
+  const leer={datum:"",uhrzeit:"",mannschaft:"",art:"Runde",ort:"Heim",gegner:"",liga:"",ergebnis:"",halleNr:"",halleName:"",
+    aoName:"",aoStrasse:"",aoPlz:"",aoOrt:"",aoExtra:null};   // V582: neutraler Austragungsort (V583: aoExtra = Koordinaten/Verein/Nr aus Spiellokal)
+  const [form,setForm]=useState(leer);
+  const [bearbeiteId,setBearbeiteId]=useState(null);
+  const [speichert,setSpeichert]=useState(false);
+  useEffect(()=>{
+    setDocDaten(null);
+    const u=onSnapshot(doc(db,"config",key), s=>setDocDaten(s.exists()?s.data():{spiele:[]}), ()=>setDocDaten({spiele:[]}));
+    return ()=>u();
+  },[key]);
+  const spiele=(docDaten&&docDaten.spiele)||[];
+  const eigeneTeams=[...new Set(spiele.map(s=>s.mannschaft).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  const manuelle=spiele.filter(s=>s.manuell && !s.manuellPartner)
+    .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||"")));
+  const setF=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const datumDe=(d)=>{ const p=String(d||"").split("-"); return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d; };
+
+  async function speichern(){
+    const f={...form, mannschaft:form.mannschaft.trim(), gegner:form.gegner.trim(), liga:form.liga.trim(),
+             ergebnis:form.ergebnis.trim().replace(/\s+/g,""), halleNr:form.halleNr.trim(), halleName:form.halleName.trim()};
+    if(!f.datum||!f.uhrzeit||!f.mannschaft||!f.gegner){ showToast("Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen","❌"); return; }
+    if(f.ergebnis && !/^\d{1,2}:\d{1,2}$/.test(f.ergebnis)){ showToast("Ergebnis bitte im Format 8:4 eingeben","❌"); return; }
+    if(f.mannschaft===f.gegner){ showToast("Mannschaft und Gegner dürfen nicht gleich sein","❌"); return; }
+    const dObj=new Date(f.datum+"T12:00:00");
+    const tag=isNaN(dObj.getTime())?"":SPIEL_TAGE_KURZ[dObj.getDay()];
+    const intern=eigeneTeams.includes(f.gegner);
+    const id=bearbeiteId||("m"+Date.now().toString(36));
+    const heimVerein = (f.ort==="Heim"||intern) ? VEREIN.kurzname : f.gegner;
+    const ao={...(f.aoExtra||{}),name:(f.aoName||"").trim(),strasse:(f.aoStrasse||"").trim(),plz:(f.aoPlz||"").trim(),ort:(f.aoOrt||"").trim()};
+    const basis={datum:f.datum,tag,uhrzeit:f.uhrzeit,art:f.art,liga:f.liga,halleNr:f.halleNr,halleName:f.halleName,heimVerein,manuell:true,manuellId:id,
+      ...((ao.name||ao.ort)?{austragungsort:ao}:{})};
+    const neu=[{...basis,mannschaft:f.mannschaft,ort:f.ort,gegner:f.gegner,ergebnis:f.ergebnis}];
+    if(intern){
+      const spiegel=f.ergebnis?f.ergebnis.split(":").reverse().join(":"):"";
+      neu.push({...basis,mannschaft:f.gegner,ort:f.ort==="Heim"?"Auswärts":"Heim",gegner:f.mannschaft,
+        ergebnis:spiegel,manuellPartner:true});
+    }
+    const normG=(x)=>String(x||"").toLowerCase().replace(/\s+/g,"").replace(/[.,]/g,"");
+    const rest=spiele.filter(s=>!(s.manuell && s.manuellId===id));
+    const doppelt=rest.find(s=>neu.some(n=>n.datum===s.datum && n.mannschaft===s.mannschaft && normG(n.gegner)===normG(s.gegner)));
+    if(doppelt){ showToast("Dieses Spiel steht bereits im Spielplan","❌"); return; }
+    setSpeichert(true);
+    try{
+      const liste=[...rest,...neu].sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||String(a.mannschaft).localeCompare(String(b.mannschaft)));
+      const saison=(docDaten&&docDaten.saison)||key.replace("spielplan_","").replace("_","/");
+      await setDoc(doc(db,"config",key),{spiele:liste,saison,lastUpdated:Date.now()},{merge:true});
+      showToast(bearbeiteId?"Spiel geändert":(intern?"Spiel bei beiden Mannschaften eingetragen":"Spiel eingetragen"),"📅");
+      setForm(leer); setBearbeiteId(null);
+    }catch(e){ showToast(T("Fehler: ")+(e.message||e),"❌"); }
+    setSpeichert(false);
+  }
+  function bearbeiten(s){
+    setBearbeiteId(s.manuellId);
+    setForm({datum:s.datum||"",uhrzeit:s.uhrzeit||"",mannschaft:s.mannschaft||"",art:s.art||"Runde",ort:s.ort||"Heim",
+      gegner:s.gegner||"",liga:s.liga||"",ergebnis:s.ergebnis||"",halleNr:s.halleNr||"",halleName:s.halleName||"",
+      aoName:s.austragungsort?.name||"",aoStrasse:s.austragungsort?.strasse||"",aoPlz:s.austragungsort?.plz||"",aoOrt:s.austragungsort?.ort||"",
+      aoExtra:s.austragungsort?(({name,strasse,plz,ort,...r})=>Object.keys(r).length?r:null)(s.austragungsort):null});
+  }
+  async function loeschen(s){
+    if(!window.confirm(T("Manuell eingetragenes Spiel wirklich löschen?"))) return;
+    try{
+      const liste=spiele.filter(x=>!(x.manuell && x.manuellId===s.manuellId));
+      await setDoc(doc(db,"config",key),{spiele:liste,lastUpdated:Date.now()},{merge:true});
+      if(bearbeiteId===s.manuellId){ setForm(leer); setBearbeiteId(null); }
+      showToast("Spiel gelöscht","✅");
+    }catch(e){ showToast(T("Fehler: ")+(e.message||e),"❌"); }
+  }
+
+  const feld={width:"100%",padding:"8px 10px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:13,outline:"none",boxSizing:"border-box"};
+  const lab={fontSize:11,color:"var(--text3)",display:"block",marginBottom:3,fontWeight:600};
+  const zelle=(label,inhalt)=><div><label style={lab}>{label}</label>{inhalt}</div>;
+  return <div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.5}}>
+      Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.
+    </div>
+    {zelle("Saison", <select value={key} onChange={e=>{setKey(e.target.value); setForm(leer); setBearbeiteId(null);}} style={feld}>
+      {saisonListe.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}
+    </select>)}
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:8}}>
+      {zelle("Datum *", <input type="date" value={form.datum} onChange={e=>setF("datum",e.target.value)} style={feld}/>)}
+      {zelle("Uhrzeit *", <input type="time" value={form.uhrzeit} onChange={e=>setF("uhrzeit",e.target.value)} style={feld}/>)}
+      {zelle("Mannschaft *", <><input list="manuell_teams" value={form.mannschaft} onChange={e=>setF("mannschaft",e.target.value)} placeholder={T("z. B. Herren 1")} style={feld}/></>)}
+      {zelle("Gegner *", <input list="manuell_teams" value={form.gegner} onChange={e=>setF("gegner",e.target.value)} placeholder={T("z. B. TV Hadamar")} style={feld}/>)}
+      {zelle("Ort", <select value={form.ort} onChange={e=>setF("ort",e.target.value)} style={feld}>
+        <option value="Heim">{T("Heim")}</option><option value="Auswärts">{T("Auswärts")}</option></select>)}
+      {zelle("Art", <select value={form.art} onChange={e=>setF("art",e.target.value)} style={feld}>
+        <option value="Runde">{T("Runde")}</option><option value="Pokal">{T("Pokal")}</option></select>)}
+      {zelle("Liga", <input value={form.liga} onChange={e=>setF("liga",e.target.value)} style={feld}/>)}
+      {zelle("Ergebnis (Heim:Gast)", <input value={form.ergebnis} onChange={e=>setF("ergebnis",e.target.value)} placeholder="8:4" style={feld}/>)}
+      {zelle("Halle Nr.", <input value={form.halleNr} onChange={e=>setF("halleNr",e.target.value)} style={feld}/>)}
+      {zelle("Halle (Name)", <input value={form.halleName} onChange={e=>setF("halleName",e.target.value)} style={feld}/>)}
+    </div>
+    <div style={{fontSize:11,fontWeight:700,color:"var(--text2)",margin:"10px 0 4px"}}>📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)</div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.</div>
+    <SpiellokalAuswahl stil={{...feld,marginBottom:8}} onWaehle={l=>{ const {name,strasse,plz,ort,...extra}=l;
+      setForm(f=>({...f,aoName:name,aoStrasse:strasse,aoPlz:plz,aoOrt:ort,aoExtra:extra})); }}/>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+      {zelle("Halle / Name", <input value={form.aoName} onChange={e=>setF("aoName",e.target.value)} style={feld}/>)}
+      {zelle("Straße und Nr.", <input value={form.aoStrasse} onChange={e=>setF("aoStrasse",e.target.value)} style={feld}/>)}
+      {zelle("PLZ", <input value={form.aoPlz} onChange={e=>setF("aoPlz",e.target.value)} inputMode="numeric" style={feld}/>)}
+      {zelle("Ort", <input value={form.aoOrt} onChange={e=>setF("aoOrt",e.target.value)} style={feld}/>)}
+    </div>
+    <datalist id="manuell_teams">{eigeneTeams.map(t=><option key={t} value={t}/>)}</datalist>
+    {eigeneTeams.includes(form.gegner.trim()) && <div style={{fontSize:11,color:"#b45309",marginTop:6}}>
+      {T`Vereinsinternes Spiel: Es wird auch bei ${form.gegner.trim()} eingetragen (Ort und Ergebnis gespiegelt).`}
+    </div>}
+    <div style={{display:"flex",gap:8,marginTop:10}}>
+      <button onClick={speichern} disabled={speichert||!docDaten} style={{flex:1,padding:9,background:speichert?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:speichert?"not-allowed":"pointer"}}>
+        {speichert?"Wird gespeichert…":(bearbeiteId?"💾 Änderung speichern":"➕ Spiel eintragen")}
+      </button>
+      {bearbeiteId && <button onClick={()=>{setForm(leer); setBearbeiteId(null);}} style={{padding:"9px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,cursor:"pointer"}}>Abbrechen</button>}
+    </div>
+    <div style={{fontSize:12,fontWeight:700,color:"var(--text2)",margin:"14px 0 6px"}}>{T`Manuell eingetragene Spiele (${manuelle.length})`}</div>
+    {!docDaten ? <div style={{fontSize:11,color:"var(--text4)"}}>Lade…</div>
+     : manuelle.length===0 ? <div style={{fontSize:11,color:"var(--text4)"}}>Noch keine manuell eingetragenen Spiele in dieser Saison.</div>
+     : manuelle.map(s=><div key={s.manuellId+"_"+s.mannschaft} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 9px",marginBottom:5,background:"var(--bg)",border:"1px solid var(--border)",borderRadius:8}}>
+        <div style={{flex:1,fontSize:12,color:"var(--text)",lineHeight:1.4}}>
+          <b>{s.tag} {datumDe(s.datum)} {s.uhrzeit}</b> · {s.mannschaft} – {s.gegner}
+          <div style={{fontSize:10,color:"var(--text3)"}}>{[T(s.ort),T(s.art),s.liga,s.ergebnis].filter(Boolean).join(" · ")}</div>
+        </div>
+        <button onClick={()=>bearbeiten(s)} title={T("Bearbeiten")} style={{fontSize:13,background:"none",border:"none",cursor:"pointer",padding:"0 4px"}}>✏️</button>
+        <button onClick={()=>loeschen(s)} title={T("Löschen")} style={{fontSize:13,background:"none",border:"none",cursor:"pointer",padding:"0 4px",color:"#ef4444"}}>🗑️</button>
+      </div>)}
+  </div>;
+}
+
 function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null}) {
   // abschnitt=null -> alles anzeigen; sonst nur der gewuenschte Teilbereich.
   const zeig=(k)=>!abschnitt||abschnitt===k;
@@ -28000,7 +28300,29 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
                 if(uebernommen>0) showToast(T`${uebernommen} bereits erfasste(s) Ergebnis(se) beibehalten`,"💾");
               }
             }catch(e){ /* optional; Upload laeuft weiter */ }
-            await setDoc(doc(db,"config",key),{spiele,saison,lastUpdated:ts});
+            // V582: Neutralen Austragungsort aus dem bisherigen Spielplan übernehmen
+            // (zuerst gleiches Datum/Mannschaft/Gegner, sonst Mannschaft/Gegner/Ort/Art wie bei Ergebnissen).
+            try{
+              const aSnap=await getDoc(doc(db,"config",key));
+              const alt=((aSnap.exists()&&aSnap.data().spiele)||[]).filter(a=>a&&!a.manuell&&austragungsortVon(a));
+              const normG=(x)=>String(x||"").toLowerCase().replace(/\s+/g,"").replace(/[.,]/g,"");
+              for(const n of spiele){
+                if(austragungsortVon(n)) continue;
+                const t=alt.find(a=>a.datum===n.datum&&a.mannschaft===n.mannschaft&&normG(a.gegner)===normG(n.gegner))
+                  || alt.find(a=>a.mannschaft===n.mannschaft&&normG(a.gegner)===normG(n.gegner)&&a.ort===n.ort&&(a.art||"Runde")===(n.art||"Runde"));
+                if(t) n.austragungsort=t.austragungsort;
+              }
+            }catch(e){ /* optional */ }
+            // V581: Manuell eingetragene Spiele bleiben erhalten (außer die CSV enthält das
+            // Spiel inzwischen selbst – gleiche Mannschaft, gleicher Gegner, gleiches Datum).
+            let spieleNeu=spiele, manuellBehalten=0;
+            try{
+              const mSnap=await getDoc(doc(db,"config",key));
+              const r=manuelleSpieleErhalten((mSnap.exists()&&mSnap.data().spiele)||[], spiele);
+              spieleNeu=r.spiele; manuellBehalten=r.anzahl;
+            }catch(e){ /* ohne Lesezugriff: nur CSV-Spiele */ }
+            await setDoc(doc(db,"config",key),{spiele:spieleNeu,saison,lastUpdated:ts});
+            if(manuellBehalten>0) showToast(T`${manuellBehalten} manuell eingetragene(s) Spiel(e) beibehalten`,"✍️");
             const mitErgebnis=spiele.filter(s=>s.ergebnis&&String(s.ergebnis).trim()!=="").length;
             showToast(T`${saison}: ${spiele.length} Spiele importiert, davon ${mitErgebnis} mit Ergebnis`,"📅");
             reloadSpielpläne();
@@ -28014,7 +28336,9 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
 
       // PDF: eingebettete Konstante + PDF als Download
       const key=`spielplan_${saison.replace("/","_")}`;
-      const spieleData=SPIELPLAN_DATA[key]||INITIAL_SPIELPLAN;
+      let spieleData=SPIELPLAN_DATA[key]||INITIAL_SPIELPLAN;
+      try{ const mSnap=await getDoc(doc(db,"config",key));   // V581: manuelle Spiele behalten
+        spieleData=manuelleSpieleErhalten((mSnap.exists()&&mSnap.data().spiele)||[], spieleData).spiele; }catch(e){}
       await setDoc(doc(db,"config",key),{spiele:spieleData,saison,lastUpdated:ts});
       const reader=new FileReader();
       reader.onload=async(ev)=>{
@@ -28808,7 +29132,7 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
     // Betreuer/Fahrer (bei Nachwuchsspielen) und die final nominierte Aufstellung.
     const einsatz = s ? (einsaetze[spielKeyFromSpiel(s)]||{}) : {};
     const betreuerText = [einsatz._betreuer1, einsatz._betreuer2, einsatz._betreuer3].filter(Boolean).join(", ");
-    const fahrerText = (!heim && !istVereinsinternesSpiel(s) ? fahrerTextVon(einsatz) : "");   // V579
+    const fahrerText = (!betreuungWieHeim(s) ? fahrerTextVon(einsatz) : "");   // V579/V583
 
     return <div style={{background:bg, border:rahmen, borderRadius:14, padding:"16px 16px", marginBottom:12, boxShadow:schatten}}>
       <div style={{fontSize:12, color:labelFarbe, marginBottom:3, fontWeight:600}}>{titelText} · {spielMeta(s)}{s._nominiertFremd?" · ⭐ nominiert":""}</div>

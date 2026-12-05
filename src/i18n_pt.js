@@ -2947,4 +2947,54 @@ export const PT_TEXTE = {
 "unbekannter Fehler": "erro desconhecido",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "O myTischtennis não permite mais pedidos de momento (HTTP 429). Tenta novamente dentro de cerca de {0} min. – as classificações anteriores mantêm-se até lá.",  // V575
 "Fertig.": "Concluído.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Inserir jogos manualmente",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "Para jogos que não constam do calendário descarregado (CSV). Aparecem em todo o lado como os importados e mantêm-se numa nova importação CSV. Se o adversário for uma equipa própria, o jogo é registado em ambas as equipas.",  // V581
+"Datum *": "Data *",  // V581
+"Uhrzeit *": "Hora *",  // V581
+"Mannschaft *": "Equipa *",  // V581
+"Gegner *": "Adversário *",  // V581
+"Liga": "Liga",  // V581
+"Ergebnis (Heim:Gast)": "Resultado (casa:fora)",  // V581
+"Halle Nr.": "N.º do pavilhão",  // V581
+"Halle (Name)": "Pavilhão (nome)",  // V581
+"z. B. Herren 1": "p. ex. Homens 1",  // V581
+"z. B. TV Hadamar": "p. ex. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Jogo interno do clube: será também registado em {0} (local e resultado invertidos).",  // V581
+"💾 Änderung speichern": "💾 Guardar alteração",  // V581
+"➕ Spiel eintragen": "➕ Adicionar jogo",  // V581
+"Manuell eingetragene Spiele ({0})": "Jogos inseridos manualmente ({0})",  // V581
+"Lade…": "A carregar…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "Ainda não há jogos inseridos manualmente nesta época.",  // V581
+"Bearbeiten": "Editar",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Preenche data, hora, equipa e adversário",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Introduz o resultado no formato 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "A equipa e o adversário não podem ser iguais",  // V581
+"Dieses Spiel steht bereits im Spielplan": "Este jogo já está no calendário",  // V581
+"Spiel geändert": "Jogo alterado",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Jogo registado em ambas as equipas",  // V581
+"Spiel eingetragen": "Jogo registado",  // V581
+"Spiel gelöscht": "Jogo eliminado",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Eliminar mesmo este jogo inserido manualmente?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "{0} jogo(s) inserido(s) manualmente mantido(s)",  // V581
+" (neutraler Austragungsort)": " (local neutro)",  // V582
+" · neutral": " · neutro",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Local neutro (opcional, p. ex. fase final da taça)",  // V582
+"Halle / Name": "Pavilhão / nome",  // V582
+"Straße und Nr.": "Rua e n.º",  // V582
+"📍 Neutraler Austragungsort": "📍 Local neutro",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "Para jogos em local neutro, p. ex. uma fase final da taça. O local substitui o pavilhão do clube da casa na app (cartões, calendário de jogos), no calendário e nas notificações push, e mantém-se numa nova importação CSV.",  // V582
+"nur Pokalspiele": "só jogos da taça",  // V582
+"– Spiel wählen –": "– escolher jogo –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Jogo interno do clube: o local vale também para {0}.",  // V582
+"💾 Austragungsort speichern": "💾 Guardar local",  // V582
+"Entfernen": "Remover",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Jogos em local neutro ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "Ainda não há jogos em local neutro nesta época.",  // V582
+"Austragungsort gespeichert": "Local guardado",  // V582
+"Austragungsort entfernt": "Local removido",  // V582
+"Bitte zuerst ein Spiel wählen": "Escolhe primeiro um jogo",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Indica pelo menos pavilhão/nome ou localidade",  // V582
+"– Halle aus den Spiellokalen wählen –": "– escolher pavilhão da lista de locais –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Um jogo em local neutro conta como jogo fora: no separador Disponibilidade há condutores e responsável.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Para jogos em local neutro, p. ex. uma fase final da taça. O local substitui o pavilhão do clube da casa na app (cartões, calendário de jogos), no calendário e nas notificações push, e mantém-se numa nova importação CSV. O jogo conta então como jogo fora: no separador Disponibilidade há condutores e responsável.",  // V583
 };

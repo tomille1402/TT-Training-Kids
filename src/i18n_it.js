@@ -2949,4 +2949,54 @@ export const IT_TEXTE = {
 "unbekannter Fehler": "errore sconosciuto",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis al momento non consente altre richieste (HTTP 429). Riprova tra circa {0} min. – fino ad allora restano le classifiche precedenti.",  // V575
 "Fertig.": "Fatto.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Inserire partite manualmente",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "Per le partite che non compaiono nel calendario scaricato (CSV). Appaiono ovunque come le partite importate e restano con una nuova importazione CSV. Se l’avversario è una squadra del club, la partita viene inserita per entrambe le squadre.",  // V581
+"Datum *": "Data *",  // V581
+"Uhrzeit *": "Ora *",  // V581
+"Mannschaft *": "Squadra *",  // V581
+"Gegner *": "Avversario *",  // V581
+"Liga": "Campionato",  // V581
+"Ergebnis (Heim:Gast)": "Risultato (casa:ospiti)",  // V581
+"Halle Nr.": "N. palestra",  // V581
+"Halle (Name)": "Palestra (nome)",  // V581
+"z. B. Herren 1": "es. Uomini 1",  // V581
+"z. B. TV Hadamar": "es. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Partita interna al club: verrà inserita anche per {0} (luogo e risultato invertiti).",  // V581
+"💾 Änderung speichern": "💾 Salva modifica",  // V581
+"➕ Spiel eintragen": "➕ Aggiungi partita",  // V581
+"Manuell eingetragene Spiele ({0})": "Partite inserite manualmente ({0})",  // V581
+"Lade…": "Caricamento…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "Nessuna partita inserita manualmente in questa stagione.",  // V581
+"Bearbeiten": "Modifica",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Compila data, ora, squadra e avversario",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Inserisci il risultato nel formato 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "Squadra e avversario non possono coincidere",  // V581
+"Dieses Spiel steht bereits im Spielplan": "Questa partita è già nel calendario",  // V581
+"Spiel geändert": "Partita modificata",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Partita inserita per entrambe le squadre",  // V581
+"Spiel eingetragen": "Partita inserita",  // V581
+"Spiel gelöscht": "Partita eliminata",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Eliminare davvero questa partita inserita manualmente?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "{0} partita/e inserita/e manualmente mantenuta/e",  // V581
+" (neutraler Austragungsort)": " (campo neutro)",  // V582
+" · neutral": " · neutro",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Campo neutro (facoltativo, es. fase finale di coppa)",  // V582
+"Halle / Name": "Palestra / nome",  // V582
+"Straße und Nr.": "Via e n.",  // V582
+"📍 Neutraler Austragungsort": "📍 Campo neutro",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "Per partite in campo neutro, es. una fase finale di coppa. Il luogo sostituisce la palestra della squadra di casa nell’app (riquadri, calendario), nel calendario e nelle notifiche push e resta con una nuova importazione CSV.",  // V582
+"nur Pokalspiele": "solo partite di coppa",  // V582
+"– Spiel wählen –": "– scegli la partita –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Partita interna al club: il luogo vale anche per {0}.",  // V582
+"💾 Austragungsort speichern": "💾 Salva luogo",  // V582
+"Entfernen": "Rimuovi",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Partite in campo neutro ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "Nessuna partita in campo neutro in questa stagione.",  // V582
+"Austragungsort gespeichert": "Luogo salvato",  // V582
+"Austragungsort entfernt": "Luogo rimosso",  // V582
+"Bitte zuerst ein Spiel wählen": "Scegli prima una partita",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Indica almeno palestra/nome o località",  // V582
+"– Halle aus den Spiellokalen wählen –": "– scegli la palestra dai campi di gioco –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Una partita in campo neutro vale come trasferta: nella scheda Disponibilità ci sono autisti e accompagnatore.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Per partite in campo neutro, es. una fase finale di coppa. Il luogo sostituisce la palestra della squadra di casa nell’app (riquadri, calendario), nel calendario e nelle notifiche push e resta con una nuova importazione CSV. La partita vale allora come trasferta: nella scheda Disponibilità ci sono autisti e accompagnatore.",  // V583
 };

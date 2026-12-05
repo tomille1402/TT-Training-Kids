@@ -2948,4 +2948,55 @@ export const EN_TEXTE = {
 "unbekannter Fehler": "unknown error",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis is not allowing further requests right now (HTTP 429). Please try again in about {0} min. – the previous tables remain until then.",  // V575
 "Fertig.": "Done.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Enter matches manually",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "For matches that are not in the fixture download (CSV). They appear everywhere like imported matches and are kept on a new CSV import. If the opponent is one of your own teams, the match is entered for both teams.",  // V581
+"Datum *": "Date *",  // V581
+"Uhrzeit *": "Time *",  // V581
+"Mannschaft *": "Team *",  // V581
+"Gegner *": "Opponent *",  // V581
+"Liga": "League",  // V581
+"Ergebnis (Heim:Gast)": "Result (home:away)",  // V581
+"Halle Nr.": "Hall no.",  // V581
+"Halle (Name)": "Hall (name)",  // V581
+"z. B. Herren 1": "e.g. Men 1",  // V581
+"z. B. TV Hadamar": "e.g. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Club-internal match: it will also be entered for {0} (venue and result mirrored).",  // V581
+"💾 Änderung speichern": "💾 Save changes",  // V581
+"➕ Spiel eintragen": "➕ Add match",  // V581
+"Manuell eingetragene Spiele ({0})": "Manually entered matches ({0})",  // V581
+"Lade…": "Loading…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "No manually entered matches in this season yet.",  // V581
+"Bearbeiten": "Edit",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Please fill in date, time, team and opponent",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Please enter the result in the format 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "Team and opponent must not be the same",  // V581
+"Dieses Spiel steht bereits im Spielplan": "This match is already in the fixture list",  // V581
+"Spiel geändert": "Match changed",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Match entered for both teams",  // V581
+"Spiel eingetragen": "Match entered",  // V581
+"Spiel gelöscht": "Match deleted",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Really delete this manually entered match?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "{0} manually entered match(es) kept",  // V581
+" (neutraler Austragungsort)": " (neutral venue)",  // V582
+" · neutral": " · neutral",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Neutral venue (optional, e.g. cup finals)",  // V582
+"Halle / Name": "Hall / name",  // V582
+"Straße und Nr.": "Street and no.",  // V582
+"PLZ": "Postcode",  // V582
+"📍 Neutraler Austragungsort": "📍 Neutral venue",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "For matches at a neutral venue, e.g. cup finals. The venue replaces the home club's venue in the app (match tiles, fixtures), in the calendar and in push notifications, and is kept on a new CSV import.",  // V582
+"nur Pokalspiele": "cup matches only",  // V582
+"– Spiel wählen –": "– select match –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Club-internal match: the venue also applies to {0}.",  // V582
+"💾 Austragungsort speichern": "💾 Save venue",  // V582
+"Entfernen": "Remove",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Matches with a neutral venue ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "No matches with a neutral venue in this season yet.",  // V582
+"Austragungsort gespeichert": "Venue saved",  // V582
+"Austragungsort entfernt": "Venue removed",  // V582
+"Bitte zuerst ein Spiel wählen": "Please select a match first",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Please enter at least hall/name or town",  // V582
+"– Halle aus den Spiellokalen wählen –": "– choose hall from venues –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "A match at a neutral venue counts as an away match: the Appearances tab has drivers and a supervisor.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "For matches at a neutral venue, e.g. cup finals. The venue replaces the home club's venue in the app (match tiles, fixtures), in the calendar and in push notifications, and is kept on a new CSV import. The match then counts as an away match: the Appearances tab has drivers and a supervisor.",  // V583
 };

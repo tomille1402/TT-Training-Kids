@@ -2947,4 +2947,54 @@ export const RO_TEXTE = {
 "unbekannter Fehler": "eroare necunoscută",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis nu permite momentan alte cereri (HTTP 429). Încearcă din nou în aprox. {0} min. – clasamentele anterioare rămân până atunci.",  // V575
 "Fertig.": "Gata.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Adăugare manuală a meciurilor",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "Pentru meciurile care nu apar în programul descărcat (CSV). Apar peste tot ca meciurile importate și se păstrează la un nou import CSV. Dacă adversarul este o echipă proprie, meciul se adaugă la ambele echipe.",  // V581
+"Datum *": "Data *",  // V581
+"Uhrzeit *": "Ora *",  // V581
+"Mannschaft *": "Echipa *",  // V581
+"Gegner *": "Adversar *",  // V581
+"Liga": "Liga",  // V581
+"Ergebnis (Heim:Gast)": "Rezultat (gazde:oaspeți)",  // V581
+"Halle Nr.": "Nr. sală",  // V581
+"Halle (Name)": "Sală (nume)",  // V581
+"z. B. Herren 1": "ex. Bărbați 1",  // V581
+"z. B. TV Hadamar": "ex. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Meci intern al clubului: va fi adăugat și la {0} (loc și rezultat inversate).",  // V581
+"💾 Änderung speichern": "💾 Salvează modificarea",  // V581
+"➕ Spiel eintragen": "➕ Adaugă meciul",  // V581
+"Manuell eingetragene Spiele ({0})": "Meciuri adăugate manual ({0})",  // V581
+"Lade…": "Se încarcă…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "Încă nu există meciuri adăugate manual în acest sezon.",  // V581
+"Bearbeiten": "Editează",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Completează data, ora, echipa și adversarul",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Introdu rezultatul în formatul 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "Echipa și adversarul nu pot fi identice",  // V581
+"Dieses Spiel steht bereits im Spielplan": "Acest meci este deja în program",  // V581
+"Spiel geändert": "Meci modificat",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Meci adăugat la ambele echipe",  // V581
+"Spiel eingetragen": "Meci adăugat",  // V581
+"Spiel gelöscht": "Meci șters",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Sigur ștergi acest meci adăugat manual?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "{0} meci(uri) adăugat(e) manual păstrat(e)",  // V581
+" (neutraler Austragungsort)": " (loc neutru)",  // V582
+" · neutral": " · neutru",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Loc neutru (opțional, ex. turneul final de cupă)",  // V582
+"Halle / Name": "Sală / nume",  // V582
+"Straße und Nr.": "Stradă și nr.",  // V582
+"📍 Neutraler Austragungsort": "📍 Loc neutru",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "Pentru meciurile pe teren neutru, ex. turneul final de cupă. Locul înlocuiește sala clubului gazdă în aplicație (plăci, program), în calendar și în notificările push și se păstrează la un nou import CSV.",  // V582
+"nur Pokalspiele": "doar meciuri de cupă",  // V582
+"– Spiel wählen –": "– alege meciul –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Meci intern al clubului: locul se aplică și pentru {0}.",  // V582
+"💾 Austragungsort speichern": "💾 Salvează locul",  // V582
+"Entfernen": "Elimină",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Meciuri pe teren neutru ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "Încă nu există meciuri pe teren neutru în acest sezon.",  // V582
+"Austragungsort gespeichert": "Loc salvat",  // V582
+"Austragungsort entfernt": "Loc eliminat",  // V582
+"Bitte zuerst ein Spiel wählen": "Alege mai întâi un meci",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Introdu cel puțin sala/numele sau localitatea",  // V582
+"– Halle aus den Spiellokalen wählen –": "– alege sala din lista locurilor de joc –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Un meci pe teren neutru contează ca meci în deplasare: în fila Disponibilități există șoferi și însoțitor.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Pentru meciurile pe teren neutru, ex. turneul final de cupă. Locul înlocuiește sala clubului gazdă în aplicație (plăci, program), în calendar și în notificările push și se păstrează la un nou import CSV. Meciul contează atunci ca meci în deplasare: în fila Disponibilități există șoferi și însoțitor.",  // V583
 };

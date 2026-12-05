@@ -2949,4 +2949,54 @@ export const FR_TEXTE = {
 "unbekannter Fehler": "erreur inconnue",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis n'autorise plus de requêtes pour le moment (HTTP 429). Réessaie dans environ {0} min. – les classements actuels restent affichés d'ici là.",  // V575
 "Fertig.": "Terminé.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Saisir des matchs manuellement",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "Pour les matchs absents du calendrier téléchargé (CSV). Ils apparaissent partout comme les matchs importés et sont conservés lors d’un nouvel import CSV. Si l’adversaire est une de nos équipes, le match est saisi pour les deux équipes.",  // V581
+"Datum *": "Date *",  // V581
+"Uhrzeit *": "Heure *",  // V581
+"Mannschaft *": "Équipe *",  // V581
+"Gegner *": "Adversaire *",  // V581
+"Liga": "Division",  // V581
+"Ergebnis (Heim:Gast)": "Résultat (dom.:ext.)",  // V581
+"Halle Nr.": "N° de salle",  // V581
+"Halle (Name)": "Salle (nom)",  // V581
+"z. B. Herren 1": "p. ex. Hommes 1",  // V581
+"z. B. TV Hadamar": "p. ex. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Match interne au club : il sera aussi saisi pour {0} (lieu et résultat inversés).",  // V581
+"💾 Änderung speichern": "💾 Enregistrer la modification",  // V581
+"➕ Spiel eintragen": "➕ Ajouter le match",  // V581
+"Manuell eingetragene Spiele ({0})": "Matchs saisis manuellement ({0})",  // V581
+"Lade…": "Chargement…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "Aucun match saisi manuellement pour cette saison.",  // V581
+"Bearbeiten": "Modifier",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Veuillez renseigner date, heure, équipe et adversaire",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Veuillez saisir le résultat au format 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "L’équipe et l’adversaire ne peuvent pas être identiques",  // V581
+"Dieses Spiel steht bereits im Spielplan": "Ce match figure déjà au calendrier",  // V581
+"Spiel geändert": "Match modifié",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Match saisi pour les deux équipes",  // V581
+"Spiel eingetragen": "Match saisi",  // V581
+"Spiel gelöscht": "Match supprimé",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Vraiment supprimer ce match saisi manuellement ?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "{0} match(s) saisi(s) manuellement conservé(s)",  // V581
+" (neutraler Austragungsort)": " (lieu neutre)",  // V582
+" · neutral": " · neutre",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Lieu neutre (facultatif, p. ex. phase finale de coupe)",  // V582
+"Halle / Name": "Salle / nom",  // V582
+"Straße und Nr.": "Rue et n°",  // V582
+"📍 Neutraler Austragungsort": "📍 Lieu neutre",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "Pour les matchs sur terrain neutre, p. ex. une phase finale de coupe. Le lieu remplace la salle du club recevant dans l’app (tuiles, calendrier des matchs), dans le calendrier et dans les notifications push, et est conservé lors d’un nouvel import CSV.",  // V582
+"nur Pokalspiele": "coupe uniquement",  // V582
+"– Spiel wählen –": "– choisir un match –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Match interne au club : le lieu vaut aussi pour {0}.",  // V582
+"💾 Austragungsort speichern": "💾 Enregistrer le lieu",  // V582
+"Entfernen": "Supprimer",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Matchs sur terrain neutre ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "Aucun match sur terrain neutre pour cette saison.",  // V582
+"Austragungsort gespeichert": "Lieu enregistré",  // V582
+"Austragungsort entfernt": "Lieu supprimé",  // V582
+"Bitte zuerst ein Spiel wählen": "Veuillez d’abord choisir un match",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Indiquez au moins la salle/le nom ou la ville",  // V582
+"– Halle aus den Spiellokalen wählen –": "– choisir une salle parmi les lieux de match –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Un match sur terrain neutre compte comme match à l’extérieur : l’onglet Disponibilités prévoit chauffeurs et encadrant.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Pour les matchs sur terrain neutre, p. ex. une phase finale de coupe. Le lieu remplace la salle du club recevant dans l’app (tuiles, calendrier des matchs), dans le calendrier et dans les notifications push, et est conservé lors d’un nouvel import CSV. Le match compte alors comme match à l’extérieur : l’onglet Disponibilités prévoit chauffeurs et encadrant.",  // V583
 };

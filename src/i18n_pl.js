@@ -2949,4 +2949,54 @@ export const PL_TEXTE = {
 "unbekannter Fehler": "nieznany błąd",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis chwilowo nie pozwala na kolejne pobrania (HTTP 429). Spróbuj ponownie za ok. {0} min. – dotychczasowe tabele pozostają.",  // V575
 "Fertig.": "Gotowe.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Ręczne dodawanie meczów",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "Dla meczów, których nie ma w pobranym terminarzu (CSV). Pojawiają się wszędzie jak mecze zaimportowane i pozostają przy nowym imporcie CSV. Jeśli przeciwnikiem jest własna drużyna, mecz zostanie dodany dla obu drużyn.",  // V581
+"Datum *": "Data *",  // V581
+"Uhrzeit *": "Godzina *",  // V581
+"Mannschaft *": "Drużyna *",  // V581
+"Gegner *": "Przeciwnik *",  // V581
+"Liga": "Liga",  // V581
+"Ergebnis (Heim:Gast)": "Wynik (gosp.:gość)",  // V581
+"Halle Nr.": "Nr hali",  // V581
+"Halle (Name)": "Hala (nazwa)",  // V581
+"z. B. Herren 1": "np. Mężczyźni 1",  // V581
+"z. B. TV Hadamar": "np. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Mecz wewnątrzklubowy: zostanie dodany także dla {0} (miejsce i wynik odwrócone).",  // V581
+"💾 Änderung speichern": "💾 Zapisz zmianę",  // V581
+"➕ Spiel eintragen": "➕ Dodaj mecz",  // V581
+"Manuell eingetragene Spiele ({0})": "Mecze dodane ręcznie ({0})",  // V581
+"Lade…": "Ładowanie…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "W tym sezonie nie dodano jeszcze ręcznie żadnych meczów.",  // V581
+"Bearbeiten": "Edytuj",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Uzupełnij datę, godzinę, drużynę i przeciwnika",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Wpisz wynik w formacie 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "Drużyna i przeciwnik nie mogą być takie same",  // V581
+"Dieses Spiel steht bereits im Spielplan": "Ten mecz jest już w terminarzu",  // V581
+"Spiel geändert": "Mecz zmieniony",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Mecz dodany dla obu drużyn",  // V581
+"Spiel eingetragen": "Mecz dodany",  // V581
+"Spiel gelöscht": "Mecz usunięty",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Na pewno usunąć ten ręcznie dodany mecz?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "Zachowano ręcznie dodane mecze: {0}",  // V581
+" (neutraler Austragungsort)": " (neutralne miejsce)",  // V582
+" · neutral": " · neutralne",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Neutralne miejsce (opcjonalnie, np. turniej finałowy pucharu)",  // V582
+"Halle / Name": "Hala / nazwa",  // V582
+"Straße und Nr.": "Ulica i nr",  // V582
+"📍 Neutraler Austragungsort": "📍 Neutralne miejsce",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "Dla meczów w neutralnym miejscu, np. turniej finałowy pucharu. Miejsce zastępuje halę gospodarza w aplikacji (kafelki, terminarz), w kalendarzu i w powiadomieniach push oraz pozostaje przy nowym imporcie CSV.",  // V582
+"nur Pokalspiele": "tylko mecze pucharowe",  // V582
+"– Spiel wählen –": "– wybierz mecz –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Mecz wewnątrzklubowy: miejsce dotyczy także {0}.",  // V582
+"💾 Austragungsort speichern": "💾 Zapisz miejsce",  // V582
+"Entfernen": "Usuń",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Mecze w neutralnym miejscu ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "W tym sezonie nie ma jeszcze meczów w neutralnym miejscu.",  // V582
+"Austragungsort gespeichert": "Miejsce zapisane",  // V582
+"Austragungsort entfernt": "Miejsce usunięte",  // V582
+"Bitte zuerst ein Spiel wählen": "Najpierw wybierz mecz",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Podaj co najmniej halę/nazwę lub miejscowość",  // V582
+"– Halle aus den Spiellokalen wählen –": "– wybierz halę z listy obiektów –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Mecz w neutralnym miejscu liczy się jako wyjazdowy: w zakładce Zgłoszenia są kierowcy i opiekun.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Dla meczów w neutralnym miejscu, np. turniej finałowy pucharu. Miejsce zastępuje halę gospodarza w aplikacji (kafelki, terminarz), w kalendarzu i w powiadomieniach push oraz pozostaje przy nowym imporcie CSV. Mecz liczy się wtedy jako wyjazdowy: w zakładce Zgłoszenia są kierowcy i opiekun.",  // V583
 };

@@ -2947,4 +2947,54 @@ export const AR_TEXTE = {
 "unbekannter Fehler": "خطأ غير معروف",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "لا يسمح myTischtennis حاليًا بطلبات إضافية (HTTP 429). حاول مرة أخرى بعد نحو {0} دقيقة – تبقى الجداول السابقة حتى ذلك الحين.",  // V575
 "Fertig.": "تم.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ إدخال المباريات يدويًا",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "للمباريات غير الموجودة في جدول المباريات المحمّل (CSV). تظهر في كل مكان مثل المباريات المستوردة وتبقى عند استيراد CSV جديد. إذا كان الخصم فريقًا من النادي، تُسجَّل المباراة للفريقين.",  // V581
+"Datum *": "التاريخ *",  // V581
+"Uhrzeit *": "الوقت *",  // V581
+"Mannschaft *": "الفريق *",  // V581
+"Gegner *": "الخصم *",  // V581
+"Liga": "الدوري",  // V581
+"Ergebnis (Heim:Gast)": "النتيجة (المضيف:الضيف)",  // V581
+"Halle Nr.": "رقم القاعة",  // V581
+"Halle (Name)": "القاعة (الاسم)",  // V581
+"z. B. Herren 1": "مثلًا رجال 1",  // V581
+"z. B. TV Hadamar": "مثلًا TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "مباراة داخل النادي: ستُسجَّل أيضًا لـ {0} (المكان والنتيجة معكوسان).",  // V581
+"💾 Änderung speichern": "💾 حفظ التعديل",  // V581
+"➕ Spiel eintragen": "➕ إضافة مباراة",  // V581
+"Manuell eingetragene Spiele ({0})": "المباريات المُدخلة يدويًا ({0})",  // V581
+"Lade…": "جارٍ التحميل…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "لا توجد مباريات مُدخلة يدويًا في هذا الموسم بعد.",  // V581
+"Bearbeiten": "تعديل",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "يرجى إدخال التاريخ والوقت والفريق والخصم",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "يرجى إدخال النتيجة بالصيغة 8:4",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "لا يجوز أن يكون الفريق والخصم متطابقين",  // V581
+"Dieses Spiel steht bereits im Spielplan": "هذه المباراة موجودة بالفعل في الجدول",  // V581
+"Spiel geändert": "تم تعديل المباراة",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "تم تسجيل المباراة للفريقين",  // V581
+"Spiel eingetragen": "تم تسجيل المباراة",  // V581
+"Spiel gelöscht": "تم حذف المباراة",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "هل تريد حقًا حذف هذه المباراة المُدخلة يدويًا؟",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "تم الإبقاء على {0} مباراة مُدخلة يدويًا",  // V581
+" (neutraler Austragungsort)": " (مكان محايد)",  // V582
+" · neutral": " · محايد",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 مكان محايد (اختياري، مثلًا نهائيات الكأس)",  // V582
+"Halle / Name": "القاعة / الاسم",  // V582
+"Straße und Nr.": "الشارع والرقم",  // V582
+"📍 Neutraler Austragungsort": "📍 مكان محايد",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "للمباريات في مكان محايد، مثلًا نهائيات الكأس. يحلّ المكان محلّ قاعة النادي المضيف في التطبيق (بطاقات المباريات، الجدول) وفي التقويم وفي إشعارات الدفع، ويبقى عند استيراد CSV جديد.",  // V582
+"nur Pokalspiele": "مباريات الكأس فقط",  // V582
+"– Spiel wählen –": "– اختر مباراة –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "مباراة داخل النادي: المكان ينطبق أيضًا على {0}.",  // V582
+"💾 Austragungsort speichern": "💾 حفظ المكان",  // V582
+"Entfernen": "إزالة",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "مباريات في مكان محايد ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "لا توجد مباريات في مكان محايد في هذا الموسم بعد.",  // V582
+"Austragungsort gespeichert": "تم حفظ المكان",  // V582
+"Austragungsort entfernt": "تمت إزالة المكان",  // V582
+"Bitte zuerst ein Spiel wählen": "يرجى اختيار مباراة أولًا",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "يرجى إدخال القاعة/الاسم أو المدينة على الأقل",  // V582
+"– Halle aus den Spiellokalen wählen –": "– اختر القاعة من قائمة الملاعب –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "تُعتبر المباراة في مكان محايد مباراة خارج الأرض: في تبويب المشاركات يوجد سائقون ومشرف.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "للمباريات في مكان محايد، مثلًا نهائيات الكأس. يحلّ المكان محلّ قاعة النادي المضيف في التطبيق (بطاقات المباريات، الجدول) وفي التقويم وفي إشعارات الدفع، ويبقى عند استيراد CSV جديد. تُعتبر المباراة عندها مباراة خارج الأرض: في تبويب المشاركات يوجد سائقون ومشرف.",  // V583
 };

@@ -2949,4 +2949,54 @@ export const LA_TEXTE = {
 "unbekannter Fehler": "error ignotus",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis nunc plures petitiones non admittit (HTTP 429). Post circiter {0} min. iterum conare – tabulae priores interea manent.",  // V575
 "Fertig.": "Factum.",  // V575
+"✍️ Spiele manuell eintragen": "✍️ Certamina manu inscribere",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "Pro certaminibus quae in tabula certaminum (CSV) non sunt. Ubique ut certamina importata apparent et novo importu CSV servantur. Si adversarius est turma nostra, certamen utrique turmae inscribitur.",  // V581
+"Datum *": "Dies *",  // V581
+"Uhrzeit *": "Hora *",  // V581
+"Mannschaft *": "Turma *",  // V581
+"Gegner *": "Adversarius *",  // V581
+"Liga": "Liga",  // V581
+"Ergebnis (Heim:Gast)": "Exitus (domi:foris)",  // V581
+"Halle Nr.": "Numerus aulae",  // V581
+"Halle (Name)": "Aula (nomen)",  // V581
+"z. B. Herren 1": "e. g. Viri 1",  // V581
+"z. B. TV Hadamar": "e. g. TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "Certamen intra societatem: etiam pro {0} inscribetur (locus et exitus inversi).",  // V581
+"💾 Änderung speichern": "💾 Mutationem servare",  // V581
+"➕ Spiel eintragen": "➕ Certamen addere",  // V581
+"Manuell eingetragene Spiele ({0})": "Certamina manu inscripta ({0})",  // V581
+"Lade…": "Oneratur…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "Nulla certamina manu inscripta hac tempestate.",  // V581
+"Bearbeiten": "Mutare",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "Diem, horam, turmam et adversarium inscribe",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "Exitum forma 8:4 inscribe",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "Turma et adversarius idem esse non possunt",  // V581
+"Dieses Spiel steht bereits im Spielplan": "Hoc certamen iam in tabula est",  // V581
+"Spiel geändert": "Certamen mutatum",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "Certamen utrique turmae inscriptum",  // V581
+"Spiel eingetragen": "Certamen inscriptum",  // V581
+"Spiel gelöscht": "Certamen deletum",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "Vere hoc certamen manu inscriptum delere?",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "{0} certamina manu inscripta servata",  // V581
+" (neutraler Austragungsort)": " (locus neuter)",  // V582
+" · neutral": " · neuter",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 Locus neuter (optio, e. g. certamina finalia poculi)",  // V582
+"Halle / Name": "Aula / nomen",  // V582
+"Straße und Nr.": "Via et numerus",  // V582
+"📍 Neutraler Austragungsort": "📍 Locus neuter",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "Pro certaminibus loco neutro, e. g. certaminibus finalibus poculi. Locus aulam societatis domesticae in applicatione (tabulae, index certaminum), in calendario et in nuntiis push substituit et novo importu CSV servatur.",  // V582
+"nur Pokalspiele": "sola certamina poculi",  // V582
+"– Spiel wählen –": "– certamen elige –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "Certamen intra societatem: locus etiam pro {0} valet.",  // V582
+"💾 Austragungsort speichern": "💾 Locum servare",  // V582
+"Entfernen": "Removere",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "Certamina loco neutro ({0})",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "Nulla certamina loco neutro hac tempestate.",  // V582
+"Austragungsort gespeichert": "Locus servatus",  // V582
+"Austragungsort entfernt": "Locus remotus",  // V582
+"Bitte zuerst ein Spiel wählen": "Primum certamen elige",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "Saltem aulam/nomen aut oppidum inscribe",  // V582
+"– Halle aus den Spiellokalen wählen –": "– aulam ex locis certaminum elige –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Certamen loco neutro ut certamen foris habetur: in tabula Praesentiae sunt vectores et curator.",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Pro certaminibus loco neutro, e. g. certaminibus finalibus poculi. Locus aulam societatis domesticae in applicatione (tabulae, index certaminum), in calendario et in nuntiis push substituit et novo importu CSV servatur. Certamen tum ut certamen foris habetur: in tabula Praesentiae sunt vectores et curator.",  // V583
 };

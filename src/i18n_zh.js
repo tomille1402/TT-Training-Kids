@@ -2949,4 +2949,54 @@ export const ZH_TEXTE = {
 "unbekannter Fehler": "未知错误",  // V575
 "myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. {0} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.": "myTischtennis 目前不允许更多请求（HTTP 429）。请约 {0} 分钟后重试——在此之前保留原有积分表。",  // V575
 "Fertig.": "完成。",  // V575
+"✍️ Spiele manuell eintragen": "✍️ 手动录入比赛",  // V581
+"Für Spiele, die nicht im Spielplan-Download (CSV) stehen. Sie erscheinen überall wie importierte Spiele und bleiben bei einem neuen CSV-Import erhalten. Ist der Gegner eine eigene Mannschaft, wird das Spiel bei beiden Mannschaften eingetragen.": "用于未包含在下载的赛程（CSV）中的比赛。它们会像导入的比赛一样显示在各处，并在重新导入 CSV 时保留。如果对手是本俱乐部的球队，比赛将同时录入两支球队。",  // V581
+"Datum *": "日期 *",  // V581
+"Uhrzeit *": "时间 *",  // V581
+"Mannschaft *": "球队 *",  // V581
+"Gegner *": "对手 *",  // V581
+"Liga": "联赛",  // V581
+"Ergebnis (Heim:Gast)": "比分（主:客）",  // V581
+"Halle Nr.": "场馆编号",  // V581
+"Halle (Name)": "场馆（名称）",  // V581
+"z. B. Herren 1": "例如 男子 1",  // V581
+"z. B. TV Hadamar": "例如 TV Hadamar",  // V581
+"Vereinsinternes Spiel: Es wird auch bei {0} eingetragen (Ort und Ergebnis gespiegelt).": "俱乐部内部比赛：也将录入到 {0}（场地和比分对调）。",  // V581
+"💾 Änderung speichern": "💾 保存修改",  // V581
+"➕ Spiel eintragen": "➕ 添加比赛",  // V581
+"Manuell eingetragene Spiele ({0})": "手动录入的比赛（{0}）",  // V581
+"Lade…": "加载中…",  // V581
+"Noch keine manuell eingetragenen Spiele in dieser Saison.": "本赛季还没有手动录入的比赛。",  // V581
+"Bearbeiten": "编辑",  // V581
+"Bitte Datum, Uhrzeit, Mannschaft und Gegner ausfüllen": "请填写日期、时间、球队和对手",  // V581
+"Ergebnis bitte im Format 8:4 eingeben": "请按 8:4 格式输入比分",  // V581
+"Mannschaft und Gegner dürfen nicht gleich sein": "球队和对手不能相同",  // V581
+"Dieses Spiel steht bereits im Spielplan": "该比赛已在赛程中",  // V581
+"Spiel geändert": "比赛已修改",  // V581
+"Spiel bei beiden Mannschaften eingetragen": "比赛已录入两支球队",  // V581
+"Spiel eingetragen": "比赛已录入",  // V581
+"Spiel gelöscht": "比赛已删除",  // V581
+"Manuell eingetragenes Spiel wirklich löschen?": "确定要删除这场手动录入的比赛吗？",  // V581
+"{0} manuell eingetragene(s) Spiel(e) beibehalten": "已保留 {0} 场手动录入的比赛",  // V581
+" (neutraler Austragungsort)": "（中立场地）",  // V582
+" · neutral": " · 中立",  // V582
+"📍 Neutraler Austragungsort (optional, z. B. Pokalendrunde)": "📍 中立场地（可选，例如杯赛决赛阶段）",  // V582
+"Halle / Name": "场馆 / 名称",  // V582
+"Straße und Nr.": "街道和门牌号",  // V582
+"📍 Neutraler Austragungsort": "📍 中立场地",  // V582
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten.": "用于在中立场地进行的比赛，例如杯赛决赛阶段。该场地将在应用（比赛卡片、赛程）、日历和推送通知中替代主队场馆，并在重新导入 CSV 时保留。",  // V582
+"nur Pokalspiele": "仅杯赛",  // V582
+"– Spiel wählen –": "– 选择比赛 –",  // V582
+"Vereinsinternes Spiel: Der Ort gilt auch für {0}.": "俱乐部内部比赛：该场地也适用于 {0}。",  // V582
+"💾 Austragungsort speichern": "💾 保存场地",  // V582
+"Entfernen": "移除",  // V582
+"Spiele mit neutralem Austragungsort ({0})": "中立场地比赛（{0}）",  // V582
+"Noch keine Spiele mit neutralem Austragungsort in dieser Saison.": "本赛季还没有中立场地的比赛。",  // V582
+"Austragungsort gespeichert": "场地已保存",  // V582
+"Austragungsort entfernt": "场地已移除",  // V582
+"Bitte zuerst ein Spiel wählen": "请先选择比赛",  // V582
+"Bitte mindestens Halle/Name oder Ort angeben": "请至少填写场馆/名称或城市",  // V582
+"– Halle aus den Spiellokalen wählen –": "– 从比赛场馆中选择 –",  // V583
+"Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "中立场地的比赛视为客场比赛：在“出场”标签中有司机和领队。",  // V583
+"Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "用于在中立场地进行的比赛，例如杯赛决赛阶段。该场地将在应用（比赛卡片、赛程）、日历和推送通知中替代主队场馆，并在重新导入 CSV 时保留。比赛随后视为客场比赛：在“出场”标签中有司机和领队。",  // V583
 };
