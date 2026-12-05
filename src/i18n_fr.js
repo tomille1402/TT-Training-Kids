@@ -2999,4 +2999,25 @@ export const FR_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– choisir une salle parmi les lieux de match –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Un match sur terrain neutre compte comme match à l’extérieur : l’onglet Disponibilités prévoit chauffeurs et encadrant.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Pour les matchs sur terrain neutre, p. ex. une phase finale de coupe. Le lieu remplace la salle du club recevant dans l’app (tuiles, calendrier des matchs), dans le calendrier et dans les notifications push, et est conservé lors d’un nouvel import CSV. Le match compte alors comme match à l’extérieur : l’onglet Disponibilités prévoit chauffeurs et encadrant.",  // V583
+"Aktuelle Tabellen": "Classements actuels",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "Veuillez choisir le fichier PDF de Click-TT",  // V584
+"Keine aktuelle Saison gepflegt.": "Aucune saison actuelle définie.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "Aucun classement reconnu dans le PDF.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "Le PDF concerne la saison {0}, la saison actuelle est {1}. Rien n’a été modifié.",  // V584
+"Liga „{0}“ nicht in der PDF": "Division « {0} » absente du PDF",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "Division « {0} » introuvable dans le PDF",  // V584
+"Eigene Zeile nicht erkannt": "Ligne du club non reconnue",  // V584
+"Platz {0}, {1} Punkte ({2})": "{0}e place, {1} points ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0} : ligne du club non reconnue",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "Pas de date dans le nom du fichier – date reprise du PDF ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "Pas de date dans le nom du fichier.",  // V584
+"Tabellen aktualisiert (Stand {0})": "Classements mis à jour (au {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "État actuel : {0} · saison {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ Lecture du PDF …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 Téléverser le PDF « Ergebnistabellen »",  // V584
+"⚠️ Tabelle:": "⚠️ Classement :",  // V584
+"Pl.": "Pl.",  // V584
+"Beg.": "Renc.",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Téléverser le PDF Click-TT « Ergebnistabellen – gesamt » du club. Il remplace les classements de l’onglet Championnat pour la saison actuelle. La date provient du nom du fichier (p. ex. 2026_12_05_…pdf). Les équipes sont associées via leur division (Administration → Compétition → Saisons & équipes).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Les saisons ne sont pas encore enregistrées (les valeurs par défaut s’appliquent). Appuyez une fois sur « Enregistrer saisons & équipes » ci-dessous.",  // V584
 };

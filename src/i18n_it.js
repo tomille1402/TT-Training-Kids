@@ -2999,4 +2999,25 @@ export const IT_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– scegli la palestra dai campi di gioco –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Una partita in campo neutro vale come trasferta: nella scheda Disponibilità ci sono autisti e accompagnatore.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Per partite in campo neutro, es. una fase finale di coppa. Il luogo sostituisce la palestra della squadra di casa nell’app (riquadri, calendario), nel calendario e nelle notifiche push e resta con una nuova importazione CSV. La partita vale allora come trasferta: nella scheda Disponibilità ci sono autisti e accompagnatore.",  // V583
+"Aktuelle Tabellen": "Classifiche attuali",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "Scegli il file PDF da Click-TT",  // V584
+"Keine aktuelle Saison gepflegt.": "Nessuna stagione attuale definita.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "Nel PDF non sono state riconosciute classifiche.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "Il PDF è della stagione {0}, quella attuale è {1}. Nessuna modifica.",  // V584
+"Liga „{0}“ nicht in der PDF": "Campionato «{0}» non presente nel PDF",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "Campionato «{0}» non trovato nel PDF",  // V584
+"Eigene Zeile nicht erkannt": "Riga della squadra non riconosciuta",  // V584
+"Platz {0}, {1} Punkte ({2})": "{0}° posto, {1} punti ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}: riga della squadra non riconosciuta",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "Nessuna data nel nome del file – data presa dal PDF ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "Nessuna data nel nome del file.",  // V584
+"Tabellen aktualisiert (Stand {0})": "Classifiche aggiornate (al {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "Stato attuale: {0} · stagione {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ Lettura PDF …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 Carica PDF «Ergebnistabellen»",  // V584
+"⚠️ Tabelle:": "⚠️ Classifica:",  // V584
+"Pl.": "Pos.",  // V584
+"Beg.": "Inc.",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Carica il PDF Click-TT «Ergebnistabellen – gesamt» del club. Sostituisce le classifiche della scheda Campionato per la stagione attuale. La data è quella del nome del file (es. 2026_12_05_…pdf). Le squadre sono abbinate tramite il loro campionato (Amministrazione → Gare → Stagioni e squadre).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Le stagioni non sono ancora salvate (valgono i valori predefiniti). Tocca una volta qui sotto «Salva stagioni e squadre».",  // V584
 };

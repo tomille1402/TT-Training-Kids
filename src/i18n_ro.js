@@ -2997,4 +2997,25 @@ export const RO_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– alege sala din lista locurilor de joc –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Un meci pe teren neutru contează ca meci în deplasare: în fila Disponibilități există șoferi și însoțitor.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Pentru meciurile pe teren neutru, ex. turneul final de cupă. Locul înlocuiește sala clubului gazdă în aplicație (plăci, program), în calendar și în notificările push și se păstrează la un nou import CSV. Meciul contează atunci ca meci în deplasare: în fila Disponibilități există șoferi și însoțitor.",  // V583
+"Aktuelle Tabellen": "Clasamente actuale",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "Alege fișierul PDF din Click-TT",  // V584
+"Keine aktuelle Saison gepflegt.": "Niciun sezon curent definit.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "Nu s-au recunoscut clasamente în PDF.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "PDF-ul aparține sezonului {0}, sezonul curent este {1}. Nu s-a modificat nimic.",  // V584
+"Liga „{0}“ nicht in der PDF": "Liga „{0}” nu este în PDF",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "Liga „{0}” nu a fost găsită în PDF",  // V584
+"Eigene Zeile nicht erkannt": "Rândul propriu nu a fost recunoscut",  // V584
+"Platz {0}, {1} Punkte ({2})": "Locul {0}, {1} puncte ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}: rândul propriu nu a fost recunoscut",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "Nicio dată în numele fișierului – data preluată din PDF ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "Nicio dată în numele fișierului.",  // V584
+"Tabellen aktualisiert (Stand {0})": "Clasamente actualizate (la {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "Stare actuală: {0} · sezonul {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ Se citește PDF-ul …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 Încarcă PDF „Ergebnistabellen”",  // V584
+"⚠️ Tabelle:": "⚠️ Clasament:",  // V584
+"Pl.": "Loc",  // V584
+"Beg.": "Întâln.",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Încarcă PDF-ul Click-TT „Ergebnistabellen – gesamt” al clubului. Acesta înlocuiește clasamentele din fila Campionat pentru sezonul curent. Data este cea din numele fișierului (ex. 2026_12_05_…pdf). Echipele sunt asociate după ligă (Administrare → Competiție → Sezoane și echipe).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Sezoanele nu au fost încă salvate (se aplică valorile implicite). Apasă o dată mai jos pe „Salvează sezoane și echipe”.",  // V584
 };

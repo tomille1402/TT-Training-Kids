@@ -2999,4 +2999,25 @@ export const LA_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– aulam ex locis certaminum elige –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Certamen loco neutro ut certamen foris habetur: in tabula Praesentiae sunt vectores et curator.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Pro certaminibus loco neutro, e. g. certaminibus finalibus poculi. Locus aulam societatis domesticae in applicatione (tabulae, index certaminum), in calendario et in nuntiis push substituit et novo importu CSV servatur. Certamen tum ut certamen foris habetur: in tabula Praesentiae sunt vectores et curator.",  // V583
+"Aktuelle Tabellen": "Tabulae hodiernae",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "Fasciculum PDF ex Click-TT elige",  // V584
+"Keine aktuelle Saison gepflegt.": "Nulla tempestas hodierna.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "In PDF nullae tabulae agnitae.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "PDF ad tempestatem {0} pertinet, hodierna est {1}. Nihil mutatum.",  // V584
+"Liga „{0}“ nicht in der PDF": "Liga „{0}“ in PDF non est",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "Liga „{0}“ in PDF non inventa",  // V584
+"Eigene Zeile nicht erkannt": "Versus proprius non agnitus",  // V584
+"Platz {0}, {1} Punkte ({2})": "Locus {0}, {1} puncta ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}: versus proprius non agnitus",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "Nullus dies in nomine fasciculi – dies ex PDF sumptus ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "Nullus dies in nomine fasciculi.",  // V584
+"Tabellen aktualisiert (Stand {0})": "Tabulae renovatae (die {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "Status hodiernus: {0} · tempestas {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ PDF legitur …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 PDF „Ergebnistabellen“ imponere",  // V584
+"⚠️ Tabelle:": "⚠️ Tabula:",  // V584
+"Pl.": "Loc.",  // V584
+"Beg.": "Cert.",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "PDF Click-TT societatis „Ergebnistabellen – gesamt“ impone. Tabulas in pagina Foederis pro tempestate hodierna substituit. Dies ex nomine fasciculi sumitur (e. g. 2026_12_05_…pdf). Turmae per ligam suam coniunguntur (Administratio → Certatio → Tempestates et turmae).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Tempestates nondum servatae sunt (valores praefiniti valent). Semel infra „Tempestates et turmas servare“ preme.",  // V584
 };

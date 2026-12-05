@@ -2999,4 +2999,25 @@ export const ZH_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– 从比赛场馆中选择 –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "中立场地的比赛视为客场比赛：在“出场”标签中有司机和领队。",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "用于在中立场地进行的比赛，例如杯赛决赛阶段。该场地将在应用（比赛卡片、赛程）、日历和推送通知中替代主队场馆，并在重新导入 CSV 时保留。比赛随后视为客场比赛：在“出场”标签中有司机和领队。",  // V583
+"Aktuelle Tabellen": "当前积分表",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "请选择 Click-TT 的 PDF 文件",  // V584
+"Keine aktuelle Saison gepflegt.": "未设置当前赛季。",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "PDF 中未识别到积分表。",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "该 PDF 属于 {0} 赛季，当前赛季为 {1}。未作更改。",  // V584
+"Liga „{0}“ nicht in der PDF": "PDF 中没有联赛“{0}”",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "在 PDF 中未找到联赛“{0}”",  // V584
+"Eigene Zeile nicht erkannt": "未识别本队所在行",  // V584
+"Platz {0}, {1} Punkte ({2})": "第 {0} 名，{1} 分（{2}）",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}：未识别本队所在行",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "文件名中没有日期——已采用 PDF 中的日期（{0}）。",  // V584
+"Im Dateinamen stand kein Datum.": "文件名中没有日期。",  // V584
+"Tabellen aktualisiert (Stand {0})": "积分表已更新（截至 {0}）",  // V584
+"Aktueller Stand: {0} · Saison {1}": "当前状态：{0} · {1} 赛季",  // V584
+"⏳ PDF wird gelesen …": "⏳ 正在读取 PDF …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 上传 PDF“Ergebnistabellen”",  // V584
+"⚠️ Tabelle:": "⚠️ 积分表：",  // V584
+"Pl.": "名次",  // V584
+"Beg.": "场次",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "上传俱乐部在 Click-TT 的 PDF“Ergebnistabellen – gesamt”。它将替换当前赛季“联赛”标签中的积分表。日期取自文件名（例如 2026_12_05_…pdf）。球队按其联赛匹配（管理 → 竞赛 → 赛季与球队）。",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "赛季尚未保存（使用默认设置）。请在下方点击一次“保存赛季与球队”。",  // V584
 };

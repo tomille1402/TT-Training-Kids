@@ -2999,4 +2999,25 @@ export const EN_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– choose hall from venues –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "A match at a neutral venue counts as an away match: the Appearances tab has drivers and a supervisor.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "For matches at a neutral venue, e.g. cup finals. The venue replaces the home club's venue in the app (match tiles, fixtures), in the calendar and in push notifications, and is kept on a new CSV import. The match then counts as an away match: the Appearances tab has drivers and a supervisor.",  // V583
+"Aktuelle Tabellen": "Current league tables",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "Please choose the PDF file from Click-TT",  // V584
+"Keine aktuelle Saison gepflegt.": "No current season maintained.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "No tables were recognised in the PDF.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "The PDF belongs to season {0}, the current season is {1}. Nothing changed.",  // V584
+"Liga „{0}“ nicht in der PDF": "League “{0}” not in the PDF",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "League “{0}” not found in the PDF",  // V584
+"Eigene Zeile nicht erkannt": "Own row not recognised",  // V584
+"Platz {0}, {1} Punkte ({2})": "Place {0}, {1} points ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}: own row not recognised",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "No date in the file name – date taken from the PDF ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "No date in the file name.",  // V584
+"Tabellen aktualisiert (Stand {0})": "League tables updated (as of {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "Current status: {0} · season {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ Reading PDF …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 Upload PDF “Ergebnistabellen”",  // V584
+"⚠️ Tabelle:": "⚠️ League table:",  // V584
+"Pl.": "Pl.",  // V584
+"Beg.": "Ties",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Upload the club's Click-TT PDF “Ergebnistabellen – gesamt”. It replaces the league tables in the League play tab for the current season. The date is taken from the file name (e.g. 2026_12_05_…pdf). Teams are matched via their league (Administration → Competition → Seasons & teams).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "The seasons have not been saved yet (the defaults apply). Please tap “Save seasons & teams” below once.",  // V584
 };

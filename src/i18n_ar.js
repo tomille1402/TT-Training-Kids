@@ -1390,10 +1390,10 @@ export const AR_TEXTE = {
 "für Runden-Spiele": "لمباريات الدوري",
 "Lade pro Mannschaft die PDF-Dateien mit Spiel-PINs und Spielcodes der": "ارفع لكل فريق ملفات PDF التي تحتوي على أرقام PIN ورموز",
 "Pokalspiele": "مباريات الكأس",
-"hoch. Sie werden nur den Pokalspielen im Spielplan zugeordnet und erscheinen zusätzlich im Spielbetrieb-Tab.": ". تُنسب فقط إلى مباريات الكأس في جدول المباريات وتظهر أيضًا في علامة تبويب المنافسات.",
+"hoch. Sie werden nur den Pokalspielen im Spielplan zugeordnet und erscheinen zusätzlich im Spielbetrieb-Tab.": ". تُنسب فقط إلى مباريات الكأس في جدول المباريات وتظهر أيضًا في علامة تبويب الدوري.",
 "Lade pro Mannschaft Dateien mit Spiel-PINs und Spielcodes der": "ارفع لكل فريق ملفات تحتوي على أرقام PIN ورموز",
 "Runden-Spiele": "مباريات الدوري",
-"hoch. Diese erscheinen dann im Spielbetrieb-Tab.": ". تظهر بعد ذلك في علامة تبويب المنافسات.",
+"hoch. Diese erscheinen dann im Spielbetrieb-Tab.": ". تظهر بعد ذلك في علامة تبويب الدوري.",
 "Mannschaften in dieser Saison": "فرق هذا الموسم",
 "🔑 Spiel-PINs": "🔑 أرقام PIN للمباريات",
 "⏳ Lädt…": "⏳ جارٍ التحميل…",
@@ -2997,4 +2997,25 @@ export const AR_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– اختر القاعة من قائمة الملاعب –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "تُعتبر المباراة في مكان محايد مباراة خارج الأرض: في تبويب المشاركات يوجد سائقون ومشرف.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "للمباريات في مكان محايد، مثلًا نهائيات الكأس. يحلّ المكان محلّ قاعة النادي المضيف في التطبيق (بطاقات المباريات، الجدول) وفي التقويم وفي إشعارات الدفع، ويبقى عند استيراد CSV جديد. تُعتبر المباراة عندها مباراة خارج الأرض: في تبويب المشاركات يوجد سائقون ومشرف.",  // V583
+"Aktuelle Tabellen": "الجداول الحالية",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "يرجى اختيار ملف PDF من Click-TT",  // V584
+"Keine aktuelle Saison gepflegt.": "لا يوجد موسم حالي.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "لم يتم التعرف على جداول في ملف PDF.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "ملف PDF يخص موسم {0}، والموسم الحالي هو {1}. لم يتم تغيير شيء.",  // V584
+"Liga „{0}“ nicht in der PDF": "الدوري „{0}“ غير موجود في PDF",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "لم يتم العثور على الدوري „{0}“ في PDF",  // V584
+"Eigene Zeile nicht erkannt": "لم يتم التعرف على صف النادي",  // V584
+"Platz {0}, {1} Punkte ({2})": "المركز {0}، {1} نقاط ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}: لم يتم التعرف على صف النادي",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "لا يوجد تاريخ في اسم الملف – أُخذ التاريخ من PDF ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "لا يوجد تاريخ في اسم الملف.",  // V584
+"Tabellen aktualisiert (Stand {0})": "تم تحديث الجداول (بتاريخ {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "الحالة الحالية: {0} · موسم {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ جارٍ قراءة PDF …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 رفع ملف PDF „Ergebnistabellen“",  // V584
+"⚠️ Tabelle:": "⚠️ الجدول:",  // V584
+"Pl.": "المركز",  // V584
+"Beg.": "اللقاءات",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "ارفع ملف PDF الخاص بالنادي من Click-TT „Ergebnistabellen – gesamt“. يستبدل جداول تبويب الدوري للموسم الحالي. التاريخ مأخوذ من اسم الملف (مثلًا 2026_12_05_…pdf). تُربط الفرق عبر دوريها (الإدارة ← المنافسة ← المواسم والفرق).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "لم يتم حفظ المواسم بعد (تسري القيم الافتراضية). يرجى الضغط مرة واحدة أدناه على „حفظ المواسم والفرق“.",  // V584
 };

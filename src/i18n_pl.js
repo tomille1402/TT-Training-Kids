@@ -2999,4 +2999,25 @@ export const PL_TEXTE = {
 "– Halle aus den Spiellokalen wählen –": "– wybierz halę z listy obiektów –",  // V583
 "Ein Spiel an neutralem Ort gilt als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Mecz w neutralnym miejscu liczy się jako wyjazdowy: w zakładce Zgłoszenia są kierowcy i opiekun.",  // V583
 "Für Spiele an einem neutralen Ort, z. B. eine Pokalendrunde. Der Ort ersetzt in der App (Spielkacheln, Spielplan), im Kalender und in den Push-Nachrichten das Spiellokal des Heimvereins und bleibt bei einem neuen CSV-Import erhalten. Das Spiel gilt dann als Auswärtsspiel: Im Reiter Einsätze gibt es Fahrer und Betreuer.": "Dla meczów w neutralnym miejscu, np. turniej finałowy pucharu. Miejsce zastępuje halę gospodarza w aplikacji (kafelki, terminarz), w kalendarzu i w powiadomieniach push oraz pozostaje przy nowym imporcie CSV. Mecz liczy się wtedy jako wyjazdowy: w zakładce Zgłoszenia są kierowcy i opiekun.",  // V583
+"Aktuelle Tabellen": "Aktualne tabele",  // V584
+"Bitte die PDF-Datei aus Click-TT wählen": "Wybierz plik PDF z Click-TT",  // V584
+"Keine aktuelle Saison gepflegt.": "Brak aktualnego sezonu.",  // V584
+"In der PDF wurden keine Tabellen erkannt.": "W pliku PDF nie rozpoznano tabel.",  // V584
+"Die PDF gehört zur Saison {0}, aktuell ist {1}. Nichts geändert.": "PDF dotyczy sezonu {0}, aktualny sezon to {1}. Nic nie zmieniono.",  // V584
+"Liga „{0}“ nicht in der PDF": "Liga „{0}” nie występuje w PDF",  // V584
+"Liga „{0}“ nicht in der PDF gefunden": "Nie znaleziono ligi „{0}” w PDF",  // V584
+"Eigene Zeile nicht erkannt": "Nie rozpoznano własnego wiersza",  // V584
+"Platz {0}, {1} Punkte ({2})": "Miejsce {0}, {1} pkt ({2})",  // V584
+"{0}: eigene Zeile nicht erkannt": "{0}: nie rozpoznano własnego wiersza",  // V584
+"Im Dateinamen stand kein Datum – Stand aus der PDF übernommen ({0}).": "Brak daty w nazwie pliku – data przejęta z PDF ({0}).",  // V584
+"Im Dateinamen stand kein Datum.": "Brak daty w nazwie pliku.",  // V584
+"Tabellen aktualisiert (Stand {0})": "Tabele zaktualizowane (stan {0})",  // V584
+"Aktueller Stand: {0} · Saison {1}": "Aktualny stan: {0} · sezon {1}",  // V584
+"⏳ PDF wird gelesen …": "⏳ Odczyt PDF …",  // V584
+"📎 PDF „Ergebnistabellen“ hochladen": "📎 Prześlij PDF „Ergebnistabellen”",  // V584
+"⚠️ Tabelle:": "⚠️ Tabela:",  // V584
+"Pl.": "Msc.",  // V584
+"Beg.": "Mecze",  // V584
+"Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Prześlij PDF klubu z Click-TT „Ergebnistabellen – gesamt”. Zastępuje on tabele w zakładce Rozgrywki dla bieżącego sezonu. Stan to data z nazwy pliku (np. 2026_12_05_…pdf). Drużyny są przypisywane według ligi (Administracja → Rywalizacja → Sezony i drużyny).",  // V584
+"Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Sezony nie zostały jeszcze zapisane (obowiązują ustawienia domyślne). Stuknij raz poniżej „Zapisz sezony i drużyny”.",  // V584
 };

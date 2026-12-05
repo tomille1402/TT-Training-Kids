@@ -1,4 +1,4 @@
-// === TTC-App · Version 583 · erstellt 05.12.2026 ===
+// === TTC-App · Version 584 · erstellt 05.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "583";
+const APP_VERSION = "584";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1882,6 +1882,170 @@ async function ladePdfJsLib(){
   if(!window.pdfjsLib) throw new Error(T("pdf.js nicht verfügbar."));
   window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   return window.pdfjsLib;
+}
+
+// V584: Click-TT-PDF „Ergebnistabellen – gesamt (Kreuztabelle)“ auswerten.
+// seiten: [[{str,x,y}]] (Textbausteine je Seite, x/y in PDF-Punkten).
+// Ergebnis: { saison:"2026/27"|"", ligen:[{name, kopf, zeilen:[{z:[pl,name,beg,spiele,punkte]}]}], erstellt:"05.12.2026"|"" }
+function clickttTabellenAuswerten(seiten){
+  const ligen=[]; let saison="", erstellt="";
+  for(const items of seiten){
+    // Zeilen bilden (gleiche Höhe ±2,5 pt), innerhalb nach x sortiert
+    const teile=items.filter(i=>i && String(i.str||"").trim()).map(i=>({s:String(i.str).trim(),x:i.x,y:i.y}))
+      .sort((a,b)=>b.y-a.y||a.x-b.x);
+    const zeilen=[];
+    for(const t of teile){
+      const z=zeilen.find(r=>Math.abs(r.y-t.y)<=2.5);
+      if(z) z.t.push(t); else zeilen.push({y:t.y,t:[t]});
+    }
+    zeilen.sort((a,b)=>b.y-a.y); zeilen.forEach(r=>r.t.sort((a,b)=>a.x-b.x));
+    let liga=null, spalten=null, letzteUeberschrift="";
+    for(const r of zeilen){
+      const text=r.t.map(t=>t.s).join(" ");
+      const ms=/Mannschaftsmeisterschaft\s+(\d{4})\s*\/\s*(\d{2,4})/.exec(text);
+      if(ms){ saison=`${ms[1]}/${String(ms[2]).slice(-2)}`; continue; }
+      const me=/erstellt am\s+(\d{2}\.\d{2}\.\d{4})/.exec(text);
+      if(me){ erstellt=me[1]; continue; }
+      const beg=r.t.find(t=>/^Beg\.?$/.test(t.s)), sp=r.t.find(t=>t.s==="Spiele"), pu=r.t.find(t=>t.s==="Punkte");
+      if(beg&&sp&&pu){
+        const nachPunkte=r.t.filter(t=>t.x>pu.x+1);
+        spalten={beg:beg.x, spiele:sp.x, punkte:pu.x, kreuz:nachPunkte.length?nachPunkte[0].x:pu.x+40};
+        liga={name:letzteUeberschrift, kopf:["Pl.","Mannschaft","Beg.","Spiele","Punkte"], zeilen:[]};
+        ligen.push(liga); continue;
+      }
+      const erstes=r.t[0];
+      // Überschrift (Liga, Kopfzeilen) beginnt links vor der Platz-Spalte
+      if(!spalten || erstes.x < spalten.beg && !/^\d{1,2}$/.test(erstes.s) && r.t.every(t=>t.x<spalten.beg) && erstes.x<40){
+        if(!/^(Ergebnistabellen|nu\.Dokument)/.test(text) && !/\(\d{3,}\)\s*$/.test(text)) letzteUeberschrift=text;
+        continue;
+      }
+      if(!liga) continue;
+      const nameTeile=r.t.filter(t=>t.x>=erstes.x && t.x<spalten.beg-4 && !(t===erstes && /^\d{1,2}$/.test(t.s) && t.x<spalten.beg/3));
+      const istPlatz=/^\d{1,2}$/.test(erstes.s) && erstes.x < (spalten.beg/3);
+      if(!istPlatz){
+        // Fortsetzung eines umbrochenen Mannschaftsnamens
+        const vorher=liga.zeilen[liga.zeilen.length-1];
+        if(vorher && r.t.every(t=>t.x<spalten.beg-4)){
+          const zusatz=r.t.map(t=>t.s).join(" ");
+          vorher.z[1]=/-$/.test(vorher.z[1]) ? vorher.z[1]+zusatz : vorher.z[1]+" "+zusatz;
+        }
+        continue;
+      }
+      const inSpalte=(von,bis)=>r.t.filter(t=>t.x>=von-6 && t.x<bis-6).map(t=>t.s).join(" ");
+      const name=nameTeile.map(t=>t.s).join(" ").replace(/\s+/g," ").trim();
+      liga.zeilen.push({z:[erstes.s, name, inSpalte(spalten.beg,spalten.spiele), inSpalte(spalten.spiele,spalten.punkte), inSpalte(spalten.punkte,spalten.kreuz)]});
+    }
+  }
+  return { saison, erstellt, ligen:ligen.filter(l=>l.zeilen.length) };
+}
+// Eigene Zeile einer Mannschaft finden: Vereinsname + römische Ziffer (Erwachsene)
+// bzw. Kürzel in Klammern (Nachwuchs, z. B. „Mädchen 13“ → „(M13)“, „Jugend 11“ → „(J11)“).
+function clickttEigeneZeile(zeilen, teamName, suchname){
+  const such=String(suchname||"").toLowerCase().trim();
+  const kand=zeilen.map((r,i)=>({i,n:String(r.z[1]||"")})).filter(x=>such && x.n.toLowerCase().includes(such));
+  if(!kand.length) return -1;
+  const tn=String(teamName||"").trim();
+  const kuerzel=/^(M|J)\S*\s+(\d{1,2})$/i.exec(tn.replace(/^Mädchen/i,"M").replace(/^Maedchen/i,"M").replace(/^Jugend|^Jungen/i,"J"));
+  if(kuerzel){
+    const code=`(${kuerzel[1].toUpperCase()}${kuerzel[2]})`;
+    const t=kand.filter(x=>x.n.toUpperCase().includes(code));
+    if(t.length===1) return t[0].i;
+  }
+  const rom=(/\s([IVX]{1,4})$/.exec(tn)||[])[1]||"";
+  const ohneZusatz=(n)=>!/\s(II|III|IV|V|VI|VII|VIII|IX|X)\b/.test(n);
+  const r=kand.filter(x=> rom && rom!=="I" ? new RegExp(`\\s${rom}(\\s|$)`).test(x.n) : (ohneZusatz(x.n) && !/\(/.test(x.n)));
+  if(r.length===1) return r[0].i;
+  return kand.length===1 ? kand[0].i : -1;
+}
+function ligaNorm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9äöüß]/g,""); }
+// Datum aus dem Dateinamen (z. B. 2026_12_05_Ergebnistabellen.pdf → 05.12.2026)
+function datumAusDateiname(name){
+  const n=String(name||"");
+  let m=/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/.exec(n);
+  if(m && +m[2]>=1 && +m[2]<=12 && +m[3]>=1 && +m[3]<=31) return `${m[3]}.${m[2]}.${m[1]}`;
+  m=/(\d{2})[-_.](\d{2})[-_.](20\d{2})/.exec(n);
+  if(m && +m[2]>=1 && +m[2]<=12 && +m[1]>=1 && +m[1]<=31) return `${m[1]}.${m[2]}.${m[3]}`;
+  return "";
+}
+
+// ─── V584: Upload „Aktuelle Tabellen“ (Verwaltung → Uploads) ─────────────────
+// Ersetzt den automatischen Tabellenabruf bei myTischtennis (V502–V575). Die Click-TT-PDF
+// „Ergebnistabellen – gesamt“ wird im Browser gelesen; je Mannschaft der aktuellen Saison
+// wird die Liga (Feld „Liga“ der Mannschaft) und darin die eigene Zeile gesucht.
+// Gespeichert in config/tabellen (gleiche Form wie bisher → Reiter Spielbetrieb unverändert).
+// Stand = Datum aus dem Dateinamen.
+function AktuelleTabellenUpload({showToast}){
+  const [laeuft,setLaeuft]=useState(false);
+  const [bericht,setBericht]=useState(null);
+  const [akt,setAkt]=useState(null);
+  useEffect(()=>{
+    const u=onSnapshot(doc(db,"config","tabellen"),snap=>setAkt(snap.exists()?snap.data():null),()=>{});
+    return u;
+  },[]);
+  async function hochladen(e){
+    const f=e.target.files&&e.target.files[0]; e.target.value="";
+    if(!f) return;
+    if(!/\.pdf$/i.test(f.name) && f.type!=="application/pdf"){ showToast("Bitte die PDF-Datei aus Click-TT wählen","❌"); return; }
+    setLaeuft(true); setBericht(null);
+    try{
+      const saison=SEASONS.find(x=>x.current)||SEASONS[0];
+      if(!saison){ throw new Error(T("Keine aktuelle Saison gepflegt.")); }
+      const pdfjs=await ladePdfJsLib();
+      const pdf=await pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+      const seiten=[];
+      for(let p=1;p<=pdf.numPages;p++){
+        const tc=await (await pdf.getPage(p)).getTextContent();
+        seiten.push((tc.items||[]).map(i=>({str:i.str, x:i.transform[4], y:i.transform[5]})));
+      }
+      const r=clickttTabellenAuswerten(seiten);
+      if(!r.ligen.length) throw new Error(T("In der PDF wurden keine Tabellen erkannt."));
+      if(r.saison && r.saison!==saison.key) throw new Error(T`Die PDF gehört zur Saison ${r.saison}, aktuell ist ${saison.key}. Nichts geändert.`);
+      let standDatum=datumAusDateiname(f.name), ausPdf=false;
+      if(!standDatum && r.erstellt){ standDatum=r.erstellt; ausPdf=true; }
+      const [tt,mm,jj]=String(standDatum||"").split(".");
+      const stand=standDatum?new Date(`${jj}-${mm}-${tt}T12:00:00`).getTime():Date.now();
+      const teams={}, zeilenBericht=[];
+      for(const t of (saison.teams||[]).filter(t=>t&&t.id)){
+        const liga=r.ligen.find(l=>ligaNorm(l.name)===ligaNorm(t.liga));
+        if(!liga){
+          teams[t.id]={name:t.name, fehler:T`Liga „${t.liga||"–"}“ nicht in der PDF`, stand};
+          zeilenBericht.push({team:t.name, ok:false, info:T`Liga „${t.liga||"–"}“ nicht in der PDF gefunden`});
+          continue;
+        }
+        const idx=clickttEigeneZeile(liga.zeilen, t.name, VEREIN.suchname);
+        const z=idx>=0?liga.zeilen[idx].z:null;
+        teams[t.id]={name:t.name, liga:liga.name, rang:z?z[0]:"", punkte:z?z[4]:"", kopf:liga.kopf,
+          zeilen:liga.zeilen.map(x=>({z:x.z})), eigeneZeile:idx, stand, standDatum,
+          fehler: idx<0 ? T("Eigene Zeile nicht erkannt") : ""};
+        zeilenBericht.push({team:t.name, ok:idx>=0, info: idx>=0 ? T`Platz ${z[0]}, ${z[4]} Punkte (${liga.name})` : T`${liga.name}: eigene Zeile nicht erkannt`});
+      }
+      await setDoc(doc(db,"config","tabellen"),{saison:saison.key, stand, standDatum, quelle:"Click-TT-PDF", datei:f.name, teams, lastUpdated:Date.now()});
+      setBericht({ok:true, liste:zeilenBericht, hinweis: ausPdf ? T`Im Dateinamen stand kein Datum – Stand aus der PDF übernommen (${standDatum}).` : (standDatum?"":T("Im Dateinamen stand kein Datum."))});
+      showToast(T`Tabellen aktualisiert (Stand ${standDatum||"–"})`,"📊");
+    }catch(err){
+      setBericht({ok:false, meldung:err?.message||String(err)});
+      showToast(T("Fehler: ")+(err?.message||err),"❌");
+    }
+    setLaeuft(false);
+  }
+  return <div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.55}}>
+      Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.
+    </div>
+    {akt && akt.quelle==="Click-TT-PDF" && <div style={{fontSize:11,color:"var(--text2)",marginBottom:8}}>
+      {T`Aktueller Stand: ${akt.standDatum||"–"} · Saison ${akt.saison||"–"}`}
+    </div>}
+    <label style={{display:"block",padding:"10px 12px",background:"var(--bg3)",border:"2px dashed var(--border2)",borderRadius:9,textAlign:"center",
+      cursor:laeuft?"wait":"pointer",fontSize:12,color:laeuft?"#6b7280":"var(--text3)"}}>
+      {laeuft?"⏳ PDF wird gelesen …":"📎 PDF „Ergebnistabellen“ hochladen"}
+      <input type="file" accept=".pdf,application/pdf" style={{display:"none"}} onChange={hochladen} disabled={laeuft}/>
+    </label>
+    {bericht && <div style={{marginTop:10,fontSize:11,lineHeight:1.6,background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,padding:"8px 10px"}}>
+      {!bericht.ok && <div style={{color:"#ef4444"}}>{bericht.meldung}</div>}
+      {bericht.hinweis && <div style={{color:"#b45309"}}>{bericht.hinweis}</div>}
+      {(bericht.liste||[]).map((b,i)=><div key={i} style={{color:b.ok?"var(--text2)":"#ef4444"}}>{b.ok?"✅":"⚠️"} {b.team}: {b.info}</div>)}
+    </div>}
+  </div>;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -11611,7 +11775,7 @@ function SaisonsEditor({showToast, onGespeichert}){
     </div>
     {nieGespeichert && <div style={{fontSize:11,color:"#b45309",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:9,padding:"8px 10px",marginBottom:10,lineHeight:1.5}}>
       Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf
-      „Saisons & Mannschaften speichern“ tippen – erst dann kann der Server die Tabellen abrufen.
+      „Saisons & Mannschaften speichern“ tippen.
     </div>}
     <div style={{display:"flex",gap:8,marginBottom:10,flexWrap:"wrap"}}>
       <button onClick={neueSaison} style={{...knopf,background:"#10b98122",border:"1px solid #10b98155",color:"#10b981"}}>+ Neue Saison (Mannschaften übernehmen)</button>
@@ -16768,8 +16932,10 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         spielplan:        <SpielplanUpload abschnitt="spielplan" showToast={showToast} onJoinImport={handleJoinImport} joinImporting={joinImporting}/>,
         historie:         <HistorieSpieleUpload showToast={showToast} players={players}/>,
         turniererfolge:   <TurniererfolgeExportImport players={players} showToast={showToast}/>,
+        tabellen:         <AktuelleTabellenUpload showToast={showToast}/>,   // V584
       };
       const abschnitte = [
+        {k:"tabellen",         icon:"🏓", label:"Aktuelle Tabellen"},   // V584
         {k:"artikelfotos",     icon:"🖼️", label:"Artikel-Fotos für Bestellungen"},
         {k:"bestellartikel",   icon:"🛒", label:"Bestellartikel & Preise"},
         {k:"aufstellungen",    icon:"📋", label:"Aufstellungen"},
@@ -25462,42 +25628,16 @@ function SpielbetrieblTab({isSuperAdmin, scrollToTeam=""}) {
   // Saison-Auswahl: standardmäßig die aktuelle Saison
   const [selSeasonKey,setSelSeasonKey] = useState((SEASONS.find(s=>s.current)||SEASONS[0]).key);
   const season = SEASONS.find(s=>s.key===selSeasonKey) || SEASONS[0];
-  // V502: automatisch abgerufene Tabellen (config/tabellen, täglich per Server-Funktion)
+  // V502/V584: Tabellen aus config/tabellen – seit V584 per Upload der Click-TT-PDF
+  // (Verwaltung → Uploads → „Aktuelle Tabellen“); der Abruf bei myTischtennis entfällt.
   const [tabellen,setTabellen] = useState(null);
   const [tabOffen,setTabOffen] = useState({});
-  const [tabLaeuft,setTabLaeuft] = useState(false);
-  const [tabBericht,setTabBericht] = useState(null);
   useEffect(()=>{
     const u=onSnapshot(doc(db,"config","tabellen"),snap=>setTabellen(snap.exists()?snap.data():null),()=>{});
     return u;
   },[]);
-  // V575: Mannschaften einzeln nacheinander abrufen (je Mannschaft ein kurzer Server-Aufruf,
-  // Pause dazwischen). Meldet myTischtennis „HTTP 429“ (zu viele Abrufe), wird abgebrochen.
-  async function tabellenAktualisieren(){
-    if(tabLaeuft) return;
-    setTabLaeuft(true);
-    const teams=((SEASONS.find(s=>s.current)||{}).teams||[]).filter(t=>t&&t.id);
-    const bericht=[]; let warteSek=0, gesperrt=false;
-    for(let i=0;i<teams.length;i++){
-      const t=teams[i];
-      if(gesperrt){ bericht.push({team:t.name, ok:false, info:T("nicht abgerufen (Pause wegen HTTP 429)")}); continue; }
-      setTabBericht({ok:true, bericht:[...bericht], hinweis:T`Mannschaft ${i+1} von ${teams.length} wird abgerufen …`});
-      try{
-        const r=await fetch("/.netlify/functions/tabellenjetzt",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}), team:t.id})});   // V519: Verein
-        const j=await r.json().catch(()=>({ok:false,meldung:`HTTP ${r.status}`}));
-        if(Array.isArray(j.bericht) && j.bericht.length) bericht.push(...j.bericht);
-        else bericht.push({team:t.name, ok:false, info:j.meldung||T("unbekannter Fehler")});
-        if(j.gesperrt){ gesperrt=true; warteSek=j.warteSek||0; }
-      }catch(e){ bericht.push({team:t.name, ok:false, info:e?.message||T("Netzwerkfehler")}); }
-      if(!gesperrt && i<teams.length-1) await new Promise(res=>setTimeout(res,1500));
-    }
-    setTabBericht({ok:true, bericht, hinweis: gesperrt
-      ? T`myTischtennis lässt gerade keine weiteren Abrufe zu (HTTP 429). Bitte in ca. ${Math.max(1,Math.ceil(warteSek/60))} Min. erneut versuchen – bisherige Tabellen bleiben bis dahin stehen.`
-      : T("Fertig.")});
-    setTabLaeuft(false);
-  }
-  const fmtStand=(ts)=>{ if(!ts) return ""; try{ return new Date(ts).toLocaleString(SPR_LOC,{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+T(" Uhr"); }catch(e){ return ""; } };
+  // V584: Stand nur als Datum
+  const fmtStand=(ts, datum)=>{ if(datum) return datum; if(!ts) return ""; try{ return new Date(ts).toLocaleDateString(SPR_LOC,{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric"}); }catch(e){ return ""; } };
   const seasonTeams = season.teams;
   const seasonSlugSB = selSeasonKey.replace("/","_");
   const fotoVonSB = (teamId) => {
@@ -25582,28 +25722,15 @@ function SpielbetrieblTab({isSuperAdmin, scrollToTeam=""}) {
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:14}}>
       {VEREIN.kurzname} · Saison {season.key} · {VEREIN.verband}
       {season.current && tabellen && tabellen.saison===season.key && tabellen.stand
-        ? <span> · Tabellen Stand {fmtStand(tabellen.stand)}</span>
+        ? <span> · Tabellen Stand {fmtStand(tabellen.stand, tabellen.standDatum)}</span>
         : (!season.showStandings&&<span style={{color:"#f59e0b"}}> · Platzierungen noch nicht verfügbar</span>)}
     </div>
-
-    {/* V502: Tabellen manuell aktualisieren (Admin) */}
-    {isSuperAdmin && season.current && <div style={{marginBottom:14}}>
-      <button onClick={tabellenAktualisieren} disabled={tabLaeuft} style={{padding:"7px 12px",borderRadius:9,fontSize:12,fontWeight:700,
-        background:"#2E75B622",border:"1px solid #2E75B655",color:"#2E75B6",cursor:tabLaeuft?"wait":"pointer"}}>
-        {tabLaeuft?"⏳ Tabellen werden abgerufen …":"🔄 Tabellen jetzt aktualisieren"}
-      </button>
-      {tabBericht && <div style={{marginTop:8,fontSize:11,lineHeight:1.6,background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:9,padding:"8px 10px"}}>
-        {tabBericht.hinweis && <div style={{color:"var(--text3)"}}>{tabBericht.hinweis}</div>}
-        {!tabBericht.ok && <div style={{color:"#ef4444"}}>Fehler: {tabBericht.meldung||"unbekannt"}</div>}
-        {(tabBericht.bericht||[]).map((b,i)=><div key={i} style={{color:b.ok?"var(--text2)":"#ef4444"}}>{b.ok?"✅":"⚠️"} {b.team}: {b.info}</div>)}
-      </div>}
-    </div>}
 
     <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
       {seasonTeams.map(t=>{
         const links = teamLinks(t, season.code);
         const photo = fotoVonSB(t.id);
-        // V502: aktuelle Saison → automatisch abgerufene Tabelle; frühere Saisons → gepflegte Werte
+        // V502/V584: aktuelle Saison → Tabelle aus dem PDF-Upload; frühere Saisons → gepflegte Werte
         const auto = (season.current && tabellen && tabellen.saison===season.key && tabellen.teams) ? tabellen.teams[t.id] : null;
         const autoOk = !!(auto && auto.rang);
         const rangW = autoOk ? Number(auto.rang) : t.rang;
@@ -25652,9 +25779,9 @@ function SpielbetrieblTab({isSuperAdmin, scrollToTeam=""}) {
               {t.liga&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{t.liga}</div>}
               {hasStandings
                 ? <div style={{fontSize:11,color:"var(--text2)"}}>Punkte: <b style={{color:"var(--text)"}}>{punkteW}</b>
-                    {autoOk && <span style={{color:"var(--text4)"}}> · Stand {fmtStand(auto.stand)}</span>}</div>
+                    {autoOk && <span style={{color:"var(--text4)"}}> · Stand {fmtStand(auto.stand, auto.standDatum)}</span>}</div>
                 : <div style={{fontSize:11,color:"var(--text4)",fontStyle:"italic"}}>Saison läuft noch — Tabelle siehe Links</div>}
-              {isSuperAdmin && auto && auto.fehler && <div style={{fontSize:10,color:"#ef4444",marginTop:2}}>⚠️ Tabellenabruf: {auto.fehler}</div>}
+              {isSuperAdmin && auto && auto.fehler && <div style={{fontSize:10,color:"#ef4444",marginTop:2}}>⚠️ Tabelle: {auto.fehler}</div>}
             </div>
           </div>
 
