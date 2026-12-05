@@ -1,4 +1,4 @@
-# === TTC-App · Version 519 · netlify.toml · erstellt 07.10.2026 (V519: Manifest/Symbol je Verein) ===
+# === TTC-App · Version 584 · netlify.toml · erstellt 05.12.2026 (V584: Tabellenabruf myTischtennis entfernt) ===
 [build]
   functions = "netlify/functions"
 
@@ -15,11 +15,6 @@
 # ganzjährig will, müsste zwei Cron-Zeilen mit Monatsfiltern nutzen.
 [functions."pushversand"]
   schedule = "0 6 * * *"
-
-# V502: Tabellen der Mannschaften täglich früh abrufen (myTischtennis).
-# 4:15 UTC = 6:15 Uhr Sommerzeit / 5:15 Uhr Winterzeit – vor dem Versand der Erinnerungen.
-[functions."tabellen"]
-  schedule = "15 4 * * *"
 
 # Schöner Pfad für den Kalender-Feed: /.netlify/functions/calendar.ics
 [[redirects]]
