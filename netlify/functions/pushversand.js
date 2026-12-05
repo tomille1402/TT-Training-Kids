@@ -1,4 +1,4 @@
-// === TTC-App · Version 579 · netlify/functions/pushversand.js · erstellt 28.11.2026 (V579: vereinsinterne Spiele) ===
+// === TTC-App · Version 583 · netlify/functions/pushversand.js · erstellt 05.12.2026 (V583: neutraler Ort = auswärts) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -464,6 +464,17 @@ function aufstellungsNamen(s, ei, ctx){
 function istVereinsinternesSpiel(s){
   return /^(Herren|Damen|Jugend|Jungen|M(ä|ae)dchen)(\s+\d{1,2})?$/i.test(String((s&&s.gegner)||"").trim());
 }
+// V582: neutraler Austragungsort (z. B. Pokalendrunde) – am Spiel gespeichert als
+// austragungsort:{name,strasse,plz,ort}.
+function austragungsortVon(s){
+  const a=s&&s.austragungsort;
+  return (a && (String(a.name||"").trim()||String(a.ort||"").trim())) ? a : null;
+}
+function austragungsortText(a){
+  if(!a) return "";
+  const adr=[String(a.strasse||"").trim(), [a.plz,a.ort].map(x=>String(x||"").trim()).filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return [String(a.name||"").trim(), adr].filter(Boolean).join(", ");
+}
 function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const wann = diff===0 ? "heute" : `in ${diff} Tag${diff===1?"":"en"}`;
   const betreuer = [ei._betreuer1, ei._betreuer2, ei._betreuer3].filter(Boolean);
@@ -476,6 +487,8 @@ function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const intern = istVereinsinternesSpiel(s);   // V579
   const istHeim = /heim/i.test(s.ort||"") || intern;
   const gegner = s.gegner || "unseren Gegner";
+  // V583: neutraler Ort → wie Auswärtsspiel nur Betreuer 1 (Betreuer 2/3 gibt es dann nicht)
+  if(austragungsortVon(s)) betreuer.splice(0, betreuer.length, ...[ei._betreuer1].filter(Boolean));
   const betreuerSatz = betreuer.length>=2
     ? `Betreuer sind ${betreuer.slice(0,-1).join(", ")} und ${betreuer[betreuer.length-1]}.`   // V560: bis zu drei
     : betreuer.length===1
@@ -485,7 +498,25 @@ function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const namen = aufstellungsNamen(s, ei, ctx);
   const aufstellungSatz = namen.length ? `Gespielt wird in folgender Aufstellung: ${namen.join(", ")}.` : "";
   let text;
-  if(istHeim){
+  const neutral = austragungsortVon(s);   // V582
+  if(neutral){
+    const zielOrt = String(neutral.ort||"").trim() || String(neutral.name||"").trim();
+    // V583: Spiel an neutralem Ort gilt immer als Auswärtsspiel → Fahrer-Satz immer.
+    const fahrerSatz = (fahrer.length>=2
+      ? `Eure Fahrer sind ${fahrer[0]} und ${fahrer[1]}.`
+      : fahrer.length===1
+        ? `Euer Fahrer ist ${fahrer[0]}.`
+        : "Ein Fahrer wird noch gesucht. Wer von den Eltern kann fahren?");
+    text =
+`🏓 Guten Morgen,
+
+am ${wtag}, den ${dat} habt ihr euer nächstes Spiel gegen ${gegner}. Das Spiel findet an einem neutralen Ort statt: ${austragungsortText(neutral)}. Spielbeginn ist ${beginn} Uhr. Ihr trefft euch am besten um ${treff} Uhr an der Halle, um gemeinsam nach ${zielOrt} zu fahren.
+${fahrerSatz}
+${betreuerSatz}
+${aufstellungSatz}
+
+Viel Erfolg 🏓`;
+  } else if(istHeim){
     text =
 `🏓 Guten Morgen,
 
@@ -511,7 +542,8 @@ ${aufstellungSatz}
 
 Viel Erfolg 🏓`;
   }
-  return { titel:pushTextSauber(`🏓 ${s.mannschaft} – ${intern?"Vereinsinternes Spiel":(istHeim?"Heimspiel":"Auswärtsspiel")} ${wann}`), text:pushTextSauber(text) };
+  const art = neutral ? (s.art==="Pokal"?"Pokalspiel":"Spiel")+" (neutraler Ort)" : (intern?"Vereinsinternes Spiel":(istHeim?"Heimspiel":"Auswärtsspiel"));   // V582
+  return { titel:pushTextSauber(`🏓 ${s.mannschaft} – ${art} ${wann}`), text:pushTextSauber(text) };
 }
 
 // ── Bestehende Glocken-Nachrichten zu Nachwuchsspielen nachziehen (V485) ──
@@ -663,7 +695,8 @@ async function versandFuerVerein(event){
 
       const wann = diff===0 ? "heute" : `in ${diff} Tag${diff===1?"":"en"}`;
       const gegen = s.gegner ? ` gegen ${s.gegner}` : "";
-      const ort = /heim/i.test(s.ort||"") ? " (Heim)" : (/ausw/i.test(s.ort||"") ? " (Auswärts)" : "");
+      const ort = austragungsortVon(s) ? ` · 📍 ${austragungsortText(austragungsortVon(s))}`   // V582: neutraler Ort
+        : (/heim/i.test(s.ort||"") ? " (Heim)" : (/ausw/i.test(s.ort||"") ? " (Auswärts)" : ""));
 
       // Für Nachwuchsspiele: ausführliche, nach Heim/Auswärts differenzierte Nachricht
       // inkl. Treffpunkt (1 Std. vor Beginn), Betreuer und – auswärts – Fahrer.

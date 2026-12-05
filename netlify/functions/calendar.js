@@ -1,4 +1,4 @@
-// === TTC-App · Version 580 · netlify/functions/calendar.js · erstellt 28.11.2026 (V580: vereinsinterne Spiele – Puffer) ===
+// === TTC-App · Version 583 · netlify/functions/calendar.js · erstellt 05.12.2026 (V583: neutraler Ort = auswärts) ===
 // Netlify Function: /.netlify/functions/calendar.ics
 // Liefert einen personalisierten iCalendar-Feed zum Abonnieren.
 // Query-Parameter:
@@ -119,13 +119,17 @@ function buildICS(opts){
     const intern=istIntern(s);
     if(intern && !heim && spiele.some(x=>x!==s && /heim/i.test(x.ort||"") && x.datum===s.datum
       && x.mannschaft===String(s.gegner||"").trim() && normName(x.gegner)===normName(s.mannschaft) && teamPasst(x))) continue;
-    const pufferHeim=heim||intern, pufferAusw=auswaerts&&!intern;
+    // V583: Spiel an neutralem Austragungsort gilt immer als Auswärtsspiel.
+    const ao=s.austragungsort&&(String(s.austragungsort.name||"").trim()||String(s.austragungsort.ort||"").trim())?s.austragungsort:null;
+    const pufferHeim=(heim||intern)&&!ao, pufferAusw=!pufferHeim&&(auswaerts||!!ao);
     let vorMin=0,nachMin=0;
     if(puffer){ if(pufferHeim){vorMin=heimVor;nachMin=heimNach;} else if(pufferAusw){vorMin=auswVor;nachMin=auswNach;} }
     const start=vorMin>0?icsAddMinutes(s.datum,s.uhrzeit,-vorMin):spielStart;
     const end=icsAddMinutes(s.datum,s.uhrzeit,dauerMin+nachMin);
     const titel=`🏓 ${s.mannschaft} vs. ${s.gegner||"?"}`;
-    const ortText=s.ort&&!/heim|ausw/i.test(s.ort)?s.ort:(heim?"Heimspiel":"Auswärtsspiel");
+    // V582: neutraler Austragungsort (z. B. Pokalendrunde) als Kalender-Ort
+    const aoText=ao?[String(ao.name||"").trim(),[String(ao.strasse||"").trim(),[ao.plz,ao.ort].map(x=>String(x||"").trim()).filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", "):"";
+    const ortText=aoText||(s.ort&&!/heim|ausw/i.test(s.ort)?s.ort:(heim?"Heimspiel":"Auswärtsspiel"));
     const descParts=[`Spielbeginn: ${s.uhrzeit} Uhr`];
     if(puffer&&pufferHeim&&(vorMin||nachMin)) descParts.push(`inkl. Aufbau ${vorMin} Min vorher, Abbau ${nachMin} Min nachher`);
     if(puffer&&pufferAusw&&(vorMin||nachMin)) descParts.push(`inkl. Hinfahrt ${vorMin} Min, Rückfahrt ${nachMin} Min`);
@@ -137,7 +141,7 @@ function buildICS(opts){
     //  Auswärts: "Fahrer: …" dann "Betreuer: …"
     //  Heim:     "Betreuer 1: …" dann "Betreuer 2: …"
     const bfZeilen=[];
-    if(heim||intern){
+    if(pufferHeim){   // V583: neutral → Fahrer + Betreuer
       if(ei.b1) bfZeilen.push(`Betreuer 1: ${ei.b1}`);
       if(ei.b2) bfZeilen.push(`Betreuer 2: ${ei.b2}`);
       if(ei.b3) bfZeilen.push(`Betreuer 3: ${ei.b3}`);   // V560
