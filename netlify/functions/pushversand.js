@@ -1,4 +1,4 @@
-// === TTC-App · Version 586 · netlify/functions/pushversand.js · erstellt 08.12.2026 (V586: abgesagte Spiele ohne Push) ===
+// === TTC-App · Version 587 · netlify/functions/pushversand.js · erstellt 09.12.2026 (V587: Nominierte nur aus der Aufstellung) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -397,7 +397,17 @@ function spielEmpfaenger(opts, mannschaft, spielKey, aufSpieler, einsaetzeData, 
   if(wollen.includes("betreuer")) betreuerIds(spielKey,einsaetzeData,players).forEach(id=>zusatz.add(id));
   if(wollen.includes("fahrer"))   fahrerKindIds(spielKey,einsaetzeData,players).forEach(id=>zusatz.add(id));
 
-  const nominiert = nominierteIds(spielKey, einsaetzeData);
+  // V587: Nur Nominierte, die überhaupt in einer Aufstellung stehen (eine falsch zugeordnete
+  // ⭐-Markierung – z. B. Geschwisterprofil unter derselben ID – löst keine Push aus).
+  const inAufstellung = (id)=>{
+    const p = players.find(pl=>pl.id===id); if(!p) return false;
+    if(!aufSpieler || !aufSpieler.length) return true;
+    return aufSpieler.some(row =>
+      normName((p.lastName||"")+","+(p.firstName||""))===normName(row.name) ||
+      normName((p.firstName||"")+(p.lastName||""))===normName(row.name) ||
+      normName((p.lastName||"")+(p.firstName||""))===normName(row.name));
+  };
+  const nominiert = (nominierteIds(spielKey, einsaetzeData)||[]).filter(inAufstellung);
   if(nominiert && nominiert.length>0){
     return [...new Set([...nominiert, ...zusatz])];
   }
@@ -455,6 +465,11 @@ function aufstellungsNamen(s, ei, ctx){
   return [...new Set(ids)]
     .map((id,i)=>({ id, i, p: players.find(x=>x.id===id) }))
     .filter(x=>x.p)
+    // V587: nur Personen, die in der Aufstellung stehen
+    .filter(x=>!Array.isArray(ctx.aufSpieler) || !ctx.aufSpieler.length || ctx.aufSpieler.some(row =>
+      normName((x.p.lastName||"")+","+(x.p.firstName||""))===normName(row.name) ||
+      normName((x.p.firstName||"")+(x.p.lastName||""))===normName(row.name) ||
+      normName((x.p.lastName||"")+(x.p.firstName||""))===normName(row.name)))
     .sort((a,b)=>rang(a.id)-rang(b.id) || a.i-b.i)
     .map(x=>`${x.p.firstName||""} ${x.p.lastName||""}`.replace(/\s+/g," ").trim())
     .filter(Boolean);
