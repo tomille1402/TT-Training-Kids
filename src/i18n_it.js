@@ -3022,4 +3022,7 @@ export const IT_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Le stagioni non sono ancora salvate (valgono i valori predefiniti). Tocca una volta qui sotto «Salva stagioni e squadre».",  // V584
 "· mit Login verknüpft – behalten": "· collegato all’accesso – mantenere",  // V585
 "Profil zusammengeführt": "Profili uniti",  // V585
+"❌ Spiel abgesagt": "❌ Partita annullata",  // V586
+"❌ abgesagt": "❌ annullata",  // V586
+"abgesagt": "annullata",  // V586
 };

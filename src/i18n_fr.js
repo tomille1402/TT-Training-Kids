@@ -3022,4 +3022,7 @@ export const FR_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Les saisons ne sont pas encore enregistrées (les valeurs par défaut s’appliquent). Appuyez une fois sur « Enregistrer saisons & équipes » ci-dessous.",  // V584
 "· mit Login verknüpft – behalten": "· lié à la connexion – conserver",  // V585
 "Profil zusammengeführt": "Profils fusionnés",  // V585
+"❌ Spiel abgesagt": "❌ Match annulé",  // V586
+"❌ abgesagt": "❌ annulé",  // V586
+"abgesagt": "annulé",  // V586
 };

@@ -3022,4 +3022,7 @@ export const ZH_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "赛季尚未保存（使用默认设置）。请在下方点击一次“保存赛季与球队”。",  // V584
 "· mit Login verknüpft – behalten": "· 已关联登录 – 保留",  // V585
 "Profil zusammengeführt": "资料已合并",  // V585
+"❌ Spiel abgesagt": "❌ 比赛已取消",  // V586
+"❌ abgesagt": "❌ 已取消",  // V586
+"abgesagt": "已取消",  // V586
 };

@@ -1,4 +1,4 @@
-// === TTC-App · Version 585 · erstellt 08.12.2026 ===
+// === TTC-App · Version 586 · erstellt 08.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "585";
+const APP_VERSION = "586";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -9332,6 +9332,9 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
       <div style={{fontSize:16,color:titelFarbe,fontWeight:700,lineHeight:1.25}}>{T`${s.mannschaft||T("Mannschaft")} gegen ${s.gegner||T("Gegner")}${s.art==="Pokal"?T(" (Pokalspiel)"):""}`}</div>
       {verlegStatusVon(s)==="geplant" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#f59e0b22",color:"#b45309",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fde68a"}}>
         ⚠️ wird verlegt
+      </div>}
+      {verlegStatusVon(s)==="abgesagt" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#ef444422",color:"#dc2626",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fecaca"}}>
+        ❌ Spiel abgesagt
       </div>}
       <SpiellokalHinweis spiel={s} vereine={spiellokaleListe} aufRot={rot}/>
       <SpielPersonenZeilen betreuerText={betreuerText} fahrerText={fahrerText}
@@ -19009,6 +19012,9 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
       {verlegStatusVon(sp)==="geplant" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#f59e0b22",color:"#b45309",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fde68a"}}>
         ⚠️ wird verlegt
       </div>}
+      {verlegStatusVon(sp)==="abgesagt" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#ef444422",color:"#dc2626",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fecaca"}}>
+        ❌ Spiel abgesagt
+      </div>}
       <SpiellokalHinweis spiel={sp} vereine={spiellokaleListe} aufRot={rot}/>
       <SpielPersonenZeilen betreuerText={betreuerText} fahrerText={fahrerText}
         aufstellung={nominierteGeordnet(einsatz, players, aufSpieler, sp)} farbe={labelFarbe}/>
@@ -23629,6 +23635,8 @@ function speichereHalleninfoGelesen(ids){
 // Liefert die Anzahl neuer (ungelesener) Halleninfos für den Kachel-Badge.
 // Reagiert auf neue Infos (Firestore) und auf das Als-gelesen-Markieren (Event).
 // Verlegungsstatus je Spiel (aus config/verlegungen). Liefert statusVon(spiel).
+// V586: zusätzlicher Status "abgesagt" – Spiel bleibt sichtbar (rot markiert), es werden
+// dafür aber keine Push-Nachrichten mehr verschickt (pushversand.js, einsatzalarm.js).
 // Ein verlegtes Spiel mit Status "geplant" wird an mehreren Stellen hervorgehoben
 // und von Benachrichtigungen ausgenommen, bis es auf "erfolgt" wechselt.
 function verlegKeyVon(s){
@@ -25152,7 +25160,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     // Sofort-Benachrichtigung an MF + Admin, wenn ein Spieler von "verfügbar" (ja)
     // auf einen anderen Status wechselt. Bewusst NUR in diesem Fall (nicht beim
     // erstmaligen Eintrag und nicht bei Wechsel ZU "ja").
-    if(vorherStatus==="ja" && nachherStatus!=="ja"){
+    if(vorherStatus==="ja" && nachherStatus!=="ja" && verlegStatusVon(spiel)!=="abgesagt"){   // V586: abgesagt → keine Meldung
       try{
         const sp = players.find(p=>p.id===targetPlayerId);
         const spielerName = sp ? `${sp.firstName||""} ${sp.lastName||""}`.trim() : "Ein Spieler";
@@ -25473,7 +25481,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       // mindestens ein Spieler → roter Rahmen um das (eingeklappte) Feld.
       // V578: Pokalspiele brauchen immer nur 3 Spieler – Nachwuchs wie Erwachsene.
       const minBedarf = (spiel.art==="Pokal" || selTeamIstNachwuchs) ? 3 : 4;
-      const unterbesetzt = !past && rueckmeldungen < minBedarf;
+      const unterbesetzt = !past && rueckmeldungen < minBedarf && verlegStatusVon(spiel)!=="abgesagt";   // V586: abgesagt → kein roter Rahmen
       // Anzahl fest aufgestellter (nominierter) Spieler für dieses Spiel.
       const nominierteAnzahl=(entries._nominiert||[]).filter(id=>spielberechtigt.some(p=>p.id===id)).length;
       // Eingetragene Betreuer/Fahrer (für die kompakte Kopfanzeige, auch eingeklappt).
@@ -25511,18 +25519,20 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
                   {(()=>{
                     const vst=verlegStatusVon(spiel);
                     if(!nurLesen && darfVerlegungAendern(myPlayer, isAdmin, spiel)){
-                      const farbe = vst==="geplant" ? "#d97706" : (vst==="erfolgt" ? "#059669" : "var(--text3)");
+                      const farbe = vst==="geplant" ? "#d97706" : (vst==="erfolgt" ? "#059669" : (vst==="abgesagt" ? "#dc2626" : "var(--text3)"));   // V586
                       return <select value={vst} title="Verlegung" onClick={e=>e.stopPropagation()}
                         onChange={e=>{ e.stopPropagation(); verlegungSetzen(spiel,e.target.value).catch(()=>alert(T("Verlegung konnte nicht gespeichert werden."))); }}
                         style={{marginInlineStart:6,fontSize:10,padding:"2px 4px",borderRadius:6,border:`1px solid ${vst==="-"?"var(--border2)":farbe}`,
-                          background:vst==="geplant"?"#f59e0b22":vst==="erfolgt"?"#10b98122":"var(--bg)",color:farbe,fontWeight:800,cursor:"pointer"}}>
+                          background:vst==="geplant"?"#f59e0b22":vst==="erfolgt"?"#10b98122":vst==="abgesagt"?"#ef444422":"var(--bg)",color:farbe,fontWeight:800,cursor:"pointer"}}>
                         <option value="-">Verlegung: –</option>
                         <option value="geplant">⚠️ Verlegung geplant</option>
                         <option value="erfolgt">✅ Verlegung erfolgt</option>
+                        <option value="abgesagt">❌ Spiel abgesagt</option>
                       </select>;
                     }
                     if(vst==="geplant") return <span style={{marginInlineStart:6,background:"#f59e0b22",color:"#b45309",fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:6,whiteSpace:"nowrap"}}>⚠️ wird verlegt</span>;
                     if(vst==="erfolgt") return <span style={{marginInlineStart:6,background:"#10b98122",color:"#059669",fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:6,whiteSpace:"nowrap"}}>✅ verlegt</span>;
+                    if(vst==="abgesagt") return <span style={{marginInlineStart:6,background:"#ef444422",color:"#dc2626",fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:6,whiteSpace:"nowrap"}}>❌ abgesagt</span>;   // V586
                     return null;
                   })()}
                 </div>
@@ -27474,7 +27484,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
   const sortWert=(row,key)=>{
     if(key==="betreuer") return betreuerVon(row);
     if(key==="fahrer")   return fahrerVon(row);
-    if(key==="verlegung"){ const st=verlegStatus(row); return st==="geplant"?"0_geplant":st==="erfolgt"?"1_erfolgt":"2_-"; }
+    if(key==="verlegung"){ const st=verlegStatus(row); return st==="geplant"?"0_geplant":st==="abgesagt"?"0b_abgesagt":st==="erfolgt"?"1_erfolgt":"2_-"; }
     return row[key]||"";
   };
   // V499: Datum + Uhrzeit als gemeinsamer Sortierschlüssel ("20261003 09:30").
@@ -27639,6 +27649,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
           <option value="">Verlegung</option>
           <option value="geplant">geplant</option>
           <option value="erfolgt">erfolgt</option>
+          <option value="abgesagt">abgesagt</option>
           <option value="-">-</option>
         </select>
         {/* Gegner */}
@@ -27733,7 +27744,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
             const mc=MANN_COLORS[s.mannschaft]||"#6b7280";
             const hasResult=s.ergebnis&&s.ergebnis.trim()!=="";
             const vStatus=verlegStatus(s);
-            const zeilenBg = vStatus==="geplant" ? "#f59e0b1f" : (isChange?"#f59e0b09":i%2===0?"var(--bg2)":"var(--bg)");
+            const zeilenBg = vStatus==="geplant" ? "#f59e0b1f" : vStatus==="abgesagt" ? "#ef44441a" : (isChange?"#f59e0b09":i%2===0?"var(--bg2)":"var(--bg)");   // V586
             return <tr key={i} style={{background:zeilenBg,borderBottom:"1px solid var(--border)"}}>
               <td style={{padding:"5px 6px",whiteSpace:"nowrap",fontSize:10}}>{s.datum?(s.datum.split("-").reverse().join(".")):""}</td>
               <td style={{padding:"5px 6px",color:"var(--text4)",fontSize:10}}>{s.tag}</td>
@@ -27741,7 +27752,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
               <td style={{padding:"5px 6px",whiteSpace:"nowrap"}}>
                 {(()=>{
                   const st=verlegStatus(s);
-                  const farbe = st==="geplant" ? "#d97706" : (st==="erfolgt" ? "#059669" : "var(--text4)");
+                  const farbe = st==="geplant" ? "#d97706" : (st==="erfolgt" ? "#059669" : (st==="abgesagt" ? "#dc2626" : "var(--text4)"));   // V586
                   if(darfVerlegen(s)){
                     return <select value={st} onChange={e=>setzeVerlegung(s,e.target.value)}
                       onClick={e=>e.stopPropagation()}
@@ -27750,6 +27761,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
                       <option value="-">-</option>
                       <option value="geplant">geplant</option>
                       <option value="erfolgt">erfolgt</option>
+                      <option value="abgesagt">abgesagt</option>
                     </select>;
                   }
                   return st==="-" ? <span style={{color:"var(--text4)",fontSize:10}}>–</span>
@@ -29277,6 +29289,9 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
       <div style={{fontSize:17, color:titelFarbe, fontWeight:700, lineHeight:1.25}}>{T`${s.mannschaft||T("Mannschaft")} gegen ${s.gegner||T("Gegner")}${s.art==="Pokal"?T(" (Pokalspiel)"):""}`}</div>
       {verlegStatusVon(s)==="geplant" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#f59e0b22",color:"#b45309",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fde68a"}}>
         ⚠️ wird verlegt
+      </div>}
+      {verlegStatusVon(s)==="abgesagt" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#ef444422",color:"#dc2626",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fecaca"}}>
+        ❌ Spiel abgesagt
       </div>}
       <SpiellokalHinweis spiel={s} vereine={spiellokaleListe} aufRot={rot}/>
       <SpielPersonenZeilen betreuerText={betreuerText} fahrerText={fahrerText}

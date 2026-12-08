@@ -3022,4 +3022,7 @@ export const PL_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Sezony nie zostały jeszcze zapisane (obowiązują ustawienia domyślne). Stuknij raz poniżej „Zapisz sezony i drużyny”.",  // V584
 "· mit Login verknüpft – behalten": "· powiązany z logowaniem – zachowaj",  // V585
 "Profil zusammengeführt": "Profile scalone",  // V585
+"❌ Spiel abgesagt": "❌ Mecz odwołany",  // V586
+"❌ abgesagt": "❌ odwołany",  // V586
+"abgesagt": "odwołany",  // V586
 };

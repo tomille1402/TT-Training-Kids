@@ -3020,4 +3020,7 @@ export const ES_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Las temporadas aún no se han guardado (se aplican los valores predeterminados). Pulsa una vez abajo en «Guardar temporadas y equipos».",  // V584
 "· mit Login verknüpft – behalten": "· vinculado al inicio de sesión – conservar",  // V585
 "Profil zusammengeführt": "Perfiles fusionados",  // V585
+"❌ Spiel abgesagt": "❌ Partido cancelado",  // V586
+"❌ abgesagt": "❌ cancelado",  // V586
+"abgesagt": "cancelado",  // V586
 };

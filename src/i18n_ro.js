@@ -3020,4 +3020,7 @@ export const RO_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Sezoanele nu au fost încă salvate (se aplică valorile implicite). Apasă o dată mai jos pe „Salvează sezoane și echipe”.",  // V584
 "· mit Login verknüpft – behalten": "· legat de autentificare – păstrează",  // V585
 "Profil zusammengeführt": "Profiluri combinate",  // V585
+"❌ Spiel abgesagt": "❌ Meci anulat",  // V586
+"❌ abgesagt": "❌ anulat",  // V586
+"abgesagt": "anulat",  // V586
 };

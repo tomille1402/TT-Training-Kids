@@ -3022,4 +3022,7 @@ export const EN_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "The seasons have not been saved yet (the defaults apply). Please tap “Save seasons & teams” below once.",  // V584
 "· mit Login verknüpft – behalten": "· linked to login – keep",  // V585
 "Profil zusammengeführt": "Profile merged",  // V585
+"❌ Spiel abgesagt": "❌ Match cancelled",  // V586
+"❌ abgesagt": "❌ cancelled",  // V586
+"abgesagt": "cancelled",  // V586
 };

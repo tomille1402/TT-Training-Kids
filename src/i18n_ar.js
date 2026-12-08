@@ -3020,4 +3020,7 @@ export const AR_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "لم يتم حفظ المواسم بعد (تسري القيم الافتراضية). يرجى الضغط مرة واحدة أدناه على „حفظ المواسم والفرق“.",  // V584
 "· mit Login verknüpft – behalten": "· مرتبط بتسجيل الدخول – احتفظ به",  // V585
 "Profil zusammengeführt": "تم دمج الملفين",  // V585
+"❌ Spiel abgesagt": "❌ أُلغيت المباراة",  // V586
+"❌ abgesagt": "❌ ملغاة",  // V586
+"abgesagt": "ملغاة",  // V586
 };

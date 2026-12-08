@@ -3022,4 +3022,7 @@ export const LA_TEXTE = {
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Tempestates nondum servatae sunt (valores praefiniti valent). Semel infra „Tempestates et turmas servare“ preme.",  // V584
 "· mit Login verknüpft – behalten": "· cum aditu coniunctum – servare",  // V585
 "Profil zusammengeführt": "Profilia coniuncta",  // V585
+"❌ Spiel abgesagt": "❌ Certamen abrogatum",  // V586
+"❌ abgesagt": "❌ abrogatum",  // V586
+"abgesagt": "abrogatum",  // V586
 };
