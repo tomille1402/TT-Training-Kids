@@ -1,4 +1,4 @@
-// === TTC-App · Version 586 · erstellt 08.12.2026 ===
+// === TTC-App · Version 587 · erstellt 09.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "586";
+const APP_VERSION = "587";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -18960,8 +18960,8 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
     .sort((a,b)=> (a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||""))),
     [alleSpiele, heute]);
   // V491: eigene Mannschaft + Nominierungen in anderen (höheren) Mannschaften
-  const meineSpiele = useMemo(()=> meineKommendenSpiele(kommend, meinSpielplanName, myPlayer, einsaetze, {praefix:true}),
-    [kommend, meinSpielplanName, myPlayer, einsaetze]);
+  const meineSpiele = useMemo(()=> meineKommendenSpiele(kommend, meinSpielplanName, myPlayer, einsaetze, {praefix:true, aufSpieler}),
+    [kommend, meinSpielplanName, myPlayer, einsaetze, aufSpieler]);
   const naechstes = meineSpiele[0] || null; // Spieler: nur eigene Spiele (kein Fallback auf fremde Mannschaft)
 
   const saisonKeys = aktSaisonSlugs();   // V501
@@ -23121,6 +23121,9 @@ function nominierteGeordnet(einsatz, players, aufSpieler, spiel){
   const liste=ids.map((id,idx)=>{
     const p=(players||[]).find(x=>x.id===id);
     if(!p) return null;
+    // V587: Wer in keiner Aufstellung steht, kann nicht aufgestellt sein (z. B. falsche
+    // Zuordnung einer gespeicherten ⭐-Markierung nach Profil-Verwechslung).
+    if(aufSpieler && aufSpieler.length && teamsOfPlayer(p, aufSpieler).length===0) return null;
     let rang=spielTeam ? rangOfPlayerInTeam(p, spielTeam, aufSpieler||[]) : "";
     const imTeam=!!rang;
     let ausErwachsenen=false;
@@ -24750,7 +24753,9 @@ function spielKeyFromSpiel(s){
 // für die sie in einer anderen (höheren) Mannschaft endgültig nominiert ist
 // (einsaetze[spielKey]._nominiert). kommend muss bereits nach Datum/Uhrzeit sortiert sein.
 // Jedes Ergebnis erhält _nominiertFremd=true, wenn es nicht die eigene Mannschaft ist.
-function meineKommendenSpiele(kommend, spielplanName, myPlayer, einsaetze, {praefix=false}={}){
+function meineKommendenSpiele(kommend, spielplanName, myPlayer, einsaetze, {praefix=false, aufSpieler=null}={}){
+  // V587: ⭐-Nominierung nur werten, wenn die Person überhaupt in einer Aufstellung steht.
+  const inAufstellung = !aufSpieler || !aufSpieler.length || (myPlayer && teamsOfPlayer(myPlayer, aufSpieler).length>0);
   const eigeneMannschaft = (m)=> !!spielplanName && (m===spielplanName ||
     (praefix && String(m||"").startsWith(spielplanName)));
   const id = myPlayer && myPlayer.id;
@@ -24761,7 +24766,7 @@ function meineKommendenSpiele(kommend, spielplanName, myPlayer, einsaetze, {prae
     const eigen = eigeneMannschaft(sp.mannschaft);
     const nom = Array.isArray((einsaetze||{})[spielKeyFromSpiel(sp)]?._nominiert)
       ? einsaetze[spielKeyFromSpiel(sp)]._nominiert : [];
-    const nominiert = !!id && nom.includes(id);
+    const nominiert = !!id && inAufstellung && nom.includes(id);
     if(eigen) out.push(sp);
     else if(nominiert) out.push({...sp, _nominiertFremd:true});
   }
@@ -25293,10 +25298,18 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       </div>;
     }
     const nameVonId=(id)=>{ const p=(players||[]).find(x=>x.id===id); return p?`${p.firstName} ${p.lastName}`:null; };
+    // V587: Nur spielberechtigte Personen erscheinen in der endgültigen Aufstellung. Eine
+    // gespeicherte ⭐-Markierung für eine nicht (mehr) spielberechtigte Person – z. B. weil
+    // unter ihrer Profil-ID früher jemand anderes stand – wird nicht mehr angezeigt.
     const geordnet=[
       ...spielberechtigt.filter(p=>ids.includes(p.id)).map(p=>`${p.firstName} ${p.lastName}`),
-      ...ids.filter(id=>!spielberechtigt.some(p=>p.id===id)).map(nameVonId).filter(Boolean),
     ];
+    if(geordnet.length===0){
+      if(!viewerCanEditAll) return null;
+      return <div style={{...rahmen,fontSize:11,color:"var(--text4)"}}>
+        Noch keine finale Aufstellung festgelegt. Mit ⭐ die endgültig aufgestellten Spieler markieren.
+      </div>;
+    }
     return <div style={rahmen}>
       <div style={{fontSize:10,fontWeight:700,color:"#f59e0b",marginBottom:4,textTransform:"uppercase",letterSpacing:0.3}}>⭐ Finale Aufstellung ({geordnet.length})</div>
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
@@ -29198,8 +29211,8 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
     [alleSpiele, heute]);
 
   // V491: eigene Mannschaft + Nominierungen in anderen (höheren) Mannschaften.
-  const meineSpiele = useMemo(()=> meineKommendenSpiele(kommend, meinSpielplanName, myPlayer, einsaetze),
-    [kommend, meinSpielplanName, myPlayer, einsaetze]);
+  const meineSpiele = useMemo(()=> meineKommendenSpiele(kommend, meinSpielplanName, myPlayer, einsaetze, {aufSpieler}),
+    [kommend, meinSpielplanName, myPlayer, einsaetze, aufSpieler]);
   // Eigenes nächstes Spiel (inkl. Nominierungen; ohne Zuordnung: nächstes Vereinsspiel).
   const naechstes = useMemo(()=>{
     if(kommend.length===0) return null;
@@ -30225,6 +30238,9 @@ function abgeloesteProfile(players){
     const alt=nachId.get(altId);
     if(!alt) continue;
     if(String(alt.email||"").toLowerCase().trim()!==String(neu.email||"").toLowerCase().trim()) continue;
+    // V587: nur dieselbe Person (gleicher Vor- und Nachname) – nie Geschwister zusammenführen
+    const pk=(p)=>normName(`${p.firstName||""}${p.lastName||""}`);
+    if(pk(alt)!==pk(neu)) continue;
     paare.push({neu, alt});
   }
   return paare;
@@ -30641,7 +30657,13 @@ function AppInhalt() {
   // Die Person kann das hier selbst in Ordnung bringen: Das Profil wird unter der
   // richtigen Kennung neu angelegt. Das alte Profil bleibt vorerst bestehen und
   // wird vom Administrator entfernt, damit nichts verloren geht.
-  if (myPlayer && myPlayer.id !== authUser.uid && !players.some(p=>p.id===authUser.uid)) {
+  // V587: Teilen sich mehrere VERSCHIEDENE Personen eine Adresse (z. B. Geschwister unter
+  // der Eltern-Adresse), ist nicht erkennbar, wem das Login gehört. Dann wird NICHT
+  // verknüpft – sonst landet ein Geschwisterkind unter der Login-Kennung, und alles, was
+  // dort schon gespeichert war (z. B. die ⭐-Aufstellung der Schwester), wird ihm zugeordnet.
+  const personKey=(p)=>normName(`${p?.firstName||""}${p?.lastName||""}`);
+  const mehrerePersonenAnAdresse = new Set(myPlayerCandidates.map(personKey)).size>1;
+  if (myPlayer && myPlayer.id !== authUser.uid && !players.some(p=>p.id===authUser.uid) && !mehrerePersonenAnAdresse) {
     return <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",alignItems:"center",
       justifyContent:"center",padding:24}}>
       <div style={{maxWidth:460,background:"var(--bg2)",border:"1px solid var(--border2)",
