@@ -3018,4 +3018,6 @@ export const RO_TEXTE = {
 "Beg.": "Întâln.",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Încarcă PDF-ul Click-TT „Ergebnistabellen – gesamt” al clubului. Acesta înlocuiește clasamentele din fila Campionat pentru sezonul curent. Data este cea din numele fișierului (ex. 2026_12_05_…pdf). Echipele sunt asociate după ligă (Administrare → Competiție → Sezoane și echipe).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Sezoanele nu au fost încă salvate (se aplică valorile implicite). Apasă o dată mai jos pe „Salvează sezoane și echipe”.",  // V584
+"· mit Login verknüpft – behalten": "· legat de autentificare – păstrează",  // V585
+"Profil zusammengeführt": "Profiluri combinate",  // V585
 };

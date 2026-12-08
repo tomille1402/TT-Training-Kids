@@ -3020,4 +3020,6 @@ export const IT_TEXTE = {
 "Beg.": "Inc.",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Carica il PDF Click-TT «Ergebnistabellen – gesamt» del club. Sostituisce le classifiche della scheda Campionato per la stagione attuale. La data è quella del nome del file (es. 2026_12_05_…pdf). Le squadre sono abbinate tramite il loro campionato (Amministrazione → Gare → Stagioni e squadre).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Le stagioni non sono ancora salvate (valgono i valori predefiniti). Tocca una volta qui sotto «Salva stagioni e squadre».",  // V584
+"· mit Login verknüpft – behalten": "· collegato all’accesso – mantenere",  // V585
+"Profil zusammengeführt": "Profili uniti",  // V585
 };

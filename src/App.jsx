@@ -1,4 +1,4 @@
-// === TTC-App · Version 584 · erstellt 05.12.2026 ===
+// === TTC-App · Version 585 · erstellt 08.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "584";
+const APP_VERSION = "585";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -15622,10 +15622,13 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
           dabei, falls nötig, auf das behaltene Profil übernommen.
         </div>
         {dupletten.map(([mail,arr])=>{
-          // Das mit Login verknüpfte Profil ist das, dessen ID der Auth-UID entspricht.
-          // Da wir die UID hier nicht kennen, markieren wir das neueste (updatedAt) als
-          // "vermutlich aktiv"; der Admin entscheidet bewusst per Knopf.
-          const sortiert=[...arr].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+          // V585: Das mit dem Login verknüpfte Profil ist das, das per verknuepftVon auf ein
+          // anderes Profil dieser Gruppe zeigt (bzw. auf das ein anderes nicht zeigt).
+          // Es steht oben, ist grün markiert und kann hier nicht gelöscht werden.
+          const abgeloest=new Set(arr.filter(x=>x.verknuepftVon && arr.some(y=>y.id===x.verknuepftVon)).map(x=>x.verknuepftVon));
+          const istLogin=(x)=>!!x.verknuepftVon && !abgeloest.has(x.id);
+          const sortiert=[...arr].sort((a,b)=>(istLogin(b)?1:0)-(istLogin(a)?1:0) || (b.updatedAt||0)-(a.updatedAt||0));
+          const loginProfil=sortiert.find(istLogin)||null;
           const kopf=`${sortiert[0].firstName||""} ${sortiert[0].lastName||""}`.trim()+" · "+(sortiert[0].email||"");
           return <div key={mail} style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:9,padding:10,marginBottom:8}}>
             <div style={{fontSize:12,fontWeight:700,color:"var(--text)",marginBottom:6}}>{kopf}</div>
@@ -15634,11 +15637,19 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                 padding:"6px 8px",background:idx===0?"#10b98111":"transparent",borderRadius:6,marginBottom:4}}>
                 <div style={{fontSize:11,color:"var(--text2)"}}>
                   <b>{p.firstName} {p.lastName}</b> · {p.group?gName(p.group):"—"} · ID {String(p.id).slice(0,8)}…
-                  {idx===0 && <span style={{color:"#10b981",fontWeight:700}}> · neuestes</span>}
+                  {loginProfil && p.id===loginProfil.id && <span style={{color:"#10b981",fontWeight:700}}>{T(" · mit Login verknüpft – behalten")}</span>}
+                  {!loginProfil && idx===0 && <span style={{color:"#10b981",fontWeight:700}}> · neuestes</span>}
                 </div>
-                <button onClick={async()=>{
+                {loginProfil && p.id===loginProfil.id ? null : <button onClick={async()=>{
                   if(!window.confirm(T`Dieses Profil von ${p.firstName} ${p.lastName} (ID ${String(p.id).slice(0,10)}…) wirklich löschen?`)) return;
                   try{
+                    // V585: Gibt es ein verknüpftes Profil, wird vollständig dorthin überführt
+                    // (Anwesenheiten, Bestellung, Push-Abo) und dieses Profil gelöscht.
+                    if(loginProfil){
+                      await profilZusammenfuehren(loginProfil.id, p.id);
+                      showToast("Profil zusammengeführt","🗑️");
+                      return;
+                    }
                     // Falls das zu löschende Profil eine Bestellung hat und ein anderes
                     // Profil derselben Mail keine, Bestellung dorthin übernehmen.
                     const andere=arr.find(x=>x.id!==p.id);
@@ -15658,7 +15669,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                 }} style={{padding:"4px 10px",background:"#ef444422",border:"1px solid #ef444466",
                   borderRadius:6,color:"#ef4444",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>
                   löschen
-                </button>
+                </button>}
               </div>
             ))}
           </div>;
@@ -30183,6 +30194,55 @@ export default function App() {
   return <AppInhalt key={bereich.gewaehlt||"standard"}/>;
 }
 
+// ─── V585: Doppelprofile nach „Profil jetzt verknüpfen“ dauerhaft auflösen ─────────
+// Hintergrund: Wurde ein Profil vom Admin angelegt und meldet sich die Person später an,
+// legt „Profil jetzt verknüpfen“ das Profil unter der Login-Kennung neu an (Feld
+// verknuepftVon = alte ID). Das alte Profil dürfen laut Firestore-Regeln nur Admins
+// löschen – bei Spielern blieb es daher stehen (Dublette). Löschte der Admin danach das
+// verknüpfte statt des alten Profils, begann das Ganze beim nächsten Login von vorn.
+// Ein verknüpftes Profil ist eines, auf das ein anderes per verknuepftVon zeigt.
+function abgeloesteProfile(players){
+  const nachId=new Map((players||[]).map(p=>[p.id,p]));
+  const paare=[];
+  for(const neu of (players||[])){
+    const altId=neu && neu.verknuepftVon;
+    if(!altId || altId===neu.id) continue;
+    const alt=nachId.get(altId);
+    if(!alt) continue;
+    if(String(alt.email||"").toLowerCase().trim()!==String(neu.email||"").toLowerCase().trim()) continue;
+    paare.push({neu, alt});
+  }
+  return paare;
+}
+// Daten eines alten Profils auf das behaltene Profil übertragen und das alte löschen
+// (nur mit Admin-Rechten möglich): Anwesenheiten, Bestellung, Push-Abo.
+async function profilZusammenfuehren(behaltenId, altId){
+  if(!behaltenId || !altId || behaltenId===altId) return;
+  try{
+    const attSnap=await getDocs(collection(db,"attendance"));
+    for(const d of attSnap.docs){
+      const a=(d.data()||{}).attendances;
+      if(a && a[altId]!==undefined){
+        const na={...a};
+        if(na[behaltenId]===undefined) na[behaltenId]=na[altId];
+        delete na[altId];
+        await updateDoc(doc(db,"attendance",d.id),{attendances:na});
+      }
+    }
+  }catch(e){ console.warn("V585 Anwesenheiten",e); }
+  for(const coll of ["bestellungen","pushAbos"]){
+    try{
+      const alt=await getDoc(doc(db,coll,altId));
+      if(alt.exists()){
+        const ziel=await getDoc(doc(db,coll,behaltenId));
+        if(!ziel.exists()) await setDoc(doc(db,coll,behaltenId),{...alt.data(),...(coll==="bestellungen"?{playerId:behaltenId}:{})});
+        await deleteDoc(doc(db,coll,altId));
+      }
+    }catch(e){ console.warn("V585 "+coll,e); }
+  }
+  await deleteDoc(doc(db,"players",altId));
+}
+
 function AppInhalt() {
   const [authUser,     setAuthUser]     = useState(undefined);
   const [verknuepfLaeuft, setVerknuepfLaeuft] = useState(false);
@@ -30221,6 +30281,21 @@ function AppInhalt() {
   const [loginErr,     setLoginErr]     = useState("");
   const [loginLoad,    setLoginLoad]    = useState(false);
   const [isAdmin,      setIsAdmin]      = useState(false);
+  // V585: Öffnet ein Admin die App, werden abgelöste Altprofile (Dubletten nach
+  // „Profil jetzt verknüpfen“) automatisch in das verknüpfte Profil überführt.
+  const dublettenHeilungRef=useRef(new Set());
+  useEffect(()=>{
+    if(!isAdmin || !players || !players.length) return;
+    const paare=abgeloesteProfile(players).filter(x=>!dublettenHeilungRef.current.has(x.alt.id));
+    if(!paare.length) return;
+    paare.forEach(x=>dublettenHeilungRef.current.add(x.alt.id));
+    (async()=>{
+      for(const {neu,alt} of paare){
+        try{ await profilZusammenfuehren(neu.id, alt.id); console.info(`V585: Altprofil ${alt.id} in ${neu.id} überführt`); }
+        catch(e){ console.warn("V585: Zusammenführen fehlgeschlagen",e); }
+      }
+    })();
+  },[isAdmin, players]);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [adminReady,   setAdminReady]   = useState(false);
   // V555: Läuft die Rechte-Prüfung nach der Anmeldung noch (Abfrage config/rollen)?
@@ -30580,9 +30655,12 @@ function AppInhalt() {
             //    Profile derselben Person (gleiche Login-Adresse), deren Daten gerade
             //    ins neue Profil übernommen wurden. Bestellungen/Beobachtungen unter
             //    der alten ID werden vorher auf die neue ID umgezogen.
-            const alteProfile = players.filter(p =>
-              p.id!==authUser.uid &&
-              (p.email||"").toLowerCase() === (authUser.email||"").toLowerCase());
+            // V585: Löschen dürfen laut Firestore-Regeln nur Admins. Für alle anderen
+            // bleibt das Altprofil stehen und wird automatisch entfernt, sobald ein Admin
+            // die App öffnet (verknuepftVon zeigt auf das Altprofil). Kein Fehler mehr.
+            const alteProfile = isAdmin ? players.filter(p =>
+              p.id!==authUser.uid && p.id===id &&
+              (p.email||"").toLowerCase() === (authUser.email||"").toLowerCase()) : [];
             for(const alt of alteProfile){
               try{
                 // Bestellung umziehen, falls unter alter ID vorhanden und neue leer ist

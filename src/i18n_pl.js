@@ -3020,4 +3020,6 @@ export const PL_TEXTE = {
 "Beg.": "Mecze",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Prześlij PDF klubu z Click-TT „Ergebnistabellen – gesamt”. Zastępuje on tabele w zakładce Rozgrywki dla bieżącego sezonu. Stan to data z nazwy pliku (np. 2026_12_05_…pdf). Drużyny są przypisywane według ligi (Administracja → Rywalizacja → Sezony i drużyny).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Sezony nie zostały jeszcze zapisane (obowiązują ustawienia domyślne). Stuknij raz poniżej „Zapisz sezony i drużyny”.",  // V584
+"· mit Login verknüpft – behalten": "· powiązany z logowaniem – zachowaj",  // V585
+"Profil zusammengeführt": "Profile scalone",  // V585
 };

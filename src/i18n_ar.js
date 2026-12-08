@@ -3018,4 +3018,6 @@ export const AR_TEXTE = {
 "Beg.": "اللقاءات",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "ارفع ملف PDF الخاص بالنادي من Click-TT „Ergebnistabellen – gesamt“. يستبدل جداول تبويب الدوري للموسم الحالي. التاريخ مأخوذ من اسم الملف (مثلًا 2026_12_05_…pdf). تُربط الفرق عبر دوريها (الإدارة ← المنافسة ← المواسم والفرق).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "لم يتم حفظ المواسم بعد (تسري القيم الافتراضية). يرجى الضغط مرة واحدة أدناه على „حفظ المواسم والفرق“.",  // V584
+"· mit Login verknüpft – behalten": "· مرتبط بتسجيل الدخول – احتفظ به",  // V585
+"Profil zusammengeführt": "تم دمج الملفين",  // V585
 };

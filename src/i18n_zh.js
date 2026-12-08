@@ -3020,4 +3020,6 @@ export const ZH_TEXTE = {
 "Beg.": "场次",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "上传俱乐部在 Click-TT 的 PDF“Ergebnistabellen – gesamt”。它将替换当前赛季“联赛”标签中的积分表。日期取自文件名（例如 2026_12_05_…pdf）。球队按其联赛匹配（管理 → 竞赛 → 赛季与球队）。",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "赛季尚未保存（使用默认设置）。请在下方点击一次“保存赛季与球队”。",  // V584
+"· mit Login verknüpft – behalten": "· 已关联登录 – 保留",  // V585
+"Profil zusammengeführt": "资料已合并",  // V585
 };

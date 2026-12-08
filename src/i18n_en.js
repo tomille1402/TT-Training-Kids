@@ -3020,4 +3020,6 @@ export const EN_TEXTE = {
 "Beg.": "Ties",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Upload the club's Click-TT PDF “Ergebnistabellen – gesamt”. It replaces the league tables in the League play tab for the current season. The date is taken from the file name (e.g. 2026_12_05_…pdf). Teams are matched via their league (Administration → Competition → Seasons & teams).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "The seasons have not been saved yet (the defaults apply). Please tap “Save seasons & teams” below once.",  // V584
+"· mit Login verknüpft – behalten": "· linked to login – keep",  // V585
+"Profil zusammengeführt": "Profile merged",  // V585
 };

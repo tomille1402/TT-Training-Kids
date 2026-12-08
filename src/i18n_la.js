@@ -3020,4 +3020,6 @@ export const LA_TEXTE = {
 "Beg.": "Cert.",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "PDF Click-TT societatis „Ergebnistabellen – gesamt“ impone. Tabulas in pagina Foederis pro tempestate hodierna substituit. Dies ex nomine fasciculi sumitur (e. g. 2026_12_05_…pdf). Turmae per ligam suam coniunguntur (Administratio → Certatio → Tempestates et turmae).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "Tempestates nondum servatae sunt (valores praefiniti valent). Semel infra „Tempestates et turmas servare“ preme.",  // V584
+"· mit Login verknüpft – behalten": "· cum aditu coniunctum – servare",  // V585
+"Profil zusammengeführt": "Profilia coniuncta",  // V585
 };

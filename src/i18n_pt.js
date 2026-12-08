@@ -3018,4 +3018,6 @@ export const PT_TEXTE = {
 "Beg.": "Enc.",  // V584
 "Click-TT-PDF „Ergebnistabellen – gesamt“ des Vereins hochladen. Die Tabellen im Reiter Spielbetrieb werden damit für die aktuelle Saison ersetzt. Der Stand ist das Datum im Dateinamen (z. B. 2026_12_05_…pdf). Die Mannschaften werden über ihre Liga (Verwaltung → Wettkampf → Saisons & Mannschaften) zugeordnet.": "Carrega o PDF do Click-TT «Ergebnistabellen – gesamt» do clube. Substitui as classificações do separador Campeonato para a época atual. A data é a do nome do ficheiro (p. ex. 2026_12_05_…pdf). As equipas são associadas pela liga (Administração → Competição → Épocas e equipas).",  // V584
 "Die Saisons sind noch nicht gespeichert (es gilt die Vorbelegung). Bitte einmal unten auf „Saisons & Mannschaften speichern“ tippen.": "As épocas ainda não foram guardadas (aplicam-se os valores predefinidos). Toca uma vez abaixo em «Guardar épocas e equipas».",  // V584
+"· mit Login verknüpft – behalten": "· ligado ao login – manter",  // V585
+"Profil zusammengeführt": "Perfis fundidos",  // V585
 };
