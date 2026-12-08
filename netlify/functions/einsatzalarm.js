@@ -1,4 +1,4 @@
-// === TTC-App · Version 519 · netlify/functions/einsatzalarm.js · erstellt 07.10.2026 (V519: Verein aus der App) ===
+// === TTC-App · Version 586 · netlify/functions/einsatzalarm.js · erstellt 08.12.2026 (V586: abgesagte Spiele ohne Meldung) ===
 // Sofort-Benachrichtigung, wenn ein Spieler seinen Einsatz-Status von "verfügbar"
 // (grüner Haken / "ja") auf einen anderen Status ändert. Empfänger: der zuständige
 // Mannschaftsführer der betroffenen Mannschaft sowie alle Admins. Es wird sowohl
@@ -67,6 +67,16 @@ exports.handler = async (event) => {
   if(!spielerName || !mannschaft){
     return { statusCode:200, headers:cors(), body: JSON.stringify({ ok:true, ausgeloest:false, grund:"unvollständige Angaben" }) };
   }
+
+  // V586: Für ein abgesagtes Spiel (config/verlegungen, Status "abgesagt") keine Meldung.
+  try{
+    const vDoc = await getDocData("config/verlegungen");
+    const vKey = `${datum}_${mannschaft}_${normName(gegner)}`.replace(/[.#$/\[\]]/g,"_");
+    const ve = vDoc && vDoc.data && vDoc.data[vKey];
+    if(ve && ve.status==="abgesagt"){
+      return { statusCode:200, headers:cors(), body: JSON.stringify({ ok:true, ausgeloest:false, grund:"Spiel abgesagt" }) };
+    }
+  }catch(e){ /* Prüfung optional */ }
 
   try{
     const playersDoc = await getCollection("players");

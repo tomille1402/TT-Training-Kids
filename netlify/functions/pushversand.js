@@ -1,4 +1,4 @@
-// === TTC-App · Version 583 · netlify/functions/pushversand.js · erstellt 05.12.2026 (V583: neutraler Ort = auswärts) ===
+// === TTC-App · Version 586 · netlify/functions/pushversand.js · erstellt 08.12.2026 (V586: abgesagte Spiele ohne Push) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -565,7 +565,7 @@ async function nachwuchsNachrichtenNachziehen({ spiele, regeln, einsaetzeData, a
     if(!istNachwuchsMannschaft(s.mannschaft, regeln.nachwuchsMannschaften)) continue;
     const sk = spielKeyOf(s);
     if(nurSpielKey && sk!==nurSpielKey) continue;
-    const vg = verlegungen[sk]; if(vg && vg.status==="geplant") continue;
+    const vg = verlegungen[sk]; if(vg && (vg.status==="geplant" || vg.status==="abgesagt")) continue;   // V586: abgesagt
     const diff = tageBis(s.datum, heute);
     if(diff<0) continue;                                   // vergangene Spiele nicht mehr anfassen
     for(const t of (regel.tage||[])){
@@ -653,7 +653,8 @@ async function versandFuerVerein(event){
     // bis sie auf "erfolgt" wechseln (config/verlegungen -> { data: { key: {status} } }).
     const verlegDoc = await getDocData("config/verlegungen");
     const verlegungen = (verlegDoc && verlegDoc.data) || {};
-    const verlegtGeplant = (s)=>{ const e=verlegungen[spielKeyOf(s)]; return !!(e && e.status==="geplant"); };
+    // V586: abgesagte Spiele erhalten ebenfalls keine Benachrichtigung mehr.
+    const verlegtGeplant = (s)=>{ const e=verlegungen[spielKeyOf(s)]; return !!(e && (e.status==="geplant" || e.status==="abgesagt")); };
     const players = await getCollection("players");
     const abos = await getCollection("pushAbos");
 
