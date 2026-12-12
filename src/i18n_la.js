@@ -3025,4 +3025,38 @@ export const LA_TEXTE = {
 "❌ Spiel abgesagt": "❌ Certamen abrogatum",  // V586
 "❌ abgesagt": "❌ abrogatum",  // V586
 "abgesagt": "abrogatum",  // V586
+"Phasen (frei kombiniert)": "Gradus (libere coniuncti)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "Praeterea optimi {0}. loci catervarum",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "Gradus alius post alium luduntur. Cum gradus totus lusus et servatus est, administrator gradum proximum cum promotis incipit.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Gradus sequentes iam incepti sunt – mutationes solum ad gradus nondum inceptos pertinent.",  // V588
+"{0}. Phase": "Gradus {0}",  // V588
+"Runden": "Circuitus",  // V588
+"Phase entfernen": "Gradum removere",  // V588
+"weiter in die {0}. Phase:": "ad gradum {0}:",  // V588
+"je Gruppe die besten": "ex quaque caterva optimi",  // V588
+"und zusätzlich die": "et praeterea",  // V588
+"besten Gruppen-{0}.": "optimi {0}. loci catervarum",  // V588
+"die besten": "optimi",  // V588
+"der Abschlussplatzierung": "ordinis finalis",  // V588
+"+ Phase hinzufügen": "+ Gradum addere",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "Optimi {0} cuiusque catervae in tabulam eliminationis promoventur.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "Praeterea {0} optimi {1}. loci catervarum.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "Praeterea ut optimi {0}. loci:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "Gradus proximus incipi non potest nisi omnibus certaminibus huius gradus lusis et servatis.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "Gradus proximus iam inceptus est.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Nimis pauci promoti ad gradum proximum.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Omnes gradus sequentes abicere? Exitus ibi inscripti amittentur.",  // V588
+"je Gruppe die besten {0}": "ex quaque caterva optimi {0}",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "praeterea {0} optimi {1}. loci",  // V588
+"die besten {0}": "optimi {0}",  // V588
+"Weiter in die {0}. Phase: {1}": "Ad gradum {0}: {1}",  // V588
+"Aufsteiger: {0}": "Promoti: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Gradus {0} creatus",  // V588
+"zur nächsten Phase": "ad gradum proximum",  // V588
+"Folgephasen verwerfen": "Gradus sequentes abicere",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ Gradus proximus incipi potest simulac omnia certamina huius gradus lusa et servata sunt.",  // V588
+"Aufsteiger ({0}):": "Promoti ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "ex quibus ut optimi {0}. loci:",  // V588
+"▶ {0}. Phase starten": "▶ Gradum {0} incipere",  // V588
+"auto": "auto",  // V588
 };

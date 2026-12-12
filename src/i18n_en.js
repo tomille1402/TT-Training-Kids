@@ -3025,4 +3025,38 @@ export const EN_TEXTE = {
 "❌ Spiel abgesagt": "❌ Match cancelled",  // V586
 "❌ abgesagt": "❌ cancelled",  // V586
 "abgesagt": "cancelled",  // V586
+"Phasen (frei kombiniert)": "Stages (freely combined)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "Additionally best group {0}th",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "The stages are played one after the other. Once a stage has been fully played and saved, the admin starts the next stage with the qualifiers in the tournament.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Follow-up stages have already been started – changes only apply to stages not yet started.",  // V588
+"{0}. Phase": "Stage {0}",  // V588
+"Runden": "Rounds",  // V588
+"Phase entfernen": "Remove stage",  // V588
+"weiter in die {0}. Phase:": "on to stage {0}:",  // V588
+"je Gruppe die besten": "per group the best",  // V588
+"und zusätzlich die": "and additionally the",  // V588
+"besten Gruppen-{0}.": "best group {0}th",  // V588
+"die besten": "the best",  // V588
+"der Abschlussplatzierung": "of the final ranking",  // V588
+"+ Phase hinzufügen": "+ Add stage",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "The best {0} per group advance to the knockout draw.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "Additionally the {0} best group {1}th.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "Additionally as best group {0}th:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "The next stage can only be started once all matches of this stage have been played and saved.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "The next stage has already been started.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Too few qualifiers for the next stage.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Discard all following stages? The results entered there will be lost.",  // V588
+"je Gruppe die besten {0}": "per group the best {0}",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "additionally the {0} best group {1}th",  // V588
+"die besten {0}": "the best {0}",  // V588
+"Weiter in die {0}. Phase: {1}": "On to stage {0}: {1}",  // V588
+"Aufsteiger: {0}": "Qualifiers: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Stage {0} created",  // V588
+"zur nächsten Phase": "to the next stage",  // V588
+"Folgephasen verwerfen": "Discard following stages",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ The next stage can be started as soon as all matches of this stage have been played and saved.",  // V588
+"Aufsteiger ({0}):": "Qualifiers ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "of which as best group {0}th:",  // V588
+"▶ {0}. Phase starten": "▶ Start stage {0}",  // V588
+"auto": "auto",  // V588
 };

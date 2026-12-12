@@ -3025,4 +3025,38 @@ export const ZH_TEXTE = {
 "❌ Spiel abgesagt": "❌ 比赛已取消",  // V586
 "❌ abgesagt": "❌ 已取消",  // V586
 "abgesagt": "已取消",  // V586
+"Phasen (frei kombiniert)": "阶段（自由组合）",  // V588
+"Zusätzlich beste Gruppen-{0}.": "另加小组第{0}名中的最佳者",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "各阶段依次进行。某一阶段全部比完并保存后，管理员在赛事中以晋级者开始下一阶段。",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "已开始后续阶段——更改仅适用于尚未开始的阶段。",  // V588
+"{0}. Phase": "第{0}阶段",  // V588
+"Runden": "轮数",  // V588
+"Phase entfernen": "删除阶段",  // V588
+"weiter in die {0}. Phase:": "进入第{0}阶段：",  // V588
+"je Gruppe die besten": "每组前",  // V588
+"und zusätzlich die": "另加",  // V588
+"besten Gruppen-{0}.": "名最佳小组第{0}名",  // V588
+"die besten": "前",  // V588
+"der Abschlussplatzierung": "名（最终排名）",  // V588
+"+ Phase hinzufügen": "+ 添加阶段",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "每组前 {0} 名进入淘汰赛。",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "另加 {0} 名最佳小组第{1}名。",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "另作为最佳小组第{0}名：",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "只有本阶段所有比赛都比完并保存后，才能开始下一阶段。",  // V588
+"Die nächste Phase wurde bereits gestartet.": "下一阶段已开始。",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "晋级人数不足以进行下一阶段。",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "放弃所有后续阶段？其中录入的结果将丢失。",  // V588
+"je Gruppe die besten {0}": "每组前 {0} 名",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "另加 {0} 名最佳小组第{1}名",  // V588
+"die besten {0}": "前 {0} 名",  // V588
+"Weiter in die {0}. Phase: {1}": "进入第{0}阶段：{1}",  // V588
+"Aufsteiger: {0}": "晋级者：{0}",  // V588
+"✓ {0}. Phase angelegt": "✓ 第{0}阶段已创建",  // V588
+"zur nächsten Phase": "前往下一阶段",  // V588
+"Folgephasen verwerfen": "放弃后续阶段",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ 本阶段所有比赛比完并保存后即可开始下一阶段。",  // V588
+"Aufsteiger ({0}):": "晋级者（{0}）：",  // V588
+"davon als beste Gruppen-{0}.:": "其中作为最佳小组第{0}名：",  // V588
+"▶ {0}. Phase starten": "▶ 开始第{0}阶段",  // V588
+"auto": "自动",  // V588
 };

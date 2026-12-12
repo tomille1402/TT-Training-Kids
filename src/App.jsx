@@ -1,4 +1,4 @@
-// === TTC-App · Version 587 · erstellt 09.12.2026 ===
+// === TTC-App · Version 588 · erstellt 12.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "587";
+const APP_VERSION = "588";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3147,6 +3147,71 @@ function deDatumT(iso){ return iso?String(iso).split("-").reverse().join("."):""
 function miniBtn(color){ return {padding:"5px 9px",background:color+"18",border:`1px solid ${color}55`,borderRadius:7,color,fontSize:11,fontWeight:700,cursor:"pointer"}; }
 
 // ─── Turnier-Formular (Anlegen/Bearbeiten) ──────────────────────────────────
+// ─── V588: Phasen-Editor im Turnier-Formular ─────────────────────────────────
+// Reihenfolge der Spielsysteme und Aufstiegsregel je Übergang festlegen.
+function PhasenEditor({ k, updKonk, gestartet=false }){
+  const phasen=Array.isArray(k.phasen)?k.phasen:[];
+  const sel={padding:"6px 8px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:12,outline:"none"};
+  const zahl=(v,min,max,def)=>{ const n=Number(v); return Number.isFinite(n)&&v!==""?Math.min(max,Math.max(min,n)):def; };
+  function setzen(neu){
+    const p0=neu[0]||{};
+    updKonk(k.key,{phasen:neu, art:p0.art||"Gruppen", anzahlGruppen:p0.anzahlGruppen||k.anzahlGruppen||2, swRunden:p0.swRunden||k.swRunden||""});
+  }
+  const upd=(i,patch)=>setzen(phasen.map((p,j)=>j===i?{...p,...patch}:p));
+  const updA=(i,patch)=>setzen(phasen.map((p,j)=>j===i?{...p,aufstieg:{...(p.aufstieg||{}),...patch}}:p));
+  const weg=(i)=>setzen(phasen.filter((_,j)=>j!==i));
+  const dazu=()=>setzen([...phasen,{art:"einfaches KO-System",aufstieg:{proGruppe:1,zusatz:0,anzahl:4}}]);
+  const hoch=(i)=>{ if(i<=0) return; const n=[...phasen]; [n[i-1],n[i]]=[n[i],n[i-1]]; setzen(n); };
+  return <div style={{background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,padding:10,margin:"6px 0 10px"}}>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.5}}>
+      Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.
+    </div>
+    {gestartet && <div style={{fontSize:11,color:"#b45309",marginBottom:8}}>Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.</div>}
+    {phasen.map((ph,i)=>{
+      const letzte=i===phasen.length-1;
+      const a=ph.aufstieg||{};
+      const n=Math.max(1,Number(a.proGruppe)||1);
+      return <div key={i}>
+        <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,padding:"7px 8px",background:"var(--bg2)",borderRadius:8}}>
+          <b style={{fontSize:12,color:"var(--text)",minWidth:62}}>{T`${i+1}. Phase`}</b>
+          <select value={ph.art} onChange={e=>upd(i,{art:e.target.value})} style={sel}>
+            {PHASEN_ARTEN.map(x=><option key={x} value={x}>{x}</option>)}
+          </select>
+          {ph.art==="Gruppen" && <label style={{fontSize:11,color:"var(--text3)",display:"flex",alignItems:"center",gap:4}}>
+            Gruppen <input type="number" min={1} max={16} value={ph.anzahlGruppen??2} onChange={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,"")})}
+              onBlur={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,2)})} style={{...sel,width:56}}/>
+          </label>}
+          {ph.art==="Schweizer System" && <label style={{fontSize:11,color:"var(--text3)",display:"flex",alignItems:"center",gap:4}}>
+            Runden <input type="number" min={1} max={15} value={ph.swRunden??""} placeholder="auto" onChange={e=>upd(i,{swRunden:e.target.value===""?"":zahl(e.target.value,1,15,"")})} style={{...sel,width:60}}/>
+          </label>}
+          <span style={{marginInlineStart:"auto",display:"flex",gap:4}}>
+            {i>0 && <button type="button" onClick={()=>hoch(i)} title={T("nach oben")} style={{...sel,cursor:"pointer",padding:"4px 8px"}}>↑</button>}
+            {phasen.length>2 && <button type="button" onClick={()=>weg(i)} title={T("Phase entfernen")} style={{...sel,cursor:"pointer",padding:"4px 8px",color:"#ef4444"}}>✕</button>}
+          </span>
+        </div>
+        {!letzte && <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,fontSize:11,color:"var(--text2)",padding:"6px 8px 6px 22px"}}>
+          <span>↓ {T`weiter in die ${i+2}. Phase:`}</span>
+          {ph.art==="Gruppen" ? <>
+            <span>{T("je Gruppe die besten")}</span>
+            <input type="number" min={1} max={8} value={a.proGruppe??2} onChange={e=>updA(i,{proGruppe:zahl(e.target.value,1,8,"")})}
+              onBlur={e=>updA(i,{proGruppe:zahl(e.target.value,1,8,2)})} style={{...sel,width:52}}/>
+            <span>{T("und zusätzlich die")}</span>
+            <input type="number" min={0} max={16} value={a.zusatz??0} onChange={e=>updA(i,{zusatz:zahl(e.target.value,0,16,"")})}
+              onBlur={e=>updA(i,{zusatz:zahl(e.target.value,0,16,0)})} style={{...sel,width:52}}/>
+            <span>{T`besten Gruppen-${n+1}.`}</span>
+          </> : <>
+            <span>{T("die besten")}</span>
+            <input type="number" min={2} max={64} value={a.anzahl??4} onChange={e=>updA(i,{anzahl:zahl(e.target.value,2,64,"")})}
+              onBlur={e=>updA(i,{anzahl:zahl(e.target.value,2,64,4)})} style={{...sel,width:56}}/>
+            <span>{T("der Abschlussplatzierung")}</span>
+          </>}
+        </div>}
+      </div>;
+    })}
+    <button type="button" onClick={dazu} style={{marginTop:8,padding:"6px 10px",background:"#8b5cf6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>+ Phase hinzufügen</button>
+  </div>;
+}
+
 function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
   const leer={
     name:TURNIER_NAMEN[0], status:"Geplant", datum:"", art:TURNIER_ARTEN[0], anzahlTische:6, sichtbarFuer:[],
@@ -3194,7 +3259,8 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
     }]}));
   }
   function updKonk(key,patch){ setT(prev=>({...prev, konkurrenzen:prev.konkurrenzen.map(k=>k.key===key?{...k,...patch}:k)})); }
-  function delKonk(key){ setT(prev=>({...prev, konkurrenzen:prev.konkurrenzen.filter(k=>k.key!==key)})); }
+  // V588: mit der Konkurrenz auch ihre bereits angelegten Folgephasen entfernen
+  function delKonk(key){ setT(prev=>({...prev, konkurrenzen:prev.konkurrenzen.filter(k=>k.key!==key && k.phaseVon!==key)})); }
 
   function kannSpeichern(){ return t.name && t.datum && t.konkurrenzen.length>0; }
 
@@ -3392,7 +3458,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
         {t.konkurrenzen.length===0
           ? <div style={{fontSize:11,color:"var(--text4)",padding:"8px 0"}}>Noch keine Konkurrenz hinzugefügt.</div>
           : <div style={{display:"flex",flexDirection:"column",gap:10}}>
-              {[...t.konkurrenzen].sort((a,b)=>(a.name||"").localeCompare(b.name||"",undefined,{numeric:true})).map(k=>(
+              {[...t.konkurrenzen].filter(k=>!k.phaseVon).sort((a,b)=>(a.name||"").localeCompare(b.name||"",undefined,{numeric:true})).map(k=>(
                 <div key={k.key} style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:10,padding:12}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:konkOffen[k.key]?8:0}}>
                     <div onClick={()=>toggleKonkOffen(k.key)} style={{display:"flex",alignItems:"center",gap:7,cursor:"pointer",flex:1,userSelect:"none"}}>
@@ -3435,13 +3501,28 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
 
                   {/* Turnierart je Konkurrenz (kann pro Konkurrenz unterschiedlich sein) */}
                   <Feld label="Art" klein>
-                    <select value={k.art||TURNIER_ARTEN[0]} onChange={e=>updKonk(k.key,{art:e.target.value})} style={{...selT2,width:"100%"}}>
+                    <select value={istPhasenKonk(k)?"__phasen__":(k.art||TURNIER_ARTEN[0])} onChange={e=>{
+                        const v=e.target.value;
+                        if(v==="__phasen__"){
+                          // V588: Vorbelegung Gruppen → KO; frei erweiterbar
+                          const ag=Number(k.anzahlGruppen)||4;
+                          updKonk(k.key,{art:"Gruppen", anzahlGruppen:ag, phasen:[
+                            {art:"Gruppen", anzahlGruppen:ag, aufstieg:{proGruppe:2, zusatz:0, anzahl:8}},
+                            {art:"einfaches KO-System", aufstieg:{proGruppe:1, zusatz:0, anzahl:4}},
+                          ]});
+                        } else updKonk(k.key,{art:v, phasen:null});
+                      }} style={{...selT2,width:"100%"}}>
                       {TURNIER_ARTEN.map(a=><option key={a} value={a}>{a}</option>)}
+                      <option value="__phasen__">{T("Phasen (frei kombiniert)")}</option>
                     </select>
                   </Feld>
 
+                  {/* V588: Phasen-Editor */}
+                  {istPhasenKonk(k) && <PhasenEditor k={k} updKonk={updKonk}
+                    gestartet={t.konkurrenzen.some(x=>x.phaseVon===k.key)}/>}
+
                   {/* Gruppen-Anzahl nur bei Art "Gruppen" oder "gemischt" */}
-                  {(k.art==="Gruppen"||k.art==="gemischt") &&
+                  {!istPhasenKonk(k) && (k.art==="Gruppen"||k.art==="gemischt") &&
                     <Feld label="Anzahl Gruppen" klein>
                       <input type="number" min={1} max={16} value={k.anzahlGruppen}
                         onChange={e=>updKonk(k.key,{anzahlGruppen: e.target.value===""?"":Number(e.target.value)})}
@@ -3455,6 +3536,14 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
                       <input type="number" min={1} max={8} value={k.aufsteiger??2}
                         onChange={e=>updKonk(k.key,{aufsteiger: e.target.value===""?"":Number(e.target.value)})}
                         onBlur={e=>{ const n=Number(e.target.value)||1; updKonk(k.key,{aufsteiger:Math.min(8,Math.max(1,n))}); }}
+                        style={{...selT2,width:90}}/>
+                    </Feld>}
+                  {/* V588: zusätzlich die X besten der nächsten Platzierung (z. B. beste Gruppen-Zweite) */}
+                  {k.art==="gemischt" &&
+                    <Feld label={T`Zusätzlich beste Gruppen-${Math.max(1,Number(k.aufsteiger)||2)+1}.`} klein>
+                      <input type="number" min={0} max={16} value={k.aufsteigerZusatz??0}
+                        onChange={e=>updKonk(k.key,{aufsteigerZusatz: e.target.value===""?"":Number(e.target.value)})}
+                        onBlur={e=>{ const n=Number(e.target.value)||0; updKonk(k.key,{aufsteigerZusatz:Math.min(16,Math.max(0,n))}); }}
                         style={{...selT2,width:90}}/>
                     </Feld>}
 
@@ -5043,7 +5132,8 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   }
 
   function renderPlatz(k){
-    const pl=endplatzierungenKonk(k, koHelpers);   // id → Platz
+    const pl=kettenPlatzierung(turnier, k, koHelpers);   // id → Platz (V588: über alle Phasen)
+    k = phasenAnzeigeKonk(turnier, k);
     const doppel=istDoppelKonk(k);
     // Bei Doppel/Mixed jede Einheit nur EINMAL: nach Team-ID (statt Spieler-ID) zusammenfassen.
     const seen=new Set();
@@ -5593,26 +5683,93 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       alert(T("Die KO-Phase wurde bereits gestartet. Das bestehende Tableau bleibt erhalten."));
       return;
     }
-    const proGruppe=ermittleAufsteiger();
     // Seed-Reihe nach Stärke: erst alle Gruppensieger (Seed 1,2,3…), dann alle
     // Zweitplatzierten, dann Dritte … So verteilt der Setz-Algorithmus die Gruppensieger
     // auf verschiedene Tableau-Hälften, und Spieler derselben Gruppe (z.B. Sieger und
     // Zweiter) landen automatisch in getrennten Ästen und treffen sich möglichst spät.
-    const nPlatz=Math.max(...proGruppe.map(g=>g.length), 0);
-    const seedReihe=[];
-    for(let pl=0; pl<nPlatz; pl++){
-      for(let gi=0; gi<proGruppe.length; gi++){
-        if(proGruppe[gi][pl]) seedReihe.push(proGruppe[gi][pl]);
-      }
-    }
+    // V588: danach die zusätzlichen besten Gruppen-Zweiten/-Dritten (konk.aufsteigerZusatz).
+    const seedReihe=gruppenAufsteiger(konk, konk?.aufsteiger??2, konk?.aufsteigerZusatz??0).reihe;
     if(seedReihe.length<2){ alert(T("Zu wenige Aufsteiger für ein KO-Tableau.")); return; }
-    const koSlots=ko_erstRunde(seedReihe);   // Freilose an die Bestgesetzten
+    const koSlots=koGruppenTrennen(ko_erstRunde(seedReihe), konk.gruppen, seedReihe);   // Freilose an die Bestgesetzten; V588: gleiche Gruppe in Runde 1 möglichst vermeiden
     updKonk({ koSlots, koSpiele:{}, koGestartet:true });
   }
   // KO-Phase zurücksetzen (zurück zur Gruppenansicht/-korrektur).
   function koPhaseZuruecksetzen(){
     if(!window.confirm(T("KO-Phase verwerfen und zur Gruppenphase zurück? Die im KO eingetragenen Ergebnisse gehen verloren."))) return;
     updKonk({ koSlots:[], koSpiele:{}, koGestartet:false });
+  }
+
+  // ─── V588: Phasen – nächste Phase mit den Aufsteigern anlegen ───────────────
+  function naechstePhaseStarten(){
+    const w=phasenWurzel(t,konk); if(!w) return;
+    const i=phasenIndex(konk);
+    const ph=w.phasen[i+1]; if(!ph) return;
+    if(!konkAbschliessbar(konk)){ alert(T("Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.")); return; }
+    if(phasenKonk(t,w,i+1)){ alert(T("Die nächste Phase wurde bereits gestartet.")); return; }
+    const reihe=phasenAufsteiger(konk, (w.phasen[i]||{}).aufstieg, koHelpers).reihe;
+    if(reihe.length<2){ alert(T("Zu wenige Aufsteiger für die nächste Phase.")); return; }
+    const doppel=istDoppelKonk(w);
+    const teams=doppel?(konk.doppelTeams||[]).filter(tm=>reihe.includes(tm.id)):[];
+    const teilnehmer=doppel?teams.flatMap(tm=>[tm.s1,tm.s2].filter(Boolean)):[...reihe];
+    const {phasen, abgeschlossenAm, spielerPausiert, swSetzung, aufsteiger, aufsteigerZusatz, ...basis}=w;
+    const neu={...basis,
+      key:`${w.key}__p${i+1}`, name:`${w.name} · ${i+2}. Phase (${PHASEN_ART_KURZ[ph.art]||ph.art})`,
+      art:ph.art, anzahlGruppen:ph.anzahlGruppen||2, swRunden:ph.swRunden||"",
+      phaseVon:w.key, phaseIndex:i+1, setzReihe:reihe,
+      teilnehmer, doppelTeams:teams, gruppen:[], spiele:[], koSlots:[], koSpiele:{}, koGestartet:false, swSpiele:[],
+      gestartet:false, abgeschlossen:false};
+    if(ph.art==="Gruppen"){
+      // Schlangenverteilung in Setzreihenfolge (Gruppenerste verteilt, dann Zweite rückwärts …)
+      const n=Math.max(1,Number(ph.anzahlGruppen)||2);
+      const gruppen=Array.from({length:n},()=>[]);
+      reihe.forEach((id,idx)=>{ const runde=Math.floor(idx/n), pos=idx%n; gruppen[runde%2===0?pos:n-1-pos].push(id); });
+      neu.gruppen=gruppen; neu.spiele=erzeugeSpiele(gruppen,[]);
+    } else if(ph.art==="einfaches KO-System" || ph.art==="doppeltes KO-System"){
+      neu.koSlots=koGruppenTrennen(ko_erstRunde(reihe), konk.art==="Gruppen"?konk.gruppen:null, reihe);
+    }
+    updTurnier({konkurrenzen:[...(t.konkurrenzen||[]).map(k=>k.key===konk.key?{...k,phaseFertig:true}:k), neu]});
+    setAktiveKonk(neu.key);
+  }
+  // Folgephase(n) verwerfen (z. B. nach einer Korrektur in dieser Phase).
+  function folgePhasenVerwerfen(){
+    const w=phasenWurzel(t,konk); if(!w) return;
+    const i=phasenIndex(konk);
+    if(!window.confirm(T("Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren."))) return;
+    updTurnier({konkurrenzen:(t.konkurrenzen||[])
+      .filter(k=>!(k.phaseVon===w.key && Number(k.phaseIndex)>i))
+      .map(k=>k.key===konk.key?{...k,phaseFertig:false}:k)});
+  }
+  function phasenUebergangBox(w){
+    const i=phasenIndex(konk);
+    const ph=w.phasen[i+1];
+    const folge=phasenKonk(t,w,i+1);
+    const regel=(w.phasen[i]||{}).aufstieg||{};
+    const bereit=konkAbschliessbar(konk);
+    const z=bereit?phasenAufsteiger(konk, regel, koHelpers):null;
+    const regelText = konk.art==="Gruppen"
+      ? T`je Gruppe die besten ${Math.max(1,Number(regel.proGruppe)||2)}`+(Number(regel.zusatz)>0?" + "+T`zusätzlich die ${Number(regel.zusatz)} besten Gruppen-${Math.max(1,Number(regel.proGruppe)||2)+1}.`:"")
+      : T`die besten ${Math.max(2,Number(regel.anzahl)||4)}`;
+    return <div style={{marginBottom:14,background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:11,padding:"10px 13px"}}>
+      <div style={{fontSize:13,fontWeight:800,color:"var(--text)",marginBottom:4}}>{T`Weiter in die ${i+2}. Phase: ${ph.art}`}</div>
+      <div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>{T`Aufsteiger: ${regelText}`}</div>
+      {folge ? <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+          <span style={{fontSize:12,color:"#10b981",fontWeight:700}}>{T`✓ ${i+2}. Phase angelegt`}</span>
+          <button onClick={()=>setAktiveKonk(folge.key)} style={{padding:"6px 11px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>{T("zur nächsten Phase")}</button>
+          <button onClick={folgePhasenVerwerfen} style={{padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>{T("Folgephasen verwerfen")}</button>
+        </div>
+      : !bereit ? <div style={{padding:"8px 10px",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:9,fontSize:12,color:"var(--text2)"}}>
+          ⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.
+        </div>
+      : <>
+          <div style={{fontSize:11,color:"var(--text2)",marginBottom:8,lineHeight:1.6}}>
+            <b>{T`Aufsteiger (${z.reihe.length}):`}</b> {z.reihe.map((id,ix)=>`${ix+1}. ${nameVon(id)}`).join(" · ")}
+            {z.zusatz.length>0 && <div style={{color:"#b45309"}}>{T`davon als beste Gruppen-${z.zusatzPlatz}.:`} {z.zusatz.map(nameVon).join(", ")}</div>}
+          </div>
+          <button onClick={naechstePhaseStarten} style={{padding:"8px 14px",background:"#8b5cf6",border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>
+            {T`▶ ${i+2}. Phase starten`}
+          </button>
+        </>}
+    </div>;
   }
 
   // ─── P3: Konkurrenz abschließen ──────────────────────────────────────────────
@@ -5665,13 +5822,14 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
     // 2) P7: Platzierungen ermitteln und je Teilnehmer in dessen Turniererfolge übertragen.
     try{
-      const platzMap=endplatzierungenKonk(konk, koHelpers);   // spielerId → Platz
+      const platzMap=kettenPlatzierung(t, konk, koHelpers);   // spielerId → Platz (V588: über alle Phasen)
+      const wurzelK=phasenWurzel(t,konk)||konk;              // V588: Name/Kennung der Gesamt-Konkurrenz
       const disziplin = konk.modus || (istDoppelKonk(konk)?"Doppel":"Einzel");  // Feld „konkurrenz"/Label „Disziplin"
       const datum = t.datum || "";
       const jahr = (datum||"").slice(0,4);
       const nameOhneJahr = turnierNameOhneJahr(t.name);
       // Herkunfts-Kennung, damit erneutes Abschließen den vorhandenen Eintrag aktualisiert.
-      const herkunft = `auto:${t.id||t.name}:${konk.key}`;
+      const herkunft = `auto:${t.id||t.name}:${(phasenWurzel(t,konk)||konk).key}`;
 
       const updates=[];
       for(const [spielerId, platz] of Object.entries(platzMap)){
@@ -5682,7 +5840,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
           name:nameOhneJahr,
           place:String(platz),
           konkurrenz:disziplin,        // Label „Disziplin"
-          altersklasse:konk.name,      // Label „Konkurrenz"
+          altersklasse:wurzelK.name,   // Label „Konkurrenz"
           date:datum,
           year:jahr,
           herkunft,                    // interne Dedup-Kennung
@@ -5704,7 +5862,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   // Öffnet einen druck-/teilbaren Bericht im TTC-Corporate-Design (schwarz/rot) mit
   // allen Fakten, Platzierungen (mit Medaillen), Tabelle/Tableau und Spielliste.
   async function turnierberichtOeffnen(konkArg){
-    const k = konkArg || konk;
+    let k = konkArg || konk;
     if(!k) return;
     const g = k.gewinnsaetze??3;
     const istDoppelK = istDoppelKonk(k);
@@ -5733,8 +5891,9 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       ? T`QTTR-Vorgabe aktiv · je ${k.diffQTTR||"?"} QTTR-Punkte 1 Vorgabepunkt${k.maxVorgabe?T` · max. ${k.maxVorgabe}`:""}`
       : "keine Vorgabe";
 
-    // Platzierungen (alle Teilnehmer)
-    const platzMap = endplatzierungenKonk(k, koHelpers);   // spielerId → Platz
+    // Platzierungen (alle Teilnehmer) – V588: bei Phasen über alle Phasen
+    const platzMap = kettenPlatzierung(t, k, koHelpers);   // spielerId → Platz
+    k = phasenAnzeigeKonk(t, k);
     const platzEinheiten=[];
     if(istDoppelK){
       for(const tm of (k.doppelTeams||[])){
@@ -5934,14 +6093,15 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   // ─── Urkunden einer abgeschlossenen Konkurrenz (Entwurf C: elegant) ──────────
   // nurEinheit: optionale Einheit-ID (Spieler- oder Team-ID) für Einzeldruck; sonst alle.
   async function urkundenOeffnen(konkArg, nurEinheit){
-    const k = konkArg || konk;
+    let k = konkArg || konk;
     if(!k) return;
     const istDoppelK = istDoppelKonk(k);
     const nm=(id)=>{ const p=spielerVon(id); return p?`${p.firstName||""} ${p.lastName||""}`.trim():""; };
     const esc=(s)=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-    // Platzierungen je Einheit ermitteln.
-    const platzMap = endplatzierungenKonk(k, koHelpers);   // spielerId → Platz
+    // Platzierungen je Einheit ermitteln. V588: bei Phasen über alle Phasen
+    const platzMap = kettenPlatzierung(t, k, koHelpers);   // spielerId → Platz
+    k = phasenAnzeigeKonk(t, k);
     // Einheiten aufbauen. Doppel/Mixed → zwei Varianten, jeweils ZWEIZEILIG:
     //   Zeile 1: „Spieler 1 &", Zeile 2: „Spieler 2" (und in der zweiten Variante getauscht).
     // esc() schützt die Namen; das „&" und die Zeilentrennung sind bewusstes Markup.
@@ -7089,6 +7249,28 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       })}
     </div>
 
+    {/* V588: Phasenleiste einer Phasen-Konkurrenz */}
+    {konk && (()=>{
+      const w=phasenWurzel(t,konk); if(!w || !istPhasenKonk(w)) return null;
+      const akt=phasenIndex(konk);
+      return <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,marginBottom:12,fontSize:11}}>
+        <span style={{color:"var(--text3)",fontWeight:700,marginInlineEnd:4}}>{w.name}:</span>
+        {w.phasen.map((ph,i)=>{
+          const pk=phasenKonk(t,w,i);
+          const fertig=pk && (pk.phaseFertig || pk.abgeschlossen);
+          const aktiv=i===akt;
+          return <React.Fragment key={i}>
+            {i>0 && <span style={{color:"var(--text4)"}}>→</span>}
+            <span onClick={()=>pk&&setAktiveKonk(pk.key)} style={{padding:"3px 9px",borderRadius:12,fontWeight:700,cursor:pk?"pointer":"default",
+              border:aktiv?"1px solid #8b5cf6":"1px solid var(--border2)",background:aktiv?"#8b5cf622":"transparent",
+              color:pk?(aktiv?"#8b5cf6":"var(--text2)"):"var(--text4)"}}>
+              {fertig?"✓ ":""}{i+1}. {PHASEN_ART_KURZ[ph.art]||ph.art}
+            </span>
+          </React.Fragment>;
+        })}
+      </div>;
+    })()}
+
     {/* Start-Button je Konkurrenz: erst nach dem Start gehen die Spiele in die
         (turnierweite) Tischvergabe ein. So können Konkurrenzen nacheinander beginnen. */}
     {konk && isAdmin && !konk.abgeschlossen && (()=>{
@@ -7182,6 +7364,9 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
       {/* P3: Konkurrenz abschließen / Status. Sichtbar sobald die Konkurrenz gestartet ist. */}
       {isAdmin && konk.gestartet && (()=>{
+        // V588: Nicht letzte Phase einer Phasen-Konkurrenz → Übergang statt Abschluss
+        const pw=phasenWurzel(t,konk);
+        if(pw && istPhasenKonk(pw) && phasenIndex(konk)<pw.phasen.length-1) return phasenUebergangBox(pw);
         if(konk.abgeschlossen){
           return <div style={{marginBottom:14,background:"#10b98118",border:"1px solid #10b98155",borderRadius:11,padding:"10px 13px"}}>
             <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
@@ -7194,7 +7379,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
             {/* Einzeldruck je Teilnehmer/Team */}
             {(()=>{
               const istDoppelK=istDoppelKonk(konk);
-              const platzMap=endplatzierungenKonk(konk, koHelpers);
+              const platzMap=kettenPlatzierung(t, konk, koHelpers);   // V588: über alle Phasen
               const nmv=(id)=>{ const p=spielerVon(id); return p?`${p.firstName||""} ${p.lastName||""}`.trim():""; };
               const liste=[];
               if(istDoppelK){
@@ -7422,7 +7607,8 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
             return <div>
               <div style={{fontSize:14,fontWeight:800,marginBottom:6}}>KO-Phase</div>
               <div style={{fontSize:11,color:"var(--text3)",marginBottom:10}}>
-                Es steigen die besten {Math.max(1,Number(konk.aufsteiger)||2)} je Gruppe ins KO-Tableau auf.
+                {T`Es steigen die besten ${Math.max(1,Number(konk.aufsteiger)||2)} je Gruppe ins KO-Tableau auf.`}
+                {Number(konk.aufsteigerZusatz)>0 && <> {T`Zusätzlich die ${Number(konk.aufsteigerZusatz)} besten Gruppen-${Math.max(1,Number(konk.aufsteiger)||2)+1}.`}</>}
               </div>
               {!fertig
                 ? <div style={{padding:"10px 12px",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:9,fontSize:12,color:"var(--text2)"}}>
@@ -7432,6 +7618,9 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                 : <>
                     {/* Vorschau der Aufsteiger – erst wenn alle Spiele gespeichert sind */}
                     <div style={{fontSize:11,color:"#10b981",fontWeight:700,marginBottom:8}}>✓ Alle Gruppenspiele sind gespielt und gespeichert.</div>
+                    {(()=>{ const z=gruppenAufsteiger(konk, konk?.aufsteiger??2, konk?.aufsteigerZusatz??0); return z.zusatz.length>0 && <div style={{fontSize:11,color:"var(--text2)",marginBottom:8}}>
+                      <b>{T`Zusätzlich als beste Gruppen-${z.zusatzPlatz}.:`}</b> {z.zusatz.map(nameVon).join(", ")}
+                    </div>; })()}
                     <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:12}}>
                       {ermittleAufsteiger().map((ids,gi)=>(
                         <div key={gi} style={{background:"var(--bg2)",borderRadius:9,padding:"7px 10px",fontSize:11}}>
@@ -7907,7 +8096,142 @@ function de_loese(struktur, slots, spieleMap, gewinnsaetze=3){
 // und den gemischten Modus (Gruppe → KO) ab. „Platz kann immer ermittelt werden":
 // Restliche/ausgeschiedene Teilnehmer werden nach ihrer Ausscheide-Stufe bzw. ihrem
 // Gruppenrang hinter die ermittelten Plätze gereiht.
-function endplatzierungenKonk(konk, helpers){
+// ═══════════════════════════════════════════════════════════════════════════
+// V588: PHASEN – Spielsysteme frei kombinieren (z. B. Gruppen → Gruppen → KO,
+// Schweizer System → KO, Gruppen → Doppel-KO). Festgelegt in der Konkurrenz als
+// phasen:[{art, anzahlGruppen, swRunden, aufstieg:{proGruppe, zusatz, anzahl}}].
+// Phase 1 ist die Konkurrenz selbst (art = phasen[0].art). Jede weitere Phase wird beim
+// Start als eigene Konkurrenz angelegt (phaseVon = Schlüssel der Konkurrenz, phaseIndex),
+// mit den Aufsteigern der Vorphase als Teilnehmern. So funktionieren Tischvergabe,
+// laufende Spiele, Beamer, Schiri-Zettel usw. für jede Phase unverändert.
+// ═══════════════════════════════════════════════════════════════════════════
+const PHASEN_ARTEN=["Gruppen","einfaches KO-System","doppeltes KO-System","Schweizer System"];
+const PHASEN_ART_KURZ={"Gruppen":"Gruppen","einfaches KO-System":"KO","doppeltes KO-System":"Doppel-KO","Schweizer System":"Schweizer System"};
+function istPhasenKonk(k){ return Array.isArray(k?.phasen) && k.phasen.length>1; }
+function phasenWurzel(t,k){
+  if(!k) return null;
+  if(k.phaseVon) return (t?.konkurrenzen||[]).find(x=>x.key===k.phaseVon)||null;
+  return istPhasenKonk(k) ? k : null;
+}
+function phasenIndex(k){ return k?.phaseVon ? (Number(k.phaseIndex)||0) : 0; }
+function phasenKonk(t,w,i){
+  if(!w) return null;
+  if(i===0) return w;
+  return (t?.konkurrenzen||[]).find(x=>x.phaseVon===w.key && Number(x.phaseIndex)===i)||null;
+}
+// Gruppen-Tabellen einer (Phasen-)Konkurrenz, je Gruppe nur deren Spiele.
+function gruppenTabellenVon(konk){
+  return (konk?.gruppen||[]).map((ids,gi)=>berechneGruppenTabelle(ids,(konk.spiele||[]).filter(s=>s.gi===gi)));
+}
+// Gruppen-übergreifender Vergleich gleich Platzierter (z. B. „beste Gruppen-Zweite“).
+// Bei unterschiedlich großen Gruppen wird je gespieltem Spiel verglichen:
+// Siegquote, dann Spieldifferenz, Satzdifferenz und Satzquote je Spiel; zuletzt die ID.
+function vergleichGruppenUebergreifend(x,y){
+  const sp=r=>Math.max(1,(r.spSieg||0)+(r.spNied||0));
+  const q=r=>(r.spSieg||0)/sp(r);
+  const sd=r=>((r.spSieg||0)-(r.spNied||0))/sp(r);
+  const satz=r=>((r.satzGew||0)-(r.satzVerl||0))/sp(r);
+  const sq=r=>{ const s=(r.satzGew||0)+(r.satzVerl||0); return s?(r.satzGew||0)/s:0; };
+  return (q(y)-q(x)) || (sd(y)-sd(x)) || (satz(y)-satz(x)) || (sq(y)-sq(x)) || String(x.id).localeCompare(String(y.id));
+}
+// Aufsteiger aus einer Gruppenphase: die besten „proGruppe“ je Gruppe und zusätzlich
+// die „zusatz“ besten der nächsten Platzierung (bei 1 je Gruppe: beste Gruppen-Zweite,
+// bei 2 je Gruppe: beste Gruppen-Dritte …). Ergebnis in Setzreihenfolge:
+// alle Gruppenersten, dann alle Zweiten …, danach die Zusatz-Aufsteiger.
+function gruppenAufsteiger(konk, proGruppe, zusatz){
+  const tabs=gruppenTabellenVon(konk);
+  const n=Math.max(1,Number(proGruppe)||1);
+  const proGruppeIds=tabs.map(t=>t.slice(0,n).map(r=>r.id));
+  const reihe=[];
+  for(let pl=0;pl<n;pl++) for(const g of proGruppeIds) if(g[pl]) reihe.push(g[pl]);
+  const x=Math.max(0,Number(zusatz)||0);
+  const kandidaten=tabs.map(t=>t[n]).filter(Boolean).sort(vergleichGruppenUebergreifend);
+  const zusatzIds=kandidaten.slice(0,x).map(r=>r.id);
+  return { reihe:[...reihe,...zusatzIds], proGruppe:proGruppeIds, zusatz:zusatzIds, zusatzPlatz:n+1 };
+}
+// Erste KO-Runde: Paarungen aus derselben Gruppe möglichst vermeiden. Getauscht wird
+// jeweils der schwächer Gesetzte einer Paarung mit dem schwächer Gesetzten einer
+// anderen Paarung, wenn dadurch beide Paarungen konfliktfrei werden.
+function koGruppenTrennen(slots, gruppen, reihe){
+  const gv={}; (gruppen||[]).forEach((g,gi)=>(g||[]).forEach(id=>{ gv[id]=gi; }));
+  const rang={}; (reihe||[]).forEach((id,i)=>{ rang[id]=i; });
+  const s=[...slots];
+  const schwach=(i)=>{ const a=s[2*i], b=s[2*i+1]; return (rang[a]??-1)>(rang[b]??-1) ? 2*i : 2*i+1; };
+  const konflikt=(i)=>{ const a=s[2*i], b=s[2*i+1]; return a&&b&&gv[a]!=null&&gv[a]===gv[b]; };
+  const paare=Math.floor(s.length/2);
+  for(let i=0;i<paare;i++){
+    if(!konflikt(i)) continue;
+    for(let j=paare-1;j>=0;j--){
+      if(j===i) continue;
+      const pi=schwach(i), pj=schwach(j);
+      if(!s[pj]) continue;
+      [s[pi],s[pj]]=[s[pj],s[pi]];
+      if(!konflikt(i) && !konflikt(j)) break;
+      [s[pi],s[pj]]=[s[pj],s[pi]];
+    }
+  }
+  return s;
+}
+// Rangfolge der Einheiten einer Phase als Map id → Platz (Gleichstände möglich).
+function phasenPlatzMap(konk, helpers){
+  if(istSchweizerKonk(konk)){
+    const m={}; swTabelle(konk.teilnehmer||[], konk.swSpiele||[], konk.gewinnsaetze??3).forEach((r,i)=>{ m[r.id]=i+1; });
+    return m;
+  }
+  return endplatzierungenKonk(konk, helpers, {einheiten:true});
+}
+// Aufsteiger einer beliebigen Phase in Setzreihenfolge.
+function phasenAufsteiger(konk, regel, helpers){
+  const r=regel||{};
+  const hatKO=Array.isArray(konk?.koSlots) && konk.koSlots.some(Boolean);
+  if(!istSchweizerKonk(konk) && !hatKO && Array.isArray(konk?.gruppen) && konk.gruppen.length)
+    return gruppenAufsteiger(konk, r.proGruppe??2, r.zusatz??0);
+  const m=phasenPlatzMap(konk, helpers);
+  const reihe=Object.keys(m).sort((a,b)=>m[a]-m[b]||String(a).localeCompare(String(b)));
+  return { reihe: reihe.slice(0, Math.max(2,Number(r.anzahl)||4)), proGruppe:null, zusatz:[] };
+}
+// Endplatzierung einer Konkurrenz; bei der letzten Phase einer Phasen-Konkurrenz über
+// alle Phasen: zuerst die Plätze der letzten Phase, danach die in früheren Phasen
+// Ausgeschiedenen (spätere Phase vor früherer, innerhalb nach dortigem Platz).
+function kettenPlatzierung(t, k, helpers){
+  const w=phasenWurzel(t,k);
+  if(!w || !istPhasenKonk(w)) return endplatzierungenKonk(k, helpers);
+  const letzteIdx=w.phasen.length-1;
+  if(phasenIndex(k)!==letzteIdx) return endplatzierungenKonk(k, helpers);
+  const einheit={};
+  let naechster=1;
+  for(let i=letzteIdx;i>=0;i--){
+    const pk=phasenKonk(t,w,i); if(!pk) continue;
+    const m=phasenPlatzMap(pk, helpers);
+    const neu=Object.keys(m).filter(id=>einheit[id]==null);
+    const stufen=[...new Set(neu.map(id=>m[id]))].sort((a,b)=>a-b);
+    for(const st of stufen){
+      const gl=neu.filter(id=>m[id]===st);
+      gl.forEach(id=>{ einheit[id]=naechster; });
+      naechster+=gl.length;
+    }
+  }
+  const doppel=(k?.modus==="Doppel"||k?.modus==="Mixed")||(k?.name||"").startsWith("Doppel");
+  if(!doppel) return einheit;
+  const teams=phasenAnzeigeKonk(t,k).doppelTeams||[];
+  const erg={};
+  for(const [id,pl] of Object.entries(einheit)){
+    const tm=teams.find(x=>x.id===id);
+    if(tm){ [tm.s1,tm.s2].filter(Boolean).forEach(s=>{ erg[s]=pl; }); } else erg[id]=pl;
+  }
+  return erg;
+}
+// Für Anzeige/Urkunden: Name der Konkurrenz und alle Teams/Teilnehmer über alle Phasen.
+function phasenAnzeigeKonk(t,k){
+  const w=phasenWurzel(t,k);
+  if(!w || !istPhasenKonk(w) || phasenIndex(k)!==w.phasen.length-1) return k;
+  const alle=[w, ...(t?.konkurrenzen||[]).filter(x=>x.phaseVon===w.key)];
+  const teams=[]; const ids=new Set();
+  for(const pk of alle) for(const tm of (pk.doppelTeams||[])) if(tm && !ids.has(tm.id)){ ids.add(tm.id); teams.push(tm); }
+  return {...k, name:w.name, doppelTeams:teams, teilnehmer:[...new Set(alle.flatMap(pk=>pk.teilnehmer||[]))]};
+}
+
+function endplatzierungenKonk(konk, helpers, opts={}){
   const g = konk?.gewinnsaetze??3;
   const doppel = (konk?.modus==="Doppel"||konk?.modus==="Mixed") || (konk?.name||"").startsWith("Doppel");
   // Team-ID → [s1,s2] auflösen (nur relevant bei Doppel/Mixed)
@@ -7991,6 +8315,7 @@ function endplatzierungenKonk(konk, helpers){
     }
   }
 
+  if(opts && opts.einheiten) return platzMap;   // V588: Team-/Spieler-Einheiten unaufgelöst
   // Auf Spieler-Ebene auflösen (Doppel/Mixed: beide Mitglieder erhalten den Team-Platz).
   const ergebnis={};
   for(const [einheitId, pl] of Object.entries(platzMap)){

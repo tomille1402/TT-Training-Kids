@@ -3023,4 +3023,38 @@ export const RO_TEXTE = {
 "❌ Spiel abgesagt": "❌ Meci anulat",  // V586
 "❌ abgesagt": "❌ anulat",  // V586
 "abgesagt": "anulat",  // V586
+"Phasen (frei kombiniert)": "Faze (combinate liber)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "În plus cei mai buni de pe locul {0} din grupe",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "Fazele se joacă una după alta. Când o fază este jucată și salvată complet, adminul pornește în turneu faza următoare cu calificații.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Au fost deja pornite faze următoare – modificările se aplică doar fazelor încă nepornite.",  // V588
+"{0}. Phase": "Faza {0}",  // V588
+"Runden": "Runde",  // V588
+"Phase entfernen": "Elimină faza",  // V588
+"weiter in die {0}. Phase:": "mai departe în faza {0}:",  // V588
+"je Gruppe die besten": "din fiecare grupă cei mai buni",  // V588
+"und zusätzlich die": "și în plus cei",  // V588
+"besten Gruppen-{0}.": "mai buni de pe locul {0} din grupe",  // V588
+"die besten": "cei mai buni",  // V588
+"der Abschlussplatzierung": "din clasamentul final",  // V588
+"+ Phase hinzufügen": "+ Adaugă fază",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "Cei mai buni {0} din fiecare grupă avansează în tabloul eliminatoriu.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "În plus cei mai buni {0} de pe locul {1} din grupe.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "În plus ca cei mai buni de pe locul {0}:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "Faza următoare poate fi pornită doar după ce toate meciurile acestei faze sunt jucate și salvate.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "Faza următoare a fost deja pornită.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Prea puțini calificați pentru faza următoare.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Renunți la toate fazele următoare? Rezultatele introduse acolo se pierd.",  // V588
+"je Gruppe die besten {0}": "din fiecare grupă cei mai buni {0}",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "în plus cei mai buni {0} de pe locul {1} din grupe",  // V588
+"die besten {0}": "cei mai buni {0}",  // V588
+"Weiter in die {0}. Phase: {1}": "Mai departe în faza {0}: {1}",  // V588
+"Aufsteiger: {0}": "Calificați: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Faza {0} creată",  // V588
+"zur nächsten Phase": "la faza următoare",  // V588
+"Folgephasen verwerfen": "Renunță la fazele următoare",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ Faza următoare poate fi pornită imediat ce toate meciurile acestei faze sunt jucate și salvate.",  // V588
+"Aufsteiger ({0}):": "Calificați ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "dintre care ca cei mai buni de pe locul {0}:",  // V588
+"▶ {0}. Phase starten": "▶ Pornește faza {0}",  // V588
+"auto": "auto",  // V588
 };

@@ -3023,4 +3023,38 @@ export const AR_TEXTE = {
 "❌ Spiel abgesagt": "❌ أُلغيت المباراة",  // V586
 "❌ abgesagt": "❌ ملغاة",  // V586
 "abgesagt": "ملغاة",  // V586
+"Phasen (frei kombiniert)": "مراحل (تركيب حر)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "إضافةً أفضل أصحاب المركز {0} في المجموعات",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "تُلعب المراحل واحدة تلو الأخرى. عند اكتمال مرحلة وحفظها، يبدأ المشرف المرحلة التالية بالمتأهلين.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "بدأت مراحل لاحقة بالفعل – التغييرات تسري فقط على المراحل التي لم تبدأ.",  // V588
+"{0}. Phase": "المرحلة {0}",  // V588
+"Runden": "الجولات",  // V588
+"Phase entfernen": "إزالة المرحلة",  // V588
+"weiter in die {0}. Phase:": "إلى المرحلة {0}:",  // V588
+"je Gruppe die besten": "من كل مجموعة الأفضل",  // V588
+"und zusätzlich die": "وإضافةً",  // V588
+"besten Gruppen-{0}.": "أفضل أصحاب المركز {0} في المجموعات",  // V588
+"die besten": "الأفضل",  // V588
+"der Abschlussplatzierung": "من الترتيب النهائي",  // V588
+"+ Phase hinzufügen": "+ إضافة مرحلة",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "يتأهل أفضل {0} من كل مجموعة إلى جدول خروج المغلوب.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "إضافةً أفضل {0} من أصحاب المركز {1} في المجموعات.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "إضافةً كأفضل أصحاب المركز {0}:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "لا يمكن بدء المرحلة التالية إلا بعد لعب جميع مباريات هذه المرحلة وحفظها.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "بدأت المرحلة التالية بالفعل.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "عدد المتأهلين قليل جدًا للمرحلة التالية.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "تجاهل كل المراحل التالية؟ ستُفقد النتائج المسجلة فيها.",  // V588
+"je Gruppe die besten {0}": "من كل مجموعة أفضل {0}",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "إضافةً أفضل {0} من أصحاب المركز {1}",  // V588
+"die besten {0}": "أفضل {0}",  // V588
+"Weiter in die {0}. Phase: {1}": "إلى المرحلة {0}: {1}",  // V588
+"Aufsteiger: {0}": "المتأهلون: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ تم إنشاء المرحلة {0}",  // V588
+"zur nächsten Phase": "إلى المرحلة التالية",  // V588
+"Folgephasen verwerfen": "تجاهل المراحل التالية",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ يمكن بدء المرحلة التالية بمجرد لعب جميع مباريات هذه المرحلة وحفظها.",  // V588
+"Aufsteiger ({0}):": "المتأهلون ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "منهم كأفضل أصحاب المركز {0}:",  // V588
+"▶ {0}. Phase starten": "▶ بدء المرحلة {0}",  // V588
+"auto": "تلقائي",  // V588
 };

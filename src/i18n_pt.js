@@ -3023,4 +3023,38 @@ export const PT_TEXTE = {
 "❌ Spiel abgesagt": "❌ Jogo cancelado",  // V586
 "❌ abgesagt": "❌ cancelado",  // V586
 "abgesagt": "cancelado",  // V586
+"Phasen (frei kombiniert)": "Fases (combinação livre)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "Além disso melhores {0}.º de grupo",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "As fases jogam-se uma após a outra. Quando uma fase estiver totalmente jogada e guardada, o admin inicia a fase seguinte com os apurados.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Já foram iniciadas fases seguintes – as alterações só se aplicam às fases ainda não iniciadas.",  // V588
+"{0}. Phase": "Fase {0}",  // V588
+"Runden": "Rondas",  // V588
+"Phase entfernen": "Remover fase",  // V588
+"weiter in die {0}. Phase:": "seguem para a fase {0}:",  // V588
+"je Gruppe die besten": "por grupo os melhores",  // V588
+"und zusätzlich die": "e além disso os",  // V588
+"besten Gruppen-{0}.": "melhores {0}.º de grupo",  // V588
+"die besten": "os melhores",  // V588
+"der Abschlussplatzierung": "da classificação final",  // V588
+"+ Phase hinzufügen": "+ Adicionar fase",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "Os {0} melhores de cada grupo passam ao quadro eliminatório.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "Além disso os {0} melhores {1}.º de grupo.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "Além disso como melhores {0}.º de grupo:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "A fase seguinte só pode ser iniciada quando todos os jogos desta fase estiverem jogados e guardados.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "A fase seguinte já foi iniciada.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Poucos apurados para a fase seguinte.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Descartar todas as fases seguintes? Os resultados aí registados perdem-se.",  // V588
+"je Gruppe die besten {0}": "por grupo os {0} melhores",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "além disso os {0} melhores {1}.º de grupo",  // V588
+"die besten {0}": "os {0} melhores",  // V588
+"Weiter in die {0}. Phase: {1}": "Para a fase {0}: {1}",  // V588
+"Aufsteiger: {0}": "Apurados: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Fase {0} criada",  // V588
+"zur nächsten Phase": "para a fase seguinte",  // V588
+"Folgephasen verwerfen": "Descartar fases seguintes",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ A fase seguinte pode ser iniciada assim que todos os jogos desta fase estiverem jogados e guardados.",  // V588
+"Aufsteiger ({0}):": "Apurados ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "dos quais como melhores {0}.º de grupo:",  // V588
+"▶ {0}. Phase starten": "▶ Iniciar fase {0}",  // V588
+"auto": "auto",  // V588
 };

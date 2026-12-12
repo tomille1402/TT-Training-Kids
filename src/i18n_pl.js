@@ -3025,4 +3025,38 @@ export const PL_TEXTE = {
 "❌ Spiel abgesagt": "❌ Mecz odwołany",  // V586
 "❌ abgesagt": "❌ odwołany",  // V586
 "abgesagt": "odwołany",  // V586
+"Phasen (frei kombiniert)": "Fazy (dowolne połączenie)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "Dodatkowo najlepsi z {0}. miejsc w grupach",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "Fazy rozgrywane są jedna po drugiej. Gdy faza zostanie w pełni rozegrana i zapisana, admin uruchamia w turnieju kolejną fazę z awansującymi.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Kolejne fazy zostały już uruchomione – zmiany dotyczą tylko faz jeszcze nieuruchomionych.",  // V588
+"{0}. Phase": "Faza {0}",  // V588
+"Runden": "Rundy",  // V588
+"Phase entfernen": "Usuń fazę",  // V588
+"weiter in die {0}. Phase:": "dalej do fazy {0}:",  // V588
+"je Gruppe die besten": "z każdej grupy najlepsi",  // V588
+"und zusätzlich die": "i dodatkowo",  // V588
+"besten Gruppen-{0}.": "najlepszych z {0}. miejsc w grupach",  // V588
+"die besten": "najlepsi",  // V588
+"der Abschlussplatzierung": "klasyfikacji końcowej",  // V588
+"+ Phase hinzufügen": "+ Dodaj fazę",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "Do drabinki pucharowej awansuje {0} najlepszych z każdej grupy.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "Dodatkowo {0} najlepszych z {1}. miejsc w grupach.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "Dodatkowo jako najlepsi z {0}. miejsc w grupach:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "Kolejną fazę można uruchomić dopiero, gdy wszystkie mecze tej fazy zostaną rozegrane i zapisane.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "Kolejna faza została już uruchomiona.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Za mało awansujących do kolejnej fazy.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Odrzucić wszystkie kolejne fazy? Wprowadzone tam wyniki zostaną utracone.",  // V588
+"je Gruppe die besten {0}": "z każdej grupy {0} najlepszych",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "dodatkowo {0} najlepszych z {1}. miejsc w grupach",  // V588
+"die besten {0}": "{0} najlepszych",  // V588
+"Weiter in die {0}. Phase: {1}": "Dalej do fazy {0}: {1}",  // V588
+"Aufsteiger: {0}": "Awansujący: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Faza {0} utworzona",  // V588
+"zur nächsten Phase": "do kolejnej fazy",  // V588
+"Folgephasen verwerfen": "Odrzuć kolejne fazy",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ Kolejną fazę można uruchomić, gdy tylko wszystkie mecze tej fazy zostaną rozegrane i zapisane.",  // V588
+"Aufsteiger ({0}):": "Awansujący ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "w tym jako najlepsi z {0}. miejsc:",  // V588
+"▶ {0}. Phase starten": "▶ Uruchom fazę {0}",  // V588
+"auto": "auto",  // V588
 };

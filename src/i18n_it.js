@@ -3025,4 +3025,38 @@ export const IT_TEXTE = {
 "❌ Spiel abgesagt": "❌ Partita annullata",  // V586
 "❌ abgesagt": "❌ annullata",  // V586
 "abgesagt": "annullata",  // V586
+"Phasen (frei kombiniert)": "Fasi (combinazione libera)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "In più migliori {0}° dei gironi",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "Le fasi si giocano una dopo l’altra. Quando una fase è completamente giocata e salvata, l’admin avvia nel torneo la fase successiva con i qualificati.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Sono già state avviate fasi successive – le modifiche valgono solo per le fasi non ancora avviate.",  // V588
+"{0}. Phase": "Fase {0}",  // V588
+"Runden": "Turni",  // V588
+"Phase entfernen": "Rimuovi fase",  // V588
+"weiter in die {0}. Phase:": "alla fase {0}:",  // V588
+"je Gruppe die besten": "per girone i migliori",  // V588
+"und zusätzlich die": "e in più i",  // V588
+"besten Gruppen-{0}.": "migliori {0}° dei gironi",  // V588
+"die besten": "i migliori",  // V588
+"der Abschlussplatzierung": "della classifica finale",  // V588
+"+ Phase hinzufügen": "+ Aggiungi fase",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "I migliori {0} di ogni girone accedono al tabellone a eliminazione diretta.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "In più i {0} migliori {1}° dei gironi.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "In più come migliori {0}° dei gironi:",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "La fase successiva può essere avviata solo quando tutte le partite di questa fase sono giocate e salvate.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "La fase successiva è già stata avviata.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Troppo pochi qualificati per la fase successiva.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Scartare tutte le fasi successive? I risultati inseriti andranno persi.",  // V588
+"je Gruppe die besten {0}": "per girone i migliori {0}",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "in più i {0} migliori {1}° dei gironi",  // V588
+"die besten {0}": "i migliori {0}",  // V588
+"Weiter in die {0}. Phase: {1}": "Alla fase {0}: {1}",  // V588
+"Aufsteiger: {0}": "Qualificati: {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Fase {0} creata",  // V588
+"zur nächsten Phase": "alla fase successiva",  // V588
+"Folgephasen verwerfen": "Scarta fasi successive",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ La fase successiva può essere avviata non appena tutte le partite di questa fase sono giocate e salvate.",  // V588
+"Aufsteiger ({0}):": "Qualificati ({0}):",  // V588
+"davon als beste Gruppen-{0}.:": "di cui come migliori {0}° dei gironi:",  // V588
+"▶ {0}. Phase starten": "▶ Avvia fase {0}",  // V588
+"auto": "auto",  // V588
 };

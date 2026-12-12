@@ -3025,4 +3025,38 @@ export const FR_TEXTE = {
 "❌ Spiel abgesagt": "❌ Match annulé",  // V586
 "❌ abgesagt": "❌ annulé",  // V586
 "abgesagt": "annulé",  // V586
+"Phasen (frei kombiniert)": "Phases (combinaison libre)",  // V588
+"Zusätzlich beste Gruppen-{0}.": "En plus meilleurs {0}es de groupe",  // V588
+"Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.": "Les phases se jouent l’une après l’autre. Lorsqu’une phase est entièrement jouée et enregistrée, l’admin lance la phase suivante avec les qualifiés.",  // V588
+"Es wurden bereits Folgephasen gestartet – Änderungen gelten nur für noch nicht gestartete Phasen.": "Des phases suivantes ont déjà été lancées – les modifications ne valent que pour les phases non lancées.",  // V588
+"{0}. Phase": "Phase {0}",  // V588
+"Runden": "Tours",  // V588
+"Phase entfernen": "Supprimer la phase",  // V588
+"weiter in die {0}. Phase:": "vers la phase {0} :",  // V588
+"je Gruppe die besten": "par groupe les",  // V588
+"und zusätzlich die": "et en plus les",  // V588
+"besten Gruppen-{0}.": "meilleurs {0}es de groupe",  // V588
+"die besten": "les meilleurs",  // V588
+"der Abschlussplatzierung": "du classement final",  // V588
+"+ Phase hinzufügen": "+ Ajouter une phase",  // V588
+"Es steigen die besten {0} je Gruppe ins KO-Tableau auf.": "Les {0} meilleurs de chaque groupe accèdent au tableau à élimination directe.",  // V588
+"Zusätzlich die {0} besten Gruppen-{1}.": "En plus les {0} meilleurs {1}es de groupe.",  // V588
+"Zusätzlich als beste Gruppen-{0}.:": "En plus comme meilleurs {0}es de groupe :",  // V588
+"Die nächste Phase kann erst gestartet werden, wenn alle Spiele dieser Phase gespielt und gespeichert sind.": "La phase suivante ne peut être lancée que lorsque tous les matchs de cette phase sont joués et enregistrés.",  // V588
+"Die nächste Phase wurde bereits gestartet.": "La phase suivante a déjà été lancée.",  // V588
+"Zu wenige Aufsteiger für die nächste Phase.": "Trop peu de qualifiés pour la phase suivante.",  // V588
+"Alle folgenden Phasen verwerfen? Die dort eingetragenen Ergebnisse gehen verloren.": "Supprimer toutes les phases suivantes ? Les résultats saisis seront perdus.",  // V588
+"je Gruppe die besten {0}": "par groupe les {0} meilleurs",  // V588
+"zusätzlich die {0} besten Gruppen-{1}.": "en plus les {0} meilleurs {1}es de groupe",  // V588
+"die besten {0}": "les {0} meilleurs",  // V588
+"Weiter in die {0}. Phase: {1}": "Vers la phase {0} : {1}",  // V588
+"Aufsteiger: {0}": "Qualifiés : {0}",  // V588
+"✓ {0}. Phase angelegt": "✓ Phase {0} créée",  // V588
+"zur nächsten Phase": "vers la phase suivante",  // V588
+"Folgephasen verwerfen": "Supprimer les phases suivantes",  // V588
+"⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.": "⏳ La phase suivante peut être lancée dès que tous les matchs de cette phase sont joués et enregistrés.",  // V588
+"Aufsteiger ({0}):": "Qualifiés ({0}) :",  // V588
+"davon als beste Gruppen-{0}.:": "dont meilleurs {0}es de groupe :",  // V588
+"▶ {0}. Phase starten": "▶ Lancer la phase {0}",  // V588
+"auto": "auto",  // V588
 };
