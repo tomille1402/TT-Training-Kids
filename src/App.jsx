@@ -1,4 +1,4 @@
-// === TTC-App · Version 591 · erstellt 12.12.2026 ===
+// === TTC-App · Version 593 · erstellt 12.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "591";
+const APP_VERSION = "593";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1520,6 +1520,9 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
 
 const TURNIER_NAMEN = ["Vereinsmeisterschaften","Saisonabschluss-Turnier","Brettchenturnier"];
 const TURNIER_ARTEN = ["Gruppen","einfaches KO-System","doppeltes KO-System","gemischt","Schweizer System"];
+// V593: „gemischt“ wird für neue Konkurrenzen nicht mehr angeboten (abgelöst durch „Phasen“,
+// z. B. Gruppen → KO). Bestehende Konkurrenzen mit „gemischt“ funktionieren unverändert weiter.
+const TURNIER_ARTEN_AUSWAHL = TURNIER_ARTEN.filter(a=>a!=="gemischt");
 // Funktionen (Rollen), für die ein Turnier sichtbar geschaltet werden kann.
 // Standard ist leer = für niemanden sichtbar (außer Admin/Trainer, die immer Zugriff haben).
 // Status eines Turniers (V479). Ergebnisse zaehlen nur bei „Abgeschlossen":
@@ -1572,8 +1575,19 @@ const turnierSichtbarRollen = () => [
 // Druckstation (Chrome mit --kiosk-printing) erfolgt der Druck ohne Dialog auf den
 // Standarddrucker dieses Geräts – also den Zetteldrucker, getrennt vom Urkundendrucker.
 const zettelEsc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// V592: Name einer KO-Runde nach Abstand zum Finale (Runde ri von n Runden).
+function koRundenName(ri, n){
+  const ab=n-1-ri;
+  if(ab===0) return "Finale";
+  if(ab===1) return "Halbfinale";
+  if(ab===2) return "Viertelfinale";
+  if(ab===3) return "Achtelfinale";
+  if(ab===4) return "Sechzehntelfinale";
+  return `${ri+1}. Runde`;
+}
 function zettelPhase(x){
   if(!x) return "";
+  if(x.rundenName) return x.rundenName;   // V592: KO – Viertelfinale, Halbfinale, Finale …
   if(String(x.key).startsWith("g_")) return (x.mehrGr?T`Gruppe ${(x.gi??0)+1} · `:"")+`Runde ${(x.runde??0)+1}`;
   if(String(x.key).startsWith("sw_")) return `Runde ${(x.runde??0)+1}`;
   if(String(x.key).startsWith("k_")) return x.runde===99 ? "Finale" : `KO-Runde ${(x.runde??0)+1}`;
@@ -1592,7 +1606,11 @@ function zettelHtmlSeite(z){
     <table class="s"><tr><th></th><th>A</th><th></th><th>B</th></tr>${zeilen}
       <tr class="erg"><td class="n">Sätze</td><td></td><td class="d">:</td><td></td></tr></table>
     <div class="unt"><div>Sieger: ______________________</div>
-      <div class="sig"><span>Schiedsrichter${z.schiri?`: ${zettelEsc(z.schiri)}`:""}</span><span>Unterschrift</span></div></div>
+      <div class="sigs">
+        <div class="sig"><span>Unterschrift Spieler A</span></div>
+        <div class="sig"><span>Unterschrift Spieler B</span></div>
+      </div>
+      ${z.schiri?`<div class="sig"><span>Schiedsrichter: ${zettelEsc(z.schiri)}</span><span>Unterschrift</span></div>`:""}</div>
     <div class="fuss">${zettelEsc(VEREIN.kurzname||"")} · ${new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div>
   </section>`;
 }
@@ -1626,6 +1644,7 @@ function zettelHtmlDokument(liste){
     .s tr.erg td{border-width:.6mm}.s tr.erg td.n,.s tr.erg td.d{border:none;font-weight:700}
     .unt{margin-top:auto;font-size:9pt}
     .sig{display:flex;justify-content:space-between;gap:4mm;margin-top:7mm;border-top:.3mm solid #555;padding-top:1mm;font-size:7.5pt}
+    .sigs{display:flex;gap:5mm}.sigs .sig{flex:1}
     .fuss{font-size:6.5pt;color:#666;margin-top:2mm;text-align:right}
   </style></head><body>${liste.map(zettelHtmlSeite).join("")}</body></html>`;
 }
@@ -3165,12 +3184,13 @@ function PhasenEditor({ k, updKonk, gestartet=false }){
   const zahl=(v,min,max,def)=>{ const n=Number(v); return Number.isFinite(n)&&v!==""?Math.min(max,Math.max(min,n)):def; };
   function setzen(neu){
     const p0=neu[0]||{};
-    updKonk(k.key,{phasen:neu, art:p0.art||"Gruppen", anzahlGruppen:p0.anzahlGruppen||k.anzahlGruppen||2, swRunden:p0.swRunden||k.swRunden||""});
+    updKonk(k.key,{phasen:neu, art:p0.art||"Gruppen", anzahlGruppen:p0.anzahlGruppen||k.anzahlGruppen||2, swRunden:p0.swRunden||k.swRunden||"",
+      gewinnsaetze:Number(p0.gewinnsaetze)||Number(k.gewinnsaetze)||3});   // V592: Modus der 1. Phase
   }
   const upd=(i,patch)=>setzen(phasen.map((p,j)=>j===i?{...p,...patch}:p));
   const updA=(i,patch)=>setzen(phasen.map((p,j)=>j===i?{...p,aufstieg:{...(p.aufstieg||{}),...patch}}:p));
   const weg=(i)=>setzen(phasen.filter((_,j)=>j!==i));
-  const dazu=()=>setzen([...phasen,{art:"einfaches KO-System",aufstieg:{proGruppe:1,zusatz:0,anzahl:4}}]);
+  const dazu=()=>setzen([...phasen,{art:"einfaches KO-System",gewinnsaetze:Number(k.gewinnsaetze)||3,aufstieg:{proGruppe:1,zusatz:0,anzahl:4}}]);
   const hoch=(i)=>{ if(i<=0) return; const n=[...phasen]; [n[i-1],n[i]]=[n[i],n[i-1]]; setzen(n); };
   return <div style={{background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,padding:10,margin:"6px 0 10px"}}>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.5}}>
@@ -3191,6 +3211,13 @@ function PhasenEditor({ k, updKonk, gestartet=false }){
             Gruppen <input type="number" min={1} max={16} value={ph.anzahlGruppen??2} onChange={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,"")})}
               onBlur={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,2)})} style={{...sel,width:56}}/>
           </label>}
+          {/* V592: Modus (Gewinnsätze) je Phase */}
+          <select value={String(ph.gewinnsaetze??k.gewinnsaetze??3)} onChange={e=>upd(i,{gewinnsaetze:Number(e.target.value)})} style={sel} title={T("Modus")}>
+            <option value="1">Best of 1</option>
+            <option value="2">Best of 3</option>
+            <option value="3">Best of 5</option>
+            <option value="4">Best of 7</option>
+          </select>
           {ph.art==="Schweizer System" && <label style={{fontSize:11,color:"var(--text3)",display:"flex",alignItems:"center",gap:4}}>
             Runden <input type="number" min={1} max={15} value={ph.swRunden??""} placeholder="auto" onChange={e=>upd(i,{swRunden:e.target.value===""?"":zahl(e.target.value,1,15,"")})} style={{...sel,width:60}}/>
           </label>}
@@ -3501,14 +3528,15 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
 
                   {/* Spielmodus je Konkurrenz: Anzahl Gewinnsätze (Best of 2g-1).
                       Voreinstellung: 3 Gewinnsätze (Best of 5). */}
-                  <Feld label="Modus" klein>
+                  {/* V592: bei Phasen wird der Modus je Phase festgelegt (im Phasen-Editor) */}
+                  {!istPhasenKonk(k) && <Feld label="Modus" klein>
                     <select value={String(k.gewinnsaetze??3)} onChange={e=>updKonk(k.key,{gewinnsaetze:Number(e.target.value)})} style={{...selT2,width:"100%"}}>
                       <option value="1">1 Gewinnsatz (Best of 1)</option>
                       <option value="2">2 Gewinnsätze (Best of 3)</option>
                       <option value="3">3 Gewinnsätze (Best of 5)</option>
                       <option value="4">4 Gewinnsätze (Best of 7)</option>
                     </select>
-                  </Feld>
+                  </Feld>}
 
                   {/* V520: Schiedsrichterzettel je Konkurrenz */}
                   <Feld label="Schiri-Zettel" klein>
@@ -3525,13 +3553,14 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
                         if(v==="__phasen__"){
                           // V588: Vorbelegung Gruppen → KO; frei erweiterbar
                           const ag=Number(k.anzahlGruppen)||4;
+                          const gs=Number(k.gewinnsaetze)||3;
                           updKonk(k.key,{art:"Gruppen", anzahlGruppen:ag, phasen:[
-                            {art:"Gruppen", anzahlGruppen:ag, aufstieg:{proGruppe:2, zusatz:0, anzahl:8}},
-                            {art:"einfaches KO-System", aufstieg:{proGruppe:1, zusatz:0, anzahl:4}},
+                            {art:"Gruppen", anzahlGruppen:ag, gewinnsaetze:gs, aufstieg:{proGruppe:2, zusatz:0, anzahl:8}},
+                            {art:"einfaches KO-System", gewinnsaetze:gs, aufstieg:{proGruppe:1, zusatz:0, anzahl:4}},
                           ]});
                         } else updKonk(k.key,{art:v, phasen:null});
                       }} style={{...selT2,width:"100%"}}>
-                      {TURNIER_ARTEN.map(a=><option key={a} value={a}>{a}</option>)}
+                      {(k.art==="gemischt"?TURNIER_ARTEN:TURNIER_ARTEN_AUSWAHL).map(a=><option key={a} value={a}>{a}</option>)}
                       <option value="__phasen__">{T("Phasen (frei kombiniert)")}</option>
                     </select>
                   </Feld>
@@ -5736,6 +5765,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     const neu={...basis,
       key:`${w.key}__p${i+1}`, name:`${w.name} · ${i+2}. Phase (${PHASEN_ART_KURZ[ph.art]||ph.art})`,
       art:ph.art, anzahlGruppen:ph.anzahlGruppen||2, swRunden:ph.swRunden||"",
+      gewinnsaetze:Number(ph.gewinnsaetze)||Number(w.gewinnsaetze)||3,   // V592: Modus der Phase
       phaseVon:w.key, phaseIndex:i+1, setzReihe:reihe,
       teilnehmer, doppelTeams:teams, gruppen:[], spiele:[], koSlots:[], koSpiele:{}, koGestartet:false, swSpiele:[],
       gestartet:false, abgeschlossen:false};
@@ -6555,15 +6585,19 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
           const v=val[m.key]; if(!v || !v.a || !v.b) return;
           const gesp=(k.koSpiele||{})[m.key]||{};
           const rundeNr = m.bracket==="GF" ? 99 : m.stage;
+          // V592: Rundenname für den Schiri-Zettel
+          const rundenName = m.bracket==="GF" ? (m.key==="GF2"?"Finale (Entscheidungsspiel)":"Finale")
+            : m.bracket==="W" ? (m.key===struktur.wbFinalKey ? "Finale Gewinnerrunde" : `Gewinnerrunde ${m.stage+1}`)
+            : (m.key===struktur.lbFinalKey ? "Finale Verliererrunde" : `Verliererrunde ${m.stage+1}`);
           liste.push({ key:`k_${m.key}`, a:v.a, b:v.b, saetze:gesp.saetze||[["",""],["",""],["",""]],
-            gi:0, runde:rundeNr, fertig:istFertig(gesp.saetze, gesp.fixiert) });
+            gi:0, runde:rundeNr, rundenName, fertig:istFertig(gesp.saetze, gesp.fixiert) });
         });
       } else {
         const runden=ko_baueRunden(k.koSlots, k.koSpiele||{}, k.gewinnsaetze??3);
         runden.forEach((spiele,ri)=>spiele.forEach(sp=>{
           if(!sp.a || !sp.b) return;
           liste.push({ key:`k_${sp.key}`, a:sp.a, b:sp.b, saetze:sp.saetze,
-            gi:0, runde:ri, fertig:istFertig(sp.saetze, sp.fixiert) });
+            gi:0, runde:ri, rundenName:koRundenName(ri, runden.length), fertig:istFertig(sp.saetze, sp.fixiert) });
         }));
       }
     }
