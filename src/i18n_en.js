@@ -3059,4 +3059,16 @@ export const EN_TEXTE = {
 "davon als beste Gruppen-{0}.:": "of which as best group {0}th:",  // V588
 "▶ {0}. Phase starten": "▶ Start stage {0}",  // V588
 "auto": "auto",  // V588
+"🎲 Automatisch auslosen": "🎲 Automatic draw",  // V589
+"nach QTTR gesetzt je Gruppe:": "seeded by QTTR per group:",  // V589
+"Auslosen": "Draw",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "The {0} strongest by QTTR are spread over the {1} groups (at most {2} per group), all others at random. The distribution can be changed by hand afterwards.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "Too few participants for a draw.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "Results have already been entered. Draw again? The results will be lost.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "The current group allocation will be replaced by the draw. Continue?",  // V589
+"Format Schiedsrichterzettel": "Referee slip format",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 mm)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "One slip per sheet. The format is passed to the printer as paper size; the printer must offer this format in the print dialog.",  // V590
 };

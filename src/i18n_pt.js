@@ -3057,4 +3057,16 @@ export const PT_TEXTE = {
 "davon als beste Gruppen-{0}.:": "dos quais como melhores {0}.º de grupo:",  // V588
 "▶ {0}. Phase starten": "▶ Iniciar fase {0}",  // V588
 "auto": "auto",  // V588
+"🎲 Automatisch auslosen": "🎲 Sorteio automático",  // V589
+"nach QTTR gesetzt je Gruppe:": "cabeças de série por QTTR por grupo:",  // V589
+"Auslosen": "Sortear",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "Os {0} melhores por QTTR são distribuídos pelos {1} grupos (no máximo {2} por grupo), os restantes ao acaso. A distribuição pode depois ser alterada à mão.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "Poucos participantes para um sorteio.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "Já existem resultados registados. Sortear de novo? Os resultados perdem-se.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "A distribuição atual pelos grupos será substituída pelo sorteio. Continuar?",  // V589
+"Format Schiedsrichterzettel": "Formato das fichas de árbitro",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 mm)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Uma ficha por folha. O formato é passado à impressora como tamanho do papel; a impressora tem de oferecer este formato no diálogo de impressão.",  // V590
 };

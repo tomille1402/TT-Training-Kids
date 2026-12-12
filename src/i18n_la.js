@@ -3059,4 +3059,16 @@ export const LA_TEXTE = {
 "davon als beste Gruppen-{0}.:": "ex quibus ut optimi {0}. loci:",  // V588
 "▶ {0}. Phase starten": "▶ Gradum {0} incipere",  // V588
 "auto": "auto",  // V588
+"🎲 Automatisch auslosen": "🎲 Sortitio automatica",  // V589
+"nach QTTR gesetzt je Gruppe:": "ex QTTR praepositi per catervam:",  // V589
+"Auslosen": "Sortiri",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "{0} fortissimi ex QTTR in {1} catervas distribuuntur (non plus quam {2} per catervam), ceteri sorte. Distributio postea manu mutari potest.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "Nimis pauci participes ad sortitionem.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "Exitus iam inscripti sunt. Iterum sortiri? Exitus amittentur.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "Distributio praesens catervarum sortitione substituetur. Pergere?",  // V589
+"Format Schiedsrichterzettel": "Forma schedarum arbitri",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 mm)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Una scheda per folium. Forma typographo ut magnitudo chartae traditur; typographus hanc formam in fenestra imprimendi offerre debet.",  // V590
 };

@@ -3057,4 +3057,16 @@ export const AR_TEXTE = {
 "davon als beste Gruppen-{0}.:": "منهم كأفضل أصحاب المركز {0}:",  // V588
 "▶ {0}. Phase starten": "▶ بدء المرحلة {0}",  // V588
 "auto": "تلقائي",  // V588
+"🎲 Automatisch auslosen": "🎲 قرعة تلقائية",  // V589
+"nach QTTR gesetzt je Gruppe:": "مصنّفون حسب QTTR لكل مجموعة:",  // V589
+"Auslosen": "إجراء القرعة",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "يُوزَّع أقوى {0} حسب QTTR على {1} مجموعات (بحد أقصى {2} لكل مجموعة)، والباقون عشوائيًا. يمكن تعديل التوزيع يدويًا بعد ذلك.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "عدد المشاركين قليل جدًا لإجراء القرعة.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "توجد نتائج مسجلة بالفعل. إعادة القرعة؟ ستُفقد النتائج.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "سيُستبدل توزيع المجموعات الحالي بالقرعة. متابعة؟",  // V589
+"Format Schiedsrichterzettel": "مقاس بطاقات الحكم",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 مم)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 مم)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 مم)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "بطاقة واحدة لكل ورقة. يُمرَّر المقاس إلى الطابعة كحجم ورق؛ يجب أن تعرض الطابعة هذا المقاس في نافذة الطباعة.",  // V590
 };

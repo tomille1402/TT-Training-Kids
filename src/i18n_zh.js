@@ -3059,4 +3059,16 @@ export const ZH_TEXTE = {
 "davon als beste Gruppen-{0}.:": "其中作为最佳小组第{0}名：",  // V588
 "▶ {0}. Phase starten": "▶ 开始第{0}阶段",  // V588
 "auto": "自动",  // V588
+"🎲 Automatisch auslosen": "🎲 自动抽签",  // V589
+"nach QTTR gesetzt je Gruppe:": "每组按 QTTR 设种子数：",  // V589
+"Auslosen": "抽签",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "QTTR 最高的 {0} 名分布到 {1} 个小组（每组最多 {2} 名），其余随机分配。之后可手动调整。",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "参赛人数太少，无法抽签。",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "已录入结果。重新抽签？结果将丢失。",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "当前分组将被抽签结果替换。是否继续？",  // V589
+"Format Schiedsrichterzettel": "裁判记分单尺寸",  // V590
+"DIN A6 (105 × 148 mm)": "A6（105 × 148 毫米）",  // V590
+"DIN A5 (148 × 210 mm)": "A5（148 × 210 毫米）",  // V590
+"DIN A4 (210 × 297 mm)": "A4（210 × 297 毫米）",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "每页一张。该尺寸作为纸张尺寸传给打印机；打印对话框中打印机须提供此尺寸。",  // V590
 };

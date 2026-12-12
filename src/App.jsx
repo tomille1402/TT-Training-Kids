@@ -1,4 +1,4 @@
-// === TTC-App · Version 588 · erstellt 12.12.2026 ===
+// === TTC-App · Version 591 · erstellt 12.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "588";
+const APP_VERSION = "591";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1567,7 +1567,7 @@ const turnierSichtbarRollen = () => [
   ["player","Spieler"],["erwachsene","Erwachsene"],
   ["mannschaftsfuehrer","Mannschaftsführer"],["trainer","Trainer"],["ttc",VEREIN.kuerzel||"Verein"],
 ];
-// ─── V520: Schiedsrichterzettel (DIN A6) ────────────────────────────────────
+// ─── V520: Schiedsrichterzettel (V590: DIN A6, A5 oder A4) ──────────────────
 // Gedruckt wird als HTML-Seite in einem unsichtbaren Rahmen (@page A6). Auf der
 // Druckstation (Chrome mit --kiosk-printing) erfolgt der Druck ohne Dialog auf den
 // Standarddrucker dieses Geräts – also den Zetteldrucker, getrennt vom Urkundendrucker.
@@ -1588,6 +1588,7 @@ function zettelHtmlSeite(z){
       <div class="tisch"><span>Tisch</span>${zettelEsc(z.tisch||"–")}</div></div>
     <div class="nr">Spiel #${zettelEsc(z.nr)}</div>
     <table class="sp"><tr><td class="l">A</td><td class="nm">${zettelEsc(z.a)}</td></tr><tr><td class="l">B</td><td class="nm">${zettelEsc(z.b)}</td></tr></table>
+    ${z.vorgabe&&z.vorgabe.pts>0?`<div class="vg">Vorgabe: <b>${zettelEsc(z.vorgabe.gibt)}</b> gibt <b>${zettelEsc(z.vorgabe.pts)} ${Number(z.vorgabe.pts)===1?"Punkt":"Punkte"}</b> je Satz vor${z.vorgabe.erhaelt?` (an ${zettelEsc(z.vorgabe.erhaelt)})`:""}.</div>`:""}
     <table class="s"><tr><th></th><th>A</th><th></th><th>B</th></tr>${zeilen}
       <tr class="erg"><td class="n">Sätze</td><td></td><td class="d">:</td><td></td></tr></table>
     <div class="unt"><div>Sieger: ______________________</div>
@@ -1595,12 +1596,21 @@ function zettelHtmlSeite(z){
     <div class="fuss">${zettelEsc(VEREIN.kurzname||"")} · ${new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div>
   </section>`;
 }
+// V590: Papierformat einstellbar (Turnier-Parameter zettelFormat: A4 | A5 | A6).
+// Der Zettel ist für A6 gestaltet und wird für A5/A4 per zoom maßstäblich vergrößert.
+// Größe in mm statt Formatname: „A6“ ist kein gültiger CSS-Seitenname (Chrome fiel
+// bisher stillschweigend auf US-Letter zurück, daher erschien A6 nicht im Druckdialog).
+const ZETTEL_FORMATE={ A6:{zoom:1, size:"105mm 148mm"}, A5:{zoom:1.4142, size:"148mm 210mm"}, A4:{zoom:2, size:"210mm 297mm"} };
 function zettelHtmlDokument(liste){
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Schiedsrichterzettel</title><style>
-    @page{size:A6 portrait;margin:0}
+  const fmt=ZETTEL_FORMATE[(liste&&liste[0]&&liste[0].format)]?(liste[0].format):"A6";
+  const zoom=ZETTEL_FORMATE[fmt].zoom;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Schiedsrichterzettel ${fmt}</title><style>
+    @page{size:${ZETTEL_FORMATE[fmt].size};margin:0}
     *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111}
-    .z{width:105mm;height:148mm;padding:6mm 6mm 5mm;page-break-after:always;break-after:page;display:flex;flex-direction:column;overflow:hidden}
+    html,body{margin:0;padding:0}
+    body{font-family:Arial,Helvetica,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .z{width:105mm;height:147.5mm;zoom:${zoom};padding:6mm 6mm 5mm;page-break-after:always;break-after:page;display:flex;flex-direction:column;overflow:hidden}
+    .vg{font-size:9pt;border:.4mm solid #111;border-radius:1.5mm;padding:1.2mm 2mm;margin:0 0 2.5mm}
     .z:last-child{page-break-after:auto;break-after:auto}
     .kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:3mm;border-bottom:.6mm solid #111;padding-bottom:2mm}
     .t{font-size:10pt;font-weight:700}.k{font-size:9pt;margin-top:.5mm}
@@ -3319,6 +3329,15 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
         </select>
         <div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>Gedruckt wird an der Druckstation (eigenes Gerät mit dem Zetteldrucker). Ob eine Konkurrenz Zettel nutzt, wird je Konkurrenz festgelegt.</div>
       </Feld>
+      {/* V590: Papierformat der Schiedsrichterzettel */}
+      <Feld label="Format Schiedsrichterzettel">
+        <select value={t.zettelFormat||"A6"} onChange={e=>set("zettelFormat",e.target.value)} style={{...selT2,width:"100%"}}>
+          <option value="A6">DIN A6 (105 × 148 mm)</option>
+          <option value="A5">DIN A5 (148 × 210 mm)</option>
+          <option value="A4">DIN A4 (210 × 297 mm)</option>
+        </select>
+        <div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.</div>
+      </Feld>
 
       {/* P4: Schiedsrichter turnierweit — sie hängen an den Tischen und gelten
           konkurrenzübergreifend. Auswahl hier zentral, nicht mehr je Konkurrenz. */}
@@ -3495,7 +3514,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
                   <Feld label="Schiri-Zettel" klein>
                     <label style={{display:"flex",alignItems:"center",gap:6,cursor:"pointer",fontSize:12,height:34}}>
                       <input type="checkbox" checked={!!k.schiriZettel} onChange={e=>updKonk(k.key,{schiriZettel:e.target.checked})} style={{width:16,height:16}}/>
-                      DIN-A6-Zettel
+                      Schiri-Zettel
                     </label>
                   </Feld>
 
@@ -5303,6 +5322,8 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   const [naechstesOffen,setNaechstesOffen]=useState(false); // Box „Als Nächstes" (Standard: zu)
   const [gruppenphaseOffen,setGruppenphaseOffen]=useState(true); // Gruppenphase bei gemischt
   const [teilnSort,setTeilnSort]=useState("name");   // Teilnehmerauswahl-Sortierung: "name" | "qttr" | "alter"
+  const [poolSort,setPoolSort]=useState("name");     // V589: Sortierung der noch zu verteilenden Personen
+  const [gesetztEingabe,setGesetztEingabe]=useState(null);   // V589: Eingabe „gesetzt je Gruppe“
   const darfAlle = isAdmin || isTrainer;
   const { nurErgebnisse:nurErgTD } = React.useContext(TurnierRechteCtx);   // V505
   const speichernTimer=useRef(null);
@@ -5738,6 +5759,11 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     updTurnier({konkurrenzen:(t.konkurrenzen||[])
       .filter(k=>!(k.phaseVon===w.key && Number(k.phaseIndex)>i))
       .map(k=>k.key===konk.key?{...k,phaseFertig:false}:k)});
+  }
+  // V591: Ist die Konkurrenz eine Phase, nach der noch eine weitere folgt?
+  function istZwischenphase(k){
+    const w=phasenWurzel(t,k);
+    return !!(w && istPhasenKonk(w) && phasenIndex(k)<w.phasen.length-1);
   }
   function phasenUebergangBox(w){
     const i=phasenIndex(konk);
@@ -6349,6 +6375,54 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   // Zuteilung: primär „antippen & Ziel wählen“ (funktioniert auf Touch/Handy),
   // zusätzlich klassisches Drag&Drop für die Maus am Desktop.
   const [dragId,setDragId]=useState(null);      // aktive Person (getippt oder gezogen)
+  // V589: QTTR/Alter einer Einheit (Doppel-Team: Mittelwert der beiden Spieler)
+  function einheitWerte(id){
+    const tm=teamVonId(id);
+    const ps=(tm?[tm.s1,tm.s2]:[id]).map(x=>spielerVon(x)).filter(Boolean);
+    const qs=ps.map(p=>{ try{ return qttrVon(p); }catch(e){ return null; } }).filter(v=>v!=null&&!Number.isNaN(Number(v))).map(Number);
+    const as=ps.map(p=>alterVon(p)).filter(v=>v!=null);
+    return { qttr: qs.length?qs.reduce((a,b)=>a+b,0)/qs.length:null, alter: as.length?Math.min(...as):null, name: nameVon(id)||"" };
+  }
+  function einheitVergleich(art){
+    return (x,y)=>{
+      const a=einheitWerte(x), b=einheitWerte(y);
+      if(art==="qttr"){ const d=(b.qttr??-1)-(a.qttr??-1); if(d) return d; }
+      if(art==="alter"){
+        if(a.alter==null && b.alter!=null) return 1;
+        if(b.alter==null && a.alter!=null) return -1;
+        if(a.alter!==b.alter) return (a.alter??0)-(b.alter??0);
+      }
+      return a.name.localeCompare(b.name);
+    };
+  }
+  // V589: Automatische Auslosung der Gruppen. Die „gesetzt × Gruppen“ QTTR-stärksten
+  // werden in Schlangenreihenfolge verteilt (je Gruppe höchstens „gesetzt“, Gruppen-
+  // stärkste getrennt), alle übrigen zufällig – immer in die aktuell kleinste Gruppe.
+  function gruppenAuslosen(gesetzt){
+    if(!isAdmin || !konk) return;
+    const n=Math.max(1,(konk.gruppen||[]).length||Number(konk.anzahlGruppen)||1);
+    const einheiten=[...konkEinheiten];
+    if(einheiten.length<2){ alert(T("Zu wenige Teilnehmer für eine Auslosung.")); return; }
+    const hatErgebnisse=(konk.spiele||[]).some(sp=>sp.fixiert || (sp.saetze||[]).some(x=>Array.isArray(x)&&(x[0]!==""||x[1]!=="")));
+    const hatZuteilung=(konk.gruppen||[]).some(g=>g.length>0);
+    if(hatErgebnisse && !window.confirm(T("Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren."))) return;
+    if(!hatErgebnisse && hatZuteilung && !window.confirm(T("Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?"))) return;
+    const k=Math.max(0,Math.min(Number(gesetzt)||0, Math.floor(einheiten.length/n)));
+    const nachQttr=[...einheiten].sort(einheitVergleich("qttr"));
+    const gesetzte=nachQttr.slice(0,k*n);
+    const rest=nachQttr.slice(k*n);
+    const gruppen=Array.from({length:n},()=>[]);
+    gesetzte.forEach((id,idx)=>{ const runde=Math.floor(idx/n), pos=idx%n; gruppen[runde%2===0?pos:n-1-pos].push(id); });
+    for(let i=rest.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [rest[i],rest[j]]=[rest[j],rest[i]]; }
+    for(const id of rest){
+      const min=Math.min(...gruppen.map(g=>g.length));
+      const kand=gruppen.map((g,gi)=>gi).filter(gi=>gruppen[gi].length===min);
+      gruppen[kand[Math.floor(Math.random()*kand.length)]].push(id);
+    }
+    setGesetztEingabe(null);
+    updKonk({ gruppen, spiele:erzeugeSpiele(gruppen, []), gesetztProGruppe:k });
+    setDragId(null);
+  }
   function inGruppe(gi, id){
     if(!isAdmin || id==null) return;
     let gruppen=(konk.gruppen||[]).map(g=>g.filter(x=>x!==id));
@@ -6738,7 +6812,18 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     const kX=(t.konkurrenzen||[]).find(kk=>kk.key===x.konkKey);
     return { turnier:t.name||"Turnier", konkurrenz:x.konkName||kX?.name||"", phase:zettelPhase(x), nr:x.nr,
       tisch:x.tisch||tischMapG[x.gkey]||"", a:nameVon(x.a), b:nameVon(x.b),
-      schiri: x.schiri ? nameVon(x.schiri) : "", gewinnsaetze:kX?.gewinnsaetze??3 };
+      schiri: x.schiri ? nameVon(x.schiri) : "", gewinnsaetze:kX?.gewinnsaetze??3,
+      vorgabe: zettelVorgabe(kX, x.a, x.b), format: t.zettelFormat||"A6" };   // V590
+  }
+  // V590: Vorgabe für den Zettel (nur Vorgabeturnier, Art QTTR): wer gibt wie viele Punkte je Satz vor
+  function zettelVorgabe(kX, a, b){
+    if(!kX || kX.vorgabe!=="ja" || (kX.vorgabeArt||"QTTR")!=="QTTR" || !a || !b) return null;
+    const qa=qttrEinheitTD(a), qb=qttrEinheitTD(b);
+    if(qa==null || qb==null) return null;
+    const pts=vorgabePunkte(qa,qb,kX.diffQTTR,kX.maxVorgabe);
+    if(pts<=0) return null;
+    const gibt = qa>qb ? a : b;
+    return { pts, gibt:nameVon(gibt), erhaelt:nameVon(gibt===a?b:a) };
   }
   // Druckwarteschlange der Station (nacheinander, nie doppelt)
   const druckQueue=useRef([]); const druckLaeuft=useRef(false); const inQueue=useRef(new Set());
@@ -7033,7 +7118,8 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       {istStation && <div style={{fontSize:10,color:"var(--text3)",marginTop:6,lineHeight:1.5}}>
         Für Druck ohne Dialog: Chrome auf diesem Gerät mit <code>--kiosk-printing</code> starten und den A6-Zetteldrucker als
         Standarddrucker einstellen. Dieses Turnier hier geöffnet lassen.
-        <button onClick={()=>zettelDrucken([{ turnier:t.name||"Turnier", konkurrenz:"Testzettel", phase:"", nr:"0", tisch:"1", a:"Spieler A", b:"Spieler B", schiri:"", gewinnsaetze:3 }])}
+        <button onClick={()=>zettelDrucken([{ turnier:t.name||"Turnier", konkurrenz:"Testzettel", phase:"", nr:"0", tisch:"1", a:"Spieler A", b:"Spieler B", schiri:"", gewinnsaetze:3,
+            format:t.zettelFormat||"A6", vorgabe:(t.konkurrenzen||[]).some(k=>k.vorgabe==="ja")?{pts:3,gibt:"Spieler A",erhaelt:"Spieler B"}:null }])}
           style={{...miniBtn("#0ea5e9"),marginInlineStart:6}}>Testzettel</button>
       </div>}
     </div>}
@@ -7318,7 +7404,8 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
           {kandidaten.map(p=>{
             const drin=(konk.teilnehmer||[]).includes(p.id);
             const q=qttrVon(p);
-            const alter = p.roles?.player ? alterVon(p) : null;   // Alter nur bei Funktion „Spieler"
+            // V589: Alter nur bei Nachwuchs (Funktion „Spieler“, aber nicht zugleich Erwachsene)
+            const alter = (p.roles?.player && !p.roles?.erwachsene && p.group!=="Erwachsene") ? alterVon(p) : null;
             return <span key={p.id} onClick={()=>toggleTeilnehmer(p.id)} style={{
               padding:"5px 10px",borderRadius:8,fontSize:11,fontWeight:600,cursor:"pointer",
               border:drin?"1px solid #10b981":"1px solid var(--border2)",
@@ -7363,10 +7450,11 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       })()}
 
       {/* P3: Konkurrenz abschließen / Status. Sichtbar sobald die Konkurrenz gestartet ist. */}
-      {isAdmin && konk.gestartet && (()=>{
-        // V588: Nicht letzte Phase einer Phasen-Konkurrenz → Übergang statt Abschluss
+      {isAdmin && (konk.gestartet || istZwischenphase(konk)) && (()=>{
+        // V588: Nicht letzte Phase einer Phasen-Konkurrenz → Übergang statt Abschluss.
+        // V591: unabhängig von „Konkurrenz starten“; bei Gruppen steht er unter den Gruppen.
         const pw=phasenWurzel(t,konk);
-        if(pw && istPhasenKonk(pw) && phasenIndex(konk)<pw.phasen.length-1) return phasenUebergangBox(pw);
+        if(istZwischenphase(konk)) return konk.art==="Gruppen" ? null : phasenUebergangBox(pw);
         if(konk.abgeschlossen){
           return <div style={{marginBottom:14,background:"#10b98118",border:"1px solid #10b98155",borderRadius:11,padding:"10px 13px"}}>
             <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
@@ -7446,13 +7534,40 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
               Eingestellt sind {konk.anzahlGruppen} Gruppen, aktuell gibt es {konk.gruppen.length}.
               <button onClick={gruppenAnzahlAnpassen} style={{marginInlineStart:8,padding:"4px 10px",background:"#f59e0b",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>{T`auf ${konk.anzahlGruppen} anpassen`}</button>
             </div>}
+            {/* V589: Automatische Auslosung (optional) */}
+            {isAdmin && !konk.abgeschlossen && konkEinheiten.length>0 && (()=>{
+              const g=Math.max(1,konk.gruppen.length);
+              const gesetzt = gesetztEingabe ?? (konk.gesetztProGruppe ?? 1);
+              return <div style={{marginBottom:12,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:10,padding:"8px 11px"}}>
+                <span style={{fontSize:12,fontWeight:800,color:"var(--text2)"}}>🎲 Automatisch auslosen</span>
+                <label style={{fontSize:11,color:"var(--text3)",display:"flex",alignItems:"center",gap:5}}>
+                  {T("nach QTTR gesetzt je Gruppe:")}
+                  <input type="number" min={0} max={Math.max(0,Math.floor(konkEinheiten.length/g))} value={gesetzt}
+                    onChange={e=>setGesetztEingabe(e.target.value===""?"":Number(e.target.value))}
+                    style={{width:52,padding:"4px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:6,color:"var(--text)",fontSize:12}}/>
+                </label>
+                <button onClick={()=>gruppenAuslosen(Number(gesetzt)||0)} style={{marginInlineStart:"auto",padding:"6px 12px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>
+                  {T("Auslosen")}
+                </button>
+                <div style={{flexBasis:"100%",fontSize:10,color:"var(--text4)"}}>
+                  {T`Die ${Math.min(konkEinheiten.length,(Number(gesetzt)||0)*g)} QTTR-stärksten werden auf die ${g} Gruppen verteilt (je Gruppe höchstens ${Number(gesetzt)||0}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.`}
+                </div>
+              </div>;
+            })()}
             {/* Pool nicht zugeteilter Teilnehmer */}
             {isAdmin && pool.length>0 && <div style={{marginBottom:12}}>
-              <div style={{fontSize:11,fontWeight:700,color:"var(--text3)",marginBottom:6}}>
-                {dragId!=null ? "Jetzt eine Gruppe unten antippen →" : "Person antippen, dann Gruppe wählen (oder mit der Maus ziehen):"}
+              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:6}}>
+                <div style={{fontSize:11,fontWeight:700,color:"var(--text3)",flex:"1 1 200px"}}>
+                  {dragId!=null ? "Jetzt eine Gruppe unten antippen →" : "Person antippen, dann Gruppe wählen (oder mit der Maus ziehen):"}
+                </div>
+                {/* V589: Sortierung der noch zu verteilenden Personen */}
+                <div style={{display:"flex",gap:0,borderRadius:8,overflow:"hidden",border:"1px solid var(--border2)"}}>
+                  {[["name","A–Z"],["qttr","TTR ▼"],["alter","Alter ▲"]].map(([k,l])=><button key={k} onClick={()=>setPoolSort(k)} style={{padding:"4px 10px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",
+                    background:poolSort===k?"#8b5cf6":"var(--bg2)",color:poolSort===k?"#fff":"var(--text3)"}}>{l}</button>)}
+                </div>
               </div>
               <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-                {pool.map(id=>{
+                {[...pool].sort(einheitVergleich(poolSort)).map(id=>{
                   const p=spielerVon(id), q=qttrVon(p);
                   const aktiv=dragId===id;
                   return <span key={id} draggable onDragStart={()=>setDragId(id)} onClick={()=>tippePerson(id)} style={{
@@ -7650,6 +7765,9 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
             </ErrorBoundary>
           </div>}
         </div>}
+        {/* V591: Übergang in die nächste Phase direkt unter den Gruppen */}
+        {isAdmin && konk.art==="Gruppen" && istZwischenphase(konk) && (konk.gruppen||[]).length>0 &&
+          <div style={{marginTop:18,paddingTop:14,borderTop:"2px solid var(--border)"}}>{phasenUebergangBox(phasenWurzel(t,konk))}</div>}
       </> : konk.art==="einfaches KO-System" ? (
         <ErrorBoundary resetKey={aktiveKonk}>
           <KoTableau konk={konk} players={players} qttrVon={qttrVon}

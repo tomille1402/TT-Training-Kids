@@ -3059,4 +3059,16 @@ export const FR_TEXTE = {
 "davon als beste Gruppen-{0}.:": "dont meilleurs {0}es de groupe :",  // V588
 "▶ {0}. Phase starten": "▶ Lancer la phase {0}",  // V588
 "auto": "auto",  // V588
+"🎲 Automatisch auslosen": "🎲 Tirage automatique",  // V589
+"nach QTTR gesetzt je Gruppe:": "têtes de série QTTR par groupe :",  // V589
+"Auslosen": "Tirer au sort",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "Les {0} meilleurs QTTR sont répartis sur les {1} groupes (au plus {2} par groupe), tous les autres au hasard. La répartition peut ensuite être modifiée à la main.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "Trop peu de participants pour un tirage.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "Des résultats sont déjà saisis. Refaire le tirage ? Les résultats seront perdus.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "La répartition actuelle sera remplacée par le tirage. Continuer ?",  // V589
+"Format Schiedsrichterzettel": "Format des fiches d’arbitre",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 mm)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Une fiche par feuille. Le format est transmis à l’imprimante comme taille de papier ; l’imprimante doit proposer ce format dans la boîte d’impression.",  // V590
 };

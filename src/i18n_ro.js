@@ -3057,4 +3057,16 @@ export const RO_TEXTE = {
 "davon als beste Gruppen-{0}.:": "dintre care ca cei mai buni de pe locul {0}:",  // V588
 "▶ {0}. Phase starten": "▶ Pornește faza {0}",  // V588
 "auto": "auto",  // V588
+"🎲 Automatisch auslosen": "🎲 Tragere la sorți automată",  // V589
+"nach QTTR gesetzt je Gruppe:": "capi de serie după QTTR pe grupă:",  // V589
+"Auslosen": "Trage la sorți",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "Cei mai buni {0} după QTTR sunt repartizați în cele {1} grupe (cel mult {2} pe grupă), restul aleatoriu. Repartizarea poate fi apoi modificată manual.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "Prea puțini participanți pentru tragere.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "Există deja rezultate introduse. Tragi din nou la sorți? Rezultatele se pierd.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "Împărțirea actuală pe grupe va fi înlocuită de tragere. Continui?",  // V589
+"Format Schiedsrichterzettel": "Format fișe arbitru",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 mm)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "O fișă pe foaie. Formatul este transmis imprimantei ca dimensiune a hârtiei; imprimanta trebuie să ofere acest format în dialogul de tipărire.",  // V590
 };

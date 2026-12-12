@@ -3059,4 +3059,16 @@ export const PL_TEXTE = {
 "davon als beste Gruppen-{0}.:": "w tym jako najlepsi z {0}. miejsc:",  // V588
 "▶ {0}. Phase starten": "▶ Uruchom fazę {0}",  // V588
 "auto": "auto",  // V588
+"🎲 Automatisch auslosen": "🎲 Losowanie automatyczne",  // V589
+"nach QTTR gesetzt je Gruppe:": "rozstawieni wg QTTR na grupę:",  // V589
+"Auslosen": "Losuj",  // V589
+"Die {0} QTTR-stärksten werden auf die {1} Gruppen verteilt (je Gruppe höchstens {2}), alle übrigen zufällig. Die Verteilung kann danach von Hand geändert werden.": "{0} najsilniejszych wg QTTR trafia do {1} grup (maks. {2} na grupę), pozostali losowo. Podział można potem zmienić ręcznie.",  // V589
+"Zu wenige Teilnehmer für eine Auslosung.": "Za mało uczestników do losowania.",  // V589
+"Es sind bereits Ergebnisse eingetragen. Neu auslosen? Die Ergebnisse gehen verloren.": "Wyniki zostały już wprowadzone. Losować ponownie? Wyniki zostaną utracone.",  // V589
+"Die bisherige Gruppeneinteilung wird durch die Auslosung ersetzt. Fortfahren?": "Obecny podział na grupy zostanie zastąpiony losowaniem. Kontynuować?",  // V589
+"Format Schiedsrichterzettel": "Format kartek sędziowskich",  // V590
+"DIN A6 (105 × 148 mm)": "A6 (105 × 148 mm)",  // V590
+"DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
+"DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
+"Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Jedna kartka na arkusz. Format jest przekazywany drukarce jako rozmiar papieru; drukarka musi oferować ten format w oknie drukowania.",  // V590
 };
