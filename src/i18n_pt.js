@@ -3069,4 +3069,23 @@ export const PT_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Uma ficha por folha. O formato é passado à impressora como tamanho do papel; a impressora tem de oferecer este formato no diálogo de impressão.",  // V590
+"🖨️ Drucken": "🖨️ Imprimir",  // V594
+"📤 Teilen": "📤 Partilhar",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "A partilha não funcionou – escolhe «Guardar».",  // V594
+"Testturnier": "Torneio de teste",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Apenas para testes – os resultados dos grupos podem ser simulados ao acaso por botão",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "Não há mais jogos de grupo em aberto.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "Não há resultados simulados.",  // V594
+"{0} simulierte Ergebnisse löschen?": "Apagar {0} resultados simulados?",  // V594
+"🧪 Testturnier": "🧪 Torneio de teste",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Simular jogos de grupo em aberto",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Apagar resultados simulados",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulados: {0} de {1} jogos de grupo. Os resultados introduzidos à mão ficam inalterados.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Encerrar a competição «{0}»?\n\nÉ um torneio de teste – não são transferidos resultados.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Competição «{0}» encerrada (torneio de teste, sem transferência de resultados).",  // V595
+"Frühere Gruppen": "Grupos anteriores",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Para mudanças de grupo: grupo anterior e o seu último dia. A assiduidade conta até lá os dias de treino do grupo anterior e depois os do grupo atual.",  // V595
+"– Gruppe –": "– Grupo –",  // V595
+"+ Frühere Gruppe": "+ Grupo anterior",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Grupo atual {0} desde {1}",  // V595
 };

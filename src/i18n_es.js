@@ -3069,4 +3069,23 @@ export const ES_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Una hoja por página. El formato se pasa a la impresora como tamaño de papel; la impresora debe ofrecerlo en el diálogo de impresión.",  // V590
+"🖨️ Drucken": "🖨️ Imprimir",  // V594
+"📤 Teilen": "📤 Compartir",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "No se pudo compartir – elige «Guardar».",  // V594
+"Testturnier": "Torneo de prueba",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Solo para pruebas – los resultados de grupo pueden simularse al azar con un botón",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "No quedan partidos de grupo abiertos.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "No hay resultados simulados.",  // V594
+"{0} simulierte Ergebnisse löschen?": "¿Borrar {0} resultados simulados?",  // V594
+"🧪 Testturnier": "🧪 Torneo de prueba",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Simular partidos de grupo abiertos",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Borrar resultados simulados",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulados: {0} de {1} partidos de grupo. Los resultados introducidos a mano no se tocan.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "¿Cerrar la competición «{0}»?\n\nEs un torneo de prueba – no se transfieren resultados.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Competición «{0}» cerrada (torneo de prueba, sin transferir resultados).",  // V595
+"Frühere Gruppen": "Grupos anteriores",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Para cambios de grupo: grupo anterior y su último día. La asistencia cuenta hasta entonces los días de entrenamiento del grupo anterior y después los del grupo actual.",  // V595
+"– Gruppe –": "– Grupo –",  // V595
+"+ Frühere Gruppe": "+ Grupo anterior",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Grupo actual {0} desde {1}",  // V595
 };

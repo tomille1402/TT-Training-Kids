@@ -3071,4 +3071,23 @@ export const FR_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Une fiche par feuille. Le format est transmis à l’imprimante comme taille de papier ; l’imprimante doit proposer ce format dans la boîte d’impression.",  // V590
+"🖨️ Drucken": "🖨️ Imprimer",  // V594
+"📤 Teilen": "📤 Partager",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "Le partage n’a pas fonctionné – veuillez choisir « Enregistrer ».",  // V594
+"Testturnier": "Tournoi test",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Uniquement pour tester – les résultats de groupe peuvent être simulés au hasard par bouton",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "Il n’y a plus de matchs de groupe ouverts.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "Il n’y a pas de résultats simulés.",  // V594
+"{0} simulierte Ergebnisse löschen?": "Supprimer {0} résultats simulés ?",  // V594
+"🧪 Testturnier": "🧪 Tournoi test",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Simuler les matchs de groupe ouverts",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Supprimer les résultats simulés",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulés : {0} sur {1} matchs de groupe. Les résultats saisis à la main restent inchangés.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Clôturer la compétition « {0} » ?\n\nCeci est un tournoi test – aucun résultat ne sera transféré.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Compétition « {0} » clôturée (tournoi test, aucun résultat transféré).",  // V595
+"Frühere Gruppen": "Groupes précédents",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Pour les changements de groupe : groupe précédent et son dernier jour. La participation compte jusque-là les jours d’entraînement du groupe précédent, ensuite ceux du groupe actuel.",  // V595
+"– Gruppe –": "– Groupe –",  // V595
+"+ Frühere Gruppe": "+ Groupe précédent",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Groupe actuel {0} à partir du {1}",  // V595
 };

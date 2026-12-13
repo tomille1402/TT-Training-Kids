@@ -3069,4 +3069,23 @@ export const AR_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 مم)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 مم)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "بطاقة واحدة لكل ورقة. يُمرَّر المقاس إلى الطابعة كحجم ورق؛ يجب أن تعرض الطابعة هذا المقاس في نافذة الطباعة.",  // V590
+"🖨️ Drucken": "🖨️ طباعة",  // V594
+"📤 Teilen": "📤 مشاركة",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "لم تنجح المشاركة – يرجى اختيار „حفظ“.",  // V594
+"Testturnier": "بطولة تجريبية",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "للاختبار فقط – يمكن محاكاة نتائج المجموعات عشوائيًا بزر",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "لا توجد مباريات مجموعات مفتوحة بعد الآن.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "لا توجد نتائج محاكاة.",  // V594
+"{0} simulierte Ergebnisse löschen?": "حذف {0} من النتائج المحاكاة؟",  // V594
+"🧪 Testturnier": "🧪 بطولة تجريبية",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 محاكاة مباريات المجموعات المفتوحة",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 حذف النتائج المحاكاة",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "تمت محاكاة {0} من {1} مباراة مجموعات. النتائج المُدخلة يدويًا لا تتغير.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "إنهاء المسابقة „{0}“؟\n\nهذه بطولة تجريبية – لن تُنقل أي نتائج.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "تم إنهاء المسابقة „{0}“ (بطولة تجريبية، لم تُنقل نتائج).",  // V595
+"Frühere Gruppen": "المجموعات السابقة",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "عند تغيير المجموعة: المجموعة السابقة وآخر يوم فيها. تُحتسب حتى ذلك اليوم أيام تدريب المجموعة السابقة، وبعده أيام المجموعة الحالية.",  // V595
+"– Gruppe –": "– المجموعة –",  // V595
+"+ Frühere Gruppe": "+ مجموعة سابقة",  // V595
+"Aktuelle Gruppe {0} ab {1}": "المجموعة الحالية {0} اعتبارًا من {1}",  // V595
 };

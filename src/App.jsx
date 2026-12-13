@@ -1,4 +1,4 @@
-// === TTC-App · Version 593 · erstellt 12.12.2026 ===
+// === TTC-App · Version 595 · erstellt 13.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "593";
+const APP_VERSION = "595";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -424,10 +424,35 @@ function zusatzTrainingsVon(p){ const z=(p&&p.zusatzTraining)||{}; return ZUSATZ
 function nurZusatztraining(p){ const z=(p&&p.zusatzTraining)||{}; return ZUSATZ_TRAININGS.some(x=>z[x.id]==="nur"); }
 function zusatzTageVon(p){ return [...new Set(zusatzTrainingsVon(p).flatMap(x=>x._tage))].sort(); }
 function zusatzAm(p, ds){ return zusatzTrainingsVon(p).filter(x=>x._tage.includes(ds)); }
+// V595: Gruppenverlauf – frühere Gruppen einer Person mit dem jeweils letzten Tag:
+// p.gruppenVerlauf=[{gruppe:"Fortgeschrittene", bis:"2026-08-31"}, …]. Nach dem letzten
+// „bis“ gilt die aktuelle Gruppe (p.group). So zählen z. B. Freitage der Gruppe Profis
+// erst ab dem Wechsel als Trainingstage.
+function gruppenVerlaufVon(p){
+  return (Array.isArray(p?.gruppenVerlauf)?p.gruppenVerlauf:[])
+    .filter(x=>x && x.gruppe && /^\d{4}-\d{2}-\d{2}$/.test(String(x.bis||"")))
+    .sort((a,b)=>String(a.bis).localeCompare(String(b.bis)));
+}
+function gruppeAm(p, iso){
+  for(const x of gruppenVerlaufVon(p)) if(String(iso)<=x.bis) return x.gruppe;
+  return p?.group||"Anfänger";
+}
+function gruppenTrainingstageMitVerlauf(p){
+  const verlauf=gruppenVerlaufVon(p);
+  const aktuell=getTrainingDaysForGroup(p?.group||"Anfänger", p?.trainingDays);
+  if(!verlauf.length) return aktuell;
+  const tage=new Set(); let ab="";
+  for(const x of verlauf){
+    getTrainingDaysForGroup(x.gruppe, p?.trainingDays).forEach(d=>{ if(d>ab && d<=x.bis) tage.add(d); });
+    ab=x.bis;
+  }
+  aktuell.forEach(d=>{ if(d>ab) tage.add(d); });
+  return [...tage].sort();
+}
 // Alle Trainingstage einer Person: Gruppe (bzw. Trainer-Tage) plus Zusatztrainings
 function trainingsTageVonPerson(p){
   if(nurZusatztraining(p)) return zusatzTageVon(p);   // V574: nur Zusatztraining
-  const basis=getTrainingDaysForGroup(p?.group||"Anfänger", p?.trainingDays);
+  const basis=gruppenTrainingstageMitVerlauf(p);       // V595: inkl. Gruppenverlauf
   const z=zusatzTageVon(p);
   return z.length ? [...new Set([...basis,...z])].sort() : basis;
 }
@@ -1644,7 +1669,7 @@ function zettelHtmlDokument(liste){
     .s tr.erg td{border-width:.6mm}.s tr.erg td.n,.s tr.erg td.d{border:none;font-weight:700}
     .unt{margin-top:auto;font-size:9pt}
     .sig{display:flex;justify-content:space-between;gap:4mm;margin-top:7mm;border-top:.3mm solid #555;padding-top:1mm;font-size:7.5pt}
-    .sigs{display:flex;gap:5mm}.sigs .sig{flex:1}
+    .sigs{display:flex;gap:5mm}.sigs .sig{flex:1;margin-top:13mm}   /* V594: mehr Platz zum Unterschreiben */
     .fuss{font-size:6.5pt;color:#666;margin-top:2mm;text-align:right}
   </style></head><body>${liste.map(zettelHtmlSeite).join("")}</body></html>`;
 }
@@ -3365,6 +3390,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
         </select>
         <div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.</div>
       </Feld>
+
 
       {/* P4: Schiedsrichter turnierweit — sie hängen an den Tischen und gelten
           konkurrenzübergreifend. Auswahl hier zentral, nicht mehr je Konkurrenz. */}
@@ -5871,10 +5897,15 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       alert(T("Die Konkurrenz kann erst abgeschlossen werden, wenn alle Spiele gespielt und gespeichert sind."));
       return;
     }
-    if(!window.confirm(T`Konkurrenz „${konk.name}" abschließen?\n\nDanach kann nur noch der Admin Ergebnisse ändern. Die Platzierungen werden automatisch in die Turniererfolge der Teilnehmer übertragen.`)) return;
+    // V595: Testturniere (Status „Test“) fließen nicht in die Turniererfolge ein.
+    const istTest = turnierStatusVon(t)==="Test";
+    if(!window.confirm(istTest
+      ? T`Konkurrenz „${konk.name}" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.`
+      : T`Konkurrenz „${konk.name}" abschließen?\n\nDanach kann nur noch der Admin Ergebnisse ändern. Die Platzierungen werden automatisch in die Turniererfolge der Teilnehmer übertragen.`)) return;
 
     // 1) Konkurrenz sperren
     updKonk({ abgeschlossen:true, abgeschlossenAm:new Date().toISOString() });
+    if(istTest){ alert(T`Konkurrenz „${konk.name}" abgeschlossen (Testturnier, keine Turniererfolge übertragen).`); return; }
 
     // 2) P7: Platzierungen ermitteln und je Teilnehmer in dessen Turniererfolge übertragen.
     try{
@@ -6425,6 +6456,48 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       return a.name.localeCompare(b.name);
     };
   }
+  // V594: Testturnier – zufällige Gruppenergebnisse eintragen bzw. wieder löschen.
+  // Nur offene Spiele werden simuliert; markiert mit simuliert:true, damit „Löschen“
+  // ausschließlich simulierte Ergebnisse entfernt.
+  function zufallsSaetze(g){
+    const sieger=Math.random()<0.5?0:1;
+    const verlorene=Math.floor(Math.random()*g);           // 0 … g-1 Sätze für den Verlierer
+    // Sätze vor dem letzten mischen; der letzte Satz gehört immer dem Sieger
+    const folge=[...Array(g-1).fill(sieger), ...Array(verlorene).fill(1-sieger)];
+    for(let i=folge.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [folge[i],folge[j]]=[folge[j],folge[i]]; }
+    folge.push(sieger);
+    const satz=(gew)=>{ const r=Math.random();
+      const [w,l] = r<0.15 ? (()=>{ const x=10+Math.floor(Math.random()*4); return [x+2,x]; })() : [11, Math.floor(Math.random()*10)];
+      return gew===0?[String(w),String(l)]:[String(l),String(w)]; };
+    const saetze=folge.map(satz);
+    while(saetze.length<2*g-1) saetze.push(["",""]);
+    return saetze;
+  }
+  function gruppenErgebnisseSimulieren(){
+    if(!isAdmin || turnierStatusVon(t)!=="Test") return;   // V595: Testturnier = Status „Test“
+    const g=Number(konk.gewinnsaetze)||3;
+    let n=0;
+    const spiele=(konk.spiele||[]).map(sp=>{
+      if(!sp.a || !sp.b || sp.fixiert) return sp;
+      n++; return {...sp, saetze:zufallsSaetze(g), fixiert:true, simuliert:true};
+    });
+    if(!n){ alert(T("Es gibt keine offenen Gruppenspiele mehr.")); return; }
+    updKonk({ spiele });
+  }
+  function simulierteErgebnisseLoeschen(){
+    if(!isAdmin) return;
+    const g=Number(konk.gewinnsaetze)||3;
+    const anz=(konk.spiele||[]).filter(sp=>sp.simuliert).length;
+    if(!anz){ alert(T("Es gibt keine simulierten Ergebnisse.")); return; }
+    if(!window.confirm(T`${anz} simulierte Ergebnisse löschen?`)) return;
+    const spiele=(konk.spiele||[]).map(sp=>{
+      if(!sp.simuliert) return sp;
+      const {simuliert, ...rest}=sp;
+      return {...rest, saetze:Array.from({length:Math.max(3,2*g-1)},()=>["",""]), fixiert:false};
+    });
+    updKonk({ spiele });
+  }
+
   // V589: Automatische Auslosung der Gruppen. Die „gesetzt × Gruppen“ QTTR-stärksten
   // werden in Schlangenreihenfolge verteilt (je Gruppe höchstens „gesetzt“, Gruppen-
   // stärkste getrennt), alle übrigen zufällig – immer in die aktuell kleinste Gruppe.
@@ -7588,6 +7661,19 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                 </div>
               </div>;
             })()}
+            {/* V594: Testturnier – Gruppenergebnisse simulieren / löschen */}
+            {isAdmin && turnierStatusVon(t)==="Test" && !konk.abgeschlossen && (konk.spiele||[]).length>0 && <div style={{marginBottom:12,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",background:"#f59e0b14",border:"1px dashed #f59e0b88",borderRadius:10,padding:"8px 11px"}}>
+              <span style={{fontSize:12,fontWeight:800,color:"#b45309"}}>🧪 Testturnier</span>
+              <button onClick={gruppenErgebnisseSimulieren} style={{padding:"6px 12px",background:"#f59e0b",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>
+                {T("🎲 Offene Gruppenspiele simulieren")}
+              </button>
+              <button onClick={simulierteErgebnisseLoeschen} style={{padding:"6px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>
+                {T("🧹 Simulierte Ergebnisse löschen")}
+              </button>
+              <span style={{fontSize:10,color:"var(--text4)",flexBasis:"100%"}}>
+                {T`Simuliert: ${(konk.spiele||[]).filter(sp=>sp.simuliert).length} von ${(konk.spiele||[]).length} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.`}
+              </span>
+            </div>}
             {/* Pool nicht zugeteilter Teilnehmer */}
             {isAdmin && pool.length>0 && <div style={{marginBottom:12}}>
               <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:6}}>
@@ -14977,6 +15063,41 @@ function zumUrkundenDatum(playerId, key){
   }, 350);
   return true;
 }
+// V594: PDF drucken, ohne dass der Browser ein früheres Papierformat übernimmt.
+// Chrome merkt sich beim Drucken einer PDF das zuletzt benutzte Format (z. B. A6 der
+// Schiri-Zettel). Deshalb werden die Seiten mit pdf.js als Bilder in ein HTML-Dokument
+// gesetzt, dessen @page-Größe exakt der PDF-Seitengröße (in mm) entspricht.
+async function pdfMitSeitenformatDrucken(blob){
+  const pdfjs=await ladePdfJsLib();
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  const bilder=[]; let wMm=148, hMm=210;
+  for(let i=1;i<=pdf.numPages;i++){
+    const seite=await pdf.getPage(i);
+    const v1=seite.getViewport({scale:1});
+    if(i===1){ wMm=Math.round(v1.width/72*25.4*10)/10; hMm=Math.round(v1.height/72*25.4*10)/10; }
+    const vp=seite.getViewport({scale:200/72});   // ca. 200 dpi
+    const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+    await seite.render({canvasContext:c.getContext("2d"), viewport:vp}).promise;
+    bilder.push(c.toDataURL("image/jpeg",0.92));
+  }
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Urkunde</title><style>
+    @page{size:${wMm}mm ${hMm}mm;margin:0}
+    html,body{margin:0;padding:0}
+    img{display:block;width:${wMm}mm;height:${hMm}mm;page-break-after:always;break-after:page}
+    img:last-child{page-break-after:auto;break-after:auto}
+  </style></head><body>${bilder.map(b=>`<img src="${b}">`).join("")}</body></html>`;
+  await new Promise((resolve,reject)=>{
+    const f=document.createElement("iframe");
+    f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    document.body.appendChild(f);
+    const d=f.contentWindow.document; d.open(); d.write(html); d.close();
+    const los=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); resolve(); }catch(e){ reject(e); }
+      setTimeout(()=>{ try{ document.body.removeChild(f); }catch(e){} }, 60000); };
+    const imgs=[...d.images]; let offen=imgs.length;
+    if(!offen) return los();
+    imgs.forEach(im=>{ if(im.complete){ if(--offen===0) los(); } else { im.onload=im.onerror=()=>{ if(--offen===0) los(); }; } });
+  });
+}
 function UrkundenAusgabeDialog({ ausgabe, onClose }){
   const [hinweis,setHinweis]=useState("");
   if(!ausgabe) return null;
@@ -14994,13 +15115,19 @@ function UrkundenAusgabeDialog({ ausgabe, onClose }){
   const { blob, url, dateiname, titel } = ausgabe;
   const datei = (()=>{ try{ return new File([blob], dateiname, {type:"application/pdf"}); }catch(e){ return null; } })();
   const teilenMoeglich = !!(datei && navigator.canShare && navigator.canShare({files:[datei]}));
+  // V594: „Drucken“ öffnet immer direkt den Druckdialog (im Format der Urkunde);
+  // Teilen ist ein eigener Knopf. Bisher öffnete „Drucken / Teilen“ auf Geräten, die
+  // Dateien teilen können (auch Chrome am PC), das Teilen-Menü statt des Druckdialogs.
+  async function teilen(){
+    setHinweis("");
+    try{ await navigator.share({files:[datei], title:titel||dateiname}); }
+    catch(e){ if(!(e && e.name==="AbortError")) setHinweis("Teilen hat nicht geklappt – bitte „Speichern“ wählen."); }
+  }
   async function drucken(){
     setHinweis("");
-    if(teilenMoeglich){
-      try{ await navigator.share({files:[datei], title:titel||dateiname}); return; }
-      catch(e){ if(e && e.name==="AbortError") return; }   // abgebrochen = ok
-    }
-    // Desktop: PDF in unsichtbarem Rahmen laden und dessen Druckdialog öffnen
+    try{ await pdfMitSeitenformatDrucken(blob); return; }
+    catch(e){ console.warn("V594: Druck über Seitenbilder fehlgeschlagen, Rückfall auf PDF-Druck", e); }
+    // Rückfall: PDF in unsichtbarem Rahmen laden und dessen Druckdialog öffnen
     try{
       const f=document.createElement("iframe");
       f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
@@ -15023,7 +15150,8 @@ function UrkundenAusgabeDialog({ ausgabe, onClose }){
       <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:4}}>📄 Urkunde erstellt</div>
       <div style={{fontSize:12,color:"var(--text3)",marginBottom:12,wordBreak:"break-word"}}>{dateiname}</div>
       <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-        <button onClick={drucken} style={{...btn,background:"var(--club, #c8102e)",color:"#fff"}}>🖨️ {teilenMoeglich?"Drucken / Teilen":"Drucken"}</button>
+        <button onClick={drucken} style={{...btn,background:"var(--club, #c8102e)",color:"#fff"}}>🖨️ Drucken</button>
+        {teilenMoeglich && <button onClick={teilen} style={{...btn,background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border2)"}}>📤 Teilen</button>}
         <button onClick={speichern} style={{...btn,background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border2)"}}>⬇️ Speichern</button>
       </div>
       {hinweis && <div style={{fontSize:11,color:"#b45309",marginTop:8}}>{hinweis}</div>}
@@ -15626,6 +15754,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         trainingsheft: editPlayer.trainingsheft||"ja",
         joinDate:      editPlayer.joinDate||"",
         zusatzTraining: Object.fromEntries(Object.entries(editPlayer.zusatzTraining||{}).filter(([,v])=>v===true||v==="nur")),   // V573/V574
+        gruppenVerlauf: gruppenVerlaufVon(editPlayer).map(x=>({gruppe:x.gruppe, bis:x.bis})),   // V595
         leaveDate:     editPlayer.leaveDate||"",
         roles:         editPlayer.roles||{},
         trainingDays:  editPlayer.trainingDays||VEREINS_WOCHENTAGE[0]||"Di",
@@ -16578,6 +16707,38 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                   </select>
                 </div>
               </div>
+              {/* V595: Gruppenverlauf – frühere Gruppen mit letztem Tag */}
+              {(()=>{
+                const liste=Array.isArray(editPlayer.gruppenVerlauf)?editPlayer.gruppenVerlauf:[];
+                const setListe=(neu)=>setEditPlayer(prev=>({...prev,gruppenVerlauf:neu}));
+                const sortiert=gruppenVerlaufVon(editPlayer);
+                const letzteBis=sortiert.length?sortiert[sortiert.length-1].bis:"";
+                const fmt=(iso)=>{ const [j,m,d]=String(iso).split("-"); return d?`${d}.${m}.${j}`:iso; };
+                const naechster=(iso)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+1); return d.toLocaleDateString("sv"); };
+                return <div style={{marginBottom:10,background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,padding:"8px 10px"}}>
+                  <div style={{fontSize:12,color:"var(--text2)",fontWeight:700,marginBottom:4}}>Frühere Gruppen</div>
+                  <div style={{fontSize:10,color:"var(--text4)",marginBottom:6,lineHeight:1.45}}>
+                    Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.
+                  </div>
+                  {liste.map((x,i)=><div key={i} style={{display:"flex",gap:6,alignItems:"center",marginBottom:5}}>
+                    <select value={x.gruppe||""} onChange={e=>setListe(liste.map((y,j)=>j===i?{...y,gruppe:e.target.value}:y))} style={{flex:1,minWidth:0}}>
+                      <option value="">– Gruppe –</option>
+                      {GROUPS.map(g=><option key={g} value={g}>{gName(g)}</option>)}
+                    </select>
+                    <span style={{fontSize:11,color:"var(--text3)"}}>{T("bis")}</span>
+                    <input type="date" value={x.bis||""} onChange={e=>setListe(liste.map((y,j)=>j===i?{...y,bis:e.target.value}:y))} style={{width:150}}/>
+                    <button type="button" onClick={()=>setListe(liste.filter((_,j)=>j!==i))} title={T("Entfernen")}
+                      style={{background:"none",border:"none",color:"#ef4444",fontSize:15,cursor:"pointer",padding:"0 4px"}}>✕</button>
+                  </div>)}
+                  <button type="button" onClick={()=>setListe([...liste,{gruppe:"",bis:""}])}
+                    style={{padding:"5px 10px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>
+                    + Frühere Gruppe
+                  </button>
+                  {letzteBis && <div style={{fontSize:11,color:"var(--text3)",marginTop:6}}>
+                    {T`Aktuelle Gruppe ${gName(editPlayer.group||"Anfänger")} ab ${fmt(naechster(letzteBis))}`}
+                  </div>}
+                </div>;
+              })()}
               <div style={{display:"flex",gap:10,marginBottom:10,flexWrap:"wrap"}}>
                 <div style={{flex:1,minWidth:120}}>
                   <label style={{fontSize:12,color:"var(--text2)",display:"block",marginBottom:4}}>Status</label>

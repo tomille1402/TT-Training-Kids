@@ -3071,4 +3071,23 @@ export const LA_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Una scheda per folium. Forma typographo ut magnitudo chartae traditur; typographus hanc formam in fenestra imprimendi offerre debet.",  // V590
+"🖨️ Drucken": "🖨️ Imprimere",  // V594
+"📤 Teilen": "📤 Communicare",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "Communicatio non successit – elige „Servare“.",  // V594
+"Testturnier": "Certamen probationis",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Solum ad probandum – exitus catervarum per bullam fortuito simulari possunt",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "Nulla certamina catervarum aperta supersunt.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "Nulli exitus simulati.",  // V594
+"{0} simulierte Ergebnisse löschen?": "{0} exitus simulatos delere?",  // V594
+"🧪 Testturnier": "🧪 Certamen probationis",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Certamina catervarum aperta simulare",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Exitus simulatos delere",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulata: {0} ex {1} certaminibus catervarum. Exitus manu inscripti intacti manent.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Certationem „{0}“ claudere?\n\nHoc est certamen probationis – nulli exitus transferentur.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Certatio „{0}“ clausa (certamen probationis, nulli exitus translati).",  // V595
+"Frühere Gruppen": "Catervae priores",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Pro mutatione catervae: caterva prior et dies eius ultimus. Frequentia usque ad illum diem dies exercitationis catervae prioris numerat, postea catervae praesentis.",  // V595
+"– Gruppe –": "– Caterva –",  // V595
+"+ Frühere Gruppe": "+ Caterva prior",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Caterva praesens {0} ab {1}",  // V595
 };

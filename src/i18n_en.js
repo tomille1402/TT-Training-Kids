@@ -3071,4 +3071,23 @@ export const EN_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "One slip per sheet. The format is passed to the printer as paper size; the printer must offer this format in the print dialog.",  // V590
+"🖨️ Drucken": "🖨️ Print",  // V594
+"📤 Teilen": "📤 Share",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "Sharing did not work – please choose “Save”.",  // V594
+"Testturnier": "Test tournament",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "For testing only – group results may be simulated at random by button",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "There are no open group matches left.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "There are no simulated results.",  // V594
+"{0} simulierte Ergebnisse löschen?": "Delete {0} simulated results?",  // V594
+"🧪 Testturnier": "🧪 Test tournament",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Simulate open group matches",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Delete simulated results",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulated: {0} of {1} group matches. Results entered by hand remain untouched.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Close competition “{0}”?\n\nThis is a test tournament – no tournament results will be transferred.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Competition “{0}” closed (test tournament, no tournament results transferred).",  // V595
+"Frühere Gruppen": "Previous groups",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "For group changes: previous group and its last day. Training attendance counts the training days of the previous group until then, afterwards those of the current group.",  // V595
+"– Gruppe –": "– Group –",  // V595
+"+ Frühere Gruppe": "+ Previous group",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Current group {0} from {1}",  // V595
 };

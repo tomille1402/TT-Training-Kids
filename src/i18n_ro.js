@@ -3069,4 +3069,23 @@ export const RO_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "O fișă pe foaie. Formatul este transmis imprimantei ca dimensiune a hârtiei; imprimanta trebuie să ofere acest format în dialogul de tipărire.",  // V590
+"🖨️ Drucken": "🖨️ Tipărește",  // V594
+"📤 Teilen": "📤 Partajează",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "Partajarea nu a reușit – alege „Salvează”.",  // V594
+"Testturnier": "Turneu de test",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Doar pentru test – rezultatele grupelor pot fi simulate aleatoriu prin buton",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "Nu mai există meciuri de grupă deschise.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "Nu există rezultate simulate.",  // V594
+"{0} simulierte Ergebnisse löschen?": "Ștergi {0} rezultate simulate?",  // V594
+"🧪 Testturnier": "🧪 Turneu de test",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Simulează meciurile de grupă deschise",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Șterge rezultatele simulate",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulate: {0} din {1} meciuri de grupă. Rezultatele introduse manual rămân neschimbate.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Închizi competiția „{0}”?\n\nEste un turneu de test – nu se transferă rezultate.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Competiția „{0}” închisă (turneu de test, fără transfer de rezultate).",  // V595
+"Frühere Gruppen": "Grupe anterioare",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Pentru schimbări de grupă: grupa anterioară și ultima ei zi. Participarea numără până atunci zilele de antrenament ale grupei anterioare, apoi pe cele ale grupei actuale.",  // V595
+"– Gruppe –": "– Grupă –",  // V595
+"+ Frühere Gruppe": "+ Grupă anterioară",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Grupa actuală {0} de la {1}",  // V595
 };

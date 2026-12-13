@@ -3071,4 +3071,23 @@ export const PL_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Jedna kartka na arkusz. Format jest przekazywany drukarce jako rozmiar papieru; drukarka musi oferować ten format w oknie drukowania.",  // V590
+"🖨️ Drucken": "🖨️ Drukuj",  // V594
+"📤 Teilen": "📤 Udostępnij",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "Udostępnianie nie powiodło się – wybierz „Zapisz”.",  // V594
+"Testturnier": "Turniej testowy",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Tylko do testów – wyniki grup można losowo symulować przyciskiem",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "Nie ma już otwartych meczów grupowych.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "Brak symulowanych wyników.",  // V594
+"{0} simulierte Ergebnisse löschen?": "Usunąć {0} symulowanych wyników?",  // V594
+"🧪 Testturnier": "🧪 Turniej testowy",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Symuluj otwarte mecze grupowe",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Usuń symulowane wyniki",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Symulowane: {0} z {1} meczów grupowych. Wyniki wpisane ręcznie pozostają bez zmian.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Zamknąć konkurencję „{0}”?\n\nTo turniej testowy – wyniki nie zostaną przeniesione.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Konkurencja „{0}” zamknięta (turniej testowy, wyniki nie zostały przeniesione).",  // V595
+"Frühere Gruppen": "Poprzednie grupy",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Przy zmianie grupy: poprzednia grupa i jej ostatni dzień. Frekwencja liczy do tego dnia dni treningowe poprzedniej grupy, potem bieżącej.",  // V595
+"– Gruppe –": "– Grupa –",  // V595
+"+ Frühere Gruppe": "+ Poprzednia grupa",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Bieżąca grupa {0} od {1}",  // V595
 };

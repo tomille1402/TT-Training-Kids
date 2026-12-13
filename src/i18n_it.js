@@ -3071,4 +3071,23 @@ export const IT_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5 (148 × 210 mm)",  // V590
 "DIN A4 (210 × 297 mm)": "A4 (210 × 297 mm)",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "Una scheda per foglio. Il formato viene passato alla stampante come formato carta; la stampante deve offrirlo nella finestra di stampa.",  // V590
+"🖨️ Drucken": "🖨️ Stampa",  // V594
+"📤 Teilen": "📤 Condividi",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "La condivisione non è riuscita – scegli «Salva».",  // V594
+"Testturnier": "Torneo di prova",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "Solo per test – i risultati dei gironi possono essere simulati a caso con un pulsante",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "Non ci sono più partite di girone aperte.",  // V594
+"Es gibt keine simulierten Ergebnisse.": "Non ci sono risultati simulati.",  // V594
+"{0} simulierte Ergebnisse löschen?": "Eliminare {0} risultati simulati?",  // V594
+"🧪 Testturnier": "🧪 Torneo di prova",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 Simula le partite di girone aperte",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 Elimina risultati simulati",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "Simulate: {0} di {1} partite di girone. I risultati inseriti a mano restano invariati.",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "Chiudere la competizione «{0}»?\n\nÈ un torneo di prova – non verranno trasferiti risultati.",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "Competizione «{0}» chiusa (torneo di prova, nessun risultato trasferito).",  // V595
+"Frühere Gruppen": "Gruppi precedenti",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "Per i cambi di gruppo: gruppo precedente e il suo ultimo giorno. La partecipazione conta fino ad allora i giorni di allenamento del gruppo precedente, poi quelli del gruppo attuale.",  // V595
+"– Gruppe –": "– Gruppo –",  // V595
+"+ Frühere Gruppe": "+ Gruppo precedente",  // V595
+"Aktuelle Gruppe {0} ab {1}": "Gruppo attuale {0} dal {1}",  // V595
 };

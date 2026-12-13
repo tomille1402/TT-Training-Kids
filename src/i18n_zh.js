@@ -3071,4 +3071,23 @@ export const ZH_TEXTE = {
 "DIN A5 (148 × 210 mm)": "A5（148 × 210 毫米）",  // V590
 "DIN A4 (210 × 297 mm)": "A4（210 × 297 毫米）",  // V590
 "Je Blatt ein Zettel. Das Format wird dem Drucker als Papiergröße übergeben; im Druckdialog muss der Drucker dieses Format anbieten.": "每页一张。该尺寸作为纸张尺寸传给打印机；打印对话框中打印机须提供此尺寸。",  // V590
+"🖨️ Drucken": "🖨️ 打印",  // V594
+"📤 Teilen": "📤 分享",  // V594
+"Teilen hat nicht geklappt – bitte „Speichern“ wählen.": "分享失败——请选择“保存”。",  // V594
+"Testturnier": "测试赛事",  // V594
+"Nur zum Testen – Gruppenergebnisse dürfen per Knopf zufällig simuliert werden": "仅用于测试——可通过按钮随机模拟小组赛结果",  // V594
+"Es gibt keine offenen Gruppenspiele mehr.": "已没有未完成的小组赛。",  // V594
+"Es gibt keine simulierten Ergebnisse.": "没有模拟结果。",  // V594
+"{0} simulierte Ergebnisse löschen?": "删除 {0} 个模拟结果？",  // V594
+"🧪 Testturnier": "🧪 测试赛事",  // V594
+"🎲 Offene Gruppenspiele simulieren": "🎲 模拟未完成的小组赛",  // V594
+"🧹 Simulierte Ergebnisse löschen": "🧹 删除模拟结果",  // V594
+"Simuliert: {0} von {1} Gruppenspielen. Von Hand eingetragene Ergebnisse bleiben unberührt.": "已模拟：{1} 场小组赛中的 {0} 场。手动录入的结果保持不变。",  // V594
+"Konkurrenz „{0}\" abschließen?\n\nDies ist ein Testturnier – es werden keine Turniererfolge übertragen.": "结束比赛项目“{0}”？\n\n这是测试赛事——不会转入任何赛事成绩。",  // V595
+"Konkurrenz „{0}\" abgeschlossen (Testturnier, keine Turniererfolge übertragen).": "比赛项目“{0}”已结束（测试赛事，未转入成绩）。",  // V595
+"Frühere Gruppen": "以前的组别",  // V595
+"Für Gruppenwechsel: frühere Gruppe und ihr letzter Tag. Die Trainingsbeteiligung zählt bis dahin die Trainingstage der früheren Gruppe, danach die der aktuellen Gruppe.": "换组时：填写以前的组别及其最后一天。在此之前出勤率按以前组别的训练日计算，之后按当前组别计算。",  // V595
+"– Gruppe –": "– 组别 –",  // V595
+"+ Frühere Gruppe": "+ 以前的组别",  // V595
+"Aktuelle Gruppe {0} ab {1}": "当前组别 {0} 自 {1} 起",  // V595
 };
