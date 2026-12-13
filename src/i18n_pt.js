@@ -3121,4 +3121,6 @@ export const PT_TEXTE = {
 "Speichern fehlgeschlagen bei {0} Personen.": "Falha ao guardar para {0} pessoas.",  // V601
 "Datum der Urkunden:": "Data dos diplomas:",  // V601
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Todos os jogadores e treinadores dos grupos selecionados acima a partir de 70 %, ordenados por nível (bronze primeiro). A data aplica-se a todos os diplomas e é guardada em cada pessoa.",  // V601
+"Noch {0} Sterne bis zu dieser Urkunde": "Faltam {0} estrelas para este diploma",  // V602
+"Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Abaixo de cada nível está o número de estrelas necessário; «noch … ★» = estrelas em falta para o próximo diploma.",  // V602
 };

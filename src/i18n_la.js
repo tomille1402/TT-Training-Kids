@@ -3123,4 +3123,6 @@ export const LA_TEXTE = {
 "Speichern fehlgeschlagen bei {0} Personen.": "Servatio apud {0} personas defecit.",  // V601
 "Datum der Urkunden:": "Dies diplomatum:",  // V601
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Omnes lusores et magistri gregum supra electorum ab LXX %, ordinati per gradum (aes primum). Dies ad omnia diplomata valet et apud quamque personam servatur.",  // V601
+"Noch {0} Sterne bis zu dieser Urkunde": "Adhuc {0} stellae usque ad hoc diploma",  // V602
+"Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sub quoque gradu numerus stellarum necessarius; „noch … ★“ = stellae deficientes usque ad proximum diploma.",  // V602
 };

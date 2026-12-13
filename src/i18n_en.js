@@ -3123,4 +3123,6 @@ export const EN_TEXTE = {
 "Speichern fehlgeschlagen bei {0} Personen.": "Saving failed for {0} people.",  // V601
 "Datum der Urkunden:": "Certificate date:",  // V601
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "All players and coaches of the groups selected above with at least 70 %, sorted by level (bronze first). The date applies to all certificates and is saved for each person.",  // V601
+"Noch {0} Sterne bis zu dieser Urkunde": "{0} more stars to this certificate",  // V602
+"Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Below each level is the number of stars required; “noch … ★” = stars still missing for the next certificate.",  // V602
 };

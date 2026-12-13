@@ -1,4 +1,4 @@
-// === TTC-App · Version 601 · erstellt 13.12.2026 ===
+// === TTC-App · Version 602 · erstellt 14.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "601";
+const APP_VERSION = "602";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -9600,12 +9600,14 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
   // Für jeden Spieler die Kennzahlen + je Urkunde: Datum (oder "") und ob fällig.
   const zeilen = basis.map(p=>{
     const {beginnerStars:af, advancedStars:fg, totalStars:sum}=getAward(p);
+    // V602: fehlende Sterne nur bei der jeweils nächsten AF- und FG-Urkunde (wie in der Spielerinfo)
+    const naechste=Object.fromEntries(nextAwards(p).map(a=>[a.label, a.needed]));
     const urk={};
     for(const c of urkCols){
       const wert = c.type==="beginner" ? af : sum;   // AF nach Anfängersternen, FG nach Gesamtsternen
       const erreicht = wert>=c.stars;
       const datum = p[c.key] || "";
-      urk[c.bereich+"_"+c.kurz] = { datum, erreicht, faellig: erreicht && !datum, key:c.key };
+      urk[c.bereich+"_"+c.kurz] = { datum, erreicht, faellig: erreicht && !datum, key:c.key, fehlt: naechste[c.label] ?? null };
     }
     // V494: Sprungziel beim Klick auf den Namen = letzte fällige Urkunde
     // (sonst die zuletzt erreichte, damit man zumindest dort landet).
@@ -9646,6 +9648,9 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
   }
   // Extra-Filter: nur Spieler zeigen, die mind. eine fällige Urkunde haben.
   const [nurFaellig,setNurFaellig]=useState(false);
+  // V602: Höhe der ersten Kopfzeile messen (Sternzahl als 3. Zeile) – Filterzeile klebt darunter
+  const kopfRef=useRef(null); const [kopfH,setKopfH]=useState(41);
+  useLayoutEffect(()=>{ const h=kopfRef.current?.offsetHeight; if(h && Math.abs(h-kopfH)>1) setKopfH(h); });
 
   const textVon=(z,col)=>{
     if(col==="group") return z.group;
@@ -9692,7 +9697,7 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
   const pfeil=(col)=> sortCol===col ? (sortDir==="asc"?" ▲":" ▼") : "";
 
   const kopf=(col,inhalt,extra={})=> <th key={col} onClick={()=>toggleSort(col)} style={{...thBase,...extra}} title="Klicken zum Sortieren">{inhalt}{pfeil(col)}</th>;
-  const filterZelle=(col,extra={})=> <th key={col} style={{position:"sticky",top:28,zIndex:2,background:"var(--bg3)",padding:"3px 3px",borderBottom:"1px solid var(--border)",...extra}}>
+  const filterZelle=(col,extra={})=> <th key={col} style={{position:"sticky",top:kopfH,zIndex:2,background:"var(--bg3)",padding:"3px 3px",borderBottom:"1px solid var(--border)",...extra}}>
     <input value={filter[col]||""} onChange={e=>setFilter(f=>({...f,[col]:e.target.value}))}
       placeholder="…" style={{width:"100%",boxSizing:"border-box",padding:"3px 4px",fontSize:10,background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:5,color:"var(--text)",outline:"none"}}/>
   </th>;
@@ -9719,17 +9724,17 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
           {urkCols.map(c=> <col key={c.bereich+"_"+c.kurz} style={{width:W_DATE}}/>)}
         </colgroup>
         <thead>
-          <tr>
+          <tr ref={kopfRef}>
             {kopf("group","Gruppe",{width:W_GROUP})}
             <th onClick={()=>toggleSort("name")} style={{...nameStickHead,width:W_NAME}} title="Klicken zum Sortieren">{T`Name${pfeil("name")}`}</th>
             {kopf("af","⭐AF",{width:W_STAR})}
             {kopf("fg","⭐FG",{width:W_STAR})}
             {kopf("sum","⭐Σ",{width:W_STAR})}
-            {urkCols.map(c=> kopf(c.bereich+"_"+c.kurz, <span>{c.bereich}<br/>{c.emoji}</span>, {width:W_DATE,borderInlineStart:c.kurz==="Bronze"?"2px solid var(--border)":undefined}))}
+            {urkCols.map(c=> kopf(c.bereich+"_"+c.kurz, <span>{c.bereich}<br/>{c.emoji}<br/><span style={{fontWeight:700,color:"var(--text3)"}}>{c.stars} ★</span></span>, {width:W_DATE,borderInlineStart:c.kurz==="Bronze"?"2px solid var(--border)":undefined}))}
           </tr>
           <tr>
             {/* Gruppe: Mehrfachauswahl-Dropdown statt Textfilter */}
-            <th style={{position:"sticky",top:28,zIndex:2,background:"var(--bg3)",padding:"3px 3px",borderBottom:"1px solid var(--border)"}}>
+            <th style={{position:"sticky",top:kopfH,zIndex:2,background:"var(--bg3)",padding:"3px 3px",borderBottom:"1px solid var(--border)"}}>
               <div style={{position:"relative"}}>
                 <button onClick={()=>setGruppenOffen(o=>!o)} style={{width:"100%",boxSizing:"border-box",padding:"3px 4px",fontSize:10,background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:5,color:"var(--text)",cursor:"pointer",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} title="Gruppen filtern">
                   {gruppenSel.length===0?"alle":gruppenSel.length<=2?gruppenSel.map(gName).join(", "):T`${gruppenSel.length} gewählt`} ▾
@@ -9748,7 +9753,7 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
                 </div>}
               </div>
             </th>
-            <th style={{...nameStick,position:"sticky",left:0,top:28,zIndex:4,background:"var(--bg3)",padding:"3px 3px",borderBottom:"1px solid var(--border)"}}>
+            <th style={{...nameStick,position:"sticky",left:0,top:kopfH,zIndex:4,background:"var(--bg3)",padding:"3px 3px",borderBottom:"1px solid var(--border)"}}>
               <input value={filter["name"]||""} onChange={e=>setFilter(f=>({...f,name:e.target.value}))}
                 placeholder="…" style={{width:"100%",boxSizing:"border-box",padding:"3px 4px",fontSize:10,background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:5,color:"var(--text)",outline:"none"}}/>
             </th>
@@ -9788,7 +9793,9 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
                             ? <span onClick={()=>onSpielerKlick(z.id, u.key)} title="Zur Verwaltung springen und Urkundendatum eintragen"
                                 style={{cursor:"pointer",textDecoration:"underline",fontWeight:700}}>fällig</span>
                             : "fällig")
-                        : "–")}
+                        : (u.fehlt!=null
+                            ? <span title={T`Noch ${u.fehlt} Sterne bis zu dieser Urkunde`} style={{fontSize:10,lineHeight:1.15,display:"inline-block",color:"var(--text3)",fontWeight:700}}>{T("noch")}<br/>{u.fehlt} ★</span>
+                            : "–"))}
                 </td>;
               })}
             </tr>
@@ -9799,6 +9806,7 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
     <div style={{fontSize:10,color:"var(--text4)",marginTop:8,lineHeight:1.5}}>
       AF = Anfänger-Urkunden (nach Anfänger-Sternen), FG = Fortgeschrittenen-Urkunden (nach Gesamtsternen).
       Stufen: 🥉 Bronze · 🥈 Silber · 🥇 Gold · 💎 Platin · 💠 Diamant. Datum = Tag der Urkundenvergabe (in der Verwaltung eingetragen).
+      {" "}{T("Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.")}
     </div>
   </div>;
 }

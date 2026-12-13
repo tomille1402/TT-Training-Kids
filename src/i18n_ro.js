@@ -3121,4 +3121,6 @@ export const RO_TEXTE = {
 "Speichern fehlgeschlagen bei {0} Personen.": "Salvarea a eșuat pentru {0} persoane.",  // V601
 "Datum der Urkunden:": "Data diplomelor:",  // V601
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Toți jucătorii și antrenorii grupelor selectate mai sus de la 70 %, sortați după nivel (bronz mai întâi). Data se aplică tuturor diplomelor și se salvează la fiecare persoană.",  // V601
+"Noch {0} Sterne bis zu dieser Urkunde": "Încă {0} stele până la această diplomă",  // V602
+"Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sub fiecare nivel este numărul de stele necesar; „noch … ★” = stele lipsă până la următoarea diplomă.",  // V602
 };

@@ -3121,4 +3121,6 @@ export const AR_TEXTE = {
 "Speichern fehlgeschlagen bei {0} Personen.": "فشل الحفظ لدى {0} أشخاص.",  // V601
 "Datum der Urkunden:": "تاريخ الشهادات:",  // V601
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "جميع اللاعبين والمدربين في المجموعات المختارة أعلاه من 70 %، مرتبين حسب المستوى (البرونزي أولاً). التاريخ ينطبق على جميع الشهادات ويُحفظ لدى كل شخص.",  // V601
+"Noch {0} Sterne bis zu dieser Urkunde": "تبقى {0} نجوم حتى هذه الشهادة",  // V602
+"Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "تحت كل مستوى عدد النجوم المطلوب؛ «noch … ★» = النجوم المتبقية حتى الشهادة التالية.",  // V602
 };
