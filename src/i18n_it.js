@@ -3125,4 +3125,5 @@ export const IT_TEXTE = {
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Tutti i giocatori e allenatori dei gruppi selezionati sopra dal 70 %, ordinati per livello (bronzo per primo). La data vale per tutti gli attestati e viene salvata per ogni persona.",  // V601
 "Noch {0} Sterne bis zu dieser Urkunde": "Mancano {0} stelle a questo attestato",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sotto ogni livello è indicato il numero di stelle necessario; «noch … ★» = stelle mancanti per il prossimo attestato.",  // V602
+"Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ al prossimo attestato",  // V603
 };

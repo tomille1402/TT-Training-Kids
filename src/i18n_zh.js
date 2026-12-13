@@ -3125,4 +3125,5 @@ export const ZH_TEXTE = {
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "上方所选组别中出勤率达 70 % 及以上的所有球员和教练，按等级排序（铜牌在前）。该日期适用于所有证书，并保存到每个人。",  // V601
 "Noch {0} Sterne bis zu dieser Urkunde": "距此证书还差 {0} 颗星",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "每个等级下方为所需星数；“noch … ★” = 距下一张证书还差的星数。",  // V602
+"Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "距下一张证书最多 ⭐️⭐️⭐️⭐️⭐️",  // V603
 };

@@ -3125,4 +3125,5 @@ export const PL_TEXTE = {
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Wszyscy zawodnicy i trenerzy wybranych powyżej grup od 70 %, posortowani według poziomu (najpierw brąz). Data obowiązuje dla wszystkich dyplomów i jest zapisywana u każdej osoby.",  // V601
 "Noch {0} Sterne bis zu dieser Urkunde": "Jeszcze {0} gwiazdek do tego dyplomu",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Pod poziomem podana jest wymagana liczba gwiazdek; „noch … ★” = brakujące gwiazdki do następnego dyplomu.",  // V602
+"Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Maks. ⭐️⭐️⭐️⭐️⭐️ do następnego dyplomu",  // V603
 };

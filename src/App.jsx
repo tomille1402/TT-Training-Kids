@@ -1,4 +1,4 @@
-// === TTC-App · Version 602 · erstellt 14.12.2026 ===
+// === TTC-App · Version 603 · erstellt 14.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "602";
+const APP_VERSION = "603";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -9648,6 +9648,9 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
   }
   // Extra-Filter: nur Spieler zeigen, die mind. eine fällige Urkunde haben.
   const [nurFaellig,setNurFaellig]=useState(false);
+  // V603: nur Spieler, denen bis zur nächsten AF- oder FG-Urkunde höchstens 5 Sterne fehlen
+  const [nurKnapp,setNurKnapp]=useState(false);
+  const istKnapp=(z)=>Object.values(z.urk).some(u=>u.fehlt!=null && u.fehlt<=5);
   // V602: Höhe der ersten Kopfzeile messen (Sternzahl als 3. Zeile) – Filterzeile klebt darunter
   const kopfRef=useRef(null); const [kopfH,setKopfH]=useState(41);
   useLayoutEffect(()=>{ const h=kopfRef.current?.offsetHeight; if(h && Math.abs(h-kopfH)>1) setKopfH(h); });
@@ -9674,6 +9677,7 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
       const hatFaellig=Object.values(z.urk).some(u=>u.faellig);
       if(!hatFaellig) return false;
     }
+    if(nurKnapp && !istKnapp(z)) return false;   // V603
     return true;
   });
   gefiltert.sort((a,b)=>{
@@ -9683,6 +9687,7 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
   });
 
   const faelligeGesamt = zeilen.reduce((s,z)=>s+Object.values(z.urk).filter(u=>u.faellig).length,0);
+  const knappGesamt = zeilen.filter(z=>(gruppenSel.length===0||gruppenSel.includes(z.group)) && istKnapp(z)).length;   // V603: Spieler
 
   // ── Styles (kompakt) ──
   // Sternspalten und Datumsspalten schmal halten; Namensspalte ~30% schmaler + Umbruch.
@@ -9710,7 +9715,11 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
         <input type="checkbox" checked={nurFaellig} onChange={e=>setNurFaellig(e.target.checked)} style={{width:15,height:15,cursor:"pointer"}}/>
         Nur fällige Urkunden {faelligeGesamt>0 && <span style={{background:"#10b981",color:"#fff",borderRadius:10,padding:"0 7px",fontSize:11}}>{faelligeGesamt}</span>}
       </label>
-      <span style={{fontSize:11,color:"var(--text4)"}}>Grün = Sterne erreicht, Urkunde noch nicht vergeben</span>
+      <label style={{display:"flex",alignItems:"center",gap:7,cursor:"pointer",fontSize:12,fontWeight:700,
+        background:nurKnapp?"#f59e0b22":"var(--bg2)",border:`1px solid ${nurKnapp?"#f59e0b":"var(--border2)"}`,borderRadius:9,padding:"6px 11px",color:nurKnapp?"#b45309":"var(--text2)"}}>
+        <input type="checkbox" checked={nurKnapp} onChange={e=>setNurKnapp(e.target.checked)} style={{width:15,height:15,cursor:"pointer"}}/>
+        {T("Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde")} {knappGesamt>0 && <span style={{background:"#f59e0b",color:"#fff",borderRadius:10,padding:"0 7px",fontSize:11}}>{knappGesamt}</span>}
+      </label>
     </div>
 
     <div style={{overflow:"auto",maxHeight:"78vh",border:"1px solid var(--border)",borderRadius:12}}>

@@ -3123,4 +3123,5 @@ export const ES_TEXTE = {
 "Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Todos los jugadores y entrenadores de los grupos seleccionados arriba desde el 70 %, ordenados por nivel (bronce primero). La fecha vale para todos los diplomas y se guarda en cada persona.",  // V601
 "Noch {0} Sterne bis zu dieser Urkunde": "Faltan {0} estrellas para este diploma",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Debajo de cada nivel figura el número de estrellas necesario; «noch … ★» = estrellas que faltan para el siguiente diploma.",  // V602
+"Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Máx. ⭐️⭐️⭐️⭐️⭐️ para el próximo diploma",  // V603
 };
