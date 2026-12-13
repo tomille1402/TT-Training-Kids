@@ -3107,4 +3107,20 @@ export const EN_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "{0} exercises saved ({1} new).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "Not in the file and therefore unchanged: no. {0}.",  // V598
 "Übungen aktualisiert": "Exercises updated",  // V598
+"{0} Urkunden": "{0} certificates",  // V600
+"{0} von {1}": "{0} of {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "No template has been uploaded yet for the levels reached.\nPlease upload it under Administration › Training › “Attendance certificates”.",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} certificates (one page per person, highest level reached).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Skipped – no template for: {0}.",  // V600
+"Trainingsurkunden {0}": "Training certificates {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 All certificates created",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "The certificates could not be generated.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ All certificates as PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "All players and coaches with at least 70 % (all groups, regardless of the group filter). Date: entered award date, otherwise today.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "No people recorded in the training period for the selected groups.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Please choose a date for the certificates.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Date {0} saved for {1} people.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Saving failed for {0} people.",  // V601
+"Datum der Urkunden:": "Certificate date:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "All players and coaches of the groups selected above with at least 70 %, sorted by level (bronze first). The date applies to all certificates and is saved for each person.",  // V601
 };

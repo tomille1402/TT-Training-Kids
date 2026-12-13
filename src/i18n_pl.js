@@ -3107,4 +3107,20 @@ export const PL_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "Zapisano {0} ćwiczeń ({1} nowych).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "Brak w pliku, więc bez zmian: nr {0}.",  // V598
 "Übungen aktualisiert": "Ćwiczenia zaktualizowane",  // V598
+"{0} Urkunden": "{0} dyplomów",  // V600
+"{0} von {1}": "{0} z {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "Dla osiągniętych poziomów nie wgrano jeszcze wzoru.\nProszę wgrać go w Administracja › Trening › „Dyplomy za frekwencję”.",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} dyplomów (jedna strona na osobę, najwyższy osiągnięty poziom).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Pominięto – brak wzoru dla: {0}.",  // V600
+"Trainingsurkunden {0}": "Dyplomy treningowe {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 Utworzono wszystkie dyplomy",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "Nie udało się wygenerować dyplomów.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ Wszystkie dyplomy jako PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "Wszyscy zawodnicy i trenerzy od 70 % (wszystkie grupy, niezależnie od filtra grup). Data: wpisana data wręczenia, w przeciwnym razie dzisiaj.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "Dla wybranych grup nie zarejestrowano osób w okresie treningowym.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Proszę wybrać datę dyplomów.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Data {0} zapisana u {1} osób.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Zapis nie powiódł się u {0} osób.",  // V601
+"Datum der Urkunden:": "Data dyplomów:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Wszyscy zawodnicy i trenerzy wybranych powyżej grup od 70 %, posortowani według poziomu (najpierw brąz). Data obowiązuje dla wszystkich dyplomów i jest zapisywana u każdej osoby.",  // V601
 };

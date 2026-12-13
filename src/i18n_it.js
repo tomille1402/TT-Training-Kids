@@ -3107,4 +3107,20 @@ export const IT_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "{0} esercizi salvati ({1} nuovi).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "Non nel file e quindi invariati: n. {0}.",  // V598
 "Übungen aktualisiert": "Esercizi aggiornati",  // V598
+"{0} Urkunden": "{0} attestati",  // V600
+"{0} von {1}": "{0} di {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "Non è ancora stato caricato alcun modello per i livelli raggiunti.\nCaricarlo in Amministrazione › Allenamento › «Attestati di partecipazione».",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} attestati (una pagina per persona, livello più alto raggiunto).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Saltato – nessun modello per: {0}.",  // V600
+"Trainingsurkunden {0}": "Attestati di allenamento {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 Tutti gli attestati creati",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "Impossibile generare gli attestati.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ Tutti gli attestati in PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "Tutti i giocatori e allenatori dal 70 % (tutti i gruppi, indipendentemente dal filtro). Data: data di consegna inserita, altrimenti oggi.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "Nessuna persona registrata nel periodo di allenamento per i gruppi scelti.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Scegliere una data per gli attestati.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Data {0} salvata per {1} persone.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Salvataggio non riuscito per {0} persone.",  // V601
+"Datum der Urkunden:": "Data degli attestati:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Tutti i giocatori e allenatori dei gruppi selezionati sopra dal 70 %, ordinati per livello (bronzo per primo). La data vale per tutti gli attestati e viene salvata per ogni persona.",  // V601
 };

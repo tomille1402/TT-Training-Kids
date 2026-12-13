@@ -3107,4 +3107,20 @@ export const LA_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "{0} exercitia servata ({1} nova).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "Non in fasciculo et ideo non mutata: nr. {0}.",  // V598
 "Übungen aktualisiert": "Exercitia renovata",  // V598
+"{0} Urkunden": "{0} diplomata",  // V600
+"{0} von {1}": "{0} ex {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "Nullum exemplar adhuc pro gradibus adeptis impositum est.\nQuaeso impone in Administratione › Exercitatio › „Diplomata praesentiae“.",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} diplomata (pagina una per personam, gradus summus adeptus).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Omissum – nullum exemplar pro: {0}.",  // V600
+"Trainingsurkunden {0}": "Diplomata exercitationis {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 Omnia diplomata facta",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "Diplomata generari non potuerunt.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ Omnia diplomata ut PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "Omnes lusores et magistri ab LXX % (omnes greges, sine respectu filtri). Dies: dies traditionis inscriptus, alioquin hodie.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "Pro gregibus electis nullae personae in tempore exercitationis inscriptae sunt.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Quaeso diem diplomatum elige.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Dies {0} apud {1} personas servatus.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Servatio apud {0} personas defecit.",  // V601
+"Datum der Urkunden:": "Dies diplomatum:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Omnes lusores et magistri gregum supra electorum ab LXX %, ordinati per gradum (aes primum). Dies ad omnia diplomata valet et apud quamque personam servatur.",  // V601
 };

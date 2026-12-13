@@ -1,4 +1,4 @@
-// === TTC-App · Version 598 · erstellt 13.12.2026 ===
+// === TTC-App · Version 601 · erstellt 13.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "598";
+const APP_VERSION = "601";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3076,8 +3076,20 @@ function satzInputProps(setzeWert, setzeGegner, setzeBeide, seiteEigen){
         }
         return;   // reines „-" ohne Ziffer: nichts setzen, Merker bleibt
       }
-      setzeWert(ziffern);
       const n=Number(ziffern);
+      // V599: Im ersten Feld eines Satzes 3–10 eingegeben → das zweite Feld bekommt
+      // automatisch den Satzgewinn (11, bei 10 → 12 wegen 2 Punkten Vorsprung) und der
+      // Cursor springt in den nächsten Satz.
+      if(seiteEigen===0 && ziffern!=="" && !Number.isNaN(n) && n>=3 && n<=10
+         && (typeof setzeBeide==="function" || typeof setzeGegner==="function")){
+        const gegner = n===10 ? "12" : "11";
+        if(typeof setzeBeide==="function") setzeBeide(ziffern, gegner);
+        else { setzeWert(ziffern); setzeGegner(gegner); }
+        const inp=e.target;
+        setTimeout(()=>fokusNaechstesSatzfeld(inp, 2), 0);
+        return;
+      }
+      setzeWert(ziffern);
       if(ziffern!=="" && !Number.isNaN(n) && n>=0 && n<=20){
         if(ziffern.length>=2 || n>2){
           const inp=e.target;
@@ -3099,6 +3111,7 @@ function turnierFuerFirestore(t){
     gruppen:(k.gruppen||[]).map(ids=>({ids:Array.isArray(ids)?ids:[]})),          // [[..]] → [{ids:[..]}]
     spiele:(k.spiele||[]).map(s=>({
       gi:s.gi, runde:s.runde||0, a:s.a, b:s.b, fixiert:!!s.fixiert,
+      ...(s.simuliert?{simuliert:true}:{}),   // V599: Simulations-Markierung (V594) mitspeichern
       saetze:(s.saetze||[]).map(paar=>({a:String(paar[0]??""), b:String(paar[1]??"")})), // [[a,b]] → [{a,b}]
     })),
     // KO-Felder: koSlots ist flach (null=Freilos, in Firestore als "" gespeichert).
@@ -3126,6 +3139,7 @@ function turnierVonFirestore(t){
     gruppen:(k.gruppen||[]).map(g=> Array.isArray(g)?g:(g&&g.ids)||[]),            // [{ids:[..]}] → [[..]]
     spiele:(k.spiele||[]).map(s=>({
       gi:s.gi, runde:s.runde||0, a:s.a, b:s.b, fixiert:!!s.fixiert,
+      ...(s.simuliert?{simuliert:true}:{}),   // V599
       saetze:(s.saetze||[]).map(o=> Array.isArray(o)?o:[o?.a??"", o?.b??""]),      // [{a,b}] → [[a,b]]
     })),
     koSlots:(k.koSlots||[]).map(id=> id===""?null:id),
@@ -7046,9 +7060,16 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   function zettelDaten(x){
     const kX=(t.konkurrenzen||[]).find(kk=>kk.key===x.konkKey);
     return { turnier:t.name||"Turnier", konkurrenz:x.konkName||kX?.name||"", phase:zettelPhase(x), nr:x.nr,
-      tisch:x.tisch||tischMapG[x.gkey]||"", a:nameVon(x.a), b:nameVon(x.b),
+      tisch:x.tisch||tischMapG[x.gkey]||"", a:zettelName(kX, x.a), b:zettelName(kX, x.b),   // V599: bei Vorgabe mit QTTR
       schiri: x.schiri ? nameVon(x.schiri) : "", gewinnsaetze:kX?.gewinnsaetze??3,
       vorgabe: zettelVorgabe(kX, x.a, x.b), format: t.zettelFormat||"A6" };   // V590
+  }
+  // V599: Name auf dem Zettel – im Vorgabeturnier mit QTTR in Klammern (Doppel: Summe des Teams)
+  function zettelName(kX, id){
+    const n=nameVon(id);
+    if(!kX || kX.vorgabe!=="ja") return n;
+    const q=qttrEinheitTD(id);
+    return q==null ? n : `${n} (${istDoppelKonk(kX)?"Σ ":""}${q})`;
   }
   // V590: Vorgabe für den Zettel (nur Vorgabeturnier, Art QTTR): wer gibt wie viele Punkte je Satz vor
   function zettelVorgabe(kX, a, b){
@@ -7406,8 +7427,11 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
         }
         // QTTR-Summe je Doppel-Team (analog zum Abschnitt Doppel-Paarungen).
         const sumA=doppel?qttrEinheit(x.a):null, sumB=doppel?qttrEinheit(x.b):null;
+        // V599: Vorgabeturnier – QTTR in Klammern hinter dem Namen (Einzel)
+        const mitQttr = !!(konkX && konkX.vorgabe==="ja") && !doppel;
         const teil=(id,sum,vorSeite)=><span>
           {nameVon(id)}
+          {mitQttr && qttrEinheit(id)!=null && <span style={{color:"var(--text3)",fontWeight:600}}> ({qttrEinheit(id)})</span>}
           {sum!=null && <span style={{color:"#8b5cf6",fontWeight:700}}> Σ{sum}</span>}
           {vorgabe && vorgabe.seite===vorSeite && <span style={{color:"#ef4444",fontWeight:800}}> +{vorgabe.pts}</span>}
         </span>;
@@ -10513,6 +10537,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
 
     {/* ── TEILNAHME TAB (Punkt 7: klickbar) ── */}
     {activeTab==="teilnahme"&&<TeilnahmeTab players={visiblePlayers} attendance={attendance} onPlayerClick={p=>setTeilnahmePlayer(p)}
+      sammelUrkunden={isSuperAdmin&&!ttcModus}
       onUrkundeKlick={(isSuperAdmin&&!ttcModus) ? (id,key)=>{ setVerwaltungJumpId(id); setVerwaltungJumpSection("trainingsurkunde"); setVerwaltungJumpKey(key||null); setActiveTab("verwaltung"); } : null}/>}
 
     {/* ── RANGLISTE TAB ── */}
@@ -11556,13 +11581,18 @@ function tbMedaille(present, total){ return trainingsUrkundeStufe(present,total)
 const TB_LEGENDE = "🥉 ≥ 70 % · 🥈 ≥ 80 % · 🥇 ≥ 90 % · 💎 ≥ 95 % · 💠 100 %";
 function prozentDE(n){ return Number(n||0).toLocaleString("de-DE",{minimumFractionDigits:0, maximumFractionDigits:1}); }
 
-function TeilnahmeTab({players,attendance,onPlayerClick,onUrkundeKlick=null}) {
-  // Punkt 5: Nur Personen mit gesetztem individuellem "Start Training" nehmen am
-  // Vereinstraining teil und erscheinen in der Teilnahme-Übersicht.
-  const allActive = players.filter(p=>{
-    const g=p.group||"Anfänger";
-    return p.status!=="passiv" && g!=="Erwachsene" && g!=="Gast" && !!p.trainingStart;
-  });
+// Punkt 5: Nur Personen mit gesetztem individuellem "Start Training" nehmen am
+// Vereinstraining teil und erscheinen in der Teilnahme-Übersicht.
+// V600: Trainer (Gruppe Trainer) auch ohne eigenes „Start Training" – sonst blieb die
+// Ansicht beim Filter „Trainer" leer.
+function teilnahmeRelevant(p){
+  const g=p.group||"Anfänger";
+  return p.status!=="passiv" && g!=="Erwachsene" && g!=="Gast" && (g==="Trainer" || !!p.trainingStart);
+}
+function TeilnahmeTab({players,attendance,onPlayerClick,onUrkundeKlick=null,sammelUrkunden=false}) {
+  const allActive = players.filter(teilnahmeRelevant);
+  const [urkAusgabe,setUrkAusgabe]=useState(null);   // V600: Sammel-PDF
+  const [sammelDatum,setSammelDatum]=useState(()=>new Date().toLocaleDateString("sv"));   // V601
 
   // Punkt 4: Trainingszeitraum aus Firestore lesen
   const [trainingRange,setTrainingRange]=useState({start:"",end:""});
@@ -11613,6 +11643,47 @@ function TeilnahmeTab({players,attendance,onPlayerClick,onUrkundeKlick=null}) {
 
   const ranked = [...allActive].map(p=>({...p,...getStats(p)})).sort((a,b)=>b.pct-a.pct);
 
+  // V600: alle berechtigten Spieler und Trainer · V601: nur die oben gewählten Gruppen,
+  // sortiert nach Stufe (Bronze zuerst), innerhalb der Stufe nach Vorname/Nachname
+  const stufeNr=(st)=>TRAININGS_URKUNDEN_STUFEN.indexOf(st);
+  const sammelListe = sammelUrkunden ? allActive.map(p=>{
+      const stats=trainingsBeteiligungStats(p, attendance, trainingRange);
+      const st=trainingsUrkundeStufe(stats.present, stats.total);
+      return st ? {player:p, st, stats} : null;
+    }).filter(Boolean).sort((a,b)=>{
+      if(a.st!==b.st) return stufeNr(a.st)-stufeNr(b.st);
+      const fa=(a.player.firstName||"").toLowerCase(), fb=(b.player.firstName||"").toLowerCase();
+      if(fa!==fb) return fa.localeCompare(fb,"de");
+      return (a.player.lastName||"").localeCompare(b.player.lastName||"","de");
+    }) : [];
+  async function alleUrkundenPdf(){
+    if(urkAusgabe?.laeuft || !sammelListe.length) return;
+    if(!sammelDatum){ window.alert(T("Bitte ein Datum für die Urkunden wählen.")); return; }
+    setUrkAusgabe({laeuft:true, titel:T`${sammelListe.length} Urkunden`});
+    await new Promise(r=>setTimeout(r,30));
+    try{
+      const erg=await trainingsUrkundenSammelPdf(sammelListe, (i,n)=>setUrkAusgabe({laeuft:true, titel:T`${i} von ${n}`}), sammelDatum);
+      if(!erg.blob){ setUrkAusgabe(null);
+        window.alert(T("Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.")); return; }
+      // V601: Datum bei jeder Person mit Urkunde im PDF speichern (Feld der erreichten Stufe)
+      const ohneMusterSet=new Set(erg.ohneMuster);
+      const zuSpeichern=sammelListe.filter(x=>!ohneMusterSet.has(x.st.stufe));
+      let gespeichert=0, fehler=0;
+      for(let i=0;i<zuSpeichern.length;i+=400){
+        const b=writeBatch(db);
+        zuSpeichern.slice(i,i+400).forEach(x=>b.update(doc(db,"players",String(x.player.id)),{[x.st.datumKey]:sammelDatum}));
+        try{ await b.commit(); gespeichert+=Math.min(400,zuSpeichern.length-i); }catch(e){ console.warn("V601: Urkundendatum speichern",e); fehler+=Math.min(400,zuSpeichern.length-i); }
+      }
+      const jahr=(trainingRange.start||new Date().toLocaleDateString("sv")).slice(0,4);
+      const info=[T`${erg.seiten} Urkunden (je Person eine Seite, höchste erreichte Stufe).`,
+        T`Datum ${formatDateDE(sammelDatum)} bei ${gespeichert} Personen gespeichert.`,
+        fehler?T`Speichern fehlgeschlagen bei ${fehler} Personen.`:"",
+        erg.ohneMuster.length?T`Übersprungen – kein Muster für: ${erg.ohneMuster.join(", ")}.`:""].filter(Boolean).join(" ");
+      setUrkAusgabe({ blob:erg.blob, url:URL.createObjectURL(erg.blob), dateiname:`Trainingsurkunden_${jahr}.pdf`,
+        titel:T`Trainingsurkunden ${jahr}`, ueberschrift:T("📄 Alle Urkunden erstellt"), info, schliessenText:T("Schließen") });
+    }catch(err){ setUrkAusgabe(null); window.alert(T("Die Urkunden konnten nicht erzeugt werden.\n")+(err&&err.message||"")); }
+  }
+
   return <div style={{padding:13}}>
     <div style={{fontSize:17,fontWeight:800,marginBottom:4}}>📊 Trainingsbeteiligung {(trainingRange.start||new Date().toLocaleDateString("sv")).slice(0,4)}</div>
     {trainingRange.start&&trainingRange.end&&(
@@ -11620,7 +11691,23 @@ function TeilnahmeTab({players,attendance,onPlayerClick,onUrkundeKlick=null}) {
         Zeitraum: {formatDateDE(trainingRange.start)} – {formatDateDE(trainingRange.end)}
       </div>
     )}
-    <div style={{fontSize:11,color:"var(--text3)",marginBottom:14}}>{T`Urkunden: ${TB_LEGENDE}`}</div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:sammelUrkunden?8:14}}>{T`Urkunden: ${TB_LEGENDE}`}</div>
+    {sammelUrkunden && <div style={{marginBottom:14}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}}>
+        <span style={{fontSize:12,color:"var(--text2)",fontWeight:700}}>{T("Datum der Urkunden:")}</span>
+        <input type="date" value={sammelDatum} onChange={e=>setSammelDatum(e.target.value)}
+          style={{padding:"5px 8px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:12,outline:"none"}}/>
+      </div>
+      <button type="button" onClick={alleUrkundenPdf} disabled={!sammelListe.length||!!urkAusgabe?.laeuft}
+        style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"none",fontSize:13,fontWeight:800,
+          background:sammelListe.length?"var(--club, #c8102e)":"var(--bg3)",color:sammelListe.length?"#fff":"var(--text3)",
+          cursor:sammelListe.length?(urkAusgabe?.laeuft?"wait":"pointer"):"default"}}>
+        {T`🖨️ Alle Urkunden als PDF (${sammelListe.length})`}
+      </button>
+      <div style={{fontSize:10,color:"var(--text4)",marginTop:4,lineHeight:1.4}}>{T("Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.")}</div>
+    </div>}
+    {urkAusgabe && <UrkundenAusgabeDialog ausgabe={urkAusgabe} onClose={()=>setUrkAusgabe(null)}/>}
+    {ranked.length===0 && <div style={{fontSize:12,color:"var(--text3)",padding:"10px 2px"}}>{T("Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.")}</div>}
     {ranked.map((player,idx)=>{
       const medal = tbMedaille(player.present, player.total);   // V530: fünf Stufen
       const tbF = tbFarbe(player.present, player.total);
@@ -15174,9 +15261,15 @@ async function trainingsUrkundePdfErzeugen({ stufeKey, vor, nach, datumIso, stat
   const jsPDF=await ladeJsPDF_V();
   const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
   const { nameOk } = await registriereFonts(pdf);
+  trainingsUrkundeSeiteZeichnen(pdf, { st, muster, cfg, nameOk, vor, nach, datumIso, stats, layoutUeberschreiben });
+  return pdf.output("blob");
+}
+// V600: eine Trainingsteilnahme-Urkunde auf die aktuelle PDF-Seite zeichnen
+// (Einzel-Urkunde und Sammel-PDF nutzen dieselbe Zeichnung).
+function trainingsUrkundeSeiteZeichnen(pdf, { st, muster, cfg, nameOk, vor, nach, datumIso, stats, layoutUeberschreiben=null }){
   const teile=String(datumIso||"").split("-");
   const datumTxt = !datumIso ? "" : (teile.length===3 ? `${teile[2]}.${teile[1]}.${teile[0]}` : String(datumIso));
-  zeichneUebungsUrkunde(pdf, { muster, musterKey:"tb_"+stufeKey, vor, nach, datumTxt,
+  zeichneUebungsUrkunde(pdf, { muster, musterKey:"tb_"+st.key, vor, nach, datumTxt,
     layout: layoutUeberschreiben || cfg.layout, logo: cfg.logo, farbe: cfg.farbe, nameOk });
   const dDE=(iso)=>{ const t=String(iso||"").split("-"); return t.length===3?`${t[2]}.${t[1]}.${t[0]}`:String(iso||""); };
   const zeitraum = stats.start ? `${dDE(stats.start)} bis ${dDE(stats.ende)}` : `bis ${dDE(stats.ende)}`;
@@ -15186,7 +15279,30 @@ async function trainingsUrkundePdfErzeugen({ stufeKey, vor, nach, datumIso, stat
   const zeilen=pdf.splitTextToSize(text, 150);
   let y=233;
   zeilen.forEach(z=>{ pdf.text(z, 105, y, {align:"center"}); y+=6.8; });
-  return pdf.output("blob");
+}
+// V600: alle Trainingsteilnahme-Urkunden in EINER PDF (je Person eine Seite, höchste Stufe).
+// liste = [{player, st, stats}] · Datum = eingetragenes Vergabedatum der Stufe, sonst heute.
+// Stufen ohne hinterlegtes Muster werden übersprungen und zurückgemeldet.
+async function trainingsUrkundenSammelPdf(liste, onFortschritt=null, datumFuerAlle=""){
+  await urkundenMusterLaden();
+  const cfg = URK_CACHE.cfg || { layout:urkLayoutMitStandard(null), logo:"", farbe:[200,16,46] };
+  const jsPDF=await ladeJsPDF_V();
+  const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const { nameOk } = await registriereFonts(pdf);
+  const heute=new Date().toLocaleDateString("sv");
+  const ohneMuster=new Set(); let seiten=0, nr=0;
+  for(const {player, st, stats} of liste){
+    nr++;
+    const muster=await trainingsUrkundeMusterJpeg(st.key);
+    if(!muster){ ohneMuster.add(st.stufe); continue; }
+    if(seiten>0) pdf.addPage("a4","portrait");
+    trainingsUrkundeSeiteZeichnen(pdf, { st, muster, cfg, nameOk,
+      vor:(player.firstName||"").trim(), nach:(player.lastName||"").trim(),
+      datumIso: datumFuerAlle || player[st.datumKey] || heute, stats });   // V601: Datum für alle
+    seiten++;
+    if(onFortschritt){ onFortschritt(nr, liste.length); await new Promise(r=>setTimeout(r,0)); }
+  }
+  return { blob: seiten ? pdf.output("blob") : null, seiten, ohneMuster:[...ohneMuster] };
 }
 
 function urkundeDatumFeldId(playerId, key){ return `urkdatum-${playerId}-${key}`; }
@@ -15288,8 +15404,9 @@ function UrkundenAusgabeDialog({ ausgabe, onClose }){
   const btn={flex:"1 1 140px",padding:"11px 12px",borderRadius:10,fontSize:13,fontWeight:800,cursor:"pointer",border:"none"};
   return <div onClick={onClose} style={{position:"fixed",inset:0,background:"#0008",zIndex:5000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
     <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:16,width:"100%",maxWidth:420,boxShadow:"0 10px 30px #0006"}}>
-      <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:4}}>📄 Urkunde erstellt</div>
-      <div style={{fontSize:12,color:"var(--text3)",marginBottom:12,wordBreak:"break-word"}}>{dateiname}</div>
+      <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:4}}>{ausgabe.ueberschrift||"📄 Urkunde erstellt"}</div>
+      <div style={{fontSize:12,color:"var(--text3)",marginBottom:ausgabe.info?4:12,wordBreak:"break-word"}}>{dateiname}</div>
+      {ausgabe.info && <div style={{fontSize:11,color:"var(--text2)",marginBottom:12,lineHeight:1.45}}>{ausgabe.info}</div>}
       <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
         <button onClick={drucken} style={{...btn,background:"var(--club, #c8102e)",color:"#fff"}}>🖨️ Drucken</button>
         {teilenMoeglich && <button onClick={teilen} style={{...btn,background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border2)"}}>📤 Teilen</button>}
@@ -15297,7 +15414,7 @@ function UrkundenAusgabeDialog({ ausgabe, onClose }){
       </div>
       {hinweis && <div style={{fontSize:11,color:"#b45309",marginTop:8}}>{hinweis}</div>}
       <button onClick={onClose} style={{marginTop:10,width:"100%",padding:"10px 12px",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer",background:"transparent",color:"var(--text2)",border:"1px solid var(--border2)"}}>
-        Schließen – zurück zum Datum
+        {ausgabe.schliessenText||"Schließen – zurück zum Datum"}
       </button>
     </div>
   </div>;

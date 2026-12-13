@@ -3105,4 +3105,20 @@ export const RO_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "{0} exerciții salvate ({1} noi).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "Nu sunt în fișier și deci neschimbate: nr. {0}.",  // V598
 "Übungen aktualisiert": "Exerciții actualizate",  // V598
+"{0} Urkunden": "{0} diplome",  // V600
+"{0} von {1}": "{0} din {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "Nu a fost încărcat încă niciun model pentru nivelurile atinse.\nVă rugăm încărcați-l în Administrare › Antrenament › „Diplome de participare”.",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} diplome (o pagină de persoană, cel mai înalt nivel atins).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Omis – niciun model pentru: {0}.",  // V600
+"Trainingsurkunden {0}": "Diplome de antrenament {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 Toate diplomele create",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "Diplomele nu au putut fi generate.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ Toate diplomele ca PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "Toți jucătorii și antrenorii de la 70 % (toate grupele, indiferent de filtru). Data: data acordării introdusă, altfel astăzi.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "Nu există persoane înregistrate în perioada de antrenament pentru grupele alese.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Vă rugăm alegeți o dată pentru diplome.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Data {0} salvată pentru {1} persoane.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Salvarea a eșuat pentru {0} persoane.",  // V601
+"Datum der Urkunden:": "Data diplomelor:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Toți jucătorii și antrenorii grupelor selectate mai sus de la 70 %, sortați după nivel (bronz mai întâi). Data se aplică tuturor diplomelor și se salvează la fiecare persoană.",  // V601
 };

@@ -3105,4 +3105,20 @@ export const AR_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "تم حفظ {0} تمرين ({1} جديدة).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "غير موجودة في الملف وبالتالي دون تغيير: رقم {0}.",  // V598
 "Übungen aktualisiert": "تم تحديث التمارين",  // V598
+"{0} Urkunden": "{0} شهادات",  // V600
+"{0} von {1}": "{0} من {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "لم يتم رفع نموذج بعد للمستويات المحققة.\nيرجى رفعه في الإدارة › التدريب › «شهادات المشاركة».",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} شهادات (صفحة لكل شخص، أعلى مستوى محقق).",  // V600
+"Übersprungen – kein Muster für: {0}.": "تم التخطي – لا يوجد نموذج لـ: {0}.",  // V600
+"Trainingsurkunden {0}": "شهادات التدريب {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 تم إنشاء جميع الشهادات",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "تعذّر إنشاء الشهادات.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ جميع الشهادات بصيغة PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "جميع اللاعبين والمدربين من 70 % (جميع المجموعات، بغض النظر عن مرشح المجموعات). التاريخ: تاريخ المنح المدخل، وإلا اليوم.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "لا يوجد أشخاص مسجلون في فترة التدريب للمجموعات المختارة.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "يرجى اختيار تاريخ للشهادات.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "تم حفظ التاريخ {0} لدى {1} أشخاص.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "فشل الحفظ لدى {0} أشخاص.",  // V601
+"Datum der Urkunden:": "تاريخ الشهادات:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "جميع اللاعبين والمدربين في المجموعات المختارة أعلاه من 70 %، مرتبين حسب المستوى (البرونزي أولاً). التاريخ ينطبق على جميع الشهادات ويُحفظ لدى كل شخص.",  // V601
 };

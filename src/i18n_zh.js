@@ -3107,4 +3107,20 @@ export const ZH_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "已保存 {0} 个练习（{1} 个新增）。",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "不在文件中，因此未更改：编号 {0}。",  // V598
 "Übungen aktualisiert": "练习已更新",  // V598
+"{0} Urkunden": "{0} 张证书",  // V600
+"{0} von {1}": "{0} / {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "已达到的等级尚未上传模板。\n请在 管理 › 训练 › “训练出勤证书” 中上传。",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} 张证书（每人一页，取最高等级）。",  // V600
+"Übersprungen – kein Muster für: {0}.": "已跳过 – 无模板：{0}。",  // V600
+"Trainingsurkunden {0}": "训练证书 {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 已生成全部证书",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "无法生成证书。\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ 全部证书导出为 PDF（{0}）",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "所有出勤率达 70 % 及以上的球员和教练（所有组别，不受组别筛选影响）。日期：已填写的颁发日期，否则为今天。",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "所选组别在训练期间内没有记录人员。",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "请为证书选择日期。",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "已为 {1} 人保存日期 {0}。",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "{0} 人保存失败。",  // V601
+"Datum der Urkunden:": "证书日期：",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "上方所选组别中出勤率达 70 % 及以上的所有球员和教练，按等级排序（铜牌在前）。该日期适用于所有证书，并保存到每个人。",  // V601
 };

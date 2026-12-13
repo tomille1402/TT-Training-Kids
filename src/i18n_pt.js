@@ -3105,4 +3105,20 @@ export const PT_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "{0} exercícios guardados ({1} novos).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "Não estão no ficheiro e por isso inalterados: n.º {0}.",  // V598
 "Übungen aktualisiert": "Exercícios atualizados",  // V598
+"{0} Urkunden": "{0} diplomas",  // V600
+"{0} von {1}": "{0} de {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "Ainda não foi carregado nenhum modelo para os níveis alcançados.\nCarregue-o em Administração › Treino › «Diplomas de participação».",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} diplomas (uma página por pessoa, nível mais alto alcançado).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Ignorado – sem modelo para: {0}.",  // V600
+"Trainingsurkunden {0}": "Diplomas de treino {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 Todos os diplomas criados",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "Não foi possível gerar os diplomas.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ Todos os diplomas em PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "Todos os jogadores e treinadores a partir de 70 % (todos os grupos, independentemente do filtro). Data: data de entrega registada, caso contrário hoje.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "Não há pessoas registadas no período de treino para os grupos escolhidos.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Escolha uma data para os diplomas.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Data {0} guardada para {1} pessoas.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Falha ao guardar para {0} pessoas.",  // V601
+"Datum der Urkunden:": "Data dos diplomas:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Todos os jogadores e treinadores dos grupos selecionados acima a partir de 70 %, ordenados por nível (bronze primeiro). A data aplica-se a todos os diplomas e é guardada em cada pessoa.",  // V601
 };

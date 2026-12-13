@@ -3105,4 +3105,20 @@ export const ES_TEXTE = {
 "{0} Übungen gespeichert ({1} neu).": "{0} ejercicios guardados ({1} nuevos).",  // V598
 "Nicht in der Datei und daher unverändert: Nr. {0}.": "No están en el archivo y por tanto sin cambios: n.º {0}.",  // V598
 "Übungen aktualisiert": "Ejercicios actualizados",  // V598
+"{0} Urkunden": "{0} diplomas",  // V600
+"{0} von {1}": "{0} de {1}",  // V600
+"Für die erreichten Stufen ist noch kein Muster hinterlegt.\nBitte in der Verwaltung › Training › „Trainingsteilnahme-Urkunden“ hochladen.": "Aún no se ha subido ninguna plantilla para los niveles alcanzados.\nSúbala en Administración › Entrenamiento › «Diplomas de asistencia».",  // V600
+"{0} Urkunden (je Person eine Seite, höchste erreichte Stufe).": "{0} diplomas (una página por persona, nivel más alto alcanzado).",  // V600
+"Übersprungen – kein Muster für: {0}.": "Omitido – sin plantilla para: {0}.",  // V600
+"Trainingsurkunden {0}": "Diplomas de entrenamiento {0}",  // V600
+"📄 Alle Urkunden erstellt": "📄 Todos los diplomas creados",  // V600
+"Die Urkunden konnten nicht erzeugt werden.\n": "No se pudieron generar los diplomas.\n",  // V600
+"🖨️ Alle Urkunden als PDF ({0})": "🖨️ Todos los diplomas en PDF ({0})",  // V600
+"Alle Spieler und Trainer ab 70 % (alle Gruppen, unabhängig vom Gruppenfilter). Datum: eingetragenes Vergabedatum, sonst heute.": "Todos los jugadores y entrenadores desde el 70 % (todos los grupos, sin importar el filtro). Fecha: fecha de entrega introducida, si no, hoy.",  // V600
+"Für die gewählten Gruppen sind keine Personen im Trainingszeitraum erfasst.": "No hay personas registradas en el período de entrenamiento para los grupos elegidos.",  // V600
+"Bitte ein Datum für die Urkunden wählen.": "Elija una fecha para los diplomas.",  // V601
+"Datum {0} bei {1} Personen gespeichert.": "Fecha {0} guardada para {1} personas.",  // V601
+"Speichern fehlgeschlagen bei {0} Personen.": "Error al guardar para {0} personas.",  // V601
+"Datum der Urkunden:": "Fecha de los diplomas:",  // V601
+"Alle Spieler und Trainer der oben gewählten Gruppen ab 70 %, sortiert nach Stufe (Bronze zuerst). Das Datum gilt für alle Urkunden und wird bei jeder Person gespeichert.": "Todos los jugadores y entrenadores de los grupos seleccionados arriba desde el 70 %, ordenados por nivel (bronce primero). La fecha vale para todos los diplomas y se guarda en cada persona.",  // V601
 };
