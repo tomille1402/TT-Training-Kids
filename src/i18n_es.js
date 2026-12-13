@@ -3088,4 +3088,21 @@ export const ES_TEXTE = {
 "– Gruppe –": "– Grupo –",  // V595
 "+ Frühere Gruppe": "+ Grupo anterior",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Grupo actual {0} desde {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "presente como entrenador/a – cuenta como presente",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Asistencia a entrenamientos {0} % ({1} de {2})",  // V598
+"Übungen Anfänger": "Ejercicios principiantes",  // V598
+"Übungen Fortgeschrittene": "Ejercicios avanzados",  // V598
+"Übungen Profis": "Ejercicios profesionales",  // V598
+"Übungen (Excel)": "Ejercicios (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "El archivo Excel es la base de todos los cambios en los ejercicios: descargar, editar o completar los ejercicios profesionales (n.º 41–80) y volver a subir. Solo se guardan el nombre, la descripción y los valores para 1–5 estrellas por número; las estrellas ya obtenidas por los jugadores no cambian. Los ejercicios que faltan en el archivo se mantienen.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Descargar ejercicios en Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} ejercicios exportados (n.º 1–{1}; las filas vacías quedan libres para nuevos ejercicios).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Columnas no reconocidas. Usa la plantilla descargada (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Fila {0}: n.º no válido",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Fila {0}: n.º {1} duplicado",  // V598
+"In der Datei wurden keine Übungen gefunden.": "No se encontraron ejercicios en el archivo.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "¿Aplicar {0} ejercicios ({1} nuevos)? Las estrellas de los jugadores no cambian.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} ejercicios guardados ({1} nuevos).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "No están en el archivo y por tanto sin cambios: n.º {0}.",  // V598
+"Übungen aktualisiert": "Ejercicios actualizados",  // V598
 };

@@ -3090,4 +3090,21 @@ export const LA_TEXTE = {
 "– Gruppe –": "– Caterva –",  // V595
 "+ Frühere Gruppe": "+ Caterva prior",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Caterva praesens {0} ab {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "adfuit ut magister – ut praesentia numeratur",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Frequentia exercitationis {0} % ({1} ex {2})",  // V598
+"Übungen Anfänger": "Exercitia tironum",  // V598
+"Übungen Fortgeschrittene": "Exercitia provectorum",  // V598
+"Übungen Profis": "Exercitia peritorum",  // V598
+"Übungen (Excel)": "Exercitia (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "Fasciculus Excel fundamentum omnium mutationum exercitiorum est: deprome, muta vel exercitia peritorum (nr. 41–80) adde et iterum impone. Solum nomen, descriptio et valores pro 1–5 stellis per numerum servantur – stellae ab lusoribus iam adeptae non mutantur. Exercitia in fasciculo deficientia manent.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Exercitia ut Excel depromere",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} exercitia exportata (nr. 1–{1}; versus vacui exercitiis novis liberi sunt).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Columnae non agnitae. Exemplar depromptum adhibe (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Versus {0}: numerus invalidus",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Versus {0}: nr. {1} duplex",  // V598
+"In der Datei wurden keine Übungen gefunden.": "In fasciculo nulla exercitia inventa.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "{0} exercitia accipere (ex quibus {1} nova)? Stellae lusorum non mutantur.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} exercitia servata ({1} nova).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Non in fasciculo et ideo non mutata: nr. {0}.",  // V598
+"Übungen aktualisiert": "Exercitia renovata",  // V598
 };

@@ -3088,4 +3088,21 @@ export const AR_TEXTE = {
 "– Gruppe –": "– المجموعة –",  // V595
 "+ Frühere Gruppe": "+ مجموعة سابقة",  // V595
 "Aktuelle Gruppe {0} ab {1}": "المجموعة الحالية {0} اعتبارًا من {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "حاضر كمدرب – يُحتسب حضورًا",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 المشاركة في التدريب {0} % ({1} من {2})",  // V598
+"Übungen Anfänger": "تمارين المبتدئين",  // V598
+"Übungen Fortgeschrittene": "تمارين المتقدمين",  // V598
+"Übungen Profis": "تمارين المحترفين",  // V598
+"Übungen (Excel)": "التمارين (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "ملف Excel هو أساس كل التغييرات على التمارين: نزّله، عدّله أو أكمل تمارين المحترفين (رقم 41–80) ثم ارفعه مجددًا. يُحفظ فقط الاسم والوصف وقيم 1–5 نجوم لكل رقم – تبقى النجوم التي حققها اللاعبون دون تغيير. التمارين غير الموجودة في الملف تبقى كما هي.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ تنزيل التمارين كملف Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "تم تصدير {0} تمرين (رقم 1–{1}؛ الصفوف الفارغة متاحة لتمارين جديدة).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "لم يتم التعرف على الأعمدة. يرجى استخدام القالب الذي تم تنزيله (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "الصف {0}: رقم غير صالح",  // V598
+"Zeile {0}: Nr. {1} doppelt": "الصف {0}: الرقم {1} مكرر",  // V598
+"In der Datei wurden keine Übungen gefunden.": "لم يتم العثور على تمارين في الملف.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "اعتماد {0} تمرين (منها {1} جديدة)؟ تبقى نجوم اللاعبين دون تغيير.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "تم حفظ {0} تمرين ({1} جديدة).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "غير موجودة في الملف وبالتالي دون تغيير: رقم {0}.",  // V598
+"Übungen aktualisiert": "تم تحديث التمارين",  // V598
 };

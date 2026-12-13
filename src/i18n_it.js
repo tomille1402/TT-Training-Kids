@@ -3090,4 +3090,21 @@ export const IT_TEXTE = {
 "– Gruppe –": "– Gruppo –",  // V595
 "+ Frühere Gruppe": "+ Gruppo precedente",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Gruppo attuale {0} dal {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "presente come allenatore/trice – conta come presente",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Partecipazione agli allenamenti {0} % ({1} su {2})",  // V598
+"Übungen Anfänger": "Esercizi principianti",  // V598
+"Übungen Fortgeschrittene": "Esercizi avanzati",  // V598
+"Übungen Profis": "Esercizi professionisti",  // V598
+"Übungen (Excel)": "Esercizi (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "Il file Excel è la base di tutte le modifiche agli esercizi: scaricalo, modificalo o completa gli esercizi professionisti (n. 41–80) e ricaricalo. Vengono salvati solo nome, descrizione e i valori per 1–5 stelle per numero – le stelle già ottenute dai giocatori restano invariate. Gli esercizi assenti dal file restano come sono.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Scarica esercizi in Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} esercizi esportati (n. 1–{1}; le righe vuote sono libere per nuovi esercizi).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Colonne non riconosciute. Usa il modello scaricato (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Riga {0}: n. non valido",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Riga {0}: n. {1} duplicato",  // V598
+"In der Datei wurden keine Übungen gefunden.": "Nessun esercizio trovato nel file.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "Applicare {0} esercizi (di cui {1} nuovi)? Le stelle dei giocatori restano invariate.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} esercizi salvati ({1} nuovi).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Non nel file e quindi invariati: n. {0}.",  // V598
+"Übungen aktualisiert": "Esercizi aggiornati",  // V598
 };

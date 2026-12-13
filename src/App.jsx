@@ -1,4 +1,4 @@
-// === TTC-App · Version 595 · erstellt 13.12.2026 ===
+// === TTC-App · Version 598 · erstellt 13.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "595";
+const APP_VERSION = "598";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -657,7 +657,35 @@ const EXERCISES_ADVANCED = [
    description:"Es wird gezählt, wie viele von 20 RH-Topspins abwechselnd diagonal und parallel auf den Balleimer (US) im Ziel ankommen.",
    thresholds:["5×","10×","15×","18×","20×"]},
 ];
+// V598: Profi-Übungen (41–80) – kommen per Excel-Upload (config/uebungen)
+const EXERCISES_PROFI = [];
 const ALL_EXERCISES = [...EXERCISES_BEGINNER, ...EXERCISES_ADVANCED];
+// V598: Übungen per Excel pflegbar. Vorgabe = die oben fest hinterlegten Übungen; ein Upload
+// (config/uebungen.liste) überschreibt bzw. ergänzt sie je Nummer. Die Sterne der Spieler
+// (players/<id>.stars[<Nr>]) werden dabei NIE verändert – sie hängen nur an der Nummer.
+// Die Listen werden an Ort und Stelle aktualisiert, damit alle Verweise gültig bleiben.
+const UEBUNGEN_STUFEN=["Anfänger","Fortgeschrittene","Profis"];
+const UEBUNGEN_STANDARD=[...EXERCISES_BEGINNER, ...EXERCISES_ADVANCED].map(e=>({...e, stufe:e.id<=10?"Anfänger":"Fortgeschrittene"}));
+function uebungStufeVon(e){
+  if(UEBUNGEN_STUFEN.includes(e?.stufe)) return e.stufe;
+  const n=Number(e?.id)||0; return n<=10?"Anfänger":n<=40?"Fortgeschrittene":"Profis";
+}
+function setzeUebungen(cfg){
+  const nachId=new Map(UEBUNGEN_STANDARD.map(e=>[e.id,{...e}]));
+  for(const x of ((cfg&&Array.isArray(cfg.liste))?cfg.liste:[])){
+    const id=Number(x&&x.id); if(!id || !String(x.name||"").trim()) continue;
+    const alt=nachId.get(id)||{};
+    nachId.set(id,{...alt, id, name:String(x.name).trim(), description:String(x.description||"").trim(),
+      thresholds:Array.from({length:5},(_,i)=>String((x.thresholds||[])[i]??"").trim()),
+      symbol:alt.symbol||x.symbol||"⭐", stufe:uebungStufeVon(x)});
+  }
+  const alle=[...nachId.values()].sort((a,b)=>a.id-b.id);
+  const fuell=(ziel,liste)=>{ ziel.splice(0,ziel.length,...liste); };
+  fuell(EXERCISES_BEGINNER, alle.filter(e=>uebungStufeVon(e)==="Anfänger"));
+  fuell(EXERCISES_ADVANCED, alle.filter(e=>uebungStufeVon(e)==="Fortgeschrittene"));
+  fuell(EXERCISES_PROFI, alle.filter(e=>uebungStufeVon(e)==="Profis"));
+  fuell(ALL_EXERCISES, alle);
+}
 
 // Parisienne-Regular.ttf (verschnörkelte Handschrift) fest als Base64 eingebettet,
 // damit die Urkunden-Schrift ohne CDN/Netz zuverlässig verfügbar ist.
@@ -1121,6 +1149,8 @@ function AwardBadge({award,small}) {
   </span>;
 }
 function ProgressBar({value,max,color}) {
+  // V598: ungültige/fehlende Profilfarbe ergab einen ungültigen Farbverlauf (Balken nicht gefüllt)
+  if(!/^#[0-9a-f]{6}$/i.test(String(color||""))) color="#10b981";
   const pct = max>0 ? Math.min(100, Math.round((value/max)*100)) : 0;
   return <div style={{background:"var(--bg3)",borderRadius:6,height:7,overflow:"hidden",width:"100%"}}>
     <div style={{width:`${pct}%`,height:"100%",
@@ -2022,6 +2052,104 @@ function datumAusDateiname(name){
   return "";
 }
 
+
+// ─── V598: Übungen als Excel herunterladen / hochladen (Verwaltung → Uploads) ───────
+// Spalten: Stufe | Nr | Bezeichnung | Beschreibung | 1 Stern … 5 Sterne. Die Datei ist die
+// Grundlage für alle Änderungen an den Übungen. Beim Hochladen werden nur die Übungs-
+// definitionen in config/uebungen gespeichert; Sterne der Spieler bleiben unverändert.
+const UEBUNGEN_SPALTEN=[{t:"Stufe",b:18},{t:"Nr",b:6},{t:"Bezeichnung",b:42},{t:"Beschreibung",b:80},
+  {t:"1 Stern",b:14},{t:"2 Sterne",b:14},{t:"3 Sterne",b:14},{t:"4 Sterne",b:14},{t:"5 Sterne",b:14}];
+function UebungenExcel({showToast}){
+  const [meldung,setMeldung]=useState("");
+  const [laeuft,setLaeuft]=useState(false);
+  function zeilen(){
+    const kopf=UEBUNGEN_SPALTEN.map(x=>x.t);
+    const vorhanden=new Map(ALL_EXERCISES.map(e=>[e.id,e]));
+    const rows=[kopf];
+    const maxNr=Math.max(80, ...ALL_EXERCISES.map(e=>e.id));
+    for(let nr=1; nr<=maxNr; nr++){
+      const e=vorhanden.get(nr);
+      const stufe=e?uebungStufeVon(e):uebungStufeVon({id:nr});
+      rows.push([stufe, nr, e?.name||"", e?.description||"", ...Array.from({length:5},(_,i)=>(e?.thresholds||[])[i]||"")]);
+    }
+    return rows;
+  }
+  async function herunterladen(){
+    setLaeuft(true); setMeldung("");
+    const datei=`Uebungen_${new Date().toLocaleDateString("sv").replace(/-/g,"_")}.xlsx`;
+    const rows=zeilen();
+    try{
+      const ExcelJS=await ladeExcelJsLib();
+      const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet("Übungen");
+      rows.forEach(r=>ws.addRow(r));
+      UEBUNGEN_SPALTEN.forEach((x,i)=>{ ws.getColumn(i+1).width=x.b; });
+      ws.getColumn(4).alignment={wrapText:true, vertical:"top"};
+      ws.views=[{state:"frozen", ySplit:1}];
+      ws.autoFilter={from:{row:1,column:1}, to:{row:1,column:UEBUNGEN_SPALTEN.length}};
+      ws.getRow(1).eachCell(c=>{ c.font={bold:true}; c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE9ECEF"}}; });
+      const blob=new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+      dateiHerunterladen(blob, datei);
+    }catch(e){
+      const XLSX=await ladeXlsxLib();
+      const ws=XLSX.utils.aoa_to_sheet(rows); ws["!cols"]=UEBUNGEN_SPALTEN.map(x=>({wch:x.b}));
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Übungen");
+      dateiHerunterladen(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), datei);
+    }
+    setMeldung(T`${ALL_EXERCISES.length} Übungen exportiert (Nr. 1–${Math.max(80,...ALL_EXERCISES.map(e=>e.id))}; leere Zeilen sind frei für neue Übungen).`);
+    setLaeuft(false);
+  }
+  async function hochladen(ev){
+    const f=(ev.target.files||[])[0]; ev.target.value=""; if(!f) return;
+    setLaeuft(true); setMeldung("");
+    try{
+      const XLSX=await ladeXlsxLib();
+      const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+      const kopf=(rows[0]||[]).map(x=>String(x).trim().toLowerCase());
+      const idx=(t)=>kopf.indexOf(t.toLowerCase());
+      const iSt=idx("Stufe"), iNr=idx("Nr"), iBez=idx("Bezeichnung"), iBes=idx("Beschreibung");
+      const iSterne=["1 Stern","2 Sterne","3 Sterne","4 Sterne","5 Sterne"].map(idx);
+      if(iNr<0||iBez<0||iSterne.some(i=>i<0)) throw new Error(T("Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne)."));
+      const liste=[]; const fehler=[]; const nrs=new Set();
+      rows.slice(1).forEach((r,i)=>{
+        const nr=Number(String(r[iNr]||"").trim());
+        const name=String(r[iBez]||"").trim();
+        if(!name) return;                                   // leere Zeile = keine Übung
+        if(!Number.isInteger(nr)||nr<1||nr>999){ fehler.push(T`Zeile ${i+2}: ungültige Nr.`); return; }
+        if(nrs.has(nr)){ fehler.push(T`Zeile ${i+2}: Nr. ${nr} doppelt`); return; }
+        nrs.add(nr);
+        const stufeRoh=iSt>=0?String(r[iSt]||"").trim():"";
+        const stufe=UEBUNGEN_STUFEN.find(x=>x.toLowerCase()===stufeRoh.toLowerCase())||uebungStufeVon({id:nr});
+        liste.push({id:nr, stufe, name, description:iBes>=0?String(r[iBes]||"").trim():"",
+          thresholds:iSterne.map(ix=>String(r[ix]||"").trim())});
+      });
+      if(fehler.length) throw new Error(fehler.slice(0,6).join(" · "));
+      if(!liste.length) throw new Error(T("In der Datei wurden keine Übungen gefunden."));
+      const neu=liste.filter(x=>!ALL_EXERCISES.some(e=>e.id===x.id)).length;
+      const fehlend=ALL_EXERCISES.filter(e=>!nrs.has(e.id)).map(e=>e.id);
+      if(!window.confirm(T`${liste.length} Übungen übernehmen (davon ${neu} neu)? Die Sterne der Spieler bleiben unverändert.`)) { setLaeuft(false); return; }
+      await setDoc(doc(db,"config","uebungen"),{liste, aktualisiert:Date.now(), datei:f.name});
+      setMeldung(T`${liste.length} Übungen gespeichert (${neu} neu).`+(fehlend.length?" "+T`Nicht in der Datei und daher unverändert: Nr. ${fehlend.join(", ")}.`:""));
+      showToast && showToast("Übungen aktualisiert","✅");
+    }catch(e){ setMeldung(T("Fehler: ")+(e?.message||e)); }
+    setLaeuft(false);
+  }
+  const knopf={padding:"9px 12px",borderRadius:9,fontSize:12,fontWeight:700,cursor:laeuft?"wait":"pointer",border:"none"};
+  return <div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.55}}>
+      Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.
+    </div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button onClick={herunterladen} disabled={laeuft} style={{...knopf,background:"#3b82f6",color:"#fff"}}>⬇️ Übungen als Excel herunterladen</button>
+      <label style={{...knopf,background:"#10b981",color:"#fff",display:"inline-block"}}>
+        ⬆️ Excel hochladen
+        <input type="file" accept=".xlsx,.xls" style={{display:"none"}} onChange={hochladen} disabled={laeuft}/>
+      </label>
+    </div>
+    {meldung && <div style={{marginTop:10,fontSize:11,color:/^Fehler/.test(meldung)?"#ef4444":"var(--text2)",lineHeight:1.5}}>{meldung}</div>}
+  </div>;
+}
 // ─── V584: Upload „Aktuelle Tabellen“ (Verwaltung → Uploads) ─────────────────
 // Ersetzt den automatischen Tabellenabruf bei myTischtennis (V502–V575). Die Click-TT-PDF
 // „Ergebnistabellen – gesamt“ wird im Browser gelesen; je Mannschaft der aktuellen Saison
@@ -10120,7 +10248,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
       return (a.lastName||"").localeCompare(b.lastName||"","de");
     });
   const curPlayer = visiblePlayers.find(p=>p.id===selectedPlayer)||visiblePlayers[0];
-  const filteredEx = exerciseFilter==="beginner"?EXERCISES_BEGINNER:exerciseFilter==="advanced"?EXERCISES_ADVANCED:ALL_EXERCISES;
+  const filteredEx = exerciseFilter==="beginner"?EXERCISES_BEGINNER:exerciseFilter==="advanced"?EXERCISES_ADVANCED:exerciseFilter==="profi"?EXERCISES_PROFI:ALL_EXERCISES;   // V598: Profis
   const sortedRanking = [...visiblePlayers].filter(p=>{const g=p.group||"Anfänger"; return g!=="Erwachsene"&&g!=="Gast";}).sort((a,b)=>getAward(b).totalStars-getAward(a).totalStars);
   // Eigene Gast-Rangliste (nur für Admins sichtbar, getrennt von der Hauptrangliste)
   const gastRanking = [...activePlayers].filter(p=>(p.group||"")==="Gast" && isSuperAdmin).sort((a,b)=>getAward(b).totalStars-getAward(a).totalStars);
@@ -10330,7 +10458,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
           </div>}
         </div>
         <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
-          {[{key:"all",label:"Alle"},{key:"beginner",label:"Anfänger"},{key:"advanced",label:"Fortgeschrittene"}].map(f=>(
+          {[{key:"all",label:"Alle"},{key:"beginner",label:"Anfänger"},{key:"advanced",label:"Fortgeschrittene"},...(EXERCISES_PROFI.length?[{key:"profi",label:"Profis"}]:[])].map(f=>(
             <button key={f.key} onClick={()=>setExerciseFilter(f.key)} style={{padding:"4px 11px",borderRadius:20,border:`1px solid ${exerciseFilter===f.key?"#10b981":"var(--border2)"}`,background:exerciseFilter===f.key?"#10b98122":"transparent",color:exerciseFilter===f.key?"#10b981":"#6b7280",fontSize:12,fontWeight:600,cursor:"pointer"}}>{f.label}</button>
           ))}
         </div>
@@ -10538,6 +10666,14 @@ function trainerHatGehalten(p, datum, s){
 }
 // Für die Teilnahmequote: Trainings, in denen die Person selbst Trainer war, zählen nicht.
 function warSelbstTrainer(p, s){ return s?.trainerAttendances?.[p?.id]==="a"; }
+// V597: Anwesenheitswert einer Person in einer Sitzung für die Trainingsbeteiligung.
+// War sie an einem ihrer eigenen Trainingstage als Trainer(in) anwesend, zählt der Tag
+// als anwesend (bis V596 wurde er komplett übersprungen – bei Spieler-Trainerinnen
+// fehlten dadurch Anwesenheitstage).
+function teilnahmeWert(p, s){
+  if(warSelbstTrainer(p, s)) return "a";
+  return s?.attendances?.[p?.id];
+}
 function gehalteneTrainings(p, attendance, von, bis){
   return Object.keys(attendance||{})
     .filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && (!von||d>=von) && (!bis||d<=bis) && trainerHatGehalten(p, d, attendance[d]))
@@ -11120,6 +11256,8 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
   const sonderGruppen = istSonderTag
     ? Object.keys(SONDER_TRAINING).filter(g=>SONDER_TRAINING[g].includes(selDate))
     : null;
+  // V596: Gruppe am gewählten Trainingstag (Gruppenverlauf aus V595), nicht die heutige
+  const grpAm = (p)=> selDate ? gruppeAm(p, selDate) : (p.group||"Anfänger");
   const relevantPlayers = players.filter(p=>{
     if (p.group==="Trainer") {
       // Trainer nur an ihren Trainingstagen zeigen (V513: beliebige Wochentage)
@@ -11131,14 +11269,14 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
     // V516: Eine Gruppe erscheint, wenn der Tag für sie ein regulärer Trainingstag ist
     // ODER ein für sie eingetragenes Sondertraining. (Bis V515 blendete ein Sondertraining
     // an einem regulären Tag alle übrigen Gruppen aus.)
-    const grp = p.group||"Anfänger";
+    const grp = grpAm(p);   // V596
     // V576: Teilnehmer eines Zusatztrainings erscheinen an dessen Tagen immer – unabhängig von
     // den Gruppenfiltern oben (die z. B. „Gast“ für Trainer gar nicht anbieten).
     if (selDate && zusatzAm(p, selDate).length>0) return !(p.trainingStart && p.trainingStart > selDate);
     if (selDate && nurZusatztraining(p)) { if (zusatzAm(p, selDate).length===0) return false; }   // V574: nur an Zusatztrainingstagen
     else if (selDate && !regulaererTrainingstag(grp, selDate) && !(sonderGruppen && sonderGruppen.includes(grp))
         && zusatzAm(p, selDate).length===0) return false;   // V573: Zusatztraining der Person
-    if (groupFilters && !groupFilters[p.group||"Anfänger"]) return false;
+    if (groupFilters && !groupFilters[grp]) return false;
     if (p.trainingStart && selDate && p.trainingStart > selDate) return false;
     return true;
   });
@@ -11217,8 +11355,8 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
           const playerGroups = ["Profis","Fortgeschrittene","Anfänger"];
           const countFor = (grp) => {
             const gp = grp==="Trainer"
-              ? relevantPlayers.filter(p=>(p.group||"Anfänger")==="Trainer")
-              : relevantPlayers.filter(p=>(p.group||"Anfänger")===grp);
+              ? relevantPlayers.filter(p=>grpAm(p)==="Trainer")
+              : relevantPlayers.filter(p=>grpAm(p)===grp);
             let a=gp.filter(p=>(sessionData.attendances?.[p.id]||"a")==="a").length;
             let e=gp.filter(p=>sessionData.attendances?.[p.id]==="e").length;
             let u=gp.filter(p=>sessionData.attendances?.[p.id]==="u").length;
@@ -11255,14 +11393,14 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
             <SumRow label="GESAMT" counts={{a:gesamtA,e:gesamtE,u:gesamtU}} bold/>
             {["Profis","Fortgeschrittene","Anfänger","Trainer","Erwachsene"].map(g=>{
               const cnt=countFor(g);
-              if(!relevantPlayers.some(p=>(p.group||"Anfänger")===g) && !(g==="Trainer"&&trainerSpieler.length)) return null;
+              if(!relevantPlayers.some(p=>grpAm(p)===g) && !(g==="Trainer"&&trainerSpieler.length)) return null;
               return <SumRow key={g} label={gName(g)} counts={cnt}/>;
             })}
           </>;
         })()}
 
         {groupOrder.map(group=>{
-          const groupPlayers = [...relevantPlayers.filter(p=>(p.group||"Anfänger")===group),
+          const groupPlayers = [...relevantPlayers.filter(p=>grpAm(p)===group),
               ...(group==="Trainer"?trainerSpieler:[])]   // V535
             .sort((a,b)=>(a.firstName||"").localeCompare(b.firstName||"","de"));
           if (!groupPlayers.length) return null;
@@ -11274,11 +11412,17 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
               const feld = alsTrainer ? "trainerAttendances" : "attendances";
               const val=sessionData[feld]?.[p.id]||"a";
               return <div key={p.id} style={{display:"grid",gridTemplateColumns:"1fr 44px 44px 44px",gap:4,marginBottom:5,alignItems:"center",background:"var(--bg)",borderRadius:8,padding:"7px 8px"}}>
-                <div style={{display:"flex",alignItems:"center",gap:6,minWidth:0,overflow:"hidden"}}>
+                {/* V596: Absage-Hinweis in eigener Zeile unter dem Namen – der Name bleibt auch
+                    im Hochformat lesbar (bisher verdrängte das Etikett den Namen). */}
+                <div style={{display:"flex",alignItems:"center",gap:6,minWidth:0}}>
                   <span style={{fontSize:15,flexShrink:0}}>{p.avatar||"🏓"}</span>
-                  <span style={{fontSize:12,fontWeight:600,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.firstName} {p.lastName}</span>
-                  {alsTrainer&&<span style={{fontSize:9,color:"var(--text4)",flexShrink:0}}>als Trainer</span>}
-                  {!alsTrainer&&absTag[p.id]&&<span title={absTag[p.id].grund||""} style={{fontSize:9,fontWeight:700,color:"#f59e0b",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:6,padding:"1px 5px",flexShrink:0,whiteSpace:"nowrap"}}>📩 abgesagt{absTag[p.id].grund?` · ${T(absTag[p.id].grund)}`:""}</span>}
+                  <div style={{minWidth:0,flex:1}}>
+                    <div style={{fontSize:12,fontWeight:600,color:"var(--text)",overflowWrap:"anywhere",lineHeight:1.25}}>
+                      {p.firstName} {p.lastName}
+                      {alsTrainer&&<span style={{fontSize:9,color:"var(--text4)",marginInlineStart:5,fontWeight:400}}>als Trainer</span>}
+                    </div>
+                    {!alsTrainer&&absTag[p.id]&&<span title={absTag[p.id].grund||""} style={{display:"inline-block",marginTop:2,fontSize:9,fontWeight:700,color:"#f59e0b",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:6,padding:"1px 5px",maxWidth:"100%",overflowWrap:"anywhere"}}>📩 abgesagt{absTag[p.id].grund?` · ${T(absTag[p.id].grund)}`:""}</span>}
+                  </div>
                 </div>
                 {COL_HEADERS.map(opt=>(
                   <div key={opt.key} style={{display:"flex",justifyContent:"center"}}>
@@ -11370,11 +11514,10 @@ function trainingsBeteiligungStats(player, attendance, trainingRange){
     const session=(attendance||{})[d];
     if(session && session.took_place===false) continue;
     if(!session) continue;
-    if(warSelbstTrainer(player, session)) continue;   // V535: selbst Trainer → zählt nicht
     total++;
     if(!erster||d<erster) erster=d;
     if(!letzter||d>letzter) letzter=d;
-    const val=session.attendances?.[player.id];
+    const val=teilnahmeWert(player, session);   // V597: als Trainerin anwesend = anwesend
     if(val==="e") excused++;
     else if(val==="u") unexcused++;
     else present++;
@@ -11457,10 +11600,8 @@ function TeilnahmeTab({players,attendance,onPlayerClick,onUrkundeKlick=null}) {
       const session = attendance[d];
       if (session && session.took_place === false) continue;
       if (!session) continue;
-      if (warSelbstTrainer(player, session)) continue;   // V535
-
       total++;
-      const val = session.attendances?.[player.id];
+      const val = teilnahmeWert(player, session);   // V597
       if (val === "e") excused++;
       else if (val === "u") unexcused++;
       else present++;
@@ -17585,9 +17726,11 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         historie:         <HistorieSpieleUpload showToast={showToast} players={players}/>,
         turniererfolge:   <TurniererfolgeExportImport players={players} showToast={showToast}/>,
         tabellen:         <AktuelleTabellenUpload showToast={showToast}/>,   // V584
+        uebungen:         <UebungenExcel showToast={showToast}/>,            // V598
       };
       const abschnitte = [
         {k:"tabellen",         icon:"🏓", label:"Aktuelle Tabellen"},   // V584
+        {k:"uebungen",         icon:"⭐", label:"Übungen (Excel)"},       // V598
         {k:"artikelfotos",     icon:"🖼️", label:"Artikel-Fotos für Bestellungen"},
         {k:"bestellartikel",   icon:"🛒", label:"Bestellartikel & Preise"},
         {k:"aufstellungen",    icon:"📋", label:"Aufstellungen"},
@@ -17765,11 +17908,12 @@ function PlayerTrainingDetail({player,attendance,showToast}) {
     {key:"u",label:"U",color:"#ef4444"},
   ];
 
-  return <div style={{maxHeight:"60vh",overflowY:"auto"}}>
-    <div style={{display:"grid",gridTemplateColumns:"90px 32px 1fr 44px 44px 44px",gap:4,marginBottom:6,padding:"0 2px"}}>
-      <div style={{fontSize:10,fontWeight:700,color:"var(--text3)"}}>Datum</div>
-      <div style={{fontSize:10,fontWeight:700,color:"var(--text3)"}}>Tag</div>
-      <div/>
+  // V596: kompakte Spalten (Datum/Tag/Hinweis in einer Spalte), damit auf dem Handy im
+  // Hochformat nur noch senkrecht gescrollt werden muss.
+  const RASTER="minmax(0,1fr) 36px 36px 36px";
+  return <div style={{maxHeight:"60vh",overflowY:"auto",overflowX:"hidden"}}>
+    <div style={{display:"grid",gridTemplateColumns:RASTER,gap:3,marginBottom:6,padding:"0 2px"}}>
+      <div style={{fontSize:10,fontWeight:700,color:"var(--text3)",alignSelf:"center"}}>Datum</div>
       {COL.map(c=><div key={c.key} style={{display:"flex",justifyContent:"center"}}>
         <div style={{width:32,height:32,borderRadius:"50%",background:c.color+"22",border:`2px solid ${c.color}66`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:800,color:c.color}}>{c.label}</div>
       </div>)}
@@ -17782,10 +17926,12 @@ function PlayerTrainingDetail({player,attendance,showToast}) {
       const val = (s && s.took_place !== false && rawVal === null) ? "a" : rawVal;
       const todayS2=new Date().toLocaleDateString("sv");
       const isPast=d<=todayS2;
-      return <div key={d} style={{display:"grid",gridTemplateColumns:"90px 32px 1fr 44px 44px 44px",gap:4,marginBottom:4,alignItems:"center",background:noTraining?"#1a1a1a":"var(--bg)",borderRadius:7,padding:"5px 6px",opacity:noTraining?0.5:1}}>
-        <div style={{fontSize:11,color:"var(--text)"}}>{formatDateDE(d)}</div>
-        <div style={{fontSize:11,color:"var(--text3)"}}>{formatDayDE(d)}</div>
-        <div style={{fontSize:10,color:"var(--text4)"}}>{noTraining?`❌ ${s.reason||""}`:""}</div>
+      return <div key={d} style={{display:"grid",gridTemplateColumns:RASTER,gap:3,marginBottom:4,alignItems:"center",background:noTraining?"#1a1a1a":"var(--bg)",borderRadius:7,padding:"5px 6px",opacity:noTraining?0.5:1}}>
+        <div style={{minWidth:0}}>
+          <div style={{fontSize:11,color:"var(--text)",whiteSpace:"nowrap"}}>{formatDateDE(d)} <span style={{color:"var(--text3)"}}>{formatDayDE(d)}</span></div>
+          {noTraining && <div style={{fontSize:10,color:"var(--text4)",overflowWrap:"anywhere"}}>❌ {s.reason||""}</div>}
+          {!noTraining && warSelbstTrainer(player, s) && <div style={{fontSize:10,color:"#8b5cf6",fontWeight:700}}>{T("als Trainer(in) anwesend – zählt als anwesend")}</div>}
+        </div>
         {COL.map(opt=>(
           <div key={opt.key} style={{display:"flex",justifyContent:"center"}}>
             <button
@@ -19735,6 +19881,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
   const [absageBusy,setAbsageBusy]=useState(false);
   const [aufstellungTeam,setAufstellungTeam]=useState(""); // Zielmannschaft für Aufstellung-Sprung
   const [lokalZiel,setLokalZiel]=useState(null); // {verein,nr} für Sprung in die Spiellokale
+  const [meineUebFilter,setMeineUebFilter]=useState("all");   // V598
   const [expandedEx,setExpandedEx]=useState(null);
   const [showAvatarPicker,setShowAvatarPicker]=useState(false);
   const [uebungsvideos,setUebungsvideos]=useState({});
@@ -19849,9 +19996,8 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
     const s=attendance[d];
     if (s&&s.took_place===false) continue;
     if (!s) continue;
-    if (warSelbstTrainer(myPlayer, s)) continue;   // V535
     total++;
-    const val=s.attendances?.[myPlayer.id];
+    const val=teilnahmeWert(myPlayer, s);   // V597
     if(val==="e"||val==="u"){/* nicht anwesend */}else present++;
   }
   const pct=total>0?Math.round((present/total)*100):0;
@@ -19932,6 +20078,10 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
           <span style={{position:"absolute",bottom:0,right:0,fontSize:12,background:"var(--bg3)",borderRadius:"50%",width:20,height:20,display:"flex",alignItems:"center",justifyContent:"center",border:"1px solid var(--border2)"}}>✏️</span>
         </div>
         <div style={{fontSize:22,fontWeight:900,color:myPlayer.color,marginTop:12}}>{myPlayer.firstName} {myPlayer.lastName}</div>
+        {/* V598: aktuelle Trainingsbeteiligung direkt unter dem Namen */}
+        {total>0 && <div style={{fontSize:13,fontWeight:700,color:pct>=75?"#10b981":pct>=50?"#f59e0b":"#ef4444",marginTop:2}}>
+          {T`📅 Trainingsbeteiligung ${pct} % (${present} von ${total})`}
+        </div>}
         <div style={{fontSize:13,color:"var(--text3)",marginBottom:12}}>{gName(myPlayer.group||"Anfänger")}{sortedRanking.length>0?T` · Rang #${myRank} von ${sortedRanking.length}`:""}</div>
         {currentAward&&<div style={{marginBottom:12}}><AwardBadge award={currentAward}/></div>}
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:14}}>
@@ -19962,12 +20112,25 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
         </div>}
       </div>
 
-      <div style={{fontSize:14,fontWeight:700,marginBottom:10,color:"var(--text)"}}>Meine Übungen</div>
+      <div style={{fontSize:14,fontWeight:700,marginBottom:8,color:"var(--text)"}}>Meine Übungen</div>
+      {/* V598: Abschnitte Anfänger (1–10), Fortgeschrittene (11–40), Profis (41–80), filterbar wie bei Admin/Trainer */}
+      <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>
+        {[{key:"all",label:"Alle"},{key:"beginner",label:"Anfänger"},{key:"advanced",label:"Fortgeschrittene"},...(EXERCISES_PROFI.length?[{key:"profi",label:"Profis"}]:[])].map(f=>(
+          <button key={f.key} onClick={()=>setMeineUebFilter(f.key)} style={{padding:"4px 11px",borderRadius:20,border:`1px solid ${meineUebFilter===f.key?"#10b981":"var(--border2)"}`,background:meineUebFilter===f.key?"#10b98122":"transparent",color:meineUebFilter===f.key?"#10b981":"#6b7280",fontSize:12,fontWeight:600,cursor:"pointer"}}>{f.label}</button>
+        ))}
+      </div>
       {/* Punkt 8: Aufklappbare Übungen für Spieler */}
       <div style={{display:"flex",flexDirection:"column",gap:6,paddingBottom:20}}>
-        {ALL_EXERCISES.map(ex=>{
+        {[{key:"beginner",titel:"Übungen Anfänger",liste:EXERCISES_BEGINNER},{key:"advanced",titel:"Übungen Fortgeschrittene",liste:EXERCISES_ADVANCED},{key:"profi",titel:"Übungen Profis",liste:EXERCISES_PROFI}]
+          .filter(a=>a.liste.length && (meineUebFilter==="all"||meineUebFilter===a.key))
+          .flatMap(a=>[<div key={"h_"+a.key} style={{fontSize:12,fontWeight:800,color:"var(--text2)",textTransform:"uppercase",letterSpacing:"0.04em",margin:"8px 2px 2px"}}>
+              {T(a.titel)} <span style={{fontWeight:600,color:"var(--text4)"}}>· ★ {a.liste.reduce((n,e)=>n+(myPlayer.stars?.[e.id]||0),0)}/{a.liste.length*5}</span>
+            </div>, ...a.liste.map(ex=>({ex, stufe:a.key}))])
+          .map(item=>{
+          if(!item || !item.ex) return item;
+          const ex=item.ex;
           const stars=myPlayer.stars?.[ex.id]||0;
-          const isBeg=ex.id<=10;
+          const isBeg=item.stufe==="beginner";
           const isExp=expandedEx===ex.id;
           return <div key={ex.id} style={{background:"var(--bg2)",border:`1px solid ${stars>0?"#2d3748":"var(--border)"}`,borderRadius:10,overflow:"hidden"}}>
             <div onClick={()=>setExpandedEx(isExp?null:ex.id)} style={{padding:"10px 12px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
@@ -20120,9 +20283,8 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
           const s=attendance[d];
           if(s&&s.took_place===false)continue;
           if(!s)continue;
-          if(warSelbstTrainer(player,s))continue;   // V535
           tot++;
-          const val=s.attendances?.[player.id];
+          const val=teilnahmeWert(player,s);   // V597
           if(val==="e")exc++;
           else if(val==="u")unex++;
           else pres++; // "a", undefined, null → anwesend
@@ -30944,7 +31106,12 @@ function AppInhalt() {
       setzeTrainingskalender(snap.exists()?snap.data():null);
       setSaisonStand(n=>n+1);
     }, ()=>{});
-    return ()=>{ u(); u2(); u3(); };
+    // V598: Übungen (per Excel gepflegt)
+    const u4=onSnapshot(doc(db,"config","uebungen"), snap=>{
+      setzeUebungen(snap.exists()?snap.data():null);
+      setSaisonStand(n=>n+1);
+    }, ()=>{});
+    return ()=>{ u(); u2(); u3(); u4(); };
   },[authUser?.uid]);
   const [rackets,      setRackets]      = useState([]);
   const [loginErr,     setLoginErr]     = useState("");

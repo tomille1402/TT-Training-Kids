@@ -3090,4 +3090,21 @@ export const FR_TEXTE = {
 "– Gruppe –": "– Groupe –",  // V595
 "+ Frühere Gruppe": "+ Groupe précédent",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Groupe actuel {0} à partir du {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "présent(e) comme entraîneur – compte comme présent",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Participation aux entraînements {0} % ({1} sur {2})",  // V598
+"Übungen Anfänger": "Exercices débutants",  // V598
+"Übungen Fortgeschrittene": "Exercices avancés",  // V598
+"Übungen Profis": "Exercices pros",  // V598
+"Übungen (Excel)": "Exercices (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "Le fichier Excel est la base de toutes les modifications des exercices : télécharger, modifier ou compléter les exercices pros (n° 41–80) et le téléverser à nouveau. Seuls le nom, la description et les valeurs pour 1–5 étoiles par numéro sont enregistrés – les étoiles déjà obtenues par les joueurs restent inchangées. Les exercices absents du fichier restent tels quels.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Télécharger les exercices en Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} exercices exportés (n° 1–{1} ; les lignes vides sont libres pour de nouveaux exercices).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Colonnes non reconnues. Veuillez utiliser le modèle téléchargé (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Ligne {0} : n° invalide",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Ligne {0} : n° {1} en double",  // V598
+"In der Datei wurden keine Übungen gefunden.": "Aucun exercice trouvé dans le fichier.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "Reprendre {0} exercices (dont {1} nouveaux) ? Les étoiles des joueurs restent inchangées.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} exercices enregistrés ({1} nouveaux).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Absents du fichier et donc inchangés : n° {0}.",  // V598
+"Übungen aktualisiert": "Exercices mis à jour",  // V598
 };

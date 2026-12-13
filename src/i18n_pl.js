@@ -3090,4 +3090,21 @@ export const PL_TEXTE = {
 "– Gruppe –": "– Grupa –",  // V595
 "+ Frühere Gruppe": "+ Poprzednia grupa",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Bieżąca grupa {0} od {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "obecny/a jako trener – liczy się jako obecność",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Frekwencja na treningach {0} % ({1} z {2})",  // V598
+"Übungen Anfänger": "Ćwiczenia dla początkujących",  // V598
+"Übungen Fortgeschrittene": "Ćwiczenia dla zaawansowanych",  // V598
+"Übungen Profis": "Ćwiczenia dla profi",  // V598
+"Übungen (Excel)": "Ćwiczenia (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "Plik Excel jest podstawą wszystkich zmian ćwiczeń: pobierz, edytuj lub uzupełnij ćwiczenia profi (nr 41–80) i prześlij ponownie. Zapisywane są tylko nazwa, opis i wartości dla 1–5 gwiazdek każdego numeru – zdobyte już gwiazdki zawodników pozostają bez zmian. Ćwiczenia, których brak w pliku, pozostają bez zmian.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Pobierz ćwiczenia jako Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "Wyeksportowano {0} ćwiczeń (nr 1–{1}; puste wiersze są wolne na nowe ćwiczenia).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Nie rozpoznano kolumn. Użyj pobranego szablonu (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Wiersz {0}: nieprawidłowy nr",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Wiersz {0}: nr {1} powtórzony",  // V598
+"In der Datei wurden keine Übungen gefunden.": "W pliku nie znaleziono ćwiczeń.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "Przejąć {0} ćwiczeń (w tym {1} nowych)? Gwiazdki zawodników pozostaną bez zmian.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "Zapisano {0} ćwiczeń ({1} nowych).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Brak w pliku, więc bez zmian: nr {0}.",  // V598
+"Übungen aktualisiert": "Ćwiczenia zaktualizowane",  // V598
 };

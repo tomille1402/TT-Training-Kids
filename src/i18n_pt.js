@@ -3088,4 +3088,21 @@ export const PT_TEXTE = {
 "– Gruppe –": "– Grupo –",  // V595
 "+ Frühere Gruppe": "+ Grupo anterior",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Grupo atual {0} desde {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "presente como treinador(a) – conta como presente",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Assiduidade nos treinos {0} % ({1} de {2})",  // V598
+"Übungen Anfänger": "Exercícios iniciantes",  // V598
+"Übungen Fortgeschrittene": "Exercícios avançados",  // V598
+"Übungen Profis": "Exercícios profissionais",  // V598
+"Übungen (Excel)": "Exercícios (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "O ficheiro Excel é a base de todas as alterações aos exercícios: descarregar, editar ou completar os exercícios profissionais (n.º 41–80) e carregar de novo. Só são guardados o nome, a descrição e os valores para 1–5 estrelas por número – as estrelas já obtidas pelos jogadores ficam inalteradas. Os exercícios que faltam no ficheiro mantêm-se.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Descarregar exercícios em Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} exercícios exportados (n.º 1–{1}; as linhas vazias estão livres para novos exercícios).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Colunas não reconhecidas. Usa o modelo descarregado (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Linha {0}: n.º inválido",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Linha {0}: n.º {1} repetido",  // V598
+"In der Datei wurden keine Übungen gefunden.": "Não foram encontrados exercícios no ficheiro.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "Aplicar {0} exercícios ({1} novos)? As estrelas dos jogadores ficam inalteradas.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} exercícios guardados ({1} novos).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Não estão no ficheiro e por isso inalterados: n.º {0}.",  // V598
+"Übungen aktualisiert": "Exercícios atualizados",  // V598
 };

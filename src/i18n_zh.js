@@ -3090,4 +3090,21 @@ export const ZH_TEXTE = {
 "– Gruppe –": "– 组别 –",  // V595
 "+ Frühere Gruppe": "+ 以前的组别",  // V595
 "Aktuelle Gruppe {0} ab {1}": "当前组别 {0} 自 {1} 起",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "以教练身份出勤——计为出勤",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 训练出勤率 {0} %（{2} 次中 {1} 次）",  // V598
+"Übungen Anfänger": "初级练习",  // V598
+"Übungen Fortgeschrittene": "中级练习",  // V598
+"Übungen Profis": "高级练习",  // V598
+"Übungen (Excel)": "练习（Excel）",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "Excel 文件是练习所有修改的依据：下载、编辑或补充高级练习（编号 41–80），然后重新上传。只保存每个编号的名称、说明和 1–5 星的数值——球员已获得的星级保持不变。文件中缺少的练习保持原样。",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ 下载练习 Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "已导出 {0} 个练习（编号 1–{1}；空行可用于新练习）。",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "无法识别列。请使用下载的模板（Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne）。",  // V598
+"Zeile {0}: ungültige Nr.": "第 {0} 行：编号无效",  // V598
+"Zeile {0}: Nr. {1} doppelt": "第 {0} 行：编号 {1} 重复",  // V598
+"In der Datei wurden keine Übungen gefunden.": "文件中未找到练习。",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "采用 {0} 个练习（其中 {1} 个新增）？球员的星级保持不变。",  // V598
+"{0} Übungen gespeichert ({1} neu).": "已保存 {0} 个练习（{1} 个新增）。",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "不在文件中，因此未更改：编号 {0}。",  // V598
+"Übungen aktualisiert": "练习已更新",  // V598
 };

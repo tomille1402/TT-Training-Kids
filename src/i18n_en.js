@@ -3090,4 +3090,21 @@ export const EN_TEXTE = {
 "– Gruppe –": "– Group –",  // V595
 "+ Frühere Gruppe": "+ Previous group",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Current group {0} from {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "present as coach – counts as present",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Training attendance {0} % ({1} of {2})",  // V598
+"Übungen Anfänger": "Beginner exercises",  // V598
+"Übungen Fortgeschrittene": "Advanced exercises",  // V598
+"Übungen Profis": "Pro exercises",  // V598
+"Übungen (Excel)": "Exercises (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "The Excel file is the basis for all changes to the exercises: download, edit or add pro exercises (no. 41–80) and upload again. Only name, description and the values for 1–5 stars per number are saved – stars already earned by players remain unchanged. Exercises missing from the file stay as they are.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Download exercises as Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} exercises exported (no. 1–{1}; empty rows are free for new exercises).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Columns not recognised. Please use the downloaded template (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Row {0}: invalid no.",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Row {0}: no. {1} duplicated",  // V598
+"In der Datei wurden keine Übungen gefunden.": "No exercises found in the file.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "Apply {0} exercises ({1} of them new)? Players’ stars remain unchanged.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} exercises saved ({1} new).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Not in the file and therefore unchanged: no. {0}.",  // V598
+"Übungen aktualisiert": "Exercises updated",  // V598
 };

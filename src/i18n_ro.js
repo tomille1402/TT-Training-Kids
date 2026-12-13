@@ -3088,4 +3088,21 @@ export const RO_TEXTE = {
 "– Gruppe –": "– Grupă –",  // V595
 "+ Frühere Gruppe": "+ Grupă anterioară",  // V595
 "Aktuelle Gruppe {0} ab {1}": "Grupa actuală {0} de la {1}",  // V595
+"als Trainer(in) anwesend – zählt als anwesend": "prezent(ă) ca antrenor – contează ca prezent",  // V597
+"📅 Trainingsbeteiligung {0} % ({1} von {2})": "📅 Participare la antrenamente {0} % ({1} din {2})",  // V598
+"Übungen Anfänger": "Exerciții începători",  // V598
+"Übungen Fortgeschrittene": "Exerciții avansați",  // V598
+"Übungen Profis": "Exerciții profesioniști",  // V598
+"Übungen (Excel)": "Exerciții (Excel)",  // V598
+"Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.": "Fișierul Excel este baza tuturor modificărilor exercițiilor: descarcă, editează sau completează exercițiile pentru profesioniști (nr. 41–80) și încarcă din nou. Se salvează doar denumirea, descrierea și valorile pentru 1–5 stele pe număr – stelele deja obținute de jucători rămân neschimbate. Exercițiile care lipsesc din fișier rămân neschimbate.",  // V598
+"⬇️ Übungen als Excel herunterladen": "⬇️ Descarcă exercițiile ca Excel",  // V598
+"{0} Übungen exportiert (Nr. 1–{1}; leere Zeilen sind frei für neue Übungen).": "{0} exerciții exportate (nr. 1–{1}; rândurile goale sunt libere pentru exerciții noi).",  // V598
+"Spalten nicht erkannt. Bitte die heruntergeladene Vorlage verwenden (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).": "Coloane nerecunoscute. Folosește șablonul descărcat (Stufe, Nr, Bezeichnung, Beschreibung, 1 Stern … 5 Sterne).",  // V598
+"Zeile {0}: ungültige Nr.": "Rândul {0}: nr. invalid",  // V598
+"Zeile {0}: Nr. {1} doppelt": "Rândul {0}: nr. {1} dublat",  // V598
+"In der Datei wurden keine Übungen gefunden.": "Nu s-au găsit exerciții în fișier.",  // V598
+"{0} Übungen übernehmen (davon {1} neu)? Die Sterne der Spieler bleiben unverändert.": "Preiei {0} exerciții (dintre care {1} noi)? Stelele jucătorilor rămân neschimbate.",  // V598
+"{0} Übungen gespeichert ({1} neu).": "{0} exerciții salvate ({1} noi).",  // V598
+"Nicht in der Datei und daher unverändert: Nr. {0}.": "Nu sunt în fișier și deci neschimbate: nr. {0}.",  // V598
+"Übungen aktualisiert": "Exerciții actualizate",  // V598
 };
