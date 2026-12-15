@@ -3126,4 +3126,7 @@ export const EN_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "{0} more stars to this certificate",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Below each level is the number of stars required; “noch … ★” = stars still missing for the next certificate.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ to next certificate",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Certificates: best improvement this quarter",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparison {0} → {1} (column “Δ Quarter”). The best 3 active people with an improvement are awarded per section; equal points mean equal place.",  // V604
+"Keine Verbesserung im Quartal.": "No improvement this quarter.",  // V604
 };

@@ -3126,4 +3126,7 @@ export const ZH_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "距此证书还差 {0} 颗星",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "每个等级下方为所需星数；“noch … ★” = 距下一张证书还差的星数。",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "距下一张证书最多 ⭐️⭐️⭐️⭐️⭐️",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 证书：本季度进步最大",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "比较 {0} → {1}（“Δ 季度”列）。每个类别表彰进步的前 3 名活跃人员；分数相同则名次相同。",  // V604
+"Keine Verbesserung im Quartal.": "本季度没有进步。",  // V604
 };

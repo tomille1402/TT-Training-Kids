@@ -3126,4 +3126,7 @@ export const LA_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Adhuc {0} stellae usque ad hoc diploma",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sub quoque gradu numerus stellarum necessarius; „noch … ★“ = stellae deficientes usque ad proximum diploma.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ ad proximum diploma",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplomata: optimus profectus quadrimestris",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparatio {0} → {1} (columna „Δ quadrimestre“). Tres optimae personae activae cum profectu in quaque parte honorantur; puncta paria, locus par.",  // V604
+"Keine Verbesserung im Quartal.": "Nullus profectus hoc quadrimestri.",  // V604
 };

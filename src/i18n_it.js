@@ -3126,4 +3126,7 @@ export const IT_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Mancano {0} stelle a questo attestato",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sotto ogni livello è indicato il numero di stelle necessario; «noch … ★» = stelle mancanti per il prossimo attestato.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ al prossimo attestato",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Attestati: miglior progresso del trimestre",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Confronto {0} → {1} (colonna «Δ trimestre»). Vengono premiate le 3 migliori persone attive con un miglioramento per categoria; a parità di punti, stesso posto.",  // V604
+"Keine Verbesserung im Quartal.": "Nessun miglioramento nel trimestre.",  // V604
 };

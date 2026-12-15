@@ -3126,4 +3126,7 @@ export const FR_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Encore {0} étoiles jusqu’à ce diplôme",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sous chaque niveau figure le nombre d’étoiles requis ; « noch … ★ » = étoiles manquantes pour le prochain diplôme.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ jusqu’au prochain diplôme",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplômes : meilleure progression du trimestre",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparaison {0} → {1} (colonne « Δ trimestre »). Les 3 meilleures personnes actives en progression sont récompensées par catégorie ; à points égaux, place égale.",  // V604
+"Keine Verbesserung im Quartal.": "Aucune progression ce trimestre.",  // V604
 };

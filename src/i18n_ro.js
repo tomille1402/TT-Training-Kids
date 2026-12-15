@@ -3124,4 +3124,7 @@ export const RO_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Încă {0} stele până la această diplomă",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sub fiecare nivel este numărul de stele necesar; „noch … ★” = stele lipsă până la următoarea diplomă.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ până la următoarea diplomă",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplome: cea mai mare îmbunătățire din trimestru",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparație {0} → {1} (coloana „Δ trimestru”). Sunt premiate cele mai bune 3 persoane active cu îmbunătățire pe categorie; la punctaj egal, loc egal.",  // V604
+"Keine Verbesserung im Quartal.": "Nicio îmbunătățire în trimestru.",  // V604
 };

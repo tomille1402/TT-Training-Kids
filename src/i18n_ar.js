@@ -3124,4 +3124,7 @@ export const AR_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "تبقى {0} نجوم حتى هذه الشهادة",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "تحت كل مستوى عدد النجوم المطلوب؛ «noch … ★» = النجوم المتبقية حتى الشهادة التالية.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "بحد أقصى ⭐️⭐️⭐️⭐️⭐️ حتى الشهادة التالية",  // V603
+"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 الشهادات: أفضل تحسن في الربع",  // V604
+"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "مقارنة {0} → {1} (عمود «Δ الربع»). يُكرَّم أفضل 3 أشخاص نشطين حققوا تحسناً في كل فئة؛ تساوي النقاط يعني المركز نفسه.",  // V604
+"Keine Verbesserung im Quartal.": "لا يوجد تحسن في هذا الربع.",  // V604
 };
