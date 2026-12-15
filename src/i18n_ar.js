@@ -3127,4 +3127,10 @@ export const AR_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 الشهادات: أفضل تحسن في الربع",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "مقارنة {0} → {1} (عمود «Δ الربع»). يُكرَّم أفضل 3 أشخاص نشطين حققوا تحسناً في كل فئة؛ تساوي النقاط يعني المركز نفسه.",  // V604
 "Keine Verbesserung im Quartal.": "لا يوجد تحسن في هذا الربع.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 إضافة مرحلة أخرى",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "يحوّل مرحلة المجموعات هذه إلى بطولة مركّبة. تبقى المجموعات والنتائج؛ ثم تُحدَّد المرحلة التالية وقاعدة التأهل.",  // V606
+"In kombiniertes Turnier umwandeln": "تحويل إلى بطولة مركّبة",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ المراحل التالية وقاعدة التأهل",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "إلغاء التركيب؟ ستعود المنافسة بطولة مجموعات فقط.",  // V606
+"Kombination aufheben": "إلغاء التركيب",  // V606
 };

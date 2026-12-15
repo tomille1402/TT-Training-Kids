@@ -3129,4 +3129,10 @@ export const LA_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplomata: optimus profectus quadrimestris",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparatio {0} → {1} (columna „Δ quadrimestre“). Tres optimae personae activae cum profectu in quaque parte honorantur; puncta paria, locus par.",  // V604
 "Keine Verbesserung im Quartal.": "Nullus profectus hoc quadrimestri.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 Aliam phasem adiunge",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Hanc phasem gregum in certamen compositum convertit. Greges et eventus manent; deinde phasis proxima et regula ascensus statuuntur.",  // V606
+"In kombiniertes Turnier umwandeln": "In certamen compositum converte",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ Phases sequentes et regula ascensus",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Compositionem tollere? Certamen iterum mere gregum erit.",  // V606
+"Kombination aufheben": "Compositionem tolle",  // V606
 };

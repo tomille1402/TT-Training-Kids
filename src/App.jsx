@@ -1,4 +1,4 @@
-// === TTC-App · Version 605 · erstellt 15.12.2026 ===
+// === TTC-App · Version 606 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "605";
+const APP_VERSION = "606";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3345,7 +3345,7 @@ function miniBtn(color){ return {padding:"5px 9px",background:color+"18",border:
 // ─── Turnier-Formular (Anlegen/Bearbeiten) ──────────────────────────────────
 // ─── V588: Phasen-Editor im Turnier-Formular ─────────────────────────────────
 // Reihenfolge der Spielsysteme und Aufstiegsregel je Übergang festlegen.
-function PhasenEditor({ k, updKonk, gestartet=false }){
+function PhasenEditor({ k, updKonk, gestartet=false, festeErstePhase=false }){
   const phasen=Array.isArray(k.phasen)?k.phasen:[];
   const sel={padding:"6px 8px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:12,outline:"none"};
   const zahl=(v,min,max,def)=>{ const n=Number(v); return Number.isFinite(n)&&v!==""?Math.min(max,Math.max(min,n)):def; };
@@ -3358,7 +3358,9 @@ function PhasenEditor({ k, updKonk, gestartet=false }){
   const updA=(i,patch)=>setzen(phasen.map((p,j)=>j===i?{...p,aufstieg:{...(p.aufstieg||{}),...patch}}:p));
   const weg=(i)=>setzen(phasen.filter((_,j)=>j!==i));
   const dazu=()=>setzen([...phasen,{art:"einfaches KO-System",gewinnsaetze:Number(k.gewinnsaetze)||3,aufstieg:{proGruppe:1,zusatz:0,anzahl:4}}]);
-  const hoch=(i)=>{ if(i<=0) return; const n=[...phasen]; [n[i-1],n[i]]=[n[i],n[i-1]]; setzen(n); };
+  const hoch=(i)=>{ if(i<=(festeErstePhase?1:0)) return; const n=[...phasen]; [n[i-1],n[i]]=[n[i],n[i-1]]; setzen(n); };
+  // V606: laufende Gruppenphase (nachträglich kombiniert) – 1. Phase nicht änderbar
+  const fix=(i)=>festeErstePhase && i===0;
   return <div style={{background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,padding:10,margin:"6px 0 10px"}}>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.5}}>
       Die Phasen werden nacheinander gespielt. Ist eine Phase vollständig gespielt und gespeichert, startet der Admin im Turnier die nächste Phase mit den Aufsteigern.
@@ -3371,15 +3373,15 @@ function PhasenEditor({ k, updKonk, gestartet=false }){
       return <div key={i}>
         <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,padding:"7px 8px",background:"var(--bg2)",borderRadius:8}}>
           <b style={{fontSize:12,color:"var(--text)",minWidth:62}}>{T`${i+1}. Phase`}</b>
-          <select value={ph.art} onChange={e=>upd(i,{art:e.target.value})} style={sel}>
+          <select value={ph.art} disabled={fix(i)} onChange={e=>upd(i,{art:e.target.value})} style={sel}>
             {PHASEN_ARTEN.map(x=><option key={x} value={x}>{x}</option>)}
           </select>
           {ph.art==="Gruppen" && <label style={{fontSize:11,color:"var(--text3)",display:"flex",alignItems:"center",gap:4}}>
-            Gruppen <input type="number" min={1} max={16} value={ph.anzahlGruppen??2} onChange={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,"")})}
+            Gruppen <input type="number" min={1} max={16} disabled={fix(i)} value={ph.anzahlGruppen??2} onChange={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,"")})}
               onBlur={e=>upd(i,{anzahlGruppen:zahl(e.target.value,1,16,2)})} style={{...sel,width:56}}/>
           </label>}
           {/* V592: Modus (Gewinnsätze) je Phase */}
-          <select value={String(ph.gewinnsaetze??k.gewinnsaetze??3)} onChange={e=>upd(i,{gewinnsaetze:Number(e.target.value)})} style={sel} title={T("Modus")}>
+          <select value={String(ph.gewinnsaetze??k.gewinnsaetze??3)} disabled={fix(i)} onChange={e=>upd(i,{gewinnsaetze:Number(e.target.value)})} style={sel} title={T("Modus")}>
             <option value="1">Best of 1</option>
             <option value="2">Best of 3</option>
             <option value="3">Best of 5</option>
@@ -3389,8 +3391,8 @@ function PhasenEditor({ k, updKonk, gestartet=false }){
             Runden <input type="number" min={1} max={15} value={ph.swRunden??""} placeholder="auto" onChange={e=>upd(i,{swRunden:e.target.value===""?"":zahl(e.target.value,1,15,"")})} style={{...sel,width:60}}/>
           </label>}
           <span style={{marginInlineStart:"auto",display:"flex",gap:4}}>
-            {i>0 && <button type="button" onClick={()=>hoch(i)} title={T("nach oben")} style={{...sel,cursor:"pointer",padding:"4px 8px"}}>↑</button>}
-            {phasen.length>2 && <button type="button" onClick={()=>weg(i)} title={T("Phase entfernen")} style={{...sel,cursor:"pointer",padding:"4px 8px",color:"#ef4444"}}>✕</button>}
+            {i>(festeErstePhase?1:0) && <button type="button" onClick={()=>hoch(i)} title={T("nach oben")} style={{...sel,cursor:"pointer",padding:"4px 8px"}}>↑</button>}
+            {phasen.length>2 && !fix(i) && <button type="button" onClick={()=>weg(i)} title={T("Phase entfernen")} style={{...sel,cursor:"pointer",padding:"4px 8px",color:"#ef4444"}}>✕</button>}
           </span>
         </div>
         {!letzte && <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,fontSize:11,color:"var(--text2)",padding:"6px 8px 6px 22px"}}>
@@ -8037,6 +8039,33 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
             </ErrorBoundary>
           </div>}
         </div>}
+        {/* V606: laufendes Gruppenturnier nachträglich zu einem kombinierten Turnier machen */}
+        {isAdmin && konk.art==="Gruppen" && !konk.phaseVon && !konk.abgeschlossen && (konk.gruppen||[]).length>0 && (()=>{
+          if(!istPhasenKonk(konk)){
+            return <div style={{marginTop:18,paddingTop:14,borderTop:"2px solid var(--border)"}}>
+              <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:11,padding:"10px 13px"}}>
+                <div style={{fontSize:13,fontWeight:800,color:"var(--text)",marginBottom:4}}>{T("🔗 Weitere Phase anschließen")}</div>
+                <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.5}}>{T("Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.")}</div>
+                <button onClick={()=>{
+                    const gs=Number(konk.gewinnsaetze)||3, ag=(konk.gruppen||[]).length;
+                    updKonk({ anzahlGruppen:ag, phasen:[
+                      {art:"Gruppen", anzahlGruppen:ag, gewinnsaetze:gs, aufstieg:{proGruppe:2, zusatz:0, anzahl:8}},
+                      {art:"einfaches KO-System", gewinnsaetze:gs, aufstieg:{proGruppe:1, zusatz:0, anzahl:4}},
+                    ]});
+                  }} style={{padding:"7px 12px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>{T("In kombiniertes Turnier umwandeln")}</button>
+              </div>
+            </div>;
+          }
+          if(phasenKonk(t,konk,1)) return null;   // Folgephase bereits gestartet → Bearbeitung über „Parameter“
+          return <div style={{marginTop:18,paddingTop:14,borderTop:"2px solid var(--border)"}}>
+            <details open>
+              <summary style={{fontSize:13,fontWeight:800,color:"var(--text)",cursor:"pointer"}}>{T("⚙️ Folgephasen und Aufstiegsregel")}</summary>
+              <PhasenEditor k={konk} updKonk={(_key,patch)=>updKonk(patch)} festeErstePhase/>
+              <button onClick={()=>{ if(window.confirm(T("Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier."))) updKonk({phasen:null}); }}
+                style={{padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>{T("Kombination aufheben")}</button>
+            </details>
+          </div>;
+        })()}
         {/* V591: Übergang in die nächste Phase direkt unter den Gruppen */}
         {isAdmin && konk.art==="Gruppen" && istZwischenphase(konk) && (konk.gruppen||[]).length>0 &&
           <div style={{marginTop:18,paddingTop:14,borderTop:"2px solid var(--border)"}}>{phasenUebergangBox(phasenWurzel(t,konk))}</div>}

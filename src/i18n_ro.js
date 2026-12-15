@@ -3127,4 +3127,10 @@ export const RO_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplome: cea mai mare îmbunătățire din trimestru",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparație {0} → {1} (coloana „Δ trimestru”). Sunt premiate cele mai bune 3 persoane active cu îmbunătățire pe categorie; la punctaj egal, loc egal.",  // V604
 "Keine Verbesserung im Quartal.": "Nicio îmbunătățire în trimestru.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 Adaugă o fază",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Transformă această fază pe grupe într-un turneu combinat. Grupele și rezultatele se păstrează; apoi se stabilesc faza următoare și regula de calificare.",  // V606
+"In kombiniertes Turnier umwandeln": "Transformă în turneu combinat",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ Fazele următoare și regula de calificare",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Anulezi combinarea? Competiția va fi din nou doar un turneu pe grupe.",  // V606
+"Kombination aufheben": "Anulează combinarea",  // V606
 };

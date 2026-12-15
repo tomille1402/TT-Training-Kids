@@ -3129,4 +3129,10 @@ export const PL_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Dyplomy: największa poprawa w kwartale",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Porównanie {0} → {1} (kolumna „Δ kwartał”). Nagradzane są 3 najlepsze aktywne osoby z poprawą w każdej kategorii; przy równej liczbie punktów to samo miejsce.",  // V604
 "Keine Verbesserung im Quartal.": "Brak poprawy w kwartale.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 Dołącz kolejną fazę",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Zamienia tę fazę grupową w turniej łączony. Grupy i wyniki zostają zachowane; następnie ustal kolejną fazę i zasadę awansu.",  // V606
+"In kombiniertes Turnier umwandeln": "Zamień na turniej łączony",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ Kolejne fazy i zasada awansu",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Usunąć połączenie? Konkurencja będzie znów zwykłym turniejem grupowym.",  // V606
+"Kombination aufheben": "Usuń połączenie",  // V606
 };

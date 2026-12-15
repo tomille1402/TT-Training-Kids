@@ -3129,4 +3129,10 @@ export const FR_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplômes : meilleure progression du trimestre",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparaison {0} → {1} (colonne « Δ trimestre »). Les 3 meilleures personnes actives en progression sont récompensées par catégorie ; à points égaux, place égale.",  // V604
 "Keine Verbesserung im Quartal.": "Aucune progression ce trimestre.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 Ajouter une phase",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Transforme cette phase de poules en tournoi combiné. Les poules et les résultats sont conservés ; définissez ensuite la phase suivante et la règle de qualification.",  // V606
+"In kombiniertes Turnier umwandeln": "Convertir en tournoi combiné",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ Phases suivantes et règle de qualification",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Supprimer la combinaison ? La compétition redevient un simple tournoi de poules.",  // V606
+"Kombination aufheben": "Supprimer la combinaison",  // V606
 };

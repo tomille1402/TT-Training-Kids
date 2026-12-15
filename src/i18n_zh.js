@@ -3129,4 +3129,10 @@ export const ZH_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 证书：本季度进步最大",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "比较 {0} → {1}（“Δ 季度”列）。每个类别表彰进步的前 3 名活跃人员；分数相同则名次相同。",  // V604
 "Keine Verbesserung im Quartal.": "本季度没有进步。",  // V604
+"🔗 Weitere Phase anschließen": "🔗 追加下一阶段",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "将此小组赛转为组合赛制。小组和成绩保留；随后设置下一阶段和晋级规则。",  // V606
+"In kombiniertes Turnier umwandeln": "转为组合赛制",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ 后续阶段和晋级规则",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "取消组合？该项目将恢复为单纯的小组赛。",  // V606
+"Kombination aufheben": "取消组合",  // V606
 };

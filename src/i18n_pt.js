@@ -3127,4 +3127,10 @@ export const PT_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplomas: maior melhoria do trimestre",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparação {0} → {1} (coluna «Δ trimestre»). São premiadas as 3 melhores pessoas ativas com melhoria por categoria; com pontos iguais, lugar igual.",  // V604
 "Keine Verbesserung im Quartal.": "Sem melhoria no trimestre.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 Acrescentar outra fase",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Transforma esta fase de grupos num torneio combinado. Grupos e resultados mantêm-se; depois definem-se a fase seguinte e a regra de apuramento.",  // V606
+"In kombiniertes Turnier umwandeln": "Converter em torneio combinado",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ Fases seguintes e regra de apuramento",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Remover a combinação? A competição volta a ser apenas um torneio de grupos.",  // V606
+"Kombination aufheben": "Remover combinação",  // V606
 };

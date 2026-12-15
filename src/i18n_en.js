@@ -3129,4 +3129,10 @@ export const EN_TEXTE = {
 "🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Certificates: best improvement this quarter",  // V604
 "Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparison {0} → {1} (column “Δ Quarter”). The best 3 active people with an improvement are awarded per section; equal points mean equal place.",  // V604
 "Keine Verbesserung im Quartal.": "No improvement this quarter.",  // V604
+"🔗 Weitere Phase anschließen": "🔗 Add another phase",  // V606
+"Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Turns this group phase into a combined tournament. Groups and results are kept; then set the next phase and the qualification rule.",  // V606
+"In kombiniertes Turnier umwandeln": "Convert to combined tournament",  // V606
+"⚙️ Folgephasen und Aufstiegsregel": "⚙️ Following phases and qualification rule",  // V606
+"Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Remove the combination? The competition will then be a pure group tournament again.",  // V606
+"Kombination aufheben": "Remove combination",  // V606
 };
