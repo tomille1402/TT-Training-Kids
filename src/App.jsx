@@ -1,4 +1,4 @@
-// === TTC-App · Version 606 · erstellt 15.12.2026 ===
+// === TTC-App · Version 607 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "606";
+const APP_VERSION = "607";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5985,6 +5985,12 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
         </div>
       : !bereit ? <div style={{padding:"8px 10px",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:9,fontSize:12,color:"var(--text2)"}}>
           ⏳ Die nächste Phase kann gestartet werden, sobald alle Spiele dieser Phase gespielt und gespeichert sind.
+          {(()=>{ const off=blockierendeGruppenspiele(konk); if(!off.length) return null;   // V607: woran es hängt
+            return <div style={{marginTop:6,fontSize:11,lineHeight:1.55}}>
+              <b>{T`Noch offen (${off.length}):`}</b>
+              {off.slice(0,12).map((x,i)=><div key={i}>{T`Gruppe ${x.gruppe}: ${nameVon(x.a)||"?"} – ${nameVon(x.b)||"?"} · ${x.grund}`}</div>)}
+              {off.length>12 && <div>…</div>}
+            </div>; })()}
         </div>
       : <>
           <div style={{fontSize:11,color:"var(--text2)",marginBottom:8,lineHeight:1.6}}>
@@ -6003,6 +6009,22 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   // kann außer dem Admin niemand mehr Ergebnisse ändern; Folgeprozesse (Urkunden,
   // Übertrag in die Turniererfolge) werden möglich.
   const koHelpers = { de_baueStruktur, de_loese, ko_baueRunden, berechneGruppenTabelle };
+  // V607: Gruppenspiele, die das Abschließen bzw. den Phasenübergang verhindern – mit Grund.
+  function blockierendeGruppenspiele(k){
+    if(!k || istSchweizerKonk(k) || (Array.isArray(k.koSlots) && k.koSlots.some(Boolean))) return [];
+    const gs=k.gewinnsaetze??3;
+    return (k.spiele||[]).map(s=>{
+      const gruppe=(Number(s.gi)||0)+1;
+      const inGruppe=(k.gruppen||[])[s.gi]||[];
+      // gleiche Bedingungen wie konkAbschliessbar
+      let grund="";
+      if(!s.a || !s.b) grund=T("Spieler fehlt");
+      else if(ko_sieger(s.saetze, gs)==null) grund=T`kein Sieger bei Best of ${2*Number(gs)-1}`;
+      else if(!s.fixiert) grund=T("Ergebnis nicht gespeichert");
+      if(grund && s.a && s.b && (!inGruppe.includes(s.a) || !inGruppe.includes(s.b))) grund+=" ("+T("Spieler nicht mehr in dieser Gruppe")+")";
+      return grund ? {a:s.a, b:s.b, gruppe, grund} : null;
+    }).filter(Boolean);
+  }
   function konkAbschliessbar(k){
     if(!k) return false;
     // Schweizer System: alle vorgesehenen Runden gespielt und jedes Spiel fixiert.
