@@ -1,4 +1,4 @@
-// === TTC-App · Version 611 · erstellt 15.12.2026 ===
+// === TTC-App · Version 612 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "611";
+const APP_VERSION = "612";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5423,7 +5423,8 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
           .sort((a,b)=>(a.r.platz||999)-(b.r.platz||999));
         return <div key={gi} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:16}}>
           <div style={{fontSize:18,fontWeight:800,color:"var(--text)",marginBottom:10}}>Gruppe {gi+1}</div>
-          <table style={{borderCollapse:"collapse",width:"100%",fontSize:16}}>
+          <table style={{borderCollapse:"collapse",width:"100%",fontSize:16,tableLayout:"fixed"}}>
+            <colgroup><col style={{width:40}}/><col/><col style={{width:72}}/><col style={{width:72}}/><col style={{width:72}}/><col style={{width:104}}/><col style={{width:92}}/><col style={{width:68}}/></colgroup>
             <thead><tr>
               {[["nr","#"],["name","Name"],["qttr","QTTR"],["spiele","Spiele"],["saetze","Sätze"],["delta","Δ Punkte"],["punkte","Punkte"],["platz","Platz"]].map(([key,label])=>(
                 <th key={key} style={{textAlign:key==="name"?"left":"center",padding:"7px 8px",borderBottom:"2px solid var(--border2)",
@@ -5434,7 +5435,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
               {zeilen.map((z,i)=>(
                 <tr key={z.id}>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text3)",fontWeight:700}}>{i+1}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",color:"var(--text)",fontWeight:600,whiteSpace:"nowrap"}}>{z.name}</td>
+                  <td title={z.name} style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",color:"var(--text)",fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{z.name}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.q!=null?z.q:"–"}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.spSieg||0}:{z.r.spNied||0}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.satzGew||0}:{z.r.satzVerl||0}</td>
@@ -8044,7 +8045,9 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
                 {/* Tabelle */}
                 <div style={{overflowX:"auto",marginBottom:10}}>
-                  <table style={{borderCollapse:"collapse",width:"100%",minWidth:560,fontSize:11}}>
+                  <table style={{borderCollapse:"collapse",width:"100%",minWidth:560,fontSize:11,tableLayout:"fixed"}}>
+                    {/* V612: feste Spaltenbreiten – alle Gruppen gleich ausgerichtet */}
+                    <colgroup><col style={{width:28}}/><col/><col style={{width:58}}/><col style={{width:50}}/><col style={{width:50}}/><col style={{width:72}}/><col style={{width:64}}/><col style={{width:60}}/></colgroup>
                     <thead><tr>
                       {[["nr","#"],["name","Name"],["qttr","QTTR"],["spiele","Spiele"],["saetze","Sätze"],["delta","Δ Punkte"],["punkte","Punkte"],["platz","Platz"]].map(([key,label])=>{
                         const sortierbar=["nr","name","qttr","platz"].includes(key);
@@ -8071,7 +8074,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                           const {id,q,r}=z;
                           return <tr key={id}>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text3)",fontWeight:700}}>{i+1}</td>
-                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",color:"var(--text)",fontWeight:600,whiteSpace:"nowrap"}}>
+                            <td title={z.name} style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",color:"var(--text)",fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
                               {isAdmin && <span onClick={(e)=>{e.stopPropagation();ausGruppen(id);}} title="entfernen" style={{cursor:"pointer",color:"#ef4444",marginRight:5}}>✕</span>}
                               {z.name}
                             </td>
