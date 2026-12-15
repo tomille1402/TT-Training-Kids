@@ -1,4 +1,4 @@
-// === TTC-App · Version 610 · erstellt 15.12.2026 ===
+// === TTC-App · Version 611 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "610";
+const APP_VERSION = "611";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1846,7 +1846,9 @@ function vorgabePunkte(qttrA, qttrB, diffProPunkt, maxV){
 // Satz-/Spielverhältnis und Platzierung je Gruppe aus den erfassten Spielen berechnen.
 // V610: Ball-Differenz für die Anzeige („-“ bei negativ)
 function ballDeltaText(r){ const d=(r.ballGew||0)-(r.ballVerl||0); return d<0?`-${Math.abs(d)}`:String(d); }
-function berechneGruppenTabelle(teilnehmerIds, spiele){
+// V611: ballWertung (an der Konkurrenz, ab V611 für neue Turniere): bei Gleichstand
+// Spiele → Sätze → Δ Ballpunkte → mehr gewonnene Ballpunkte, danach direkter Vergleich.
+function berechneGruppenTabelle(teilnehmerIds, spiele, ballWertung=false){
   // spiele: [{a,b,saetze:[[pa,pb],...]}] — a,b = personIds
   const stat={};
   for(const id of teilnehmerIds) stat[id]={id,spSieg:0,spNied:0,satzGew:0,satzVerl:0,punkte:0,ballGew:0,ballVerl:0};
@@ -1900,12 +1902,21 @@ function berechneGruppenTabelle(teilnehmerIds, spiele){
   // Gruppe von Spielern mit exakt gleichen Kennzahlen (Punkte/Satzdiff/Spieldiff) bilden;
   // innerhalb einer solchen Gruppe entscheidet – wenn zirkelfrei – der direkte Vergleich,
   // sonst die ID. Wir sortieren zunächst grob, dann feinauflösend über eine Kennzahl.
-  function kennzahl(r){ return `${r.punkte}|${satzDiff(r)}|${spielDiff(r)}`; }
-  rows.sort((x,y)=>
-       (y.punkte-x.punkte)
+  const ballDiff=r=>(r.ballGew||0)-(r.ballVerl||0);
+  function kennzahl(r){ return ballWertung
+    ? `${r.punkte}|${spielDiff(r)}|${satzDiff(r)}|${ballDiff(r)}|${r.ballGew||0}`
+    : `${r.punkte}|${satzDiff(r)}|${spielDiff(r)}`; }
+  rows.sort((x,y)=> ballWertung
+    ? ((y.punkte-x.punkte)
+    || (spielDiff(y)-spielDiff(x))
+    || (satzDiff(y)-satzDiff(x))
+    || (ballDiff(y)-ballDiff(x))
+    || ((y.ballGew||0)-(x.ballGew||0))
+    || String(x.id).localeCompare(String(y.id)))
+    : ((y.punkte-x.punkte)
     || (satzDiff(y)-satzDiff(x))
     || (spielDiff(y)-spielDiff(x))
-    || String(x.id).localeCompare(String(y.id))   // stabiler Anker VOR direktem Vergleich
+    || String(x.id).localeCompare(String(y.id)))   // stabiler Anker VOR direktem Vergleich
   );
   // Feinauflösung je Gleichstands-Block über den direkten Vergleich, aber nur wenn er
   // innerhalb des Blocks eine widerspruchsfreie Rangfolge ergibt (kein Ringschluss).
@@ -3340,7 +3351,14 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
   if(formOffen){
     return <TurnierForm
       start={editTurnier} players={players} onAbbrechenAll={()=>{setFormOffen(false);setEditTurnier(null);}}
-      onSpeichern={(t)=>speichern(t,true, editTurnier&&editTurnier.id ? editTurnier : null).catch(()=>{})}
+      onSpeichern={(t)=>{
+        // V611: Ballpunkte entscheiden bei Gleichstand mit – nur für Konkurrenzen, in denen
+        // noch kein Ergebnis steht (bestehende Platzierungen bleiben unverändert).
+        const hatErg=(k)=>[...(k.spiele||[]), ...Object.values(k.koSpiele||{}), ...(k.swSpiele||[])]
+          .some(sp=>(sp?.saetze||[]).some(x=>x && (String(x[0]??"")!==""||String(x[1]??"")!=="")));
+        const t2={...t, konkurrenzen:(t.konkurrenzen||[]).map(k=> (k.ballWertung===undefined && !hatErg(k)) ? {...k, ballWertung:true} : k)};
+        return speichern(t2,true, editTurnier&&editTurnier.id ? editTurnier : null).catch(()=>{});
+      }}
     />;
   }
 
@@ -5393,13 +5411,13 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   const k = folie && folie.ki>=0 ? konkurrenzen[folie.ki] : null;
 
   // ―― Renderer für die einzelnen Folientypen ――
-  // Gruppentabelle: exakt wie im Turnier (Spalten #, Name, QTTR, Sätze, Spiele, Punkte, Δ Punkte, Platz).
+  // Gruppentabelle: exakt wie im Turnier (Spalten #, Name, QTTR, Spiele, Sätze, Δ Punkte, Punkte, Platz).
   function renderGruppen(k){
     const gruppen=k.gruppen||[];
     const spielerVon=(id)=>(players||[]).find(p=>p.id===id);
     return <div style={{display:"grid",gridTemplateColumns:gruppen.length>1?"1fr 1fr":"1fr",gap:20,width:"100%",alignItems:"start"}}>
       {gruppen.map((ids,gi)=>{
-        const tab=berechneGruppenTabelle(ids,(k.spiele||[]).filter(s=>s.gi===gi));
+        const tab=berechneGruppenTabelle(ids, (k.spiele||[]).filter(s=>s.gi===gi), !!k.ballWertung);
         const platzVon={}; tab.forEach(r=>platzVon[r.id]=r);
         const zeilen=ids.map((id,idx)=>({id,origNr:idx+1,r:platzVon[id]||{},q:qttrVon(spielerVon(id)),name:einheitName(k,id)}))
           .sort((a,b)=>(a.r.platz||999)-(b.r.platz||999));
@@ -5407,7 +5425,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
           <div style={{fontSize:18,fontWeight:800,color:"var(--text)",marginBottom:10}}>Gruppe {gi+1}</div>
           <table style={{borderCollapse:"collapse",width:"100%",fontSize:16}}>
             <thead><tr>
-              {[["nr","#"],["name","Name"],["qttr","QTTR"],["saetze","Sätze"],["spiele","Spiele"],["punkte","Punkte"],["delta","Δ Punkte"],["platz","Platz"]].map(([key,label])=>(
+              {[["nr","#"],["name","Name"],["qttr","QTTR"],["spiele","Spiele"],["saetze","Sätze"],["delta","Δ Punkte"],["punkte","Punkte"],["platz","Platz"]].map(([key,label])=>(
                 <th key={key} style={{textAlign:key==="name"?"left":"center",padding:"7px 8px",borderBottom:"2px solid var(--border2)",
                   color:"var(--text)",fontWeight:800,whiteSpace:"nowrap"}}>{label}</th>
               ))}
@@ -5418,10 +5436,10 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text3)",fontWeight:700}}>{i+1}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",color:"var(--text)",fontWeight:600,whiteSpace:"nowrap"}}>{z.name}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.q!=null?z.q:"–"}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.satzGew||0}:{z.r.satzVerl||0}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.spSieg||0}:{z.r.spNied||0}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{z.r.ballGew||0}:{z.r.ballVerl||0}</td>
+                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.satzGew||0}:{z.r.satzVerl||0}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{ballDeltaText(z.r)}</td>
+                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{z.r.ballGew||0}:{z.r.ballVerl||0}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",fontWeight:800,color:"var(--text)"}}>{z.r.platz||"–"}</td>
                 </tr>
               ))}
@@ -6006,7 +6024,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     const n=Math.max(1, Number(konk?.aufsteiger)||2);
     const proGruppe=[];
     (konk?.gruppen||[]).forEach((ids,gi)=>{
-      const tab=berechneGruppenTabelle(ids, (konk.spiele||[]).filter(s=>s.gi===gi));
+      const tab=berechneGruppenTabelle(ids, (konk.spiele||[]).filter(s=>s.gi===gi), !!konk.ballWertung);
       proGruppe.push(tab.slice(0,n).map(r=>r.id));
     });
     return proGruppe; // Array je Gruppe: [bester, zweiter, …]
@@ -6288,7 +6306,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     if(!hatKO && Array.isArray(k.gruppen) && k.gruppen.length){
       k.gruppen.forEach((grp,gi)=>{
         if(!grp || grp.length===0) return;
-        const rows=berechneGruppenTabelle(grp, (k.spiele||[]).filter(s=>s.gi===gi));
+        const rows=berechneGruppenTabelle(grp, (k.spiele||[]).filter(s=>s.gi===gi), !!k.ballWertung);
         tabelleHtml += `<h3>${k.gruppen.length>1?`Gruppe ${gi+1}`:"Tabelle"}</h3>
         <table class="tab"><thead><tr><th>#</th><th>Name</th><th>S</th><th>N</th><th>Sätze</th><th>Pkt</th></tr></thead><tbody>`;
         rows.forEach((r,i)=>{
@@ -8009,7 +8027,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
             {/* Gruppen mit Tabelle + Spielen */}
             {konk.gruppen.map((ids,gi)=>{
-              const tab=berechneGruppenTabelle(ids, (konk.spiele||[]).filter(s=>s.gi===gi));
+              const tab=berechneGruppenTabelle(ids, (konk.spiele||[]).filter(s=>s.gi===gi), !!konk.ballWertung);
               const platzVon={}; tab.forEach(r=>platzVon[r.id]=r);
               const gruppenSpiele=(konk.spiele||[]).map((s,idx)=>({...s,_idx:idx})).filter(s=>s.gi===gi);
               return <div key={gi}
@@ -8028,7 +8046,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                 <div style={{overflowX:"auto",marginBottom:10}}>
                   <table style={{borderCollapse:"collapse",width:"100%",minWidth:560,fontSize:11}}>
                     <thead><tr>
-                      {[["nr","#"],["name","Name"],["qttr","QTTR"],["saetze","Sätze"],["spiele","Spiele"],["punkte","Punkte"],["delta","Δ Punkte"],["platz","Platz"]].map(([key,label])=>{
+                      {[["nr","#"],["name","Name"],["qttr","QTTR"],["spiele","Spiele"],["saetze","Sätze"],["delta","Δ Punkte"],["punkte","Punkte"],["platz","Platz"]].map(([key,label])=>{
                         const sortierbar=["nr","name","qttr","platz"].includes(key);
                         return <th key={key} onClick={sortierbar?()=>setSortSpalte(key):undefined}
                           style={{textAlign:key==="name"?"left":"center",padding:"5px 6px",borderBottom:"2px solid var(--border2)",
@@ -8058,10 +8076,10 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                               {z.name}
                             </td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{q!=null?q:"–"}</td>
-                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{r.satzGew||0}:{r.satzVerl||0}</td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{r.spSieg||0}:{r.spNied||0}</td>
-                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{r.ballGew||0}:{r.ballVerl||0}</td>
+                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{r.satzGew||0}:{r.satzVerl||0}</td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{ballDeltaText(r)}</td>
+                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{r.ballGew||0}:{r.ballVerl||0}</td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",fontWeight:800,color:"var(--text)"}}>{r.platz||"–"}</td>
                           </tr>;
                         });
@@ -8710,7 +8728,7 @@ function phasenKonk(t,w,i){
 }
 // Gruppen-Tabellen einer (Phasen-)Konkurrenz, je Gruppe nur deren Spiele.
 function gruppenTabellenVon(konk){
-  return (konk?.gruppen||[]).map((ids,gi)=>berechneGruppenTabelle(ids,(konk.spiele||[]).filter(s=>s.gi===gi)));
+  return (konk?.gruppen||[]).map((ids,gi)=>berechneGruppenTabelle(ids, (konk.spiele||[]).filter(s=>s.gi===gi), !!konk.ballWertung));
 }
 // Gruppen-übergreifender Vergleich gleich Platzierter (z. B. „beste Gruppen-Zweite“).
 // Bei unterschiedlich großen Gruppen wird je gespieltem Spiel verglichen:
@@ -8882,18 +8900,18 @@ function endplatzierungenKonk(konk, helpers, opts={}){
       const maxPl=Math.max(0,...Object.values(platzMap));
       let pl=maxPl+1;
       for(const grp of konk.gruppen){
-        const rows=helpers.berechneGruppenTabelle(grp, konk.spiele||[]);
+        const rows=helpers.berechneGruppenTabelle(grp, konk.spiele||[], !!konk.ballWertung);
         for(const r of rows){ if(platzMap[r.id]==null){ setPlatz(r.id, pl); pl++; } }
       }
     }
   } else if(Array.isArray(konk?.gruppen) && konk.gruppen.length && typeof helpers?.berechneGruppenTabelle==="function"){
     // ── Reines Gruppensystem ──
     if(konk.gruppen.length===1){
-      const rows=helpers.berechneGruppenTabelle(konk.gruppen[0], konk.spiele||[]);
+      const rows=helpers.berechneGruppenTabelle(konk.gruppen[0], konk.spiele||[], !!konk.ballWertung);
       rows.forEach((r,idx)=>setPlatz(r.id, idx+1));
     } else {
       // Mehrere Gruppen: erst alle Gruppensieger (Platz 1), dann alle Zweiten (Platz 2)…
-      const tabellen=konk.gruppen.map(grp=>helpers.berechneGruppenTabelle(grp, konk.spiele||[]));
+      const tabellen=konk.gruppen.map(grp=>helpers.berechneGruppenTabelle(grp, konk.spiele||[], !!konk.ballWertung));
       const maxLen=Math.max(0,...tabellen.map(t=>t.length));
       let pl=1;
       for(let rang=0;rang<maxLen;rang++){
