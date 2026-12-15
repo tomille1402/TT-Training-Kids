@@ -1,4 +1,4 @@
-// === TTC-App · Version 603 · erstellt 14.12.2026 ===
+// === TTC-App · Version 605 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "603";
+const APP_VERSION = "605";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -10651,7 +10651,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
       viewerCanEditAll={true} nurLesen={ttcModus}/>}
     {activeTab==="aufstellung"&&<AufstellungView players={players} nurNachwuchs={!isSuperAdmin && !ttcModus}
       onSpielerKlick={(isSuperAdmin&&!ttcModus) ? (id)=>{ setVerwaltungJumpId(id); setVerwaltungJumpSection("handy"); setVerwaltungJumpKey(null); setActiveTab("verwaltung"); } : null}/>}
-    {activeTab==="ttr"&&<TtrView players={players}/>}
+    {activeTab==="ttr"&&<TtrView players={players} urkundenErlaubt={isSuperAdmin&&!ttcModus}/>}
     {activeTab==="historieadmin"&&<HistorieAdminView players={players}
       onEhrungKlick={(isSuperAdmin&&!ttcModus) ? (id,ehrId)=>{ setVerwaltungJumpId(id); setVerwaltungJumpSection("ehrungen"); setVerwaltungJumpKey(ehrId||null); setActiveTab("verwaltung"); } : null}/>}
     {activeTab==="vmhistorie"&&<VereinsmeisterHistorie players={players}/>}
@@ -14687,8 +14687,12 @@ function PushRegelnVerwaltung({showToast}){
 // Sichtbar für alle Funktionen. Daten stammen aus config/ttrListe (per Upload in
 // der Verwaltung befüllt). Gruppe (Erwachsene/Nachwuchs) und Status (aktiv/passiv)
 // werden über Name-Matching aus den Verwaltungs-Personen abgeleitet.
-function TtrView({ players }) {
+function TtrView({ players, urkundenErlaubt=false }) {
   const [daten,setDaten]=useState(null);   // {stichtage, personen} | null
+  // V604: Urkunden „Beste QTTR-Verbesserung im Quartal"
+  const [qUrkOffen,setQUrkOffen]=useState(false);
+  const [qUrkDatum,setQUrkDatum]=useState(()=>new Date().toLocaleDateString("sv"));
+  const [qUrkAusgabe,setQUrkAusgabe]=useState(null);
   const [laedt,setLaedt]=useState(true);
   const [sortKey,setSortKey]=useState("aktuell"); // "name" | "gruppe" | "status" | "dQ" | "dJ" | "aktuell" | stichtag
   const [sortDir,setSortDir]=useState("desc");
@@ -14783,6 +14787,19 @@ function TtrView({ players }) {
     if(sortKey===k) setSortDir(d=>d==="asc"?"desc":"asc");
     else { setSortKey(k); setSortDir(k==="name"||k==="gruppe"||k==="status"?"asc":"desc"); }
   }
+  // V604
+  const qBeste = { Erwachsene: qttrBesteVerbesserung(rows,"Erwachsene"), Nachwuchs: qttrBesteVerbesserung(rows,"Nachwuchs") };
+  async function qttrUrkunden(liste, titel, dateiname){
+    if(qUrkAusgabe?.laeuft || !liste.length) return;
+    if(!qUrkDatum){ window.alert(T("Bitte ein Datum für die Urkunden wählen.")); return; }
+    setQUrkAusgabe({laeuft:true, titel});
+    await new Promise(r=>setTimeout(r,30));
+    try{
+      const blob=await qttrUrkundenPdfErzeugen(liste, qUrkDatum);
+      setQUrkAusgabe({ blob, url:URL.createObjectURL(blob), dateiname, titel,
+        ...(liste.length>1?{ueberschrift:T("📄 Alle Urkunden erstellt"), schliessenText:T("Schließen")}:{schliessenText:T("Schließen")}) });
+    }catch(err){ setQUrkAusgabe(null); window.alert(T("Die Urkunden konnten nicht erzeugt werden.\n")+(err&&err.message||"")); }
+  }
   const arrow=k=> sortKey===k ? (sortDir==="asc"?" ▲":" ▼") : "";
 
   async function openTtrPdf(){
@@ -14841,6 +14858,49 @@ function TtrView({ players }) {
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:12}}>
       Offizielle Q-TTR-Liste{VEREIN.verband?` (${VEREIN.verband})`:""}. Spalten anklicken zum Sortieren.
     </div>
+
+    {/* V604: Urkunden für die größte QTTR-Verbesserung gegenüber dem Vorquartal */}
+    {urkundenErlaubt && stAktuell && stVorquartal && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:"10px 12px",marginBottom:12}}>
+      <div onClick={()=>setQUrkOffen(o=>!o)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+        <div style={{fontSize:13,fontWeight:800,color:"var(--text)"}}>{T("🏅 Urkunden: beste Verbesserung im Quartal")}</div>
+        <span style={{fontSize:12,color:"var(--text3)"}}>{qUrkOffen?"▲":"▼"}</span>
+      </div>
+      {qUrkOffen && (()=>{
+        const alle=[...qBeste.Erwachsene, ...qBeste.Nachwuchs];
+        const safe=(x)=>String(x||"").replace(/[^\wäöüÄÖÜß .\-]/g,"").replace(/\s+/g,"_").slice(0,60);
+        const stDatei=String(stAktuell).replace(/\./g,"-");
+        return <div style={{marginTop:8}}>
+          <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.45}}>
+            {T`Vergleich ${stVorquartal} → ${stAktuell} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.`}
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10,flexWrap:"wrap"}}>
+            <span style={{fontSize:12,color:"var(--text2)",fontWeight:700}}>{T("Datum der Urkunden:")}</span>
+            <input type="date" value={qUrkDatum} onChange={e=>setQUrkDatum(e.target.value)}
+              style={{padding:"5px 8px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:12,outline:"none"}}/>
+          </div>
+          {["Erwachsene","Nachwuchs"].map(b=><div key={b} style={{marginBottom:10}}>
+            <div style={{fontSize:12,fontWeight:800,color:"var(--text2)",marginBottom:4}}>{gName(b)}</div>
+            {qBeste[b].length===0
+              ? <div style={{fontSize:11,color:"var(--text4)"}}>{T("Keine Verbesserung im Quartal.")}</div>
+              : qBeste[b].map((x,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0",borderBottom:"1px solid var(--border)"}}>
+                  <span style={{width:26,fontSize:13,fontWeight:900,color:"var(--club, #c8102e)"}}>{x.platz}.</span>
+                  <span style={{flex:1,fontSize:12,fontWeight:700,color:"var(--text)"}}>{x.vor} {x.nach}</span>
+                  <span style={{fontSize:12,fontWeight:800,color:"#10b981"}}>+{x.delta}</span>
+                  <button type="button" disabled={!!qUrkAusgabe?.laeuft} title={T("Urkunde als PDF erzeugen")}
+                    onClick={()=>qttrUrkunden([x], `${x.vor} ${x.nach}`, `QTTR-Urkunde_${stDatei}_${safe(x.vor+"_"+x.nach)}.pdf`)}
+                    style={{padding:"4px 9px",background:"var(--club, #c8102e)",border:"none",borderRadius:6,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer",whiteSpace:"nowrap"}}>📄 PDF</button>
+                </div>)}
+          </div>)}
+          <button type="button" disabled={!alle.length||!!qUrkAusgabe?.laeuft}
+            onClick={()=>qttrUrkunden(alle, T`${alle.length} Urkunden`, `QTTR-Urkunden_${stDatei}.pdf`)}
+            style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"none",fontSize:13,fontWeight:800,
+              background:alle.length?"var(--club, #c8102e)":"var(--bg3)",color:alle.length?"#fff":"var(--text3)",cursor:alle.length?"pointer":"default"}}>
+            {T`🖨️ Alle Urkunden als PDF (${alle.length})`}
+          </button>
+        </div>;
+      })()}
+    </div>}
+    {qUrkAusgabe && <UrkundenAusgabeDialog ausgabe={qUrkAusgabe} onClose={()=>setQUrkAusgabe(null)}/>}
 
     {(!daten || daten.personen.length===0)
       ? <div style={{padding:24,textAlign:"center",color:"var(--text3)",fontSize:13,background:"var(--bg2)",borderRadius:12}}>
@@ -29806,6 +29866,86 @@ async function anzahlSpieleUrkundePdfErzeugen({ vor, nach, stufe, datumIso }){
   setF(12,"normal",GRAU);
   pdf.text(`${VEREIN.ort}, den ${datumLang}`, fx, fTop+16);
   return pdf.output("blob");
+}
+
+// V604: Urkunde „Beste QTTR-Verbesserung im Quartal" – Turnier-Urkunden-Vorlage, Fuß wie die
+// Turnier-Urkunde (gleiche Positionen), aber zwei Unterschriften „Vorstand“ (aktive Faksimile
+// zuerst, dann die nächste hinterlegte) und keine der Turnierleitung. Eine PDF, je Person eine Seite.
+// liste = [{vor, nach, delta, platz, bereich:"Erwachsene"|"Nachwuchs"}]
+async function qttrUrkundenPdfErzeugen(liste, datumIso){
+  let urkundeBg="", faks=[];
+  try{
+    const snap=await getDoc(doc(db,"config","clubConfig"));
+    if(snap.exists()){
+      const d=snap.data();
+      urkundeBg=d.urkunde||"";
+      const fv=Array.isArray(d.faksimileVerein)?d.faksimileVerein:[];
+      const av=Number(d.faksimileVereinAktiv??0)||0;
+      faks=[fv[av], ...fv.filter((_,i)=>i!==av)].filter(Boolean).slice(0,2);
+    }
+  }catch(e){}
+  if(urkundeBg) urkundeBg=await bildAlsJpeg(urkundeBg);
+  const jsPDF=await ladeJsPDF_V();
+  const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const PW=210, PH=297, mid=PW/2;
+  const ROT=[200,16,46], SCHWARZ=[26,26,26], GRAU=[91,91,91];
+  const setF=(size,style="normal",f=SCHWARZ)=>{ pdf.setFont("times",style); pdf.setFontSize(size); pdf.setTextColor(f[0],f[1],f[2]); };
+  const datumLang=(()=>{
+    const [y,mo,d]=String(datumIso||"").split("-").map(Number);
+    const monate=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+    if(!y||!mo||!d) return "";
+    return `${d}. ${monate[mo-1]} ${y}`;
+  })();
+  const verein=VEREIN.vollname||VEREIN.kurzname||"Verein";
+  liste.forEach((x,idx)=>{
+    if(idx>0) pdf.addPage("a4","portrait");
+    if(urkundeBg){ try{ pdf.addImage(urkundeBg, "JPEG", 0, 0, PW, PH, "qttr_bg", "FAST"); }catch(e){} }
+    const name=`${x.vor||""} ${x.nach||""}`.trim();
+    let y=150;
+    // Name zwischen roten Zierlinien (schwarz, fett) – bei Überlänge kleiner
+    let gr=30; setF(gr,"bold",SCHWARZ);
+    while(gr>18 && pdf.getTextWidth(name)>PW-76){ gr-=1; pdf.setFontSize(gr); }
+    pdf.text(name, mid, y, {align:"center"});
+    pdf.setDrawColor(200,16,46); pdf.setLineWidth(0.5);
+    pdf.line(28, y-3, 28+26, y-3); pdf.line(PW-28-26, y-3, PW-28, y-3);
+    y+=13;
+    setF(14,"normal",GRAU); pdf.text("hat sich im letzten Quartal um", mid, y, {align:"center"}); y+=13;
+    setF(27,"bold",ROT);    pdf.text(`${x.delta} TTR-${x.delta===1?"Punkt":"Punkte"}`, mid, y, {align:"center"}); y+=11;
+    setF(14,"normal",GRAU); pdf.text("verbessert und belegt damit beim", mid, y, {align:"center"}); y+=8;
+    const vz=pdf.splitTextToSize(verein, PW-40);
+    vz.forEach(z=>{ pdf.text(z, mid, y, {align:"center"}); y+=7; });
+    y+=5;
+    pdf.text("den", mid, y, {align:"center"}); y+=11;
+    setF(26,"bold",ROT);    pdf.text(`${x.platz}. Platz`, mid, y, {align:"center"}); y+=9;
+    setF(14,"normal",GRAU); pdf.text(x.bereich==="Erwachsene"?"bei den Erwachsenen.":"beim Nachwuchs.", mid, y, {align:"center"});
+    // Fuß wie Turnier-Urkunde: zwei Unterschriften (Verein) + Ort/Datum, links
+    const fx=8, fTop=262, sigW=52, gap=16;
+    faks.forEach((f,i)=>{ try{
+      pdf.addImage(f, /^data:image\/png/i.test(f)?"PNG":"JPEG", fx+i*(sigW+gap)+6, fTop-15, sigW-12, 14, "qttr_faks"+i);
+    }catch(e){} });
+    pdf.setDrawColor(51,51,51); pdf.setLineWidth(0.3);
+    pdf.line(fx, fTop, fx+sigW, fTop);
+    pdf.line(fx+sigW+gap, fTop, fx+sigW+gap+sigW, fTop);
+    setF(10.5,"normal",GRAU);
+    pdf.text("Vorstand", fx+sigW/2, fTop+5, {align:"center"});   // V605
+    pdf.text("Vorstand", fx+sigW+gap+sigW/2, fTop+5, {align:"center"});
+    setF(12,"normal",GRAU);
+    pdf.text(`${VEREIN.ort}, den ${datumLang}`, fx, fTop+16);
+  });
+  return pdf.output("blob");
+}
+// V604: die besten 3 (QTTR-Verbesserung Vorquartal → aktuell) je Bereich; nur aktive Personen
+// aus der Verwaltung mit Verbesserung > 0. Gleiche Verbesserung = gleicher Platz (1, 1, 3 …);
+// ausgezeichnet wird jeder mit Platz ≤ 3.
+function qttrBesteVerbesserung(rows, bereich){
+  const kand=(rows||[]).filter(r=>r.status==="aktiv" && r.gruppe===bereich && r.dQ!=null && r.dQ>0)
+    .sort((a,b)=>b.dQ-a.dQ || a.name.localeCompare(b.name,"de"));
+  const erg=[];
+  kand.forEach((r,i)=>{
+    const platz = (i>0 && kand[i-1].dQ===r.dQ) ? erg[i-1].platz : i+1;
+    erg.push({ vor:r.vorname, nach:r.nachname, delta:r.dQ, platz, bereich });
+  });
+  return erg.filter(x=>x.platz<=3);
 }
 
 function EhrungenAdminSection({playerId, initialEhrungen, showToast, vorname="", nachname=""}) {
