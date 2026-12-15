@@ -3135,4 +3135,14 @@ export const ZH_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ 后续阶段和晋级规则",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "取消组合？该项目将恢复为单纯的小组赛。",  // V606
 "Kombination aufheben": "取消组合",  // V606
+"Noch offen ({0}):": "仍未完成（{0}）：",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "第 {0} 组：{1} – {2} · {3}",  // V607
+"Spieler fehlt": "缺少球员",  // V607
+"Spieler nicht mehr in dieser Gruppe": "球员已不在本组",  // V607
+"kein Sieger bei Best of {0}": "{0} 局制中无胜者",  // V607
+"Ergebnis nicht gespeichert": "成绩未保存",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "成绩不完整：第 {0} 局缺少比分。请填写两个字段。",  // V608
+"NEU – bitte aufrufen": "新 – 请叫号",  // V608
+"📣 aufgerufen": "📣 已叫号",  // V608
+"Δ Punkte": "Δ 分",  // V610
 };

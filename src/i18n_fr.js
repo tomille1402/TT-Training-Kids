@@ -3135,4 +3135,14 @@ export const FR_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Phases suivantes et règle de qualification",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Supprimer la combinaison ? La compétition redevient un simple tournoi de poules.",  // V606
 "Kombination aufheben": "Supprimer la combinaison",  // V606
+"Noch offen ({0}):": "Encore ouverts ({0}) :",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Poule {0} : {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Joueur manquant",  // V607
+"Spieler nicht mehr in dieser Gruppe": "Joueur plus dans cette poule",  // V607
+"kein Sieger bei Best of {0}": "pas de vainqueur au meilleur des {0}",  // V607
+"Ergebnis nicht gespeichert": "Résultat non enregistré",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Résultat incomplet : il manque un score dans le set {0}. Veuillez remplir les deux champs.",  // V608
+"NEU – bitte aufrufen": "NOUVEAU – à appeler",  // V608
+"📣 aufgerufen": "📣 appelé",  // V608
+"Δ Punkte": "Δ points",  // V610
 };

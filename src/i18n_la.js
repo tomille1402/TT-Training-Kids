@@ -3135,4 +3135,14 @@ export const LA_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Phases sequentes et regula ascensus",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Compositionem tollere? Certamen iterum mere gregum erit.",  // V606
 "Kombination aufheben": "Compositionem tolle",  // V606
+"Noch offen ({0}):": "Adhuc aperta ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Grex {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Lusor deest",  // V607
+"Spieler nicht mehr in dieser Gruppe": "Lusor non iam in hoc grege",  // V607
+"kein Sieger bei Best of {0}": "nullus victor in optimo ex {0}",  // V607
+"Ergebnis nicht gespeichert": "Eventus non servatus",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Eventus imperfectus: in ludo {0} punctum deest. Quaeso utrumque campum imple.",  // V608
+"NEU – bitte aufrufen": "NOVUM – quaeso voca",  // V608
+"📣 aufgerufen": "📣 vocatum",  // V608
+"Δ Punkte": "Δ puncta",  // V610
 };

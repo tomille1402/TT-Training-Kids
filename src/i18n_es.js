@@ -3133,4 +3133,14 @@ export const ES_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Fases siguientes y regla de clasificación",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "¿Quitar la combinación? La competición volverá a ser un torneo de grupos.",  // V606
 "Kombination aufheben": "Quitar combinación",  // V606
+"Noch offen ({0}):": "Aún abiertos ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Grupo {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Falta jugador",  // V607
+"Spieler nicht mehr in dieser Gruppe": "El jugador ya no está en este grupo",  // V607
+"kein Sieger bei Best of {0}": "sin ganador al mejor de {0}",  // V607
+"Ergebnis nicht gespeichert": "Resultado no guardado",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Resultado incompleto: falta una puntuación en el set {0}. Rellene ambos campos.",  // V608
+"NEU – bitte aufrufen": "NUEVO – por favor llamar",  // V608
+"📣 aufgerufen": "📣 llamado",  // V608
+"Δ Punkte": "Δ puntos",  // V610
 };

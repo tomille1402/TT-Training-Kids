@@ -3133,4 +3133,14 @@ export const AR_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ المراحل التالية وقاعدة التأهل",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "إلغاء التركيب؟ ستعود المنافسة بطولة مجموعات فقط.",  // V606
 "Kombination aufheben": "إلغاء التركيب",  // V606
+"Noch offen ({0}):": "لا يزال مفتوحاً ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "المجموعة {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "لاعب مفقود",  // V607
+"Spieler nicht mehr in dieser Gruppe": "اللاعب لم يعد في هذه المجموعة",  // V607
+"kein Sieger bei Best of {0}": "لا فائز في الأفضل من {0}",  // V607
+"Ergebnis nicht gespeichert": "النتيجة غير محفوظة",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "نتيجة غير مكتملة: تنقص نقاط في الشوط {0}. يرجى ملء الحقلين.",  // V608
+"NEU – bitte aufrufen": "جديد – يرجى المناداة",  // V608
+"📣 aufgerufen": "📣 تمت المناداة",  // V608
+"Δ Punkte": "Δ النقاط",  // V610
 };

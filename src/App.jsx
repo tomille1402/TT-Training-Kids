@@ -1,4 +1,4 @@
-// === TTC-App · Version 607 · erstellt 15.12.2026 ===
+// === TTC-App · Version 610 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -15,7 +15,7 @@ import {
   persistentLocalCache, persistentMultipleTabManager,
   doc as fsDoc, setDoc, collection as fsCollection, addDoc,
   onSnapshot, deleteDoc, updateDoc, getDoc, getDocs, deleteField,
-  writeBatch, getDocsFromServer, Timestamp, Bytes, GeoPoint
+  writeBatch, getDocsFromServer, Timestamp, Bytes, GeoPoint, runTransaction
 } from "firebase/firestore";
 import {
   getStorage, ref as storageRef, uploadBytes,
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "607";
+const APP_VERSION = "610";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1844,10 +1844,12 @@ function vorgabePunkte(qttrA, qttrB, diffProPunkt, maxV){
 }
 
 // Satz-/Spielverhältnis und Platzierung je Gruppe aus den erfassten Spielen berechnen.
+// V610: Ball-Differenz für die Anzeige („-“ bei negativ)
+function ballDeltaText(r){ const d=(r.ballGew||0)-(r.ballVerl||0); return d<0?`-${Math.abs(d)}`:String(d); }
 function berechneGruppenTabelle(teilnehmerIds, spiele){
   // spiele: [{a,b,saetze:[[pa,pb],...]}] — a,b = personIds
   const stat={};
-  for(const id of teilnehmerIds) stat[id]={id,spSieg:0,spNied:0,satzGew:0,satzVerl:0,punkte:0};
+  for(const id of teilnehmerIds) stat[id]={id,spSieg:0,spNied:0,satzGew:0,satzVerl:0,punkte:0,ballGew:0,ballVerl:0};
   for(const sp of spiele){
     if(!sp || !sp.a || !sp.b) continue;
     const saetze=(sp.saetze||[]).filter(s=>Array.isArray(s) && (s[0]!==""||s[1]!=="") && (s[0]!=null&&s[1]!=null));
@@ -1858,6 +1860,11 @@ function berechneGruppenTabelle(teilnehmerIds, spiele){
       const na=Number(pa), nb=Number(pb);
       if(Number.isNaN(na)||Number.isNaN(nb)) continue;
       if(na>nb) aSatz++; else if(nb>na) bSatz++;
+      // V610: Ballpunkte (nur vollständige Sätze)
+      if(String(pa).trim()!=="" && String(pb).trim()!==""){
+        stat[sp.a].ballGew+=na; stat[sp.a].ballVerl+=nb;
+        stat[sp.b].ballGew+=nb; stat[sp.b].ballVerl+=na;
+      }
     }
     stat[sp.a].satzGew+=aSatz; stat[sp.a].satzVerl+=bSatz;
     stat[sp.b].satzGew+=bSatz; stat[sp.b].satzVerl+=aSatz;
@@ -3105,6 +3112,65 @@ function satzInputProps(setzeWert, setzeGegner, setzeBeide, seiteEigen){
 // Firestore erlaubt KEINE direkt verschachtelten Arrays. Intern arbeiten wir mit
 // gruppen=[[id,…],…] und saetze=[[a,b],…]; beim Speichern wandeln wir diese in
 // eine erlaubte Form (Objekte statt innerer Arrays) und beim Laden zurück.
+// ─── V609: Mehrere Geräte – Turnierstand zusammenführen statt überschreiben ─────────
+// Drei-Wege-Abgleich: basis = zuletzt vom Server übernommener Stand, lokal = Stand dieses
+// Geräts, server = aktueller Serverstand. Was nur lokal geändert wurde, gewinnt lokal; was
+// nur auf dem Server (anderes Gerät) geändert wurde, bleibt erhalten. Haben beide dasselbe
+// geändert, wird tiefer verglichen (Konkurrenz → Spiel → Satz); erst ganz unten gewinnt lokal.
+// Listen mit „key“ (Konkurrenzen) werden über den key abgeglichen, Listen aus einfachen
+// Werten (z. B. Satz [a,b], Gruppenmitglieder) als Ganzes.
+function stabilJSON(x){
+  return JSON.stringify(x, (k,v)=> (v && typeof v==="object" && !Array.isArray(v))
+    ? Object.keys(v).sort().reduce((o,kk)=>{ o[kk]=v[kk]; return o; },{}) : v);
+}
+const mergeGleich=(a,b)=>stabilJSON(a)===stabilJSON(b);
+const mergeIstObj=(v)=>v!==null && typeof v==="object" && !Array.isArray(v);
+function merge3(b, l, s, atomar=false){
+  if(mergeGleich(l,b)) return s;          // lokal unverändert → Serverstand
+  if(mergeGleich(s,b)) return l;          // Server unverändert → lokale Änderung
+  if(atomar) return l;
+  if(mergeIstObj(l) && mergeIstObj(s)){
+    const bo=mergeIstObj(b)?b:{};
+    const o={};
+    for(const k of new Set([...Object.keys(l),...Object.keys(s),...Object.keys(bo)])){
+      const v=merge3(bo[k], l[k], s[k]);
+      if(v!==undefined) o[k]=v;
+    }
+    return o;
+  }
+  if(Array.isArray(l) && Array.isArray(s)){
+    const bArr=Array.isArray(b)?b:[];
+    const mitKey=(arr)=>arr.length>0 && arr.every(x=>mergeIstObj(x) && x.key!=null);
+    if(mitKey(l) && mitKey(s)){
+      const bM=new Map(bArr.filter(mergeIstObj).map(x=>[x.key,x]));
+      const sM=new Map(s.map(x=>[x.key,x])), lM=new Map(l.map(x=>[x.key,x]));
+      const out=[];
+      for(const x of l){
+        if(sM.has(x.key)) out.push(merge3(bM.get(x.key), x, sM.get(x.key)));
+        else if(!bM.has(x.key) || !mergeGleich(x,bM.get(x.key))) out.push(x);   // neu oder lokal geändert
+      }
+      for(const x of s){ if(!lM.has(x.key) && !bM.has(x.key)) out.push(x); }     // auf dem Server neu
+      return out;
+    }
+    const verschachtelt=l.some(x=>x!==null && typeof x==="object");
+    if(verschachtelt && l.length===s.length && s.length===bArr.length) return l.map((x,i)=>merge3(bArr[i], x, s[i]));
+    return l;
+  }
+  return l;
+}
+// Tisch- und Schiri-Zuordnungen werden auf jedem Gerät aus dem Stand neu berechnet und
+// müssen in sich stimmig bleiben (kein Tisch doppelt) → als Ganzes übernehmen.
+const TURNIER_MERGE_ATOMAR=new Set(["tische","schiris","schirisManuell","schirisKeiner","schirisPausiert","pausiert"]);
+function turnierMerge3(basis, lokal, server){
+  if(!basis || !server) return lokal;
+  const o={};
+  for(const k of new Set([...Object.keys(lokal||{}),...Object.keys(server||{}),...Object.keys(basis||{})])){
+    const v=merge3(basis[k], (lokal||{})[k], server[k], TURNIER_MERGE_ATOMAR.has(k));
+    if(v!==undefined) o[k]=v;
+  }
+  return o;
+}
+
 function turnierFuerFirestore(t){
   const konkurrenzen=(t.konkurrenzen||[]).map(k=>({
     ...k,
@@ -3218,21 +3284,42 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
 
   const ttrStichtag = ttr.stichtage[0]||null;
   const qttrVon = (p)=> qttrVonPerson(p, ttr.personen, ttrStichtag);
+  const turniereRef=useRef(turniere); turniereRef.current=turniere;   // V609
 
-  async function speichern(t, ausFormular=false){
+  async function speichern(t, ausFormular=false, basis=null){
     const id=t.id||`turnier_${Date.now()}`;
-    const daten={...t, id, aktualisiert:Date.now()};
+    let daten={...t, id, aktualisiert:Date.now()};
     if(!daten.erstellt) daten.erstellt=Date.now();
     try{
-      // Verschachtelte Arrays vor dem Speichern in Firestore-taugliche Form bringen.
-      await setDoc(doc(db,"turniere",id), turnierFuerFirestore(daten));
+      const ref=doc(db,"turniere",id);
+      if(basis && t.id){
+        // V609: mit dem aktuellen Serverstand zusammenführen (Eingaben anderer Geräte bleiben).
+        try{
+          daten = await runTransaction(db, async tx=>{
+            const snap=await tx.get(ref);
+            const server=snap.exists()? turnierVonFirestore({id,...(snap.data()||{})}) : null;
+            const m={...turnierMerge3(basis, daten, server), id, aktualisiert:Date.now()};
+            tx.set(ref, turnierFuerFirestore(m));
+            return m;
+          });
+        }catch(eTx){
+          // offline o. Ä.: mit dem zuletzt empfangenen Serverstand zusammenführen
+          const server=(turniereRef.current||[]).find(x=>x.id===id);
+          if(server) daten={...turnierMerge3(basis, daten, server), id, aktualisiert:Date.now()};
+          await setDoc(ref, turnierFuerFirestore(daten));
+        }
+      } else {
+        // Verschachtelte Arrays vor dem Speichern in Firestore-taugliche Form bringen.
+        await setDoc(ref, turnierFuerFirestore(daten));
+      }
       setTurniere(prev=>{ const rest=prev.filter(x=>x.id!==id); return [daten,...rest].sort((a,b)=>(b.datum||"").localeCompare(a.datum||"")); });
       if(ausFormular){
         // Nur bei Parameter-Speicherung: Formular schließen, Ansicht öffnen und die
         // Detailansicht gezielt neu aufbauen (damit geänderte Parameter greifen).
         setFormOffen(false); setEditTurnier(null); setSelId(id); setParamVersion(v=>v+1);
       }
-    }catch(e){ alert(T("Speichern fehlgeschlagen: ")+(e.message||e)); }
+      return daten;
+    }catch(e){ alert(T("Speichern fehlgeschlagen: ")+(e.message||e)); throw e; }
   }
   async function loeschen(id){
     if(!window.confirm(T("Dieses Turnier wirklich löschen?"))) return;
@@ -3253,7 +3340,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
   if(formOffen){
     return <TurnierForm
       start={editTurnier} players={players} onAbbrechenAll={()=>{setFormOffen(false);setEditTurnier(null);}}
-      onSpeichern={(t)=>speichern(t,true)}
+      onSpeichern={(t)=>speichern(t,true, editTurnier&&editTurnier.id ? editTurnier : null).catch(()=>{})}
     />;
   }
 
@@ -5026,6 +5113,7 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
     updKonk({ swSpiele:kopie });
   }
   function toggleFix(idx, wert){
+    if(wert && !ergebnisSpeicherbar(spiele[idx]?.saetze)) return;   // V608
     updKonk({ swSpiele: spiele.map((s,i)=> i===idx?{...s, fixiert:wert}:s) });
   }
 
@@ -5305,7 +5393,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   const k = folie && folie.ki>=0 ? konkurrenzen[folie.ki] : null;
 
   // ―― Renderer für die einzelnen Folientypen ――
-  // Gruppentabelle: exakt wie im Turnier (Spalten #, Name, QTTR, Sätze, Spiele, Platz).
+  // Gruppentabelle: exakt wie im Turnier (Spalten #, Name, QTTR, Sätze, Spiele, Punkte, Δ Punkte, Platz).
   function renderGruppen(k){
     const gruppen=k.gruppen||[];
     const spielerVon=(id)=>(players||[]).find(p=>p.id===id);
@@ -5319,7 +5407,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
           <div style={{fontSize:18,fontWeight:800,color:"var(--text)",marginBottom:10}}>Gruppe {gi+1}</div>
           <table style={{borderCollapse:"collapse",width:"100%",fontSize:16}}>
             <thead><tr>
-              {[["nr","#"],["name","Name"],["qttr","QTTR"],["saetze","Sätze"],["spiele","Spiele"],["platz","Platz"]].map(([key,label])=>(
+              {[["nr","#"],["name","Name"],["qttr","QTTR"],["saetze","Sätze"],["spiele","Spiele"],["punkte","Punkte"],["delta","Δ Punkte"],["platz","Platz"]].map(([key,label])=>(
                 <th key={key} style={{textAlign:key==="name"?"left":"center",padding:"7px 8px",borderBottom:"2px solid var(--border2)",
                   color:"var(--text)",fontWeight:800,whiteSpace:"nowrap"}}>{label}</th>
               ))}
@@ -5332,6 +5420,8 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.q!=null?z.q:"–"}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.satzGew||0}:{z.r.satzVerl||0}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.spSieg||0}:{z.r.spNied||0}</td>
+                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{z.r.ballGew||0}:{z.r.ballVerl||0}</td>
+                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{ballDeltaText(z.r)}</td>
                   <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",fontWeight:800,color:"var(--text)"}}>{z.r.platz||"–"}</td>
                 </tr>
               ))}
@@ -5527,6 +5617,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   const { nurErgebnisse:nurErgTD } = React.useContext(TurnierRechteCtx);   // V505
   const speichernTimer=useRef(null);
   const letzterStand=useRef(turnier);
+  const basisStand=useRef(turnier);   // V609: zuletzt vom Server übernommener Stand (für den Abgleich)
 
   const konk=(t.konkurrenzen||[]).find(k=>k.key===aktiveKonk)||null;
 
@@ -5535,15 +5626,24 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   // in die geöffnete Detailansicht. ABER nur, wenn hier gerade KEINE eigenen ungespeicherten
   // Änderungen anstehen (kein dirty, kein laufender Auto-Save). So gehen eigene Eingaben nie
   // verloren, während fremde Ergebnisse trotzdem sofort sichtbar werden.
+  // V609: Stehen eigene, noch nicht gespeicherte Eingaben an, wird der fremde Stand mit
+  // ihnen zusammengeführt (statt ihn zu ignorieren und später zu überschreiben).
   useEffect(()=>{
-    if(dirty) return;                       // eigene Eingabe hat Vorrang
-    if(speichernTimer.current) return;      // Auto-Save läuft noch → nicht überschreiben
-    const eingehend=turnier?.aktualisiert||0;
-    const aktuell=letzterStand.current?.aktualisiert||0;
-    // Nur übernehmen, wenn der eingehende Stand neuer ist ODER es ein anderes Turnier ist.
-    if(turnier?.id!==letzterStand.current?.id || eingehend>aktuell){
-      setT(turnier);
+    if(!turnier) return;
+    if(turnier.id!==letzterStand.current?.id){
+      setT(turnier); letzterStand.current=turnier; basisStand.current=turnier; return;
+    }
+    // Inhalt statt Uhrzeit vergleichen (Geräteuhren können abweichen)
+    if(turnier===basisStand.current || mergeGleich(turnier, basisStand.current)) return;   // nichts Neues
+    if(dirty || speichernTimer.current){
+      const zusammen={...turnierMerge3(basisStand.current, letzterStand.current, turnier), aktualisiert:turnier.aktualisiert};
+      basisStand.current=turnier;
+      letzterStand.current=zusammen;
+      setT(zusammen);
+    } else {
+      basisStand.current=turnier;
       letzterStand.current=turnier;
+      setT(turnier);
     }
     // eslint-disable-next-line
   },[turnier, dirty]);
@@ -5666,6 +5766,12 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     if(!darfAlle) return;
     const kZiel=(t.konkurrenzen||[]).find(kk=>kk.key===konkKey);
     if(kZiel?.abgeschlossen && !isAdmin) return;   // P3
+    if(fix){   // V608: nur vollständige Ergebnisse speichern
+      const saetze = lokalKey.startsWith("sw_") ? (kZiel?.swSpiele||[])[Number(lokalKey.slice(3))]?.saetze
+        : lokalKey.startsWith("g_") ? (kZiel?.spiele||[])[Number(lokalKey.slice(2))]?.saetze
+        : ((kZiel?.koSpiele||{})[lokalKey.slice(2)]||{}).saetze;
+      if(!ergebnisSpeicherbar(saetze)) return;
+    }
     if(lokalKey.startsWith("sw_")){
       const idx=Number(lokalKey.slice(3));
       updKonkByKey(konkKey, k=>({ swSpiele:(k.swSpiele||[]).map((s,i)=> i===idx?{...s, fixiert:fix}:s) }));
@@ -5684,26 +5790,42 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   function planeAutoSave(){
     if(speichernTimer.current) clearTimeout(speichernTimer.current);
     setAutoStatus("speichert");
-    speichernTimer.current=setTimeout(async()=>{
+    const id=setTimeout(async()=>{
+      // V608: Wird WÄHREND des Speicherns weiter getippt, startet ein neuer Timer. Dann
+      // darf dieser (ältere) Lauf weder den neuen Timer „vergessen" noch dirty zurücksetzen –
+      // sonst übernahm die Live-Aktualisierung den älteren gespeicherten Stand und die
+      // gerade getippte Eingabe (z. B. die Zahl hinter dem „:“) verschwand.
       try{
-        await onSpeichern(letzterStand.current);
+        const gesendet=letzterStand.current;
+        const erg=await onSpeichern(gesendet, false, basisStand.current);   // V609: zusammengeführt gespeichert
+        if(erg){
+          basisStand.current=erg;
+          // Eigene Eingaben seit dem Absenden behalten, fremde Änderungen aus erg übernehmen.
+          const neu = speichernTimer.current===id ? erg : {...turnierMerge3(gesendet, letzterStand.current, erg), aktualisiert:erg.aktualisiert};
+          letzterStand.current=neu; setT(neu);
+        }
+        if(speichernTimer.current!==id) return;   // neuere Eingabe wartet auf ihren eigenen Save
         speichernTimer.current=null;         // Timer abgeschlossen → Live-Übernahme wieder erlauben
         setDirty(false);
         setAutoStatus("gespeichert");
         setTimeout(()=>setAutoStatus(""), 1500);
       }catch(e){
+        if(speichernTimer.current!==id) return;
         speichernTimer.current=null;         // auch bei Fehler freigeben
         setAutoStatus("");
       }
     }, 800);
+    speichernTimer.current=id;
   }
   async function speichern(){
     if(speichernTimer.current){ clearTimeout(speichernTimer.current); speichernTimer.current=null; }
-    await onSpeichern(letzterStand.current); setDirty(false);
+    const erg=await onSpeichern(letzterStand.current, false, basisStand.current).catch(()=>null);
+    if(erg){ basisStand.current=erg; letzterStand.current=erg; setT(erg); }
+    setDirty(false);
   }
   // Beim Verlassen der Ansicht ausstehende Änderungen sofort sichern.
   useEffect(()=>()=>{
-    if(speichernTimer.current){ clearTimeout(speichernTimer.current); onSpeichern(letzterStand.current); }
+    if(speichernTimer.current){ clearTimeout(speichernTimer.current); onSpeichern(letzterStand.current, false, basisStand.current).catch(()=>{}); }
   },[]);
 
   // Kandidaten (aktive Spieler/Erwachsene, passend zur Konkurrenz)
@@ -7315,6 +7437,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   function spielFixiert(sp){ return !!(sp && sp.fixiert); }
   function toggleFixSpiel(spIndex, fix){
     if(!darfAlle) return;   // Admin und Trainer dürfen Ergebnisse speichern/ändern
+    if(fix && !ergebnisSpeicherbar(konk.spiele[spIndex]?.saetze)) return;   // V608
     const spiele=konk.spiele.map((s,i)=> i===spIndex ? {...s, fixiert: fix?true:false} : s);
     updKonk({spiele});
   }
@@ -7478,8 +7601,17 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
           {laufendOffen && <div style={{marginTop:8}}>
             {mitTisch.length===0 && <div style={{fontSize:11,color:"var(--text4)"}}>Aktuell kein Spiel an einem Tisch.</div>}
             <div style={{display:"flex",flexDirection:"column",gap:6}}>
-              {mitTisch.map(x=>(
-                <div key={x.gkey} style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",background:"var(--bg)",borderRadius:8,padding:"7px 10px"}}>
+              {mitTisch.map(x=>{
+                // V608: Neu an einen Tisch gekommenes Spiel kennzeichnen, bis es aufgerufen
+                // wurde (oder ein Ergebnis eingetragen ist). Turnierweit gespeichert.
+                const neu = !(t.aufgerufen||{})[x.gkey] && !(x.saetze||[]).some(sz=>sz && (String(sz[0]??"")!==""||String(sz[1]??"")!==""));
+                return (
+                <div key={x.gkey} style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",background:neu?"#f59e0b1f":"var(--bg)",border:neu?"2px solid #f59e0b":"2px solid transparent",borderRadius:8,padding:"7px 10px"}}>
+                  {neu && <span style={{flexBasis:"100%",display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{fontSize:11,fontWeight:900,color:"#fff",background:"#f59e0b",borderRadius:6,padding:"2px 8px",letterSpacing:.5}}>{T("NEU – bitte aufrufen")}</span>
+                    {(isAdmin||isTrainer) && <button onClick={()=>updTurnier({aufgerufen:{...(t.aufgerufen||{}), [x.gkey]:Date.now()}})}
+                      style={{border:"none",background:"#10b981",color:"#fff",borderRadius:6,fontSize:11,fontWeight:800,padding:"3px 10px",cursor:"pointer"}}>{T("📣 aufgerufen")}</button>}
+                  </span>}
                   {isAdmin
                     ? <select value={x.tisch} onChange={e=>tischSetzen(x.gkey, e.target.value)}
                         title="Tisch wechseln"
@@ -7543,7 +7675,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                     </span>;
                   })()}
                 </div>
-              ))}
+              );})}
             </div>
             {ausgesetzt.length>0 && <div style={{marginTop:10,paddingTop:8,borderTop:"1px solid var(--border)"}}>
               <div style={{fontSize:11,fontWeight:700,color:"#f59e0b",marginBottom:5}}>⏸ Ausgesetzt ({ausgesetzt.length}):</div>
@@ -7894,9 +8026,9 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
                 {/* Tabelle */}
                 <div style={{overflowX:"auto",marginBottom:10}}>
-                  <table style={{borderCollapse:"collapse",width:"100%",minWidth:460,fontSize:11}}>
+                  <table style={{borderCollapse:"collapse",width:"100%",minWidth:560,fontSize:11}}>
                     <thead><tr>
-                      {[["nr","#"],["name","Name"],["qttr","QTTR"],["saetze","Sätze"],["spiele","Spiele"],["platz","Platz"]].map(([key,label])=>{
+                      {[["nr","#"],["name","Name"],["qttr","QTTR"],["saetze","Sätze"],["spiele","Spiele"],["punkte","Punkte"],["delta","Δ Punkte"],["platz","Platz"]].map(([key,label])=>{
                         const sortierbar=["nr","name","qttr","platz"].includes(key);
                         return <th key={key} onClick={sortierbar?()=>setSortSpalte(key):undefined}
                           style={{textAlign:key==="name"?"left":"center",padding:"5px 6px",borderBottom:"2px solid var(--border2)",
@@ -7907,7 +8039,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                       })}
                     </tr></thead>
                     <tbody>
-                      {ids.length===0 && <tr><td colSpan={6} style={{padding:10,textAlign:"center",color:"var(--text4)"}}>leer — Person antippen, dann hierher</td></tr>}
+                      {ids.length===0 && <tr><td colSpan={8} style={{padding:10,textAlign:"center",color:"var(--text4)"}}>leer — Person antippen, dann hierher</td></tr>}
                       {(()=>{
                         // Zeilen entsprechend gewählter Spalte sortieren (Anzeige-Reihenfolge).
                         const zeilen=ids.map((id,idx)=>({id, origNr:idx+1, r:platzVon[id]||{}, q:qttrVon(spielerVon(id)), name:nameVon(id)}));
@@ -7928,6 +8060,8 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{q!=null?q:"–"}</td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{r.satzGew||0}:{r.satzVerl||0}</td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{r.spSieg||0}:{r.spNied||0}</td>
+                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{r.ballGew||0}:{r.ballVerl||0}</td>
+                            <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{ballDeltaText(r)}</td>
                             <td style={{padding:"5px 6px",borderBottom:"1px solid var(--border)",textAlign:"center",fontWeight:800,color:"var(--text)"}}>{r.platz||"–"}</td>
                           </tr>;
                         });
@@ -8294,6 +8428,20 @@ function satzErgebnisText(saetze){
     .filter(s=>Array.isArray(s) && s[0]!=="" && s[1]!=="" && s[0]!=null && s[1]!=null)
     .map(s=>`${s[0]}:${s[1]}`)
     .join("  ");
+}
+// V608: Speichern eines Ergebnisses nur bei vollständig befüllten Sätzen. Ein Satz, in
+// dem nur EINE Seite eingetragen ist (z. B. 11 : leer), blockiert das Speichern.
+function halbeSaetze(saetze){
+  const voll=(v)=> v!=null && String(v).trim()!=="";
+  return (saetze||[]).map((x,i)=> (x && voll(x[0])!==voll(x[1])) ? i+1 : null).filter(Boolean);
+}
+function ergebnisSpeicherbar(saetze){
+  const halb=halbeSaetze(saetze);
+  if(halb.length){
+    window.alert(T`Ergebnis unvollständig: In Satz ${halb.join(", ")} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.`);
+    return false;
+  }
+  return true;
 }
 function ko_sieger(saetze, gewinnsaetze=3){
   const g=Math.max(1, Number(gewinnsaetze)||3);
@@ -8981,6 +9129,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
   }
   function toggleFix(key, fix){
     if(!darfAlle) return;   // Admin und Trainer dürfen Ergebnisse speichern/ändern
+    if(fix && !ergebnisSpeicherbar((spieleMap[key]||{}).saetze)) return;   // V608
     const map={...spieleMap};
     map[key]={...(map[key]||{}), fixiert:!!fix};
     updKonk({ koSpiele:map });
@@ -9377,6 +9526,7 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
   }
   function toggleFix(key, fix){
     if(!darfAlle) return;
+    if(fix && !ergebnisSpeicherbar((spieleMap[key]||{}).saetze)) return;   // V608
     const map={...spieleMap};
     map[key]={...(map[key]||{}), fixiert:!!fix};
     updKonk({ koSpiele:map });

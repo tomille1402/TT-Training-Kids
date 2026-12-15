@@ -3135,4 +3135,14 @@ export const PL_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Kolejne fazy i zasada awansu",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Usunąć połączenie? Konkurencja będzie znów zwykłym turniejem grupowym.",  // V606
 "Kombination aufheben": "Usuń połączenie",  // V606
+"Noch offen ({0}):": "Jeszcze otwarte ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Grupa {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Brak zawodnika",  // V607
+"Spieler nicht mehr in dieser Gruppe": "Zawodnik nie jest już w tej grupie",  // V607
+"kein Sieger bei Best of {0}": "brak zwycięzcy przy best of {0}",  // V607
+"Ergebnis nicht gespeichert": "Wynik nie zapisany",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Wynik niekompletny: w secie {0} brakuje punktów. Proszę wypełnić oba pola.",  // V608
+"NEU – bitte aufrufen": "NOWE – proszę wywołać",  // V608
+"📣 aufgerufen": "📣 wywołano",  // V608
+"Δ Punkte": "Δ punkty",  // V610
 };

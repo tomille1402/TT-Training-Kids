@@ -3135,4 +3135,14 @@ export const IT_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Fasi successive e regola di qualificazione",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Rimuovere la combinazione? La competizione tornerà a essere un torneo a gironi.",  // V606
 "Kombination aufheben": "Rimuovi combinazione",  // V606
+"Noch offen ({0}):": "Ancora aperti ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Girone {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Giocatore mancante",  // V607
+"Spieler nicht mehr in dieser Gruppe": "Giocatore non più in questo girone",  // V607
+"kein Sieger bei Best of {0}": "nessun vincitore al meglio dei {0}",  // V607
+"Ergebnis nicht gespeichert": "Risultato non salvato",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Risultato incompleto: manca un punteggio nel set {0}. Compilare entrambi i campi.",  // V608
+"NEU – bitte aufrufen": "NUOVO – da chiamare",  // V608
+"📣 aufgerufen": "📣 chiamato",  // V608
+"Δ Punkte": "Δ punti",  // V610
 };

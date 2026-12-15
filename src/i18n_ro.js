@@ -3133,4 +3133,14 @@ export const RO_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Fazele următoare și regula de calificare",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Anulezi combinarea? Competiția va fi din nou doar un turneu pe grupe.",  // V606
 "Kombination aufheben": "Anulează combinarea",  // V606
+"Noch offen ({0}):": "Încă deschise ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Grupa {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Lipsește jucătorul",  // V607
+"Spieler nicht mehr in dieser Gruppe": "Jucătorul nu mai este în această grupă",  // V607
+"kein Sieger bei Best of {0}": "niciun câștigător la best of {0}",  // V607
+"Ergebnis nicht gespeichert": "Rezultat nesalvat",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Rezultat incomplet: în setul {0} lipsește un scor. Completați ambele câmpuri.",  // V608
+"NEU – bitte aufrufen": "NOU – vă rugăm anunțați",  // V608
+"📣 aufgerufen": "📣 anunțat",  // V608
+"Δ Punkte": "Δ puncte",  // V610
 };

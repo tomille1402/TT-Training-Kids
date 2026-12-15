@@ -3135,4 +3135,14 @@ export const EN_TEXTE = {
 "⚙️ Folgephasen und Aufstiegsregel": "⚙️ Following phases and qualification rule",  // V606
 "Kombination aufheben? Die Konkurrenz ist danach wieder ein reines Gruppenturnier.": "Remove the combination? The competition will then be a pure group tournament again.",  // V606
 "Kombination aufheben": "Remove combination",  // V606
+"Noch offen ({0}):": "Still open ({0}):",  // V607
+"Gruppe {0}: {1} – {2} · {3}": "Group {0}: {1} – {2} · {3}",  // V607
+"Spieler fehlt": "Player missing",  // V607
+"Spieler nicht mehr in dieser Gruppe": "Player no longer in this group",  // V607
+"kein Sieger bei Best of {0}": "no winner in best of {0}",  // V607
+"Ergebnis nicht gespeichert": "Result not saved",  // V607
+"Ergebnis unvollständig: In Satz {0} fehlt eine Punktzahl. Bitte beide Felder ausfüllen.": "Incomplete result: a score is missing in set {0}. Please fill in both fields.",  // V608
+"NEU – bitte aufrufen": "NEW – please call up",  // V608
+"📣 aufgerufen": "📣 called",  // V608
+"Δ Punkte": "Δ points",  // V610
 };
