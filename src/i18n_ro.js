@@ -3143,4 +3143,7 @@ export const RO_TEXTE = {
 "NEU – bitte aufrufen": "NOU – vă rugăm anunțați",  // V608
 "📣 aufgerufen": "📣 anunțat",  // V608
 "Δ Punkte": "Δ puncte",  // V610
+"{0} · Gruppe {1}": "{0} · Grupa {1}",  // V613
+"Platz {0}": "Locul {0}",  // V613
+"{0} · Platz {1}": "{0} · Locul {1}",  // V613
 };

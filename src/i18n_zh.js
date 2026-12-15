@@ -3145,4 +3145,7 @@ export const ZH_TEXTE = {
 "NEU – bitte aufrufen": "新 – 请叫号",  // V608
 "📣 aufgerufen": "📣 已叫号",  // V608
 "Δ Punkte": "Δ 分",  // V610
+"{0} · Gruppe {1}": "{0} · 第 {1} 组",  // V613
+"Platz {0}": "第 {0} 名",  // V613
+"{0} · Platz {1}": "{0} · 第 {1} 名",  // V613
 };

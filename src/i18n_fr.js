@@ -3145,4 +3145,7 @@ export const FR_TEXTE = {
 "NEU – bitte aufrufen": "NOUVEAU – à appeler",  // V608
 "📣 aufgerufen": "📣 appelé",  // V608
 "Δ Punkte": "Δ points",  // V610
+"{0} · Gruppe {1}": "{0} · Poule {1}",  // V613
+"Platz {0}": "Place {0}",  // V613
+"{0} · Platz {1}": "{0} · Place {1}",  // V613
 };

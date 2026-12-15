@@ -3145,4 +3145,7 @@ export const IT_TEXTE = {
 "NEU – bitte aufrufen": "NUOVO – da chiamare",  // V608
 "📣 aufgerufen": "📣 chiamato",  // V608
 "Δ Punkte": "Δ punti",  // V610
+"{0} · Gruppe {1}": "{0} · Girone {1}",  // V613
+"Platz {0}": "Posto {0}",  // V613
+"{0} · Platz {1}": "{0} · Posto {1}",  // V613
 };

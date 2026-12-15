@@ -1,4 +1,4 @@
-// === TTC-App · Version 612 · erstellt 15.12.2026 ===
+// === TTC-App · Version 613 · erstellt 15.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "612";
+const APP_VERSION = "613";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5353,14 +5353,48 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
 
   // Anzeige-Einträge (Folien) zusammenstellen: je Konkurrenz eine Folie „auto“
   // (Tableau, wenn KO vorhanden, sonst Gruppen), plus eine turnierweite „Laufende Spiele“.
+  // V613: je Gruppe eine eigene Folie; Platzierungen in Blöcken (1–3, dann je 4 Plätze).
+  const platzEintraege=(k)=>{
+    const pl=kettenPlatzierung(turnier, k, koHelpers);   // id → Platz (V588: über alle Phasen)
+    const kA=phasenAnzeigeKonk(turnier, k);
+    const doppel=istDoppelKonk(kA);
+    // Bei Doppel/Mixed jede Einheit nur EINMAL: nach Team-ID (statt Spieler-ID) zusammenfassen.
+    const seen=new Set(), eintraege=[];
+    Object.entries(pl).forEach(([id,platz])=>{
+      let key=id;
+      if(doppel){ const tm=(kA.doppelTeams||[]).find(t=>t.id===id||t.s1===id||t.s2===id); key=tm?tm.id:id; }
+      if(seen.has(key)) return; seen.add(key);
+      eintraege.push({id,platz});
+    });
+    eintraege.sort((a,b)=>a.platz-b.platz || String(a.id).localeCompare(String(b.id)));
+    const bloecke=[];
+    const top=eintraege.filter(e=>e.platz<=3);
+    if(top.length) bloecke.push(top);
+    const rest=eintraege.filter(e=>e.platz>3);
+    for(let i=0;i<rest.length;i+=4) bloecke.push(rest.slice(i,i+4));
+    return { kA, bloecke };
+  };
   const folien = [];
   konkurrenzen.forEach((k,ki)=>{
     const hatKO = Array.isArray(k.koSlots) && k.koSlots.some(Boolean);
     const hatGruppen = Array.isArray(k.gruppen) && k.gruppen.length>0;
     if(hatKO)      folien.push({typ:"tableau",    ki, label:T`${k.name} · Tableau`});
-    if(hatGruppen) folien.push({typ:"gruppen",    ki, label:T`${k.name} · Tabelle`});
-    if(k.abgeschlossen) folien.push({typ:"platz",  ki, label:T`${k.name} · Platzierungen`});
-    if(!hatKO && !hatGruppen && !k.abgeschlossen) folien.push({typ:"gruppen", ki, label:`${k.name}`});
+    if(hatGruppen){
+      const n=k.gruppen.length;
+      k.gruppen.forEach((_,gi)=>folien.push({typ:"gruppen", ki, gi, unter: n>1?T`Gruppe ${gi+1}`:T("Tabelle"),
+        label: n>1?T`${k.name} · Gruppe ${gi+1}`:T`${k.name} · Tabelle`}));
+    }
+    if(k.abgeschlossen){
+      try{
+        const { bloecke } = platzEintraege(k);
+        bloecke.forEach((b,bi)=>{
+          const von=b[0].platz, bis=b[b.length-1].platz;
+          const bereich = von===bis ? `${von}` : `${von}–${bis}`;
+          folien.push({typ:"platz", ki, block:bi, unter:T`Platz ${bereich}`, label:T`${k.name} · Platz ${bereich}`});
+        });
+      }catch(e){ folien.push({typ:"platz", ki, block:0, unter:T("Platzierungen"), label:T`${k.name} · Platzierungen`}); }
+    }
+    if(!hatKO && !hatGruppen && !k.abgeschlossen) folien.push({typ:"gruppen", ki, gi:0, label:`${k.name}`});
   });
   folien.push({typ:"laufende", ki:-1, label:"Alle laufenden Spiele"});
 
@@ -5412,18 +5446,19 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
 
   // ―― Renderer für die einzelnen Folientypen ――
   // Gruppentabelle: exakt wie im Turnier (Spalten #, Name, QTTR, Spiele, Sätze, Δ Punkte, Punkte, Platz).
-  function renderGruppen(k){
+  function renderGruppen(k, nurGi){
     const gruppen=k.gruppen||[];
     const spielerVon=(id)=>(players||[]).find(p=>p.id===id);
-    return <div style={{display:"grid",gridTemplateColumns:gruppen.length>1?"1fr 1fr":"1fr",gap:20,width:"100%",alignItems:"start"}}>
+    return <div style={{width:"100%",maxWidth:1100,margin:"0 auto"}}>
       {gruppen.map((ids,gi)=>{
+        if(nurGi!=null && gi!==nurGi) return null;   // V613: eine Gruppe je Folie
         const tab=berechneGruppenTabelle(ids, (k.spiele||[]).filter(s=>s.gi===gi), !!k.ballWertung);
         const platzVon={}; tab.forEach(r=>platzVon[r.id]=r);
         const zeilen=ids.map((id,idx)=>({id,origNr:idx+1,r:platzVon[id]||{},q:qttrVon(spielerVon(id)),name:einheitName(k,id)}))
           .sort((a,b)=>(a.r.platz||999)-(b.r.platz||999));
         return <div key={gi} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:16}}>
           <div style={{fontSize:18,fontWeight:800,color:"var(--text)",marginBottom:10}}>Gruppe {gi+1}</div>
-          <table style={{borderCollapse:"collapse",width:"100%",fontSize:16,tableLayout:"fixed"}}>
+          <table style={{borderCollapse:"collapse",width:"100%",minWidth:760,fontSize:16,tableLayout:"fixed"}}>
             <colgroup><col style={{width:40}}/><col/><col style={{width:72}}/><col style={{width:72}}/><col style={{width:72}}/><col style={{width:104}}/><col style={{width:92}}/><col style={{width:68}}/></colgroup>
             <thead><tr>
               {[["nr","#"],["name","Name"],["qttr","QTTR"],["spiele","Spiele"],["saetze","Sätze"],["delta","Δ Punkte"],["punkte","Punkte"],["platz","Platz"]].map(([key,label])=>(
@@ -5458,20 +5493,10 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     </div>;
   }
 
-  function renderPlatz(k){
-    const pl=kettenPlatzierung(turnier, k, koHelpers);   // id → Platz (V588: über alle Phasen)
-    k = phasenAnzeigeKonk(turnier, k);
-    const doppel=istDoppelKonk(k);
-    // Bei Doppel/Mixed jede Einheit nur EINMAL: nach Team-ID (statt Spieler-ID) zusammenfassen.
-    const seen=new Set();
-    const eintraege=[];
-    Object.entries(pl).forEach(([id,platz])=>{
-      let key=id;
-      if(doppel){ const tm=(k.doppelTeams||[]).find(t=>t.id===id||t.s1===id||t.s2===id); key=tm?tm.id:id; }
-      if(seen.has(key)) return; seen.add(key);
-      eintraege.push({id,platz});
-    });
-    eintraege.sort((a,b)=>a.platz-b.platz);
+  function renderPlatz(k, block=0){
+    const { kA, bloecke } = platzEintraege(k);
+    k = kA;
+    const eintraege = bloecke[block] || [];
     const medal=(p)=>p===1?"🥇":p===2?"🥈":p===3?"🥉":`${p}.`;
     return <div style={{width:"100%",maxWidth:820,margin:"0 auto"}}>
       {eintraege.map((e,i)=>(
@@ -5521,12 +5546,13 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   let inhalt=null;
   const untertitelVon=(f)=>{
     if(!f) return "";
+    if(f.unter) return f.unter;   // V613: „Gruppe N“ bzw. „Platz 1–3“ …
     return f.typ==="gruppen"?"Tabelle":f.typ==="tableau"?"KO-Tableau":f.typ==="platz"?"Platzierungen":f.typ==="laufende"?"Alle laufenden Spiele":"";
   };
   if(!folie){ inhalt=<div style={{color:"var(--text3)",fontSize:20}}>Keine Konkurrenzen vorhanden.</div>; }
-  else if(folie.typ==="gruppen"){ inhalt=renderGruppen(k); }
+  else if(folie.typ==="gruppen"){ inhalt=renderGruppen(k, folie.gi); }
   else if(folie.typ==="tableau"){ inhalt=renderTableau(k); }
-  else if(folie.typ==="platz"){ inhalt=renderPlatz(k); }
+  else if(folie.typ==="platz"){ inhalt=renderPlatz(k, folie.block||0); }
   else if(folie.typ==="laufende"){ inhalt=renderLaufende(); }
 
   return <div ref={wrapRef} style={{position:"fixed",inset:0,zIndex:9999,background:"#0d1117",

@@ -3143,4 +3143,7 @@ export const ES_TEXTE = {
 "NEU – bitte aufrufen": "NUEVO – por favor llamar",  // V608
 "📣 aufgerufen": "📣 llamado",  // V608
 "Δ Punkte": "Δ puntos",  // V610
+"{0} · Gruppe {1}": "{0} · Grupo {1}",  // V613
+"Platz {0}": "Puesto {0}",  // V613
+"{0} · Platz {1}": "{0} · Puesto {1}",  // V613
 };
