@@ -3148,4 +3148,5 @@ export const PL_TEXTE = {
 "{0} · Gruppe {1}": "{0} · Grupa {1}",  // V613
 "Platz {0}": "Miejsce {0}",  // V613
 "{0} · Platz {1}": "{0} · Miejsce {1}",  // V613
+"Gruppen {0}–{1}": "Grupy {0}–{1}",  // V616
 };

@@ -3148,4 +3148,5 @@ export const IT_TEXTE = {
 "{0} · Gruppe {1}": "{0} · Girone {1}",  // V613
 "Platz {0}": "Posto {0}",  // V613
 "{0} · Platz {1}": "{0} · Posto {1}",  // V613
+"Gruppen {0}–{1}": "Gironi {0}–{1}",  // V616
 };

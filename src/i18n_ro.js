@@ -3146,4 +3146,5 @@ export const RO_TEXTE = {
 "{0} · Gruppe {1}": "{0} · Grupa {1}",  // V613
 "Platz {0}": "Locul {0}",  // V613
 "{0} · Platz {1}": "{0} · Locul {1}",  // V613
+"Gruppen {0}–{1}": "Grupele {0}–{1}",  // V616
 };

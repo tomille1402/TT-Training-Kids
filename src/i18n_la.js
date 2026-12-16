@@ -3148,4 +3148,5 @@ export const LA_TEXTE = {
 "{0} · Gruppe {1}": "{0} · Grex {1}",  // V613
 "Platz {0}": "Locus {0}",  // V613
 "{0} · Platz {1}": "{0} · Locus {1}",  // V613
+"Gruppen {0}–{1}": "Greges {0}–{1}",  // V616
 };

@@ -3148,4 +3148,5 @@ export const EN_TEXTE = {
 "{0} · Gruppe {1}": "{0} · Group {1}",  // V613
 "Platz {0}": "Place {0}",  // V613
 "{0} · Platz {1}": "{0} · Place {1}",  // V613
+"Gruppen {0}–{1}": "Groups {0}–{1}",  // V616
 };

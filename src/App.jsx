@@ -1,4 +1,4 @@
-// === TTC-App · Version 614 · erstellt 16.12.2026 ===
+// === TTC-App · Version 616 · erstellt 16.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "614";
+const APP_VERSION = "616";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5353,7 +5353,17 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
 
   // Anzeige-Einträge (Folien) zusammenstellen: je Konkurrenz eine Folie „auto“
   // (Tableau, wenn KO vorhanden, sonst Gruppen), plus eine turnierweite „Laufende Spiele“.
+  const [selIdx,setSelIdx]   = useState(0);           // aktuelle Folie
+  const [rotieren,setRotieren]= useState(false);
+  const [intervall,setIntervall]= useState(15);       // Sekunden
+  const [ctrlOffen,setCtrlOffen]= useState(true);
+  const [verhaeltnis,setVerhaeltnis]= useState("16:9");   // "16:9" | "4:3"
+  const [istVollbild,setIstVollbild]= useState(false);
   // V613: je Gruppe eine eigene Folie; Platzierungen in Blöcken (1–3, dann je 4 Plätze).
+  // V616: im Vollbild mehrere Gruppen je Folie (bis 3, nach verfügbarer Höhe) und
+  // Platzierungen nach 1–3 in Blöcken zu 8.
+  const vollModus = istVollbild;
+  const platzBlock = vollModus ? 8 : 4;
   const platzEintraege=(k)=>{
     const pl=kettenPlatzierung(turnier, k, koHelpers);   // id → Platz (V588: über alle Phasen)
     const kA=phasenAnzeigeKonk(turnier, k);
@@ -5371,7 +5381,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     const top=eintraege.filter(e=>e.platz<=3);
     if(top.length) bloecke.push(top);
     const rest=eintraege.filter(e=>e.platz>3);
-    for(let i=0;i<rest.length;i+=4) bloecke.push(rest.slice(i,i+4));
+    for(let i=0;i<rest.length;i+=platzBlock) bloecke.push(rest.slice(i,i+platzBlock));
     return { kA, bloecke };
   };
   const folien = [];
@@ -5381,8 +5391,22 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     if(hatKO)      folien.push({typ:"tableau",    ki, label:T`${k.name} · Tableau`});
     if(hatGruppen){
       const n=k.gruppen.length;
-      k.gruppen.forEach((_,gi)=>folien.push({typ:"gruppen", ki, gi, unter: n>1?T`Gruppe ${gi+1}`:T("Tabelle"),
-        label: n>1?T`${k.name} · Gruppe ${gi+1}`:T`${k.name} · Tabelle`}));
+      // Gruppen zu Folien bündeln: Vorschau 1 je Folie; Vollbild bis 3, solange die
+      // geschätzte Höhe (Bühnenbreite 1000) in die Rahmenhöhe passt (Verkleinerung bis ca. 0,6).
+      const verf = (verhaeltnis==="4:3" ? 1000*3/4 : 1000*9/16) - 70;
+      const hoehe = (ids)=> 52 + 47*(ids||[]).length + 40 /*Gruppentitel*/;
+      const pakete=[]; let akt=[], summe=0;
+      k.gruppen.forEach((ids,gi)=>{
+        const h=hoehe(ids)+(akt.length?20:0);
+        if(akt.length && (!vollModus || akt.length>=3 || summe+h>verf*1.6)){ pakete.push(akt); akt=[]; summe=0; }
+        akt.push(gi); summe+=hoehe(ids)+(akt.length>1?20:0);
+      });
+      if(akt.length) pakete.push(akt);
+      pakete.forEach(gis=>{
+        const a=gis[0]+1, b=gis[gis.length-1]+1;
+        const unter = n<=1 ? T("Tabelle") : gis.length>1 ? T`Gruppen ${a}–${b}` : T`Gruppe ${a}`;
+        folien.push({typ:"gruppen", ki, gis, unter, label:`${k.name} · ${unter}`});
+      });
     }
     if(k.abgeschlossen){
       try{
@@ -5394,32 +5418,23 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         });
       }catch(e){ folien.push({typ:"platz", ki, block:0, unter:T("Platzierungen"), label:T`${k.name} · Platzierungen`}); }
     }
-    if(!hatKO && !hatGruppen && !k.abgeschlossen) folien.push({typ:"gruppen", ki, gi:0, label:`${k.name}`});
+    if(!hatKO && !hatGruppen && !k.abgeschlossen) folien.push({typ:"gruppen", ki, gis:[0], label:`${k.name}`});
   });
   folien.push({typ:"laufende", ki:-1, label:"Alle laufenden Spiele"});
 
-  const [selIdx,setSelIdx]   = useState(0);           // aktuelle Folie
-  const [rotieren,setRotieren]= useState(false);
-  const [intervall,setIntervall]= useState(15);       // Sekunden
-  const [ctrlOffen,setCtrlOffen]= useState(true);
-  const [verhaeltnis,setVerhaeltnis]= useState("16:9");   // "16:9" | "4:3"
-  const [istVollbild,setIstVollbild]= useState(false);
   const wrapRef = useRef(null);
   // V614: Vereinslogo (config/clubConfig.logo) und Bühne mit fester logischer Breite,
   // die auf die Rahmenbreite skaliert wird → gleiche Darstellung, nie seitliches Scrollen.
-  const BUEHNE_B = 1200;
+  const BUEHNE_B = 1000;   // V615: 1000 statt 1200 → größere Darstellung
   const [logo,setLogo]=useState("");
   useEffect(()=>{ (async()=>{ try{ const snap=await getDoc(doc(db,"config","clubConfig")); if(snap.exists()) setLogo(snap.data().logo||""); }catch(e){} })(); },[]);
+  // V615: Skalierung per transform statt zoom – zoom kollidierte mit der Mindest-
+  // schriftgröße mancher Browser (Spalten schrumpften, Schrift nicht → Überlagerung).
+  // Die Folie wird in voller Größe gesetzt und als Ganzes skaliert: passend zur Breite
+  // UND Höhe des Rahmens, waagerecht und senkrecht zentriert.
   const buehneRef = useRef(null);
-  const [buehneZoom,setBuehneZoom]=useState(1);
-  useEffect(()=>{
-    const el=buehneRef.current; if(!el) return;
-    const mess=()=>{ const w=el.clientWidth-40; if(w>0) setBuehneZoom(Math.max(0.2, w/BUEHNE_B)); };
-    mess();
-    let ro=null;
-    try{ ro=new ResizeObserver(mess); ro.observe(el); }catch(e){ window.addEventListener("resize",mess); }
-    return ()=>{ if(ro) ro.disconnect(); else window.removeEventListener("resize",mess); };
-  },[]);
+  const inhaltRef = useRef(null);
+  const [buehne,setBuehne]=useState({s:1, ws:1, h:0});
 
   // Vollbild-Status verfolgen (Button-Beschriftung + Verhalten).
   useEffect(()=>{
@@ -5456,23 +5471,57 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     }catch(e){ /* Vollbild vom Browser verweigert – Overlay bleibt trotzdem bildschirmfüllend */ }
   }
 
+  // V616: Folienliste ändert sich mit dem Modus → auf die Folie mit derselben Konkurrenz/
+  // Gruppe/Platzbereich springen statt auf eine zufällige Position.
+  const letzteFolie = useRef(null);   // Folie der zuletzt angezeigten Darstellung
+  useEffect(()=>{
+    const f=letzteFolie.current; if(!f) return;
+    const passt=(x)=> x.ki===f.ki && x.typ===f.typ && (
+      x.typ==="gruppen" ? (x.gis||[]).some(g=>(f.gis||[]).includes(g)) : true);
+    const i=folien.findIndex(passt);
+    if(i>=0 && i!==selIdx) setSelIdx(i);
+    // eslint-disable-next-line
+  },[vollModus, verhaeltnis]);
   const folie = folien[selIdx] || folien[0];
+  useEffect(()=>{ letzteFolie.current = folie || null; });   // nach dem Anzeigen merken
   const k = folie && folie.ki>=0 ? konkurrenzen[folie.ki] : null;
+  const istTableau = folie?.typ==="tableau";
+  useEffect(()=>{
+    const el=buehneRef.current; if(!el) return;
+    const mess=()=>{
+      const aw=el.clientWidth-40, ah=el.clientHeight-36;
+      const ih=inhaltRef.current ? inhaltRef.current.offsetHeight : 0;
+      if(aw<=0) return;
+      const ws=aw/BUEHNE_B;
+      // an die Höhe anpassen, aber nicht kleiner als 55 % der Breitenskalierung
+      // (sehr lange Listen scrollen dann senkrecht)
+      const sc = (ih>0 && ah>0) ? Math.max(ws*0.55, Math.min(ws, ah/ih)) : ws;
+      setBuehne(b=> (Math.abs(b.s-sc)<0.002 && Math.abs(b.ws-ws)<0.002 && b.h===ih) ? b : {s:sc, ws, h:ih});
+    };
+    mess();
+    let ro=null;
+    try{ ro=new ResizeObserver(mess); ro.observe(el); if(inhaltRef.current) ro.observe(inhaltRef.current); }
+    catch(e){ window.addEventListener("resize",mess); }
+    return ()=>{ if(ro) ro.disconnect(); else window.removeEventListener("resize",mess); };
+    // eslint-disable-next-line
+  },[selIdx, istTableau, verhaeltnis, ctrlOffen, istVollbild]);
 
   // ―― Renderer für die einzelnen Folientypen ――
   // Gruppentabelle: exakt wie im Turnier (Spalten #, Name, QTTR, Spiele, Sätze, Δ Punkte, Punkte, Platz).
-  function renderGruppen(k, nurGi){
+  function renderGruppen(k, gis){
     const gruppen=k.gruppen||[];
     const spielerVon=(id)=>(players||[]).find(p=>p.id===id);
     const td={padding:"9px 10px",borderBottom:"1px solid var(--club-22, #c8102e22)",textAlign:"center",color:"var(--text2)",verticalAlign:"middle"};
-    return <div style={{width:"100%"}}>
+    const mehrere=(gis||[]).length>1;
+    return <div style={{width:"100%",display:"flex",flexDirection:"column",gap:20}}>
       {gruppen.map((ids,gi)=>{
-        if(nurGi!=null && gi!==nurGi) return null;   // V613: eine Gruppe je Folie
+        if(gis && !gis.includes(gi)) return null;   // V613/V616: Gruppen dieser Folie
         const tab=berechneGruppenTabelle(ids, (k.spiele||[]).filter(s=>s.gi===gi), !!k.ballWertung);
         const platzVon={}; tab.forEach(r=>platzVon[r.id]=r);
         const zeilen=ids.map((id,idx)=>({id,origNr:idx+1,r:platzVon[id]||{},q:qttrVon(spielerVon(id)),name:einheitName(k,id)}))
           .sort((a,b)=>(a.r.platz||999)-(b.r.platz||999));
         return <div key={gi} style={{background:"var(--bg2)",border:"2px solid var(--club-55, #c8102e55)",borderRadius:14,overflow:"hidden"}}>
+          {mehrere && <div style={{fontSize:20,fontWeight:900,color:"var(--club, #c8102e)",padding:"8px 14px 6px",background:"var(--club-12, #c8102e12)"}}>{T`Gruppe ${gi+1}`}</div>}
           {/* V614: feste Spalten, Namen brechen um – kein seitliches Scrollen */}
           <table style={{borderCollapse:"collapse",width:"100%",fontSize:20,tableLayout:"fixed"}}>
             <colgroup><col style={{width:48}}/><col/><col style={{width:84}}/><col style={{width:84}}/><col style={{width:84}}/><col style={{width:118}}/><col style={{width:110}}/><col style={{width:80}}/></colgroup>
@@ -5567,7 +5616,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     return f.typ==="gruppen"?"Tabelle":f.typ==="tableau"?"KO-Tableau":f.typ==="platz"?"Platzierungen":f.typ==="laufende"?"Alle laufenden Spiele":"";
   };
   if(!folie){ inhalt=<div style={{color:"var(--text3)",fontSize:20}}>Keine Konkurrenzen vorhanden.</div>; }
-  else if(folie.typ==="gruppen"){ inhalt=renderGruppen(k, folie.gi); }
+  else if(folie.typ==="gruppen"){ inhalt=renderGruppen(k, folie.gis); }
   else if(folie.typ==="tableau"){ inhalt=renderTableau(k); }
   else if(folie.typ==="platz"){ inhalt=renderPlatz(k, folie.block||0); }
   else if(folie.typ==="laufende"){ inhalt=renderLaufende(); }
@@ -5597,7 +5646,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         boxShadow:"0 8px 40px rgba(0,0,0,0.4)",display:"flex",flexDirection:"column",overflow:"hidden",position:"relative"}}>
         {/* Konkurrenz-Bezeichnung links oben im Rahmen */}
         {/* V614: Kopfbalken in Vereinsfarben mit Vereinslogo */}
-        <div style={{display:"flex",alignItems:"center",gap:14,padding:"10px 18px",flexShrink:0,zoom:Math.max(1,buehneZoom),
+        <div style={{display:"flex",alignItems:"center",gap:14,padding:"10px 18px",flexShrink:0,zoom:Math.max(1,buehne.ws),
           background:"linear-gradient(135deg, var(--club, #c8102e), var(--club-dark, #8b0a20))",color:"#fff"}}>
           {logo && <img src={logo} alt="" style={{height:48,width:48,objectFit:"contain",background:"#fff",borderRadius:10,padding:3,flexShrink:0}}/>}
           <div style={{minWidth:0,flex:1,display:"flex",alignItems:"baseline",gap:12,flexWrap:"wrap"}}>
@@ -5608,8 +5657,12 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         </div>
         {/* Inhalt: Bühne mit fester logischer Breite, auf die Rahmenbreite skaliert
             (V614) – nur das KO-Tableau darf seitlich scrollen. */}
-        <div ref={buehneRef} style={{flex:1,overflowY:"auto",overflowX:folie?.typ==="tableau"?"auto":"hidden",padding:"18px 20px",minHeight:0}}>
-          {folie?.typ==="tableau" ? inhalt : <div style={{width:BUEHNE_B, zoom:buehneZoom}}>{inhalt}</div>}
+        <div ref={buehneRef} style={{flex:1,overflowY:"auto",overflowX:istTableau?"auto":"hidden",padding:"18px 20px",minHeight:0,
+          display:istTableau?"block":"flex"}}>
+          {istTableau ? inhalt
+            : <div style={{width:BUEHNE_B*buehne.s, height:buehne.h*buehne.s, flexShrink:0, margin:"auto", overflow:"hidden"}}>
+                <div ref={inhaltRef} style={{width:BUEHNE_B, transform:`scale(${buehne.s})`, transformOrigin:"top left"}}>{inhalt}</div>
+              </div>}
         </div>
       </div>
     </div>
