@@ -1,4 +1,4 @@
-// === TTC-App · Version 616 · erstellt 16.12.2026 ===
+// === TTC-App · Version 617 · erstellt 16.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "616";
+const APP_VERSION = "617";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5355,7 +5355,8 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   // (Tableau, wenn KO vorhanden, sonst Gruppen), plus eine turnierweite „Laufende Spiele“.
   const [selIdx,setSelIdx]   = useState(0);           // aktuelle Folie
   const [rotieren,setRotieren]= useState(false);
-  const [intervall,setIntervall]= useState(15);       // Sekunden
+  const [intervall,setIntervall]= useState(5);        // Sekunden (V617: Standard 5)
+  const [intervallText,setIntervallText]= useState("5");   // V617: freie Eingabe, erst beim Verlassen prüfen
   const [ctrlOffen,setCtrlOffen]= useState(true);
   const [verhaeltnis,setVerhaeltnis]= useState("16:9");   // "16:9" | "4:3"
   const [istVollbild,setIstVollbild]= useState(false);
@@ -5446,7 +5447,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   // Auto-Durchlauf
   useEffect(()=>{
     if(!rotieren || folien.length<=1) return;
-    const t=setInterval(()=>{ setSelIdx(i=>(i+1)%folien.length); }, Math.max(3,intervall)*1000);
+    const t=setInterval(()=>{ setSelIdx(i=>(i+1)%folien.length); }, Math.max(1,intervall)*1000);
     return ()=>clearInterval(t);
   },[rotieren,intervall,folien.length]);
 
@@ -5621,30 +5622,43 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   else if(folie.typ==="platz"){ inhalt=renderPlatz(k, folie.block||0); }
   else if(folie.typ==="laufende"){ inhalt=renderLaufende(); }
 
-  return <div ref={wrapRef} style={{position:"fixed",inset:0,zIndex:9999,background:"#0d1117",
-    display:"flex",flexDirection:"column",overflow:"hidden"}}>
-    {/* Kopfzeile: Titel + Steuerung-ein/aus + Auto-Durchlauf darunter */}
-    <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",padding:"14px 24px",borderBottom:"2px solid #1f2937",flexShrink:0}}>
-      <div style={{minWidth:0,flex:1}}>
-        <div style={{fontSize:15,color:"#8b5cf6",fontWeight:700}}>🖥️ Beamer-Modus</div>
-        <div style={{fontSize:22,fontWeight:900,color:"#fff",lineHeight:1.15,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{turnier?.name}</div>
-      </div>
-      <div style={{display:"flex",flexDirection:"column",gap:8,alignItems:"flex-end",flexShrink:0}}>
-        <button onClick={()=>setCtrlOffen(o=>!o)} style={beamerBtn("#374151")}>{ctrlOffen?"Steuerung ausblenden":"Steuerung einblenden"}</button>
-        <button onClick={()=>setRotieren(r=>!r)} style={beamerBtn(rotieren?"#10b981":"#374151",rotieren)}>
-          {rotieren?T`⏸ Auto-Durchlauf (${intervall}s)`:"▶ Auto-Durchlauf"}
-        </button>
-      </div>
-    </div>
+  // ── V617: helles, übersichtliches Layout – Präsentation oben, Steuerung darunter ──
+  const sekundenUebernehmen=(txt)=>{
+    const n=parseInt(String(txt).replace(/[^0-9]/g,""),10);
+    if(Number.isFinite(n) && n>=1){ const v=Math.min(3600,n); setIntervall(v); setIntervallText(String(v)); }
+    else setIntervallText(String(intervall));
+  };
+  const karte={background:"#fff",border:"1px solid #e3e7ee",borderRadius:14,padding:"12px 16px",boxShadow:"0 1px 3px rgba(15,23,42,.06)"};
+  const knopf=(aktiv,farbe="var(--club, #c8102e)")=>({padding:"9px 16px",borderRadius:10,fontSize:14,fontWeight:800,cursor:"pointer",whiteSpace:"nowrap",
+    border:`2px solid ${aktiv?farbe:"#d5dbe5"}`, background:aktiv?farbe:"#fff", color:aktiv?"#fff":"#334155"});
+  const titel={fontSize:12,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:.6,marginBottom:8};
+  // Folien je Konkurrenz gruppiert (für die Ansichtsauswahl)
+  const folienGruppen=[]; folien.forEach((f,i)=>{
+    const name = f.ki>=0 ? (konkurrenzen[f.ki]?.name||"") : T("Turnier");
+    let g=folienGruppen.find(x=>x.ki===f.ki); if(!g){ g={ki:f.ki,name,eintraege:[]}; folienGruppen.push(g); }
+    g.eintraege.push({f,i});
+  });
 
-    {/* Oberer Bereich: gerahmter Anzeige-Inhalt im gewählten Seitenverhältnis (Querformat). */}
-    <div style={{flex:ctrlOffen?"1 1 50%":"1 1 100%",overflow:"hidden",padding:"18px",
-      display:"flex",alignItems:"center",justifyContent:"center",minHeight:0,background:"#0d1117"}}>
+  return <div ref={wrapRef} style={{position:"fixed",inset:0,zIndex:9999,background:ctrlOffen?"#eef1f6":"#e9edf3",
+    display:"flex",flexDirection:"column",overflow:"hidden",color:"#0f172a"}}>
+    {/* Kopfzeile (nur mit Steuerung) */}
+    {ctrlOffen && <div style={{display:"flex",alignItems:"center",gap:12,padding:"10px 20px",background:"#fff",
+      borderBottom:"3px solid var(--club, #c8102e)",flexShrink:0}}>
+      {logo && <img src={logo} alt="" style={{height:34,width:34,objectFit:"contain"}}/>}
+      <div style={{minWidth:0,flex:1}}>
+        <div style={{fontSize:12,fontWeight:800,color:"var(--club, #c8102e)"}}>{T("🖥️ Beamer-Modus")}</div>
+        <div style={{fontSize:18,fontWeight:900,lineHeight:1.15,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{turnier?.name}</div>
+      </div>
+      <button onClick={onClose} style={{...knopf(false),borderColor:"#fecaca",color:"#b91c1c"}}>{T("✕ Schließen")}</button>
+    </div>}
+
+    {/* Präsentation im gewählten Seitenverhältnis */}
+    <div style={{flex:ctrlOffen?"1 1 55%":"1 1 100%",overflow:"hidden",padding:ctrlOffen?"14px 18px 8px":"10px",
+      display:"flex",alignItems:"center",justifyContent:"center",minHeight:0}}>
       <div style={{aspectRatio:verhaeltnis==="16:9"?"16 / 9":"4 / 3",
         maxWidth:"100%",maxHeight:"100%",width:"auto",height:"100%",
         background:"var(--bg)",border:"3px solid var(--club, #c8102e)",borderRadius:16,
-        boxShadow:"0 8px 40px rgba(0,0,0,0.4)",display:"flex",flexDirection:"column",overflow:"hidden",position:"relative"}}>
-        {/* Konkurrenz-Bezeichnung links oben im Rahmen */}
+        boxShadow:"0 10px 30px rgba(15,23,42,.18)",display:"flex",flexDirection:"column",overflow:"hidden",position:"relative"}}>
         {/* V614: Kopfbalken in Vereinsfarben mit Vereinslogo */}
         <div style={{display:"flex",alignItems:"center",gap:14,padding:"10px 18px",flexShrink:0,zoom:Math.max(1,buehne.ws),
           background:"linear-gradient(135deg, var(--club, #c8102e), var(--club-dark, #8b0a20))",color:"#fff"}}>
@@ -5655,8 +5669,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
           </div>
           <span style={{fontSize:13,fontWeight:700,opacity:.85,textAlign:"right",maxWidth:"35%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{turnier?.name}</span>
         </div>
-        {/* Inhalt: Bühne mit fester logischer Breite, auf die Rahmenbreite skaliert
-            (V614) – nur das KO-Tableau darf seitlich scrollen. */}
+        {/* Inhalt: Bühne mit fester logischer Breite, skaliert (V615) – nur das KO-Tableau scrollt seitlich */}
         <div ref={buehneRef} style={{flex:1,overflowY:"auto",overflowX:istTableau?"auto":"hidden",padding:"18px 20px",minHeight:0,
           display:istTableau?"block":"flex"}}>
           {istTableau ? inhalt
@@ -5667,56 +5680,57 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
       </div>
     </div>
 
-    {/* Untere Hälfte: Steuerung – eigener, scrollbarer Bereich */}
-    {ctrlOffen && <div style={{flex:"1 1 50%",minHeight:0,overflow:"auto",borderTop:"2px solid #1f2937",
-      background:"#0b1220",padding:"16px 24px"}}>
+    {/* Steuerung ausgeblendet: dezenter Knopf unten rechts */}
+    {!ctrlOffen && <button onClick={()=>setCtrlOffen(true)} title={T("Steuerung einblenden")}
+      style={{position:"absolute",right:14,bottom:12,padding:"7px 12px",borderRadius:10,border:"1px solid #cbd5e1",
+        background:"rgba(255,255,255,.85)",color:"#334155",fontSize:12,fontWeight:800,cursor:"pointer",opacity:.55}}
+      onMouseEnter={e=>e.currentTarget.style.opacity=1} onMouseLeave={e=>e.currentTarget.style.opacity=.55}>
+      ⚙️ {T("Steuerung einblenden")}{rotieren?` · ⏸ ${intervall}s`:""}
+    </button>}
 
-      {/* Auto-Durchlauf-Einstellung */}
-      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,flexWrap:"wrap"}}>
-        <span style={{fontSize:14,fontWeight:800,color:"#e5e7eb"}}>Auto-Durchlauf:</span>
-        <div style={{display:"flex",alignItems:"center",gap:6,color:"#9ca3af",fontSize:14}}>
-          <span>alle</span>
-          <input type="number" min={3} max={120} value={intervall}
-            onChange={e=>setIntervall(Math.max(3,Math.min(120,Number(e.target.value)||15)))}
-            style={{width:64,padding:"7px",borderRadius:7,border:"1px solid #374151",background:"#111827",color:"#fff",textAlign:"center",fontSize:14,fontWeight:700}}/>
-          <span>Sekunden</span>
+    {/* Steuerung unter der Präsentation */}
+    {ctrlOffen && <div style={{flex:"1 1 45%",minHeight:0,overflow:"auto",padding:"6px 18px 18px",display:"flex",flexDirection:"column",gap:12}}>
+      {/* Bedienleiste */}
+      <div style={{...karte,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+        <button onClick={()=>setRotieren(r=>!r)} style={knopf(rotieren,"#10b981")}>
+          {rotieren?T("⏸ Auto-Durchlauf anhalten"):T("▶ Auto-Durchlauf starten")}
+        </button>
+        <label style={{display:"flex",alignItems:"center",gap:6,fontSize:14,color:"#475569",fontWeight:700}}>
+          {T("alle")}
+          <input type="text" inputMode="numeric" value={intervallText}
+            onChange={e=>setIntervallText(e.target.value.replace(/[^0-9]/g,""))}
+            onBlur={e=>sekundenUebernehmen(e.target.value)}
+            onKeyDown={e=>{ if(e.key==="Enter"){ sekundenUebernehmen(e.currentTarget.value); e.currentTarget.blur(); } }}
+            style={{width:58,padding:"8px",borderRadius:9,border:"2px solid #d5dbe5",background:"#fff",color:"#0f172a",textAlign:"center",fontSize:15,fontWeight:800,outline:"none"}}/>
+          {T("Sekunden")}
+        </label>
+        <span style={{width:1,alignSelf:"stretch",background:"#e3e7ee"}}/>
+        <button onClick={()=>setCtrlOffen(false)} style={knopf(false)}>{T("Steuerung ausblenden")}</button>
+        <button onClick={vollbild} style={knopf(istVollbild)}>{istVollbild?T("⛶ Vollbild beenden"):T("⛶ Vollbild")}</button>
+        <div style={{display:"flex",border:"2px solid #d5dbe5",borderRadius:10,overflow:"hidden"}}>
+          {["16:9","4:3"].map(v=><button key={v} onClick={()=>setVerhaeltnis(v)}
+            style={{padding:"8px 14px",border:"none",fontSize:14,fontWeight:800,cursor:"pointer",
+              background:verhaeltnis===v?"var(--club, #c8102e)":"#fff",color:verhaeltnis===v?"#fff":"#334155"}}>{v}</button>)}
         </div>
-        <span style={{fontSize:12,color:rotieren?"#10b981":"#6b7280",fontWeight:700}}>
-          {rotieren?"● läuft":"○ aus"}
-        </span>
       </div>
 
-      {/* Konkurrenz-/Ansichts-Auswahl: kompakt, mehrspaltig */}
-      <div style={{fontSize:13,fontWeight:800,color:"#9ca3af",marginBottom:8}}>Ansicht wählen:</div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",gap:6,marginBottom:16}}>
-        {folien.map((f,i)=>(
-          <button key={i} onClick={()=>setSelIdx(i)} style={{
-            padding:"8px 10px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",
-            textAlign:"start",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",
-            border:`1.5px solid ${i===selIdx?"#8b5cf6":"#2d3748"}`,
-            background:i===selIdx?"#8b5cf622":"#111827",color:i===selIdx?"#a78bfa":"#9ca3af"}}>
-            {i===selIdx?"▶ ":""}{f.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Aktionen */}
-      <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}>
-        {/* Seitenverhältnis-Umschalter (Querformat) */}
-        <div style={{display:"flex",alignItems:"center",gap:6}}>
-          <span style={{fontSize:13,fontWeight:700,color:"#9ca3af"}}>Rahmen:</span>
-          <button onClick={()=>setVerhaeltnis("16:9")} style={beamerBtn(verhaeltnis==="16:9"?"#8b5cf6":"#374151",verhaeltnis==="16:9")}>16:9</button>
-          <button onClick={()=>setVerhaeltnis("4:3")} style={beamerBtn(verhaeltnis==="4:3"?"#8b5cf6":"#374151",verhaeltnis==="4:3")}>4:3</button>
+      {/* Ansicht wählen – nach Konkurrenz gruppiert */}
+      <div style={karte}>
+        <div style={titel}>{T("Ansicht wählen")}</div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          {folienGruppen.map(g=><div key={g.ki} style={{display:"flex",gap:10,alignItems:"flex-start",flexWrap:"wrap"}}>
+            <div style={{width:150,flexShrink:0,fontSize:13,fontWeight:900,color:"#0f172a",paddingTop:7}}>{g.name}</div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",flex:1,minWidth:200}}>
+              {g.eintraege.map(({f,i})=>{ const akt=i===selIdx;
+                return <button key={i} onClick={()=>setSelIdx(i)} style={{padding:"7px 12px",borderRadius:20,fontSize:13,fontWeight:700,cursor:"pointer",
+                  border:`2px solid ${akt?"var(--club, #c8102e)":"#d5dbe5"}`,background:akt?"var(--club-12, #c8102e12)":"#fff",
+                  color:akt?"var(--club, #c8102e)":"#334155"}}>{akt?"▶ ":""}{f.ki>=0 ? untertitelVon(f) : f.label}</button>; })}
+            </div>
+          </div>)}
         </div>
-        <button onClick={vollbild} style={beamerBtn("#374151")}>{istVollbild?"⛶ Vollbild beenden":"⛶ Vollbild"}</button>
-        <button onClick={onClose} style={beamerBtn("#ef4444",true)}>✕ Beamer schließen</button>
       </div>
     </div>}
   </div>;
-}
-function beamerBtn(farbe,filled){
-  return {padding:"9px 15px",borderRadius:9,fontSize:14,fontWeight:800,cursor:"pointer",whiteSpace:"nowrap",
-    border:`2px solid ${farbe}`, background:filled?farbe:"transparent", color:filled?"#fff":farbe==="#374151"?"#d1d5db":farbe};
 }
 
 function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrainer, myPlayer, onBack, onEdit, onSpeichern }){

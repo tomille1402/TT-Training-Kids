@@ -3147,4 +3147,8 @@ export const PT_TEXTE = {
 "Platz {0}": "Lugar {0}",  // V613
 "{0} · Platz {1}": "{0} · Lugar {1}",  // V613
 "Gruppen {0}–{1}": "Grupos {0}–{1}",  // V616
+"✕ Schließen": "✕ Fechar",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Pausar apresentação",  // V617
+"▶ Auto-Durchlauf starten": "▶ Iniciar apresentação",  // V617
+"Ansicht wählen": "Escolher vista",  // V617
 };

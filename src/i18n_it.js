@@ -3149,4 +3149,8 @@ export const IT_TEXTE = {
 "Platz {0}": "Posto {0}",  // V613
 "{0} · Platz {1}": "{0} · Posto {1}",  // V613
 "Gruppen {0}–{1}": "Gironi {0}–{1}",  // V616
+"✕ Schließen": "✕ Chiudi",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Ferma scorrimento",  // V617
+"▶ Auto-Durchlauf starten": "▶ Avvia scorrimento",  // V617
+"Ansicht wählen": "Scegli vista",  // V617
 };

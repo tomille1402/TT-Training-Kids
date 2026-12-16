@@ -3149,4 +3149,8 @@ export const FR_TEXTE = {
 "Platz {0}": "Place {0}",  // V613
 "{0} · Platz {1}": "{0} · Place {1}",  // V613
 "Gruppen {0}–{1}": "Poules {0}–{1}",  // V616
+"✕ Schließen": "✕ Fermer",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Arrêter le défilement",  // V617
+"▶ Auto-Durchlauf starten": "▶ Lancer le défilement",  // V617
+"Ansicht wählen": "Choisir la vue",  // V617
 };

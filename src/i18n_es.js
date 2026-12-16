@@ -3147,4 +3147,8 @@ export const ES_TEXTE = {
 "Platz {0}": "Puesto {0}",  // V613
 "{0} · Platz {1}": "{0} · Puesto {1}",  // V613
 "Gruppen {0}–{1}": "Grupos {0}–{1}",  // V616
+"✕ Schließen": "✕ Cerrar",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Pausar pase",  // V617
+"▶ Auto-Durchlauf starten": "▶ Iniciar pase",  // V617
+"Ansicht wählen": "Elegir vista",  // V617
 };

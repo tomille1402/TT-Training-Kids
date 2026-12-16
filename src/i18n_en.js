@@ -3149,4 +3149,8 @@ export const EN_TEXTE = {
 "Platz {0}": "Place {0}",  // V613
 "{0} · Platz {1}": "{0} · Place {1}",  // V613
 "Gruppen {0}–{1}": "Groups {0}–{1}",  // V616
+"✕ Schließen": "✕ Close",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Pause slideshow",  // V617
+"▶ Auto-Durchlauf starten": "▶ Start slideshow",  // V617
+"Ansicht wählen": "Choose view",  // V617
 };

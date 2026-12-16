@@ -3149,4 +3149,8 @@ export const ZH_TEXTE = {
 "Platz {0}": "第 {0} 名",  // V613
 "{0} · Platz {1}": "{0} · 第 {1} 名",  // V613
 "Gruppen {0}–{1}": "第 {0}–{1} 组",  // V616
+"✕ Schließen": "✕ 关闭",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ 暂停自动播放",  // V617
+"▶ Auto-Durchlauf starten": "▶ 开始自动播放",  // V617
+"Ansicht wählen": "选择视图",  // V617
 };

@@ -3147,4 +3147,8 @@ export const AR_TEXTE = {
 "Platz {0}": "المركز {0}",  // V613
 "{0} · Platz {1}": "{0} · المركز {1}",  // V613
 "Gruppen {0}–{1}": "المجموعات {0}–{1}",  // V616
+"✕ Schließen": "✕ إغلاق",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ إيقاف العرض التلقائي",  // V617
+"▶ Auto-Durchlauf starten": "▶ بدء العرض التلقائي",  // V617
+"Ansicht wählen": "اختيار العرض",  // V617
 };

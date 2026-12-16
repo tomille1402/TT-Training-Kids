@@ -3149,4 +3149,8 @@ export const PL_TEXTE = {
 "Platz {0}": "Miejsce {0}",  // V613
 "{0} · Platz {1}": "{0} · Miejsce {1}",  // V613
 "Gruppen {0}–{1}": "Grupy {0}–{1}",  // V616
+"✕ Schließen": "✕ Zamknij",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Zatrzymaj pokaz",  // V617
+"▶ Auto-Durchlauf starten": "▶ Uruchom pokaz",  // V617
+"Ansicht wählen": "Wybierz widok",  // V617
 };

@@ -3149,4 +3149,8 @@ export const LA_TEXTE = {
 "Platz {0}": "Locus {0}",  // V613
 "{0} · Platz {1}": "{0} · Locus {1}",  // V613
 "Gruppen {0}–{1}": "Greges {0}–{1}",  // V616
+"✕ Schließen": "✕ Claude",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Cursum siste",  // V617
+"▶ Auto-Durchlauf starten": "▶ Cursum incipe",  // V617
+"Ansicht wählen": "Aspectum elige",  // V617
 };

@@ -3147,4 +3147,8 @@ export const RO_TEXTE = {
 "Platz {0}": "Locul {0}",  // V613
 "{0} · Platz {1}": "{0} · Locul {1}",  // V613
 "Gruppen {0}–{1}": "Grupele {0}–{1}",  // V616
+"✕ Schließen": "✕ Închide",  // V617
+"⏸ Auto-Durchlauf anhalten": "⏸ Oprește derularea",  // V617
+"▶ Auto-Durchlauf starten": "▶ Pornește derularea",  // V617
+"Ansicht wählen": "Alege vizualizarea",  // V617
 };
