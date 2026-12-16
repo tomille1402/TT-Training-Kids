@@ -1,4 +1,4 @@
-// === TTC-App · Version 613 · erstellt 15.12.2026 ===
+// === TTC-App · Version 614 · erstellt 16.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "613";
+const APP_VERSION = "614";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5405,6 +5405,21 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   const [verhaeltnis,setVerhaeltnis]= useState("16:9");   // "16:9" | "4:3"
   const [istVollbild,setIstVollbild]= useState(false);
   const wrapRef = useRef(null);
+  // V614: Vereinslogo (config/clubConfig.logo) und Bühne mit fester logischer Breite,
+  // die auf die Rahmenbreite skaliert wird → gleiche Darstellung, nie seitliches Scrollen.
+  const BUEHNE_B = 1200;
+  const [logo,setLogo]=useState("");
+  useEffect(()=>{ (async()=>{ try{ const snap=await getDoc(doc(db,"config","clubConfig")); if(snap.exists()) setLogo(snap.data().logo||""); }catch(e){} })(); },[]);
+  const buehneRef = useRef(null);
+  const [buehneZoom,setBuehneZoom]=useState(1);
+  useEffect(()=>{
+    const el=buehneRef.current; if(!el) return;
+    const mess=()=>{ const w=el.clientWidth-40; if(w>0) setBuehneZoom(Math.max(0.2, w/BUEHNE_B)); };
+    mess();
+    let ro=null;
+    try{ ro=new ResizeObserver(mess); ro.observe(el); }catch(e){ window.addEventListener("resize",mess); }
+    return ()=>{ if(ro) ro.disconnect(); else window.removeEventListener("resize",mess); };
+  },[]);
 
   // Vollbild-Status verfolgen (Button-Beschriftung + Verhalten).
   useEffect(()=>{
@@ -5449,36 +5464,37 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   function renderGruppen(k, nurGi){
     const gruppen=k.gruppen||[];
     const spielerVon=(id)=>(players||[]).find(p=>p.id===id);
-    return <div style={{width:"100%",maxWidth:1100,margin:"0 auto"}}>
+    const td={padding:"9px 10px",borderBottom:"1px solid var(--club-22, #c8102e22)",textAlign:"center",color:"var(--text2)",verticalAlign:"middle"};
+    return <div style={{width:"100%"}}>
       {gruppen.map((ids,gi)=>{
         if(nurGi!=null && gi!==nurGi) return null;   // V613: eine Gruppe je Folie
         const tab=berechneGruppenTabelle(ids, (k.spiele||[]).filter(s=>s.gi===gi), !!k.ballWertung);
         const platzVon={}; tab.forEach(r=>platzVon[r.id]=r);
         const zeilen=ids.map((id,idx)=>({id,origNr:idx+1,r:platzVon[id]||{},q:qttrVon(spielerVon(id)),name:einheitName(k,id)}))
           .sort((a,b)=>(a.r.platz||999)-(b.r.platz||999));
-        return <div key={gi} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:16}}>
-          <div style={{fontSize:18,fontWeight:800,color:"var(--text)",marginBottom:10}}>Gruppe {gi+1}</div>
-          <table style={{borderCollapse:"collapse",width:"100%",minWidth:760,fontSize:16,tableLayout:"fixed"}}>
-            <colgroup><col style={{width:40}}/><col/><col style={{width:72}}/><col style={{width:72}}/><col style={{width:72}}/><col style={{width:104}}/><col style={{width:92}}/><col style={{width:68}}/></colgroup>
-            <thead><tr>
+        return <div key={gi} style={{background:"var(--bg2)",border:"2px solid var(--club-55, #c8102e55)",borderRadius:14,overflow:"hidden"}}>
+          {/* V614: feste Spalten, Namen brechen um – kein seitliches Scrollen */}
+          <table style={{borderCollapse:"collapse",width:"100%",fontSize:20,tableLayout:"fixed"}}>
+            <colgroup><col style={{width:48}}/><col/><col style={{width:84}}/><col style={{width:84}}/><col style={{width:84}}/><col style={{width:118}}/><col style={{width:110}}/><col style={{width:80}}/></colgroup>
+            <thead><tr style={{background:"var(--club, #c8102e)"}}>
               {[["nr","#"],["name","Name"],["qttr","QTTR"],["spiele","Spiele"],["saetze","Sätze"],["delta","Δ Punkte"],["punkte","Punkte"],["platz","Platz"]].map(([key,label])=>(
-                <th key={key} style={{textAlign:key==="name"?"left":"center",padding:"7px 8px",borderBottom:"2px solid var(--border2)",
-                  color:"var(--text)",fontWeight:800,whiteSpace:"nowrap"}}>{label}</th>
+                <th key={key} style={{textAlign:key==="name"?"left":"center",padding:"10px 10px",color:"#fff",fontWeight:800,fontSize:17}}>{T(label)}</th>
               ))}
             </tr></thead>
             <tbody>
-              {zeilen.map((z,i)=>(
-                <tr key={z.id}>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text3)",fontWeight:700}}>{i+1}</td>
-                  <td title={z.name} style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",color:"var(--text)",fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{z.name}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.q!=null?z.q:"–"}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.spSieg||0}:{z.r.spNied||0}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{z.r.satzGew||0}:{z.r.satzVerl||0}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)"}}>{ballDeltaText(z.r)}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",color:"var(--text2)",whiteSpace:"nowrap"}}>{z.r.ballGew||0}:{z.r.ballVerl||0}</td>
-                  <td style={{padding:"7px 8px",borderBottom:"1px solid var(--border)",textAlign:"center",fontWeight:800,color:"var(--text)"}}>{z.r.platz||"–"}</td>
-                </tr>
-              ))}
+              {zeilen.map((z,i)=>{
+                const top=(z.r.platz||99)<=3;
+                return <tr key={z.id} style={{background:i%2?"var(--club-12, #c8102e12)":"transparent"}}>
+                  <td style={{...td,color:"var(--text3)",fontWeight:700}}>{i+1}</td>
+                  <td style={{...td,textAlign:"left",color:"var(--text)",fontWeight:700,whiteSpace:"normal",overflowWrap:"anywhere",lineHeight:1.25}}>{z.name}</td>
+                  <td style={td}>{z.q!=null?z.q:"–"}</td>
+                  <td style={td}>{z.r.spSieg||0}:{z.r.spNied||0}</td>
+                  <td style={td}>{z.r.satzGew||0}:{z.r.satzVerl||0}</td>
+                  <td style={td}>{ballDeltaText(z.r)}</td>
+                  <td style={td}>{z.r.ballGew||0}:{z.r.ballVerl||0}</td>
+                  <td style={{...td,fontWeight:900,color:top?"var(--club, #c8102e)":"var(--text)"}}>{z.r.platz||"–"}</td>
+                </tr>;
+              })}
             </tbody>
           </table>
         </div>;
@@ -5498,12 +5514,13 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     k = kA;
     const eintraege = bloecke[block] || [];
     const medal=(p)=>p===1?"🥇":p===2?"🥈":p===3?"🥉":`${p}.`;
-    return <div style={{width:"100%",maxWidth:820,margin:"0 auto"}}>
+    return <div style={{width:"100%",maxWidth:960,margin:"0 auto"}}>
       {eintraege.map((e,i)=>(
-        <div key={e.id} style={{display:"flex",alignItems:"center",gap:18,padding:"12px 20px",
-          background:i%2?"var(--bg2)":"var(--bg3)",borderRadius:12,marginBottom:8,border:"1px solid var(--border2)"}}>
-          <span style={{fontSize:30,width:52,textAlign:"center"}}>{medal(e.platz)}</span>
-          <span style={{fontSize:24,fontWeight:800,color:"var(--text)"}}>{einheitName(k,e.id)}</span>
+        <div key={e.id} style={{display:"flex",alignItems:"center",gap:20,padding:"14px 22px",
+          background:i%2?"var(--bg2)":"var(--club-12, #c8102e12)",borderRadius:12,marginBottom:10,
+          border:"1px solid var(--club-33, #c8102e33)",borderInlineStart:"8px solid var(--club, #c8102e)"}}>
+          <span style={{fontSize:34,width:64,textAlign:"center",fontWeight:900,color:"var(--club, #c8102e)"}}>{medal(e.platz)}</span>
+          <span style={{fontSize:28,fontWeight:800,color:"var(--text)",minWidth:0,overflowWrap:"anywhere",lineHeight:1.25}}>{einheitName(k,e.id)}</span>
         </div>
       ))}
     </div>;
@@ -5528,16 +5545,16 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         if(!fertig) items.push({konk:k.name, a:einheitName(k,s.a), b:einheitName(k,s.b), tisch:(k.koSpiele?.[s.key]||{}).tisch});
       }));
     });
-    return <div style={{width:"100%",maxWidth:900,margin:"0 auto"}}>
-      {items.length===0 && <div style={{textAlign:"center",fontSize:22,color:"var(--text3)",padding:40}}>Aktuell keine laufenden Spiele</div>}
+    return <div style={{width:"100%"}}>
+      {items.length===0 && <div style={{textAlign:"center",fontSize:26,color:"var(--text3)",padding:40}}>{T("Aktuell keine laufenden Spiele")}</div>}
       {items.map((it,i)=>(
-        <div key={i} style={{display:"flex",alignItems:"center",gap:14,padding:"12px 18px",
-          background:i%2?"var(--bg2)":"var(--bg3)",borderRadius:10,marginBottom:8,border:"1px solid var(--border2)"}}>
-          {it.tisch!=null && it.tisch!=="" && <span style={{fontSize:15,fontWeight:900,color:"#10b981",minWidth:70}}>Tisch {it.tisch}</span>}
-          <span style={{fontSize:18,fontWeight:700,color:"var(--text)",flex:1,textAlign:"right"}}>{it.a}</span>
-          <span style={{fontSize:14,color:"var(--text3)"}}>vs</span>
-          <span style={{fontSize:18,fontWeight:700,color:"var(--text)",flex:1}}>{it.b}</span>
-          <span style={{fontSize:13,color:"#8b5cf6",fontWeight:700,minWidth:130,textAlign:"right"}}>{it.konk}</span>
+        <div key={i} style={{display:"flex",alignItems:"center",gap:16,padding:"12px 20px",
+          background:i%2?"var(--bg2)":"var(--club-12, #c8102e12)",borderRadius:10,marginBottom:8,border:"1px solid var(--club-33, #c8102e33)"}}>
+          <span style={{fontSize:18,fontWeight:900,color:"#fff",background:"var(--club, #c8102e)",borderRadius:8,padding:"4px 10px",minWidth:90,textAlign:"center",visibility:(it.tisch!=null&&it.tisch!=="")?"visible":"hidden"}}>{T("Tisch")} {it.tisch}</span>
+          <span style={{fontSize:20,fontWeight:700,color:"var(--text)",flex:1,minWidth:0,textAlign:"right",overflowWrap:"anywhere"}}>{it.a}</span>
+          <span style={{fontSize:16,color:"var(--text3)"}}>vs</span>
+          <span style={{fontSize:20,fontWeight:700,color:"var(--text)",flex:1,minWidth:0,overflowWrap:"anywhere"}}>{it.b}</span>
+          <span style={{fontSize:15,color:"var(--club, #c8102e)",fontWeight:800,width:170,textAlign:"right",overflowWrap:"anywhere"}}>{it.konk}</span>
         </div>
       ))}
     </div>;
@@ -5576,16 +5593,23 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
       display:"flex",alignItems:"center",justifyContent:"center",minHeight:0,background:"#0d1117"}}>
       <div style={{aspectRatio:verhaeltnis==="16:9"?"16 / 9":"4 / 3",
         maxWidth:"100%",maxHeight:"100%",width:"auto",height:"100%",
-        background:"var(--bg)",border:"3px solid var(--border2)",borderRadius:16,
+        background:"var(--bg)",border:"3px solid var(--club, #c8102e)",borderRadius:16,
         boxShadow:"0 8px 40px rgba(0,0,0,0.4)",display:"flex",flexDirection:"column",overflow:"hidden",position:"relative"}}>
         {/* Konkurrenz-Bezeichnung links oben im Rahmen */}
-        <div style={{display:"flex",alignItems:"baseline",gap:12,padding:"14px 20px 10px",borderBottom:"1px solid var(--border)",flexShrink:0}}>
-          <span style={{fontSize:22,fontWeight:900,color:"var(--text)"}}>{k?k.name:(folie?.typ==="laufende"?"Turnier":"")}</span>
-          <span style={{fontSize:15,fontWeight:700,color:"#8b5cf6"}}>{untertitelVon(folie)}</span>
+        {/* V614: Kopfbalken in Vereinsfarben mit Vereinslogo */}
+        <div style={{display:"flex",alignItems:"center",gap:14,padding:"10px 18px",flexShrink:0,zoom:Math.max(1,buehneZoom),
+          background:"linear-gradient(135deg, var(--club, #c8102e), var(--club-dark, #8b0a20))",color:"#fff"}}>
+          {logo && <img src={logo} alt="" style={{height:48,width:48,objectFit:"contain",background:"#fff",borderRadius:10,padding:3,flexShrink:0}}/>}
+          <div style={{minWidth:0,flex:1,display:"flex",alignItems:"baseline",gap:12,flexWrap:"wrap"}}>
+            <span style={{fontSize:22,fontWeight:900}}>{k?k.name:(folie?.typ==="laufende"?T("Turnier"):"")}</span>
+            <span style={{fontSize:16,fontWeight:700,color:"var(--club-hell, #ffd7dd)"}}>{untertitelVon(folie)}</span>
+          </div>
+          <span style={{fontSize:13,fontWeight:700,opacity:.85,textAlign:"right",maxWidth:"35%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{turnier?.name}</span>
         </div>
-        {/* Inhalt im Rahmen (scrollbar, falls größer) */}
-        <div style={{flex:1,overflow:"auto",padding:"18px 20px",minHeight:0}}>
-          {inhalt}
+        {/* Inhalt: Bühne mit fester logischer Breite, auf die Rahmenbreite skaliert
+            (V614) – nur das KO-Tableau darf seitlich scrollen. */}
+        <div ref={buehneRef} style={{flex:1,overflowY:"auto",overflowX:folie?.typ==="tableau"?"auto":"hidden",padding:"18px 20px",minHeight:0}}>
+          {folie?.typ==="tableau" ? inhalt : <div style={{width:BUEHNE_B, zoom:buehneZoom}}>{inhalt}</div>}
         </div>
       </div>
     </div>
