@@ -1,4 +1,4 @@
-// === TTC-App · Version 617 · erstellt 16.12.2026 ===
+// === TTC-App · Version 618 · erstellt 16.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "617";
+const APP_VERSION = "618";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5435,7 +5435,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   // UND Höhe des Rahmens, waagerecht und senkrecht zentriert.
   const buehneRef = useRef(null);
   const inhaltRef = useRef(null);
-  const [buehne,setBuehne]=useState({s:1, ws:1, h:0});
+  const [buehne,setBuehne]=useState({s:1, ws:1, h:0, w:0});
 
   // Vollbild-Status verfolgen (Button-Beschriftung + Verhalten).
   useEffect(()=>{
@@ -5492,12 +5492,19 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     const mess=()=>{
       const aw=el.clientWidth-40, ah=el.clientHeight-36;
       const ih=inhaltRef.current ? inhaltRef.current.offsetHeight : 0;
+      const iw=inhaltRef.current ? inhaltRef.current.offsetWidth : 0;
       if(aw<=0) return;
       const ws=aw/BUEHNE_B;
-      // an die Höhe anpassen, aber nicht kleiner als 55 % der Breitenskalierung
-      // (sehr lange Listen scrollen dann senkrecht)
-      const sc = (ih>0 && ah>0) ? Math.max(ws*0.55, Math.min(ws, ah/ih)) : ws;
-      setBuehne(b=> (Math.abs(b.s-sc)<0.002 && Math.abs(b.ws-ws)<0.002 && b.h===ih) ? b : {s:sc, ws, h:ih});
+      let sc;
+      if(istTableau){
+        // V618: KO-Tableau immer ganz einpassen (Breite und Höhe), auch vergrößern
+        sc = (iw>0 && ih>0 && ah>0) ? Math.min(aw/iw, ah/ih, 3) : 1;
+      } else {
+        // an die Höhe anpassen, aber nicht kleiner als 55 % der Breitenskalierung
+        // (sehr lange Listen scrollen dann senkrecht)
+        sc = (ih>0 && ah>0) ? Math.max(ws*0.55, Math.min(ws, ah/ih)) : ws;
+      }
+      setBuehne(b=> (Math.abs(b.s-sc)<0.002 && Math.abs(b.ws-ws)<0.002 && b.h===ih && b.w===iw) ? b : {s:sc, ws, h:ih, w:iw});
     };
     mess();
     let ro=null;
@@ -5554,8 +5561,10 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
 
   // KO-Tableau: exakt die echte Turnier-Komponente wiederverwenden (nur Ansicht, read-only).
   function renderTableau(k){
-    return <div style={{width:"100%"}}>
-      <KoTableau konk={k} players={players} qttrVon={qttrVon} isAdmin={false} isTrainer={false} myPlayer={null} updKonk={()=>{}} tischMap={{}}/>
+    return <div style={{width:"max-content"}}>
+      <ZoomBoxAusCtx.Provider value={true}>
+        <KoTableau konk={k} players={players} qttrVon={qttrVon} isAdmin={false} isTrainer={false} myPlayer={null} updKonk={()=>{}} tischMap={{}}/>
+      </ZoomBoxAusCtx.Provider>
     </div>;
   }
 
@@ -5640,7 +5649,10 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   });
 
   return <div ref={wrapRef} style={{position:"fixed",inset:0,zIndex:9999,background:ctrlOffen?"#eef1f6":"#e9edf3",
-    display:"flex",flexDirection:"column",overflow:"hidden",color:"#0f172a"}}>
+    display:"flex",flexDirection:"column",overflow:"hidden",color:"#0f172a",boxSizing:"border-box",
+    // V618: Abstand zur Statusleiste (Uhrzeit/Akku) und Home-Leiste des iPads – auch im Vollbild
+    paddingTop:"env(safe-area-inset-top, 0px)",paddingBottom:"env(safe-area-inset-bottom, 0px)",
+    paddingLeft:"env(safe-area-inset-left, 0px)",paddingRight:"env(safe-area-inset-right, 0px)"}}>
     {/* Kopfzeile (nur mit Steuerung) */}
     {ctrlOffen && <div style={{display:"flex",alignItems:"center",gap:12,padding:"10px 20px",background:"#fff",
       borderBottom:"3px solid var(--club, #c8102e)",flexShrink:0}}>
@@ -5664,25 +5676,24 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
           background:"linear-gradient(135deg, var(--club, #c8102e), var(--club-dark, #8b0a20))",color:"#fff"}}>
           {logo && <img src={logo} alt="" style={{height:48,width:48,objectFit:"contain",background:"#fff",borderRadius:10,padding:3,flexShrink:0}}/>}
           <div style={{minWidth:0,flex:1,display:"flex",alignItems:"baseline",gap:12,flexWrap:"wrap"}}>
-            <span style={{fontSize:22,fontWeight:900}}>{k?k.name:(folie?.typ==="laufende"?T("Turnier"):"")}</span>
-            <span style={{fontSize:16,fontWeight:700,color:"var(--club-hell, #ffd7dd)"}}>{untertitelVon(folie)}</span>
+            {/* V618: Konkurrenz, Gruppe und Turnier in gleicher Schriftgröße */}
+            <span style={{fontSize:19,fontWeight:900}}>{k?k.name:(folie?.typ==="laufende"?T("Turnier"):"")}</span>
+            <span style={{fontSize:19,fontWeight:800,color:"var(--club-hell, #ffd7dd)"}}>{untertitelVon(folie)}</span>
           </div>
-          <span style={{fontSize:13,fontWeight:700,opacity:.85,textAlign:"right",maxWidth:"35%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{turnier?.name}</span>
+          <span style={{fontSize:19,fontWeight:800,opacity:.9,textAlign:"right",maxWidth:"40%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{turnier?.name}</span>
         </div>
         {/* Inhalt: Bühne mit fester logischer Breite, skaliert (V615) – nur das KO-Tableau scrollt seitlich */}
-        <div ref={buehneRef} style={{flex:1,overflowY:"auto",overflowX:istTableau?"auto":"hidden",padding:"18px 20px",minHeight:0,
-          display:istTableau?"block":"flex"}}>
-          {istTableau ? inhalt
-            : <div style={{width:BUEHNE_B*buehne.s, height:buehne.h*buehne.s, flexShrink:0, margin:"auto", overflow:"hidden"}}>
-                <div ref={inhaltRef} style={{width:BUEHNE_B, transform:`scale(${buehne.s})`, transformOrigin:"top left"}}>{inhalt}</div>
-              </div>}
+        <div ref={buehneRef} style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"18px 20px",minHeight:0,display:"flex"}}>
+          <div style={{width:(istTableau?buehne.w:BUEHNE_B)*buehne.s, height:buehne.h*buehne.s, flexShrink:0, margin:"auto", overflow:"hidden"}}>
+            <div ref={inhaltRef} style={{width:istTableau?"max-content":BUEHNE_B, transform:`scale(${buehne.s})`, transformOrigin:"top left"}}>{inhalt}</div>
+          </div>
         </div>
       </div>
     </div>
 
     {/* Steuerung ausgeblendet: dezenter Knopf unten rechts */}
     {!ctrlOffen && <button onClick={()=>setCtrlOffen(true)} title={T("Steuerung einblenden")}
-      style={{position:"absolute",right:14,bottom:12,padding:"7px 12px",borderRadius:10,border:"1px solid #cbd5e1",
+      style={{position:"absolute",right:"calc(14px + env(safe-area-inset-right, 0px))",bottom:"calc(12px + env(safe-area-inset-bottom, 0px))",padding:"7px 12px",borderRadius:10,border:"1px solid #cbd5e1",
         background:"rgba(255,255,255,.85)",color:"#334155",fontSize:12,fontWeight:800,cursor:"pointer",opacity:.55}}
       onMouseEnter={e=>e.currentTarget.style.opacity=1} onMouseLeave={e=>e.currentTarget.style.opacity=.55}>
       ⚙️ {T("Steuerung einblenden")}{rotieren?` · ⏸ ${intervall}s`:""}
@@ -9056,7 +9067,10 @@ function endplatzierungenKonk(konk, helpers, opts={}){
 // Umschließt einen (horizontal scrollbaren) Tableau-Inhalt und skaliert ihn per
 // CSS-transform. Bedienung: −/+/Reset-Buttons sowie Pinch mit zwei Fingern.
 // Der Zoom betrifft nur die Darstellung; Scrollen bleibt möglich.
+// V618: Im Beamer-Modus übernimmt die Präsentation das Einpassen → ZoomBox ohne Bedienung.
+const ZoomBoxAusCtx = React.createContext(false);
 function ZoomBox({ children, min=0.2, max=1.6, step=0.1 }){
+  const zoomAus = React.useContext(ZoomBoxAusCtx);
   const [zoom,setZoom]=useState(1);
   const pinch=useRef({aktiv:false, startDist:0, startZoom:1});
   const innerRef=useRef(null);
@@ -9101,6 +9115,7 @@ function ZoomBox({ children, min=0.2, max=1.6, step=0.1 }){
   // Skalierte Maße des Inhalts (Grundlage für die exakte Größe des Skalier-Wrappers).
   const skalW = natur.w ? natur.w*zoom : undefined;
   const skalH = natur.h ? natur.h*zoom : undefined;
+  if(zoomAus) return <div style={{width:"max-content"}}>{children}</div>;
   return <div>
     <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
       <button onClick={()=>setZoom(z=>clamp(z-step))} title="verkleinern" style={btn}>−</button>
