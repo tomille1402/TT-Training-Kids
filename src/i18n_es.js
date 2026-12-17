@@ -3151,4 +3151,9 @@ export const ES_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Pausar pase",  // V617
 "▶ Auto-Durchlauf starten": "▶ Iniciar pase",  // V617
 "Ansicht wählen": "Elegir vista",  // V617
+"Laufende Spiele": "Partidos en curso",  // V620
+"Als Nächstes": "A continuación",  // V620
+"… und {0} weitere": "… y {0} más",  // V620
+"Erwachsenenspiel": "Partido de adultos",  // V620
+"Nächste Erwachsenen-Spiele": "Próximos partidos de adultos",  // V620
 };

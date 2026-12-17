@@ -3153,4 +3153,9 @@ export const PL_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Zatrzymaj pokaz",  // V617
 "▶ Auto-Durchlauf starten": "▶ Uruchom pokaz",  // V617
 "Ansicht wählen": "Wybierz widok",  // V617
+"Laufende Spiele": "Trwające mecze",  // V620
+"Als Nächstes": "Następne",  // V620
+"… und {0} weitere": "… i {0} więcej",  // V620
+"Erwachsenenspiel": "Mecz dorosłych",  // V620
+"Nächste Erwachsenen-Spiele": "Następne mecze dorosłych",  // V620
 };

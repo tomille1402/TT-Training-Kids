@@ -3151,4 +3151,9 @@ export const AR_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ إيقاف العرض التلقائي",  // V617
 "▶ Auto-Durchlauf starten": "▶ بدء العرض التلقائي",  // V617
 "Ansicht wählen": "اختيار العرض",  // V617
+"Laufende Spiele": "المباريات الجارية",  // V620
+"Als Nächstes": "التالي",  // V620
+"… und {0} weitere": "… و{0} أخرى",  // V620
+"Erwachsenenspiel": "مباراة الكبار",  // V620
+"Nächste Erwachsenen-Spiele": "مباريات الكبار القادمة",  // V620
 };

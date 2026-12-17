@@ -3153,4 +3153,9 @@ export const IT_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Ferma scorrimento",  // V617
 "▶ Auto-Durchlauf starten": "▶ Avvia scorrimento",  // V617
 "Ansicht wählen": "Scegli vista",  // V617
+"Laufende Spiele": "Partite in corso",  // V620
+"Als Nächstes": "Prossime",  // V620
+"… und {0} weitere": "… e altre {0}",  // V620
+"Erwachsenenspiel": "Partita adulti",  // V620
+"Nächste Erwachsenen-Spiele": "Prossime partite adulti",  // V620
 };

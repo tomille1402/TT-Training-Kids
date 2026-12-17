@@ -3153,4 +3153,9 @@ export const ZH_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ 暂停自动播放",  // V617
 "▶ Auto-Durchlauf starten": "▶ 开始自动播放",  // V617
 "Ansicht wählen": "选择视图",  // V617
+"Laufende Spiele": "进行中的比赛",  // V620
+"Als Nächstes": "接下来",  // V620
+"… und {0} weitere": "… 还有 {0} 场",  // V620
+"Erwachsenenspiel": "成人比赛",  // V620
+"Nächste Erwachsenen-Spiele": "接下来的成人比赛",  // V620
 };

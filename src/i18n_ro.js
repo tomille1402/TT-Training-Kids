@@ -3151,4 +3151,9 @@ export const RO_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Oprește derularea",  // V617
 "▶ Auto-Durchlauf starten": "▶ Pornește derularea",  // V617
 "Ansicht wählen": "Alege vizualizarea",  // V617
+"Laufende Spiele": "Meciuri în desfășurare",  // V620
+"Als Nächstes": "Urmează",  // V620
+"… und {0} weitere": "… și încă {0}",  // V620
+"Erwachsenenspiel": "Meci seniori",  // V620
+"Nächste Erwachsenen-Spiele": "Următoarele meciuri de seniori",  // V620
 };

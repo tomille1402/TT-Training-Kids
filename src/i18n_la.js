@@ -3153,4 +3153,9 @@ export const LA_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Cursum siste",  // V617
 "▶ Auto-Durchlauf starten": "▶ Cursum incipe",  // V617
 "Ansicht wählen": "Aspectum elige",  // V617
+"Laufende Spiele": "Certamina currentia",  // V620
+"Als Nächstes": "Proxima",  // V620
+"… und {0} weitere": "… et {0} alia",  // V620
+"Erwachsenenspiel": "Certamen adultorum",  // V620
+"Nächste Erwachsenen-Spiele": "Proxima certamina adultorum",  // V620
 };

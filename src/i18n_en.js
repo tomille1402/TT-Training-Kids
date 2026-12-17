@@ -3153,4 +3153,9 @@ export const EN_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Pause slideshow",  // V617
 "▶ Auto-Durchlauf starten": "▶ Start slideshow",  // V617
 "Ansicht wählen": "Choose view",  // V617
+"Laufende Spiele": "Matches in progress",  // V620
+"Als Nächstes": "Up next",  // V620
+"… und {0} weitere": "… and {0} more",  // V620
+"Erwachsenenspiel": "Adult match",  // V620
+"Nächste Erwachsenen-Spiele": "Next adult matches",  // V620
 };

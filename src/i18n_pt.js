@@ -3151,4 +3151,9 @@ export const PT_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Pausar apresentação",  // V617
 "▶ Auto-Durchlauf starten": "▶ Iniciar apresentação",  // V617
 "Ansicht wählen": "Escolher vista",  // V617
+"Laufende Spiele": "Jogos a decorrer",  // V620
+"Als Nächstes": "A seguir",  // V620
+"… und {0} weitere": "… e mais {0}",  // V620
+"Erwachsenenspiel": "Jogo de adultos",  // V620
+"Nächste Erwachsenen-Spiele": "Próximos jogos de adultos",  // V620
 };

@@ -1,4 +1,4 @@
-// === TTC-App · Version 618 · erstellt 16.12.2026 ===
+// === TTC-App · Version 620 · erstellt 18.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "618";
+const APP_VERSION = "620";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -5586,36 +5586,129 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   }
 
   function renderLaufende(){
-    // Turnierweit: alle KO- und Gruppenspiele ohne Endergebnis (laufend/offen), mit Konkurrenz-Label.
-    const items=[];
-    konkurrenzen.forEach(k=>{
-      const g=k.gewinnsaetze??3;
-      // Gruppenspiele
-      (k.spiele||[]).forEach(s=>{
-        if(!s.a||!s.b) return;
-        const fertig=ko_sieger(s.saetze,g)!=null && s.fixiert;
-        if(!fertig) items.push({konk:k.name, a:einheitName(k,s.a), b:einheitName(k,s.b), tisch:s.tisch});
-      });
-      // KO-Spiele
-      const runden=(Array.isArray(k.koSlots)&&k.koSlots.some(Boolean))?ko_baueRunden(k.koSlots,k.koSpiele||{},g):[];
-      runden.forEach(r=>r.forEach(s=>{
-        if(!s.a||!s.b) return;
-        const fertig=ko_sieger(s.saetze,g)!=null && s.fixiert;
-        if(!fertig) items.push({konk:k.name, a:einheitName(k,s.a), b:einheitName(k,s.b), tisch:(k.koSpiele?.[s.key]||{}).tisch});
-      }));
-    });
-    return <div style={{width:"100%"}}>
-      {items.length===0 && <div style={{textAlign:"center",fontSize:26,color:"var(--text3)",padding:40}}>{T("Aktuell keine laufenden Spiele")}</div>}
-      {items.map((it,i)=>(
-        <div key={i} style={{display:"flex",alignItems:"center",gap:16,padding:"12px 20px",
-          background:i%2?"var(--bg2)":"var(--club-12, #c8102e12)",borderRadius:10,marginBottom:8,border:"1px solid var(--club-33, #c8102e33)"}}>
-          <span style={{fontSize:18,fontWeight:900,color:"#fff",background:"var(--club, #c8102e)",borderRadius:8,padding:"4px 10px",minWidth:90,textAlign:"center",visibility:(it.tisch!=null&&it.tisch!=="")?"visible":"hidden"}}>{T("Tisch")} {it.tisch}</span>
-          <span style={{fontSize:20,fontWeight:700,color:"var(--text)",flex:1,minWidth:0,textAlign:"right",overflowWrap:"anywhere"}}>{it.a}</span>
-          <span style={{fontSize:16,color:"var(--text3)"}}>vs</span>
-          <span style={{fontSize:20,fontWeight:700,color:"var(--text)",flex:1,minWidth:0,overflowWrap:"anywhere"}}>{it.b}</span>
-          <span style={{fontSize:15,color:"var(--club, #c8102e)",fontWeight:800,width:170,textAlign:"right",overflowWrap:"anywhere"}}>{it.konk}</span>
+    // V619: wie „Laufende Spiele“ im Turnier – nur Spiele, die an einem Tisch stehen,
+    // mit Spielnummer, Konkurrenz, Gruppe/Runde, Tisch, Schiedsrichter, QTTR und Vorgabe.
+    const tischMap=turnier?.tische||{}, schiriMap=turnier?.schiris||{};
+    const schiriAktiv = (turnier?.schiedsrichterAktiv!==undefined) ? !!turnier.schiedsrichterAktiv
+      : (turnier?.konkurrenzen||[]).some(k=>k?.schiedsrichterAktiv);
+    const alleK=turnier?.konkurrenzen||[];
+    const mehrKonk=alleK.length>1;
+    const spielerVon=(id)=>(players||[]).find(p=>p.id===id);
+    const pausiertG=turnier?.pausiert||[];
+    const items=[], wartendRoh=[]; let nr=0;
+    for(const k of alleK){
+      const mehrGr=(k?.gruppen?.length||0)>1;
+      // V620: pausierte Spieler/Begegnungen wie im Turnier nicht als „nächste“ anzeigen
+      const spPaus=new Set(k?.spielerPausiert||[]);
+      const echte=(id)=>{ const tm=istDoppelKonk(k)?(k.doppelTeams||[]).find(t=>t.id===id):null; return tm?[tm.s1,tm.s2].filter(Boolean):(id?[id]:[]); };
+      for(const x of begegnungenDerKonkurrenz(k)){
+        nr+=1;
+        const gkey=`${k.key}::${x.key}`;
+        const tisch=tischMap[gkey];
+        if(!k.gestartet || x.fertig) continue;
+        const eintrag={...x, nr, k, konkKey:k.key, mehrGr, tisch:tisch?Number(tisch):null, schiri:schiriMap[gkey]||null};
+        if(tisch){ items.push(eintrag); continue; }
+        const pausiert=pausiertG.includes(gkey) || [...echte(x.a),...echte(x.b)].some(id=>spPaus.has(id));
+        if(!pausiert) wartendRoh.push(eintrag);
+      }
+    }
+    items.sort((p,q)=>p.tisch-q.tisch);
+    const wartendAlle=faireReihenfolgeBegegnungen(wartendRoh);
+    const wartend=wartendAlle.slice(0,6);
+    const qttrEinheit=(k,id)=>{
+      const tm=istDoppelKonk(k) ? (k.doppelTeams||[]).find(t=>t.id===id) : null;
+      if(tm){ const a=qttrVon(spielerVon(tm.s1)), b=qttrVon(spielerVon(tm.s2)); return (a==null||b==null)?null:(a+b); }
+      const q=qttrVon(spielerVon(id)); return q==null?null:q;
+    };
+    const satzText=(saetze)=>(saetze||[]).filter(z=>z && String(z[0]??"")!=="" && String(z[1]??"")!=="").map(z=>`${z[0]}:${z[1]}`).join("  ");
+    const badge=(txt,farbe)=><span style={{fontSize:15,fontWeight:800,color:farbe||"#475569",background:farbe?`${farbe}18`:"#f1f5f9",
+      border:`1px solid ${farbe?farbe+"55":"#e2e8f0"}`,borderRadius:7,padding:"2px 9px",whiteSpace:"nowrap"}}>{txt}</span>;
+    const zweiSpalten=items.length>5;
+    // V620: Vorgabe einer Begegnung (für laufende und nächste Spiele)
+    const vorgabeVon=(k,x)=>{
+      if(k.vorgabe!=="ja" || (k.vorgabeArt||"QTTR")!=="QTTR") return null;
+      const qa=qttrEinheit(k,x.a), qb=qttrEinheit(k,x.b);
+      if(qa==null || qb==null) return null;
+      const pts=vorgabePunkte(qa,qb,k.diffQTTR,k.maxVorgabe);
+      return pts>0 ? (qa<qb?{seite:"a",pts}:{seite:"b",pts}) : null;
+    };
+    const abschnitt=(txt,anz)=><div style={{display:"flex",alignItems:"center",gap:10,margin:"4px 0 10px"}}>
+      <span style={{fontSize:20,fontWeight:900,color:"var(--club, #c8102e)"}}>{txt}</span>
+      {anz!=null && <span style={{fontSize:16,fontWeight:800,color:"#fff",background:"var(--club, #c8102e)",borderRadius:20,padding:"1px 10px"}}>{anz}</span>}
+      <span style={{flex:1,height:2,background:"var(--club-33, #c8102e33)"}}/>
+    </div>;
+    // Kompakte Zeile für ein nächstes Spiel (Tisch, Satzstand und Schiri noch offen)
+    const naechsteZeile=(x,i)=>{
+      const k=x.k, doppel=istDoppelKonk(k), vg=vorgabeVon(k,x);
+      const teil=(id,s)=>{ const q=qttrEinheit(k,id);
+        return <span style={{display:"inline-flex",alignItems:"baseline",gap:6,flexWrap:"wrap",minWidth:0}}>
+          <span style={{fontSize:19,fontWeight:800,color:"var(--text)",overflowWrap:"anywhere"}}>{einheitName(k,id)}</span>
+          {q!=null && <span style={{fontSize:15,fontWeight:700,color:"#64748b"}}>{doppel?`Σ ${q}`:`(${q})`}</span>}
+          {vg && vg.seite===s && <span style={{fontSize:15,fontWeight:900,color:"#fff",background:"#ef4444",borderRadius:6,padding:"0 7px"}}>+{vg.pts}</span>}
+        </span>; };
+      return <div key={`${k.key}::${x.key}`} style={{display:"flex",alignItems:"center",gap:12,background:"var(--bg2)",
+        border:"1.5px dashed var(--club-33, #c8102e55)",borderRadius:12,padding:"9px 12px"}}>
+        <span style={{flexShrink:0,width:40,height:40,borderRadius:20,background:"var(--club-12, #c8102e12)",color:"var(--club, #c8102e)",
+          fontSize:19,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>{i+1}</span>
+        <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:4}}>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {badge(`#${x.nr}`)}
+            {mehrKonk && badge(k.name,"#7c3aed")}
+            {x.key.startsWith("g_") && x.mehrGr && badge(T`Gruppe ${(x.gi??0)+1}`,"#0369a1")}
+            {x.rundenName && badge(T(x.rundenName),"#0369a1")}
+          </div>
+          <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+            {teil(x.a,"a")}<span style={{fontSize:14,fontWeight:800,color:"#94a3b8"}}>vs</span>{teil(x.b,"b")}
+          </div>
         </div>
-      ))}
+      </div>;
+    };
+    return <div style={{width:"100%"}}>
+      {abschnitt(T("Laufende Spiele"), items.length)}
+      {items.length===0 && <div style={{textAlign:"center",fontSize:22,color:"var(--text3)",padding:"14px 0 20px"}}>{T("Aktuell keine laufenden Spiele")}</div>}
+      <div style={{display:"grid",gridTemplateColumns:zweiSpalten?"1fr 1fr":"1fr",gap:12}}>
+        {items.map(x=>{
+          const k=x.k, doppel=istDoppelKonk(k);
+          const vorgabe=vorgabeVon(k,x);
+          const seite=(id,s)=>{ const q=qttrEinheit(k,id);
+            return <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap",minWidth:0}}>
+              <span style={{fontSize:22,fontWeight:800,color:"var(--text)",overflowWrap:"anywhere",lineHeight:1.2}}>{einheitName(k,id)}</span>
+              {q!=null && <span style={{fontSize:17,fontWeight:700,color:"#64748b"}}>{doppel?`Σ ${q}`:`(${q})`}</span>}
+              {vorgabe && vorgabe.seite===s && <span style={{fontSize:18,fontWeight:900,color:"#fff",background:"#ef4444",borderRadius:7,padding:"1px 8px"}}>+{vorgabe.pts}</span>}
+            </div>; };
+          const stand=satzText(x.saetze);
+          return <div key={`${k.key}::${x.key}`} style={{display:"flex",alignItems:"stretch",gap:14,background:"var(--bg2)",
+            border:"2px solid var(--club-33, #c8102e33)",borderRadius:14,overflow:"hidden"}}>
+            <div style={{flexShrink:0,width:96,background:"linear-gradient(160deg, var(--club, #c8102e), var(--club-dark, #8b0a20))",color:"#fff",
+              display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"8px 4px"}}>
+              <span style={{fontSize:14,fontWeight:800,opacity:.85}}>{T("Tisch")}</span>
+              <span style={{fontSize:40,fontWeight:900,lineHeight:1}}>{x.tisch}</span>
+            </div>
+            <div style={{flex:1,minWidth:0,padding:"10px 14px 10px 0",display:"flex",flexDirection:"column",gap:6}}>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
+                {badge(`#${x.nr}`)}
+                {mehrKonk && badge(k.name,"#7c3aed")}
+                {x.key.startsWith("g_") && x.mehrGr && badge(T`Gruppe ${(x.gi??0)+1}`,"#0369a1")}
+                {x.rundenName && badge(T(x.rundenName),"#0369a1")}
+              </div>
+              {seite(x.a,"a")}
+              <div style={{fontSize:15,fontWeight:800,color:"#94a3b8",lineHeight:1}}>vs</div>
+              {seite(x.b,"b")}
+              {(stand || (schiriAktiv)) && <div style={{display:"flex",gap:14,flexWrap:"wrap",alignItems:"center",marginTop:2}}>
+                {stand && <span style={{fontSize:17,fontWeight:800,color:"var(--club, #c8102e)",fontVariantNumeric:"tabular-nums"}}>{stand}</span>}
+                {schiriAktiv && <span style={{fontSize:17,fontWeight:700,color:"#0369a1"}}>🎽 {T("SR")}: {x.schiri?nameVon(x.schiri):"—"}</span>}
+              </div>}
+            </div>
+          </div>;
+        })}
+      </div>
+      {wartend.length>0 && <div style={{marginTop:22}}>
+        {abschnitt(T("Als Nächstes"), wartendAlle.length)}
+        <div style={{display:"grid",gridTemplateColumns:wartend.length>3?"1fr 1fr":"1fr",gap:10}}>
+          {wartend.map(naechsteZeile)}
+        </div>
+        {wartendAlle.length>wartend.length && <div style={{fontSize:16,fontWeight:700,color:"#64748b",marginTop:8}}>{T`… und ${wartendAlle.length-wartend.length} weitere`}</div>}
+      </div>}
     </div>;
   }
 
@@ -7067,50 +7160,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   }
 
   // Alle Begegnungen EINER Konkurrenz (Gruppen + KO) mit lokalem Key, Gruppe, Runde.
-  function begegnungenDerKonk(k){
-    const liste=[];
-    // Schweizer System: die ausgelosten Paarungen der Runden. Freilose bekommen
-    // keinen Tisch und erscheinen nicht unter „Laufende Spiele" – es wird ja nicht
-    // gespielt. Die Runde dient als Reihenfolge, damit Runde 1 zuerst drankommt.
-    (k?.swSpiele||[]).forEach((s,idx)=>{
-      if(!s.a || !s.b || s.freilos) return;
-      liste.push({ key:`sw_${idx}`, a:s.a, b:s.b, saetze:s.saetze,
-        gi:0, runde:(Number(s.runde)||1)-1, fertig:istFertig(s.saetze, s.fixiert) });
-    });
-    (k?.spiele||[]).forEach((s,idx)=>{
-      if(!s.a || !s.b) return;
-      liste.push({ key:`g_${idx}`, a:s.a, b:s.b, saetze:s.saetze,
-        gi:(s.gi??0), runde:(s.runde??0), fertig:istFertig(s.saetze, s.fixiert) });
-    });
-    if(k?.koSlots && k.koSlots.length){
-      if(k?.art==="doppeltes KO-System"){
-        // Doppel-KO: Begegnungen aus der aufgelösten DE-Struktur ziehen. Runde für die
-        // faire Reihenfolge = Stage-Index (W-Runde bzw. LB-Stufe, GF am Ende).
-        const struktur=de_baueStruktur(k.koSlots.length);
-        const val=de_loese(struktur, k.koSlots, k.koSpiele||{}, k.gewinnsaetze??3);
-        struktur.matches.forEach(m=>{
-          if(m.key==="GF2" && !val["GF2"]) return;      // Reset nur wenn aktiv
-          const v=val[m.key]; if(!v || !v.a || !v.b) return;
-          const gesp=(k.koSpiele||{})[m.key]||{};
-          const rundeNr = m.bracket==="GF" ? 99 : m.stage;
-          // V592: Rundenname für den Schiri-Zettel
-          const rundenName = m.bracket==="GF" ? (m.key==="GF2"?"Finale (Entscheidungsspiel)":"Finale")
-            : m.bracket==="W" ? (m.key===struktur.wbFinalKey ? "Finale Gewinnerrunde" : `Gewinnerrunde ${m.stage+1}`)
-            : (m.key===struktur.lbFinalKey ? "Finale Verliererrunde" : `Verliererrunde ${m.stage+1}`);
-          liste.push({ key:`k_${m.key}`, a:v.a, b:v.b, saetze:gesp.saetze||[["",""],["",""],["",""]],
-            gi:0, runde:rundeNr, rundenName, fertig:istFertig(gesp.saetze, gesp.fixiert) });
-        });
-      } else {
-        const runden=ko_baueRunden(k.koSlots, k.koSpiele||{}, k.gewinnsaetze??3);
-        runden.forEach((spiele,ri)=>spiele.forEach(sp=>{
-          if(!sp.a || !sp.b) return;
-          liste.push({ key:`k_${sp.key}`, a:sp.a, b:sp.b, saetze:sp.saetze,
-            gi:0, runde:ri, rundenName:koRundenName(ri, runden.length), fertig:istFertig(sp.saetze, sp.fixiert) });
-        }));
-      }
-    }
-    return liste;
-  }
+  function begegnungenDerKonk(k){ return begegnungenDerKonkurrenz(k); }   // V619: modulweit (auch Beamer)
 
   // Alle Begegnungen ALLER gestarteten Konkurrenzen, jeweils mit globalem Key,
   // Konkurrenz-Info und durchgehender Spielnummer (übers ganze Turnier, stabil).
@@ -7149,20 +7199,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
   // Faire Reihenfolge der wartenden Begegnungen: rundenweise im Reißverschluss – erst
   // über die Konkurrenzen, dann über die Gruppen, damit alles gleichmäßig vorankommt.
-  function faireReihenfolge(offen){
-    const bucket={};
-    for(const x of offen){
-      const bk=`${x.konkKey}#${x.gi}`;
-      (bucket[bk]=bucket[bk]||[]).push(x);
-    }
-    const keys=Object.keys(bucket).sort();
-    for(const bk of keys) bucket[bk].sort((a,b)=> (a.runde-b.runde) || a.nr-b.nr);
-    const ergebnis=[]; let rest=true;
-    while(rest){ rest=false;
-      for(const bk of keys){ const arr=bucket[bk]; if(arr.length){ ergebnis.push(arr.shift()); rest=true; } }
-    }
-    return ergebnis;
-  }
+  function faireReihenfolge(offen){ return faireReihenfolgeBegegnungen(offen); }   // V620: modulweit (auch Beamer)
 
   // Zentrale Tischzuordnung über alle gestarteten Konkurrenzen. Kein Spieler darf zur
   // gleichen Zeit an zwei Tischen stehen – auch nicht konkurrenzübergreifend.
@@ -9063,6 +9100,71 @@ function endplatzierungenKonk(konk, helpers, opts={}){
   return ergebnis;
 }
 
+// V620: Faire Reihenfolge der wartenden Begegnungen (rundenweise im Reißverschluss über
+// Konkurrenzen und Gruppen) – gemeinsam für „Als Nächstes“ im Turnier und im Beamer.
+function faireReihenfolgeBegegnungen(offen){
+  const bucket={};
+  for(const x of offen){
+    const bk=`${x.konkKey}#${x.gi}`;
+    (bucket[bk]=bucket[bk]||[]).push(x);
+  }
+  const keys=Object.keys(bucket).sort();
+  for(const bk of keys) bucket[bk].sort((a,b)=> (a.runde-b.runde) || a.nr-b.nr);
+  const ergebnis=[]; let rest=true;
+  while(rest){ rest=false;
+    for(const bk of keys){ const arr=bucket[bk]; if(arr.length){ ergebnis.push(arr.shift()); rest=true; } }
+  }
+  return ergebnis;
+}
+
+// V619: Alle Begegnungen EINER Konkurrenz (Gruppen, Schweizer System, KO, Doppel-KO)
+// mit lokalem Key, Gruppe, Runde – gemeinsam für Turnieransicht und Beamer-Modus.
+function begegnungenDerKonkurrenz(k){
+  const istFertig=(saetze, fixiert)=>!!fixiert;
+  const liste=[];
+  // Schweizer System: die ausgelosten Paarungen der Runden. Freilose bekommen
+  // keinen Tisch und erscheinen nicht unter „Laufende Spiele" – es wird ja nicht
+  // gespielt. Die Runde dient als Reihenfolge, damit Runde 1 zuerst drankommt.
+  (k?.swSpiele||[]).forEach((s,idx)=>{
+    if(!s.a || !s.b || s.freilos) return;
+    liste.push({ key:`sw_${idx}`, a:s.a, b:s.b, saetze:s.saetze,
+      gi:0, runde:(Number(s.runde)||1)-1, fertig:istFertig(s.saetze, s.fixiert) });
+  });
+  (k?.spiele||[]).forEach((s,idx)=>{
+    if(!s.a || !s.b) return;
+    liste.push({ key:`g_${idx}`, a:s.a, b:s.b, saetze:s.saetze,
+      gi:(s.gi??0), runde:(s.runde??0), fertig:istFertig(s.saetze, s.fixiert) });
+  });
+  if(k?.koSlots && k.koSlots.length){
+    if(k?.art==="doppeltes KO-System"){
+      // Doppel-KO: Begegnungen aus der aufgelösten DE-Struktur ziehen. Runde für die
+      // faire Reihenfolge = Stage-Index (W-Runde bzw. LB-Stufe, GF am Ende).
+      const struktur=de_baueStruktur(k.koSlots.length);
+      const val=de_loese(struktur, k.koSlots, k.koSpiele||{}, k.gewinnsaetze??3);
+      struktur.matches.forEach(m=>{
+        if(m.key==="GF2" && !val["GF2"]) return;      // Reset nur wenn aktiv
+        const v=val[m.key]; if(!v || !v.a || !v.b) return;
+        const gesp=(k.koSpiele||{})[m.key]||{};
+        const rundeNr = m.bracket==="GF" ? 99 : m.stage;
+        // V592: Rundenname für den Schiri-Zettel
+        const rundenName = m.bracket==="GF" ? (m.key==="GF2"?"Finale (Entscheidungsspiel)":"Finale")
+          : m.bracket==="W" ? (m.key===struktur.wbFinalKey ? "Finale Gewinnerrunde" : `Gewinnerrunde ${m.stage+1}`)
+          : (m.key===struktur.lbFinalKey ? "Finale Verliererrunde" : `Verliererrunde ${m.stage+1}`);
+        liste.push({ key:`k_${m.key}`, a:v.a, b:v.b, saetze:gesp.saetze||[["",""],["",""],["",""]],
+          gi:0, runde:rundeNr, rundenName, fertig:istFertig(gesp.saetze, gesp.fixiert) });
+      });
+    } else {
+      const runden=ko_baueRunden(k.koSlots, k.koSpiele||{}, k.gewinnsaetze??3);
+      runden.forEach((spiele,ri)=>spiele.forEach(sp=>{
+        if(!sp.a || !sp.b) return;
+        liste.push({ key:`k_${sp.key}`, a:sp.a, b:sp.b, saetze:sp.saetze,
+          gi:0, runde:ri, rundenName:koRundenName(ri, runden.length), fertig:istFertig(sp.saetze, sp.fixiert) });
+      }));
+    }
+  }
+  return liste;
+}
+
 // ─── Zoom-Hülle für Tableaus (Buttons + Pinch-Geste) ────────────────────────
 // Umschließt einen (horizontal scrollbaren) Tableau-Inhalt und skaliert ihn per
 // CSS-transform. Bedienung: −/+/Reset-Buttons sowie Pinch mit zwei Fingern.
@@ -10352,6 +10454,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
   const [spielcodes,setSpielcodes] = useState({});
   const [spielpins,setSpielpins] = useState({});
   const [mehrOffen,setMehrOffen] = useState(alleVereinsspiele);   // Liste standardmäßig zugeklappt (V505: TTC offen)
+  const [erwOffen,setErwOffen] = useState(false);   // V620: „Nächste Erwachsenen-Spiele“ (zugeklappt)
   const spiellokaleListe = useSpiellokale();
   const { statusVon:verlegStatusVon } = useVerlegungen();
 
@@ -10378,6 +10481,12 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
     .filter(s=>alleVereinsspiele || istNachwuchsMannschaft(SPIELPLAN_TO_AUFSTELLUNG[s.mannschaft]||s.mannschaft||""))
     .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||""))),
     [alleSpiele,heuteISO,alleVereinsspiele]);
+  // V620: die nächsten Spiele der Erwachsenen-Mannschaften
+  const erwachsenenSpiele = useMemo(()=> (alleSpiele||[])
+    .filter(s=>s&&s.datum&&s.datum>=heuteISO)
+    .filter(s=>!istNachwuchsMannschaft(SPIELPLAN_TO_AUFSTELLUNG[s.mannschaft]||s.mannschaft||""))
+    .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||""))),
+    [alleSpiele,heuteISO]);
 
   const spielMetaTR = (s)=>{
     if(!s) return "";
@@ -10394,7 +10503,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
     return (SEASONS.find(x=>x.current)||SEASONS[0]).teams.find(t=>normAufName(t.name)===normAufName(aufName)) || null;
   };
   // Einheitliche Spielkarte (rot = nächstes Spiel, grau = weitere Spiele)
-  const nachwuchsKarte = (s, rot)=>{
+  const nachwuchsKarte = (s, rot, erwachsen=false)=>{
     if(!s) return null;
     const heim=/heim/i.test(s.ort||"");
     const code=spielEintragFinden(spielcodes,s,alleSpiele,"code",aktSaisonSlugs());
@@ -10413,7 +10522,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
       style={{background:rot?TTC_ROT:"var(--bg3)",border:rot?"none":"1px solid var(--border2)",
         borderRadius:14,padding:"14px 15px",marginBottom:10,boxShadow:rot?"var(--club-shadow, 0 4px 14px #c8102e33)":"none"}}>
       <div style={{fontSize:12,color:labelFarbe,marginBottom:3,fontWeight:600}}>
-        {alleVereinsspiele?(rot?"Nächstes Spiel":"Spiel"):(rot?"Nächstes Nachwuchsspiel":"Nachwuchsspiel")} · {spielMetaTR(s)}
+        {erwachsen?T("Erwachsenenspiel"):alleVereinsspiele?(rot?"Nächstes Spiel":"Spiel"):(rot?"Nächstes Nachwuchsspiel":"Nachwuchsspiel")} · {spielMetaTR(s)}
       </div>
       <div style={{fontSize:16,color:titelFarbe,fontWeight:700,lineHeight:1.25}}>{T`${s.mannschaft||T("Mannschaft")} gegen ${s.gegner||T("Gegner")}${s.art==="Pokal"?T(" (Pokalspiel)"):""}`}</div>
       {verlegStatusVon(s)==="geplant" && <div style={{display:"inline-block",marginTop:8,background:rot?"#fff":"#f59e0b22",color:"#b45309",fontSize:12,fontWeight:800,padding:"4px 10px",borderRadius:8,border:"1px solid #fde68a"}}>
@@ -10466,6 +10575,20 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
       {mehrOffen && <div style={{marginTop:10}}>
         {nachwuchsSpiele.slice(1,6).map(s=>nachwuchsKarte(s,false))}
         {nachwuchsSpiele.length<=1 && <div style={{fontSize:12,color:"var(--text3)"}}>Keine weiteren Nachwuchsspiele.</div>}
+      </div>}
+    </div>}
+
+    {/* V620: Aufklappbar – die nächsten 10 Erwachsenen-Spiele (standardmäßig zu) */}
+    {!alleVereinsspiele && !aus.has("_naechsteSpiele") && erwachsenenSpiele.length>0 && <div style={{marginBottom:16}}>
+      <button onClick={()=>setErwOffen(o=>!o)} style={{width:"100%",textAlign:"start",
+        background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,
+        borderRadius:12,padding:"11px 12px",cursor:"pointer",display:"flex",
+        justifyContent:"space-between",alignItems:"center"}}>
+        <span style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>📅 {T("Nächste Erwachsenen-Spiele")}</span>
+        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{erwOffen?"▲":"▼"}</span>
+      </button>
+      {erwOffen && <div style={{marginTop:10}}>
+        {erwachsenenSpiele.slice(0,10).map(s=>nachwuchsKarte(s,false,true))}
       </div>}
     </div>}
 

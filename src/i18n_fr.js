@@ -3153,4 +3153,9 @@ export const FR_TEXTE = {
 "⏸ Auto-Durchlauf anhalten": "⏸ Arrêter le défilement",  // V617
 "▶ Auto-Durchlauf starten": "▶ Lancer le défilement",  // V617
 "Ansicht wählen": "Choisir la vue",  // V617
+"Laufende Spiele": "Matchs en cours",  // V620
+"Als Nächstes": "À suivre",  // V620
+"… und {0} weitere": "… et {0} de plus",  // V620
+"Erwachsenenspiel": "Match seniors",  // V620
+"Nächste Erwachsenen-Spiele": "Prochains matchs seniors",  // V620
 };
