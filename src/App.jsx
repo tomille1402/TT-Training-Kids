@@ -1,4 +1,4 @@
-// === TTC-App · Version 621 · erstellt 18.12.2026 ===
+// === TTC-App · Version 622 · erstellt 18.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "621";
+const APP_VERSION = "622";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3565,7 +3565,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
   function addKonkurrenz(){
     const key=`k_${Date.now()}`;
     setT(prev=>({...prev, konkurrenzen:[...prev.konkurrenzen, {
-      key, name:neueKonk, modus:(neueKonk||"").startsWith("Doppel")?"Doppel":"Einzel", art:TURNIER_ARTEN[0], anzahlGruppen:2, aufsteiger:2, gestartet:false, vorgabe:"nein", vorgabeArt:"QTTR",
+      key, name:neueKonk, modus:/mixed/i.test(neueKonk||"")?"Mixed":(/doppel/i.test(neueKonk||"")?"Doppel":"Einzel"), art:TURNIER_ARTEN[0], anzahlGruppen:2, aufsteiger:2, gestartet:false, vorgabe:"nein", vorgabeArt:"QTTR",
       diffQTTR:80, maxVorgabe:5, gewinnsaetze:3, teilnehmer:[], gruppen:[], spiele:[],
     }]}));
   }
@@ -8429,6 +8429,8 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
         </ErrorBoundary>
       ) : konk.art==="doppeltes KO-System" ? (
         <ErrorBoundary resetKey={aktiveKonk}>
+          {/* V622: Doppel/Mixed auch im doppelten KO-System – zuerst die Teams bilden. */}
+          {istDoppelKonk(konk) && <DoppelTeamVerwaltung konk={konk} players={players} qttrVon={qttrVon} darfAlle={darfAlle && !nurErgTD} updKonk={updKonk} koSlots={konk.koSlots||null}/>}
           <DoppelKoTableau konk={konk} players={players} qttrVon={qttrVon}
             isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap}/>
         </ErrorBoundary>
@@ -9713,13 +9715,29 @@ function KoSpielBox({ sp, ri, si, istErstrunde, nameVon, qttrVon, spielerVon, fi
 function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKonk, tischMap={} }){
   const darfAlle = isAdmin || isTrainer;
   const darfOrga = darfAlle && !React.useContext(TurnierRechteCtx).nurErgebnisse;   // V505
-  const nameVon=(id)=>{ const p=players.find(x=>x.id===id); return p?`${p.firstName} ${p.lastName}`:(id||""); };
   const spielerVon=(id)=> players.find(x=>x.id===id);
+  // V622: Doppel/Mixed – im Tableau stehen dann die Team-IDs (konk.doppelTeams).
+  const istDoppel = istDoppelKonk(konk);
+  const doppelTeams = konk.doppelTeams || [];
+  const teamVon=(tid)=> istDoppel ? doppelTeams.find(t=>t.id===tid) : null;
+  const qttrSpieler=(id)=>{ try{ const q=qttrVon(spielerVon(id)); return (q==null||Number.isNaN(Number(q)))?null:Number(q); }catch(e){ return null; } };
+  // QTTR einer Einheit: Einzel = Spieler-QTTR; Doppel = Summe beider Spieler.
+  const qttrNumVon2=(id)=>{
+    if(!id) return null;
+    const tm=teamVon(id);
+    if(tm){ const a=qttrSpieler(tm.s1), b=qttrSpieler(tm.s2); return (a==null||b==null)?null:(a+b); }
+    return qttrSpieler(id);
+  };
+  const spielerName=(id)=>{ const p=spielerVon(id); return p?`${p.firstName} ${p.lastName}`:(id||""); };
+  const nameVon=(id)=>{
+    if(!id) return "";
+    const tm=teamVon(id);
+    if(tm){ const nq=(x)=>{ const q=qttrSpieler(x); return spielerName(x)+(q!=null?` (${q})`:""); }; return `${nq(tm.s1)} / ${nq(tm.s2)}`; }
+    return spielerName(id);
+  };
 
-  const teilnehmerSortiert=[...(konk.teilnehmer||[])].sort((x,y)=>{
-    let qx=null, qy=null;
-    try{ qx=qttrVon(spielerVon(x)); }catch(e){ qx=null; }
-    try{ qy=qttrVon(spielerVon(y)); }catch(e){ qy=null; }
+  const teilnehmerSortiert=(istDoppel ? doppelTeams.map(t=>t.id) : [...(konk.teilnehmer||[])]).sort((x,y)=>{
+    const qx=qttrNumVon2(x), qy=qttrNumVon2(y);
     return (qy??-1)-(qx??-1);
   });
 
@@ -9728,7 +9746,6 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
 
   // Vorgabe (QTTR-basiert) – analog „Gruppe"/einfaches KO. Das doppelte KO ist ein
   // Einzelwettbewerb; Vorgabe = QTTR-Differenz der beiden Spieler.
-  const qttrNumVon2=(id)=>{ try{ const q=qttrVon(spielerVon(id)); return (q==null||Number.isNaN(Number(q)))?null:Number(q); }catch(e){ return null; } };
   const hatVorgabe = konk.vorgabe==="ja" && (konk.vorgabeArt||"QTTR")==="QTTR";
   function vorgabeInfo(aId,bId){
     if(!hatVorgabe || !aId || !bId) return null;
@@ -9801,10 +9818,25 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
   if(!konk.teilnehmer || konk.teilnehmer.length<2)
     return <div style={{padding:16,textAlign:"center",color:"var(--text3)",fontSize:13}}>Zuerst Teilnehmer auswählen (mind. 2).</div>;
 
+  // V622: Doppel-Konkurrenz, aber das Tableau enthält noch Einzelspieler (z. B. vor dem
+  // Umstellen auf „Doppel" angelegt) → Hinweis und Neuanlage mit den Teams.
+  if(istDoppel && slots && slots.some(id=>id && !teamVon(id)))
+    return <div style={{padding:16,textAlign:"center",background:"#f59e0b18",border:"1px solid #f59e0b66",borderRadius:12}}>
+      <div style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:6}}>Das Tableau enthält noch Einzelspieler statt Doppel.</div>
+      <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.</div>
+      <button onClick={()=>{ if(window.confirm(T("Tableau zurücksetzen und mit den Doppeln neu erstellen?"))) updKonk({ koSlots:null, koSpiele:{} }); }} disabled={!isAdmin}
+        style={{padding:"9px 14px",background:isAdmin?"#8b5cf6":"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
+        Tableau zurücksetzen
+      </button>
+    </div>;
+
+  if(istDoppel && !slots && teilnehmerSortiert.length<2)
+    return <div style={{padding:16,textAlign:"center",color:"var(--text3)",fontSize:13}}>Zuerst oben mindestens 2 Doppel bilden.</div>;
+
   if(!slots)
     return <div style={{padding:16,textAlign:"center"}}>
       <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>
-        {teilnehmerSortiert.length} Teilnehmer · Tableau-Größe {ko_naechstePotenz(teilnehmerSortiert.length)} · doppeltes KO
+        {teilnehmerSortiert.length} {istDoppel?"Doppel":"Teilnehmer"} · Tableau-Größe {ko_naechstePotenz(teilnehmerSortiert.length)} · doppeltes KO
       </div>
       <button onClick={tableauAnlegen} disabled={!isAdmin}
         style={{padding:"9px 14px",background:isAdmin?"#8b5cf6":"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
