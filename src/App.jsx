@@ -1,4 +1,4 @@
-// === TTC-App · Version 620 · erstellt 18.12.2026 ===
+// === TTC-App · Version 621 · erstellt 18.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "620";
+const APP_VERSION = "621";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -7483,13 +7483,17 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       }
     }
     const bg=alleBegegnungen();
+    // V621: Push an Spieler und Schiedsrichter erst, wenn das Spiel tatsächlich
+    // aufgerufen wurde (Button „📣 aufgerufen"). Mehrfach-Versand verhindert der Server
+    // über die Ruf-ID (Turnier + Spiel + Tisch), auch wenn mehrere Geräte offen sind.
+    const aufg=t.aufgerufen||{};
     for(const x of bg){
       if(x.fertig || !x.nurGestartet) continue;
       const tisch=neu[x.gkey];
-      if(!tisch) continue;
+      if(!tisch || !aufg[x.gkey]) continue;
       if(benachrichtigt.current[x.gkey]===tisch) continue;
       benachrichtigt.current[x.gkey]=tisch;
-      if(t.pushAktiv) pushSpielerAnTisch(x.a, x.b, tisch, x.konkName);
+      if(t.pushAktiv) pushSpielerAnTisch(x.a, x.b, tisch, x.konkName, rufIdVon(x.gkey, tisch));
     }
     for(const kk of Object.keys(benachrichtigt.current)){
       if(!neu[kk]) delete benachrichtigt.current[kk];
@@ -7501,21 +7505,28 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
       const tisch=neu[x.gkey];
       const sid=neueSchiris[x.gkey];
       if(!tisch || !sid){ if(!sid) delete schiriBenachrichtigt.current[x.gkey]; continue; }
+      if(!aufg[x.gkey]) continue;   // V621: erst nach dem Aufruf
       const merk=`${sid}@${tisch}`;
       if(schiriBenachrichtigt.current[x.gkey]===merk) continue;
       schiriBenachrichtigt.current[x.gkey]=merk;
-      if(t.pushAktiv) pushSchiriAnTisch(sid, x.a, x.b, tisch, x.konkName);
+      if(t.pushAktiv) pushSchiriAnTisch(sid, x.a, x.b, tisch, x.konkName, rufIdVon(x.gkey, tisch, sid));
     }
     for(const kk of Object.keys(schiriBenachrichtigt.current)){
       if(!neueSchiris[kk] || !neu[kk]) delete schiriBenachrichtigt.current[kk];
     }
     // eslint-disable-next-line
-  },[JSON.stringify((t.konkurrenzen||[]).map(k=>[k.key,k.gestartet,k.spiele,k.koSpiele,k.koSlots,k.swSpiele,k.spielerPausiert])), JSON.stringify(t.schiedsrichter), t.schiedsrichterAktiv, JSON.stringify(t.schirisManuell), JSON.stringify(t.schirisKeiner), JSON.stringify(pausiertG), JSON.stringify(schirisPausiertG), anzahlTische]);
+  },[JSON.stringify((t.konkurrenzen||[]).map(k=>[k.key,k.gestartet,k.spiele,k.koSpiele,k.koSlots,k.swSpiele,k.spielerPausiert])), JSON.stringify(t.schiedsrichter), t.schiedsrichterAktiv, JSON.stringify(t.schirisManuell), JSON.stringify(t.schirisKeiner), JSON.stringify(pausiertG), JSON.stringify(schirisPausiertG), anzahlTische, JSON.stringify(t.aufgerufen||{}), t.pushAktiv]);
+
+  // V621: Eindeutige Ruf-ID je Aufruf (Turnier · Spiel · Tisch · ggf. Schiedsrichter).
+  function rufIdVon(gkey, tisch, schiriId){
+    const tid=String(t.id||t.name||"turnier");
+    return [tid, gkey, "t"+tisch, schiriId?("sr"+schiriId):"sp"].join("_").replace(/[^A-Za-z0-9_-]/g,"_");
+  }
 
   // Ruft die Netlify-Funktion, die beide Seiten per Push an den Tisch bittet.
   // Im Doppel ist eine Seite ein Team: Der Anzeigename ist „Vorname1 / Vorname2",
   // und beide Team-Mitglieder werden per Push-Empfänger-Liste adressiert.
-  async function pushSpielerAnTisch(idA, idB, tisch, konkName){
+  async function pushSpielerAnTisch(idA, idB, tisch, konkName, rufId){
     try{
       const seite=(id)=>{
         const tm=teamVonId(id);
@@ -7532,7 +7543,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({
           turnier:t.name||"", konkurrenz:konkName||konk?.name||"", tisch,
-          spielerA:A, spielerB:B, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
+          spielerA:A, spielerB:B, rufId, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
         })
       });
     }catch(e){ /* Push ist Zusatz; Fehler nicht stören lassen */ }
@@ -7541,7 +7552,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
   // Benachrichtigt den zugeteilten Schiedsrichter, an welchem Tisch er welche
   // Begegnung leiten soll. Nutzt dieselbe Netlify-Funktion; das Feld „schiri"
   // signalisiert dort eine Schiedsrichter-Nachricht (eigener Text).
-  async function pushSchiriAnTisch(schiriId, idA, idB, tisch, konkName){
+  async function pushSchiriAnTisch(schiriId, idA, idB, tisch, konkName, rufId){
     try{
       const nm=(id)=>{ const tm=teamVonId(id); if(tm){ const p1=spielerVon(tm.s1),p2=spielerVon(tm.s2); return `${p1?p1.firstName:"?"} / ${p2?p2.firstName:"?"}`; } const p=spielerVon(id); return p?`${p.firstName} ${p.lastName}`:""; };
       const sp=spielerVon(schiriId);
@@ -7551,7 +7562,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
         body: JSON.stringify({
           turnier:t.name||"", konkurrenz:konkName||konk?.name||"", tisch,
           schiri:{ id:schiriId, name: schiriName, empfaenger:[schiriId] },
-          begegnung:{ a:nm(idA), b:nm(idB) }, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
+          begegnung:{ a:nm(idA), b:nm(idB) }, rufId, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
         })
       });
     }catch(e){ /* Push ist Zusatz; Fehler nicht stören lassen */ }
@@ -22236,10 +22247,30 @@ function BirthdayBtn({players, attendance, meId, istAdmin=false}) {
   // damit der Auto-Popup-Effekt die relevanten Gruppen aufklappen kann.)
   const [offeneGruppen,setOffeneGruppen]=useState({});
   const toggleGruppe=(k)=>setOffeneGruppen(p=>({...p,[k]:!p[k]}));
+  // V621: Das Popup öffnet sich nur beim Öffnen der App (Start oder Rückkehr aus dem
+  // Hintergrund) für Nachrichten, die in der Zwischenzeit eingegangen sind. Nachrichten,
+  // die bei geöffneter App eintreffen, springen NICHT auf – sie erscheinen als „neu"
+  // hinter der Glocke.
+  const geoeffnetUm=useRef(Date.now());
+  const [oeffnungNr,setOeffnungNr]=useState(0);
+  useEffect(()=>{
+    const f=()=>{ if(document.visibilityState==="visible"){ geoeffnetUm.current=Date.now(); setOeffnungNr(n=>n+1); } };
+    document.addEventListener("visibilitychange",f);
+    return ()=>document.removeEventListener("visibilitychange",f);
+  },[]);
   useEffect(()=>{
     if(!offeneNachrichten.length) return;
-    const neueUngezeigte = offeneNachrichten.filter(n=>!autoGezeigt.includes(n.id));
-    if(neueUngezeigte.length===0) return;
+    const ungezeigt = offeneNachrichten.filter(n=>!autoGezeigt.includes(n.id));
+    if(ungezeigt.length===0) return;
+    const neueUngezeigte = ungezeigt.filter(n=>(n.ts||0) < geoeffnetUm.current);
+    if(neueUngezeigte.length===0){
+      // Bei geöffneter App eingetroffen: still als „neu" markieren, kein Popup.
+      setNeueIds(prev=>[...new Set([...prev, ...ungezeigt.map(n=>n.id)])]);
+      const neu=[...new Set([...autoGezeigt, ...ungezeigt.map(n=>n.id)])].slice(-300);
+      setAutoGezeigt(neu);
+      try { localStorage.setItem("ttc_nachr_auto_gezeigt",JSON.stringify(neu)); } catch(_){}
+      return;
+    }
     // Popup öffnen, neue Nachrichten markieren und ihre Kategorien aufklappen.
     setShowPopup(true);
     const neuIdListe = neueUngezeigte.map(n=>n.id);
@@ -22251,7 +22282,7 @@ function BirthdayBtn({players, attendance, meId, istAdmin=false}) {
     const neu=[...new Set([...autoGezeigt, ...offeneNachrichten.map(n=>n.id)])].slice(-300);
     setAutoGezeigt(neu);
     try { localStorage.setItem("ttc_nachr_auto_gezeigt",JSON.stringify(neu)); } catch(_){}
-  },[nachrichten,nachrGelesen]);
+  },[nachrichten,nachrGelesen,oeffnungNr]);
 
   function nachrichtWegklicken(id){
     const neu=[...new Set([...nachrGelesen,id])].slice(-300);
