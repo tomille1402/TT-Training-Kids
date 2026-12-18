@@ -1,4 +1,4 @@
-// === TTC-App · Version 587 · netlify/functions/pushversand.js · erstellt 09.12.2026 (V587: Nominierte nur aus der Aufstellung) ===
+// === TTC-App · Version 621 · netlify/functions/pushversand.js · erstellt 09.12.2026 (V587: Nominierte nur aus der Aufstellung) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -208,6 +208,22 @@ async function patchDoc(path, dataObj){
   });
   return r.ok;
 }
+// V621: Dokument NUR anlegen, wenn es noch nicht existiert (Firestore-Vorbedingung
+// currentDocument.exists=false). Atomar – bei gleichzeitigen Aufrufen gewinnt genau einer.
+// Rückgabe: "angelegt" | "vorhanden" | "fehler" | "aus" (Umstellung).
+async function legeDocAnFallsNeu(path, dataObj){
+  await ladeDatenbereich();
+  if(DATEN_MODUS==="umstellung") return "aus";
+  const token = await getAccessToken();
+  const r = await fetch(`${fsBase()}/${datenPfad(path)}?currentDocument.exists=false`, {
+    method:"PATCH",
+    headers:{ "Content-Type":"application/json", Authorization:`Bearer ${token}` },
+    body: JSON.stringify({ fields: toFields(dataObj) })
+  });
+  if(r.ok) return "angelegt";
+  if(r.status===400 || r.status===409 || r.status===412) return "vorhanden";
+  return "fehler";
+}
 function toFields(obj){
   const f = {};
   for(const k in obj) f[k] = toValue(obj[k]);
@@ -298,7 +314,7 @@ function uhrzeitMinusStunden(uhr, stunden){
   return `${hh}:${mm}`;
 }
 
-module.exports = { getDocData, getCollection, patchDoc, heuteISO, normName, spielKeyOf, convertFields, convertValue, datenPfad, ladeDatenbereich, setzeVerein, alleVereinsIds, vidSauber };
+module.exports = { getDocData, getCollection, patchDoc, legeDocAnFallsNeu, heuteISO, normName, spielKeyOf, convertFields, convertValue, datenPfad, ladeDatenbereich, setzeVerein, alleVereinsIds, vidSauber };
 // V485: für nachrichtaktualisieren.js (Funktionen werden weiter unten deklariert und gehoben).
 module.exports.nachwuchsNachrichtenNachziehen = (...a)=>nachwuchsNachrichtenNachziehen(...a);
 // V501: als Getter, damit Aufrufer immer die zur Laufzeit ermittelte Saison erhalten.

@@ -1,4 +1,4 @@
-// === TTC-App · Version 519 · netlify/functions/turnieralarm.js · erstellt 07.10.2026 (V519: Verein aus der App) ===
+// === TTC-App · Version 621 · netlify/functions/turnieralarm.js · erstellt 07.10.2026 (V519: Verein aus der App) ===
 // Benachrichtigt die beiden Seiten einer anstehenden Turnier-Begegnung per Web-Push:
 // „Bitte an Tisch X zum Spiel gegen Y einfinden.“ Zusätzlich wird eine In-App-Nachricht
 // (appNachrichten) abgelegt, damit die Meldung auch hinter der Glocke erscheint.
@@ -15,7 +15,7 @@
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
 const { sendePush } = require("./webpush.js");
-const { getCollection, patchDoc, normName, setzeVerein } = require("./pushversand.js");
+const { getCollection, patchDoc, legeDocAnFallsNeu, normName, setzeVerein } = require("./pushversand.js");
 
 exports.handler = async (event) => {
   if(event.httpMethod === "OPTIONS") return { statusCode:204, headers:cors(), body:"" };
@@ -93,7 +93,23 @@ exports.handler = async (event) => {
       subject: process.env.VAPID_SUBJECT || "mailto:admin@ttc-niederzeuzheim.de"
     };
 
-    const sendeId = `turnieralarm_${normName(turnier)}_${normName(konkurrenz)}_${tisch}_${schiri&&schiri.id?"sr_"+schiri.id+"_":""}${Date.now()}`;
+    // V621: Mit „rufId" (Turnier + Spiel + Tisch [+ Schiri]) wird jeder Ruf genau EINMAL
+    // versendet – auch wenn mehrere Geräte ihn gleichzeitig auslösen. Die In-App-Nachricht
+    // dient als Sperre: Nur wer sie neu anlegt, verschickt die Pushes.
+    const rufId = String(body.rufId||"").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,300);
+    const sendeId = rufId
+      ? `turnieralarm_${rufId}`
+      : `turnieralarm_${normName(turnier)}_${normName(konkurrenz)}_${tisch}_${schiri&&schiri.id?"sr_"+schiri.id+"_":""}${Date.now()}`;
+    if(rufId){
+      const empfIds=[...new Set(paare.map(p=>p.id))];
+      const st = await legeDocAnFallsNeu("appNachrichten/"+sendeId, {
+        titel: inApp.titel, text: inApp.text, empfaenger: empfIds,
+        erstellt: new Date().toISOString().slice(0,10), ts: Date.now()
+      });
+      if(st==="vorhanden"){
+        return { statusCode:200, headers:cors(), body: JSON.stringify({ ok:true, ausgeloest:false, grund:"bereits gesendet" }) };
+      }
+    }
 
     let gesendet=0, fehler=0;
     const empfaengerStatus = [];
@@ -119,8 +135,8 @@ exports.handler = async (event) => {
       empfaengerStatus.push({ id:p.id, name:p.name, abo:true, zugestellt:erfolg });
     }
 
-    // In-App-Nachricht ablegen (auch ohne aktives Push-Abo sichtbar).
-    try{
+    // In-App-Nachricht ablegen (auch ohne aktives Push-Abo sichtbar) – mit rufId schon oben.
+    if(!rufId) try{
       await patchDoc("appNachrichten/"+sendeId, {
         titel: inApp.titel, text: inApp.text, empfaenger: empfaengerIds,
         erstellt: new Date().toISOString().slice(0,10), ts: Date.now()
