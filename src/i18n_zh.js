@@ -3158,4 +3158,10 @@ export const ZH_TEXTE = {
 "… und {0} weitere": "… 还有 {0} 场",  // V620
 "Erwachsenenspiel": "成人比赛",  // V620
 "Nächste Erwachsenen-Spiele": "接下来的成人比赛",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "对阵表中仍是单打选手，而不是双打组合。",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "请先在上方组成双打组合，然后重置对阵表。此对阵表中已录入的结果将会丢失。",  // V622
+"Tableau zurücksetzen": "重置对阵表",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "重置对阵表并按双打组合重新创建？",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "请先在上方组成至少 2 个双打组合。",  // V622
+"Gestartet": "已开始",  // V625
 };

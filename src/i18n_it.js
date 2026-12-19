@@ -3158,4 +3158,10 @@ export const IT_TEXTE = {
 "… und {0} weitere": "… e altre {0}",  // V620
 "Erwachsenenspiel": "Partita adulti",  // V620
 "Nächste Erwachsenen-Spiele": "Prossime partite adulti",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "Il tabellone contiene ancora giocatori singoli invece dei doppi.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Forma prima i doppi qui sopra e poi reimposta il tabellone. I risultati già inseriti in questo tabellone andranno persi.",  // V622
+"Tableau zurücksetzen": "Reimposta tabellone",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Reimpostare il tabellone e ricrearlo con i doppi?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "Forma prima almeno 2 doppi qui sopra.",  // V622
+"Gestartet": "Avviato",  // V625
 };

@@ -3158,4 +3158,10 @@ export const FR_TEXTE = {
 "… und {0} weitere": "… et {0} de plus",  // V620
 "Erwachsenenspiel": "Match seniors",  // V620
 "Nächste Erwachsenen-Spiele": "Prochains matchs seniors",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "Le tableau contient encore des joueurs individuels au lieu de doubles.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Veuillez former les doubles ci-dessus, puis réinitialiser le tableau. Les résultats déjà saisis dans ce tableau seront perdus.",  // V622
+"Tableau zurücksetzen": "Réinitialiser le tableau",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Réinitialiser le tableau et le recréer avec les doubles ?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "Formez d'abord au moins 2 doubles ci-dessus.",  // V622
+"Gestartet": "Commencé",  // V625
 };

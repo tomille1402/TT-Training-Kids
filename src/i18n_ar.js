@@ -3156,4 +3156,10 @@ export const AR_TEXTE = {
 "… und {0} weitere": "… و{0} أخرى",  // V620
 "Erwachsenenspiel": "مباراة الكبار",  // V620
 "Nächste Erwachsenen-Spiele": "مباريات الكبار القادمة",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "لا يزال الجدول يحتوي على لاعبين فرديين بدلاً من الزوجي.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "يرجى تشكيل الأزواج أعلاه ثم إعادة تعيين الجدول. ستفقد النتائج المدخلة في هذا الجدول.",  // V622
+"Tableau zurücksetzen": "إعادة تعيين الجدول",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "إعادة تعيين الجدول وإنشاؤه من جديد بالأزواج؟",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "شكّل أولاً زوجين على الأقل أعلاه.",  // V622
+"Gestartet": "بدأ",  // V625
 };

@@ -3158,4 +3158,10 @@ export const LA_TEXTE = {
 "… und {0} weitere": "… et {0} alia",  // V620
 "Erwachsenenspiel": "Certamen adultorum",  // V620
 "Nächste Erwachsenen-Spiele": "Proxima certamina adultorum",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "Tabula adhuc singulos lusores pro binis continet.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Bina supra forma, deinde tabulam restitue. Eventus iam inscripti amittentur.",  // V622
+"Tableau zurücksetzen": "Tabulam restitue",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Tabulamne restituere et cum binis denuo creare?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "Primum saltem bina duo supra forma.",  // V622
+"Gestartet": "Inceptum",  // V625
 };

@@ -3156,4 +3156,10 @@ export const RO_TEXTE = {
 "… und {0} weitere": "… și încă {0}",  // V620
 "Erwachsenenspiel": "Meci seniori",  // V620
 "Nächste Erwachsenen-Spiele": "Următoarele meciuri de seniori",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "Tabloul conține încă jucători de simplu în loc de dubluri.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Formați mai sus perechile de dublu, apoi resetați tabloul. Rezultatele deja introduse în acest tablou se vor pierde.",  // V622
+"Tableau zurücksetzen": "Resetează tabloul",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Resetați tabloul și îl recreați cu dublurile?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "Formați mai întâi cel puțin 2 perechi de dublu mai sus.",  // V622
+"Gestartet": "Început",  // V625
 };

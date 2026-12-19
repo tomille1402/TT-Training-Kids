@@ -3156,4 +3156,10 @@ export const ES_TEXTE = {
 "… und {0} weitere": "… y {0} más",  // V620
 "Erwachsenenspiel": "Partido de adultos",  // V620
 "Nächste Erwachsenen-Spiele": "Próximos partidos de adultos",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "El cuadro aún contiene jugadores individuales en lugar de dobles.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Forme arriba los dobles y luego restablezca el cuadro. Los resultados ya introducidos en este cuadro se perderán.",  // V622
+"Tableau zurücksetzen": "Restablecer cuadro",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "¿Restablecer el cuadro y volver a crearlo con los dobles?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "Forme primero al menos 2 dobles arriba.",  // V622
+"Gestartet": "Iniciado",  // V625
 };

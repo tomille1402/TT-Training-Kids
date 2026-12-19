@@ -3158,4 +3158,10 @@ export const PL_TEXTE = {
 "… und {0} weitere": "… i {0} więcej",  // V620
 "Erwachsenenspiel": "Mecz dorosłych",  // V620
 "Nächste Erwachsenen-Spiele": "Następne mecze dorosłych",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "Drabinka zawiera jeszcze zawodników pojedynczych zamiast debli.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Utwórz powyżej pary deblowe, a następnie zresetuj drabinkę. Wprowadzone już wyniki tej drabinki zostaną utracone.",  // V622
+"Tableau zurücksetzen": "Zresetuj drabinkę",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Zresetować drabinkę i utworzyć ją ponownie z deblami?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "Najpierw utwórz powyżej co najmniej 2 pary deblowe.",  // V622
+"Gestartet": "Rozpoczęty",  // V625
 };

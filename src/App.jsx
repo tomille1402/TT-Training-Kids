@@ -1,4 +1,4 @@
-// === TTC-App · Version 622 · erstellt 18.12.2026 ===
+// === TTC-App · Version 626 · erstellt 19.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "622";
+const APP_VERSION = "626";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1582,7 +1582,9 @@ const TURNIER_ARTEN_AUSWAHL = TURNIER_ARTEN.filter(a=>a!=="gemischt");
 // Standard ist leer = für niemanden sichtbar (außer Admin/Trainer, die immer Zugriff haben).
 // Status eines Turniers (V479). Ergebnisse zaehlen nur bei „Abgeschlossen":
 // Sie erscheinen dann im Export der Turniererfolge und bei Spielern/Erwachsenen.
-const TURNIER_STATUS = ["Abgeschlossen","Geplant","Test"];
+// V625: „Gestartet" ergänzt; Reihenfolge = Anzeige-Reihenfolge in der Turnierübersicht.
+const TURNIER_STATUS = ["Gestartet","Geplant","Abgeschlossen","Test"];
+function turnierStatusFarbe(st){ return st==="Gestartet" ? "#8b5cf6" : st==="Abgeschlossen" ? "#10b981" : st==="Geplant" ? "#3b82f6" : "#f59e0b"; }
 // Altbestaende ohne Feld gelten als abgeschlossen – sonst wuerden bereits
 // uebertragene Erfolge nach dem Update schlagartig verschwinden.
 function turnierStatusVon(t){
@@ -1730,6 +1732,7 @@ const DRUCKSTATION_LS = id => `ttc_druckstation_${id}`;
 const TurnierRechteCtx = React.createContext({ nurErgebnisse:false });
 const KONKURRENZEN = [
   "Herren","Herren A","Herren B",
+  "Erwachsene",   // V624: Damen und Herren gemeinsam
   "Nachwuchs",
   "Mädchen 7","Mädchen 9","Mädchen 11","Mädchen 13","Mädchen 15","Mädchen 17","Mädchen 19",
   "Jungen 7","Jungen 9","Jungen 11","Jungen 13","Jungen 15","Jungen 17","Jungen 19",
@@ -1739,6 +1742,18 @@ const VORGABE_ARTEN = ["QTTR","Mannschaft"];
 // Ist eine Konkurrenz ein Doppel? Primär über das Feld k.modus ("Einzel"/"Doppel"/
 // "Mixed"); für Altbestände zusätzlich über den Namen ("Doppel …") erkannt.
 // Mixed ist spielerisch ein Doppel (Zweier-Teams), daher hier ebenfalls „true".
+// V623: Gehört die Spieleinheit (Spieler- oder Doppel-Team-ID) zur Person myId?
+// Im Doppel sind sp.a/sp.b Team-IDs – dann zählen beide Team-Mitglieder.
+function istEigeneEinheit(konk, id, myId){
+  if(!id || !myId) return false;
+  if(id===myId) return true;
+  const tm=(konk?.doppelTeams||[]).find(t=>t && t.id===id);
+  return !!tm && (tm.s1===myId || tm.s2===myId);
+}
+function istEigenesSpiel(konk, a, b, myPlayer){
+  const me=myPlayer && myPlayer.id;
+  return !!me && (istEigeneEinheit(konk,a,me) || istEigeneEinheit(konk,b,me));
+}
 function istDoppelKonk(konk){
   if(!konk) return false;
   if(konk.modus==="Doppel"||konk.modus==="Mixed") return true;
@@ -1750,14 +1765,18 @@ function istMixedKonk(konk){ return konk?.modus==="Mixed"; }
 
 // Welche Personen kommen für eine Konkurrenz in Frage? Grobfilter nach Erwachsene/
 // Nachwuchs und Geschlecht; die genaue Auswahl trifft der Organisator manuell.
-function konkurrenzPasst(konkurrenz, p){
+function konkurrenzPasst(konkurrenz, p, aufSpieler=null){
   const istErw = p.group==="Erwachsene" || p.roles?.erwachsene===true;
   const g = (p.gender||"").toLowerCase(); // "m"/"w"/"männlich"/"weiblich"
   const istW = g.startsWith("w");
   const istM = g.startsWith("m");
-  if(konkurrenz.startsWith("Herren")) return istErw && !istW;
+  // V625: Damen sind in Herren-Konkurrenzen zugelassen, wenn sie in einer Herren-
+  // (Erwachsenen-)Mannschaft aufgestellt sind. Aktiv-Prüfung erfolgt beim Aufrufer.
+  const inHerrenMannschaft=()=> !!(aufSpieler && aufSpieler.length && teamsOfPlayer(p, aufSpieler).some(t=>istErwachsenenMannschaft(t)));
+  if(konkurrenz.startsWith("Herren")) return istErw && (!istW || inHerrenMannschaft());
+  if(konkurrenz.startsWith("Erwachsene")) return istErw;   // V624: Damen und Herren gemeinsam
   if(konkurrenz==="Doppel gemischt") return istErw;
-  if(konkurrenz==="Doppel Herren") return istErw && !istW;
+  if(konkurrenz==="Doppel Herren") return istErw && (!istW || inHerrenMannschaft());
   if(konkurrenz==="Doppel Nachwuchs" || konkurrenz==="Nachwuchs") return !istErw;
   if(konkurrenz.startsWith("Mädchen")) return !istErw && istW;
   if(konkurrenz.startsWith("Jungen"))  return !istErw && istM;
@@ -3400,7 +3419,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
               .filter(t=>turnierStatusVon(t)===st)
               .sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||"")));
             if(!gruppe.length) return null;
-            const farbe = st==="Abgeschlossen" ? "#10b981" : st==="Geplant" ? "#3b82f6" : "#f59e0b";
+            const farbe = turnierStatusFarbe(st);
             return <div key={st} style={{display:"flex",flexDirection:"column",gap:10}}>
               <div style={{display:"flex",alignItems:"center",gap:8,marginTop:4}}>
                 <span style={{fontSize:11,fontWeight:800,color:farbe,textTransform:"uppercase",letterSpacing:0.3}}>{st}</span>
@@ -3414,7 +3433,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
                   <div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
                     <div style={{fontSize:15,fontWeight:800,color:"var(--text)"}}>{t.name}</div>
                     {(()=>{ const st=turnierStatusVon(t);
-                      const f = st==="Abgeschlossen" ? "#10b981" : st==="Geplant" ? "#3b82f6" : "#f59e0b";
+                      const f = turnierStatusFarbe(st);
                       return <span style={{fontSize:9,fontWeight:800,color:f,background:f+"18",
                         border:`1px solid ${f}44`,borderRadius:5,padding:"1px 6px",textTransform:"uppercase"}}>{st}</span>; })()}
                   </div>
@@ -3655,6 +3674,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
           return null; // z. B. Gast → fällt raus
         };
         const spielerKand=(players||[]).filter(p=>{
+          if((t.schiedsrichter||[]).includes(p.id)) return true;   // V625: bereits Gewählte bleiben
           if(p.status==="passiv") return false;
           if(p.group==="Gast") return false;
           return true;
@@ -5059,7 +5079,7 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
   };
   // Darf diese Person ein Ergebnis eintragen? Admin/Trainer immer, Spieler nur
   // bei eigenen Spielen. Gäste tragen selbst nichts ein (kein Zugang zur App).
-  const darfErgebnis=(sp)=> darfAlle || (myPlayer && (sp.a===myPlayer.id || sp.b===myPlayer.id));
+  const darfErgebnis=(sp)=> darfAlle || istEigenesSpiel(konk, sp.a, sp.b, myPlayer);   // V623: auch im Doppel
 
   // ── Gäste ──────────────────────────────────────────────────────────────────
   function gastHinzufuegen(){
@@ -5837,8 +5857,18 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   </div>;
 }
 
-function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrainer, myPlayer, onBack, onEdit, onSpeichern }){
+function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isAdmin, isTrainer, myPlayer, onBack, onEdit, onSpeichern }){
   const [t,setT]=useState(turnier);
+  // V625: Teilnehmer bleiben im Turnier erhalten, auch wenn sie später passiv gestellt
+  // oder aus der App gelöscht werden. Dafür hält das Turnier ein Archiv der Stammdaten
+  // (t.spielerArchiv); gelöschte Personen werden daraus ergänzt.
+  const players = useMemo(()=>{
+    const archiv=t.spielerArchiv||{};
+    const vorhanden=new Set((playersRoh||[]).map(p=>p.id));
+    const fehlend=Object.entries(archiv).filter(([id])=>!vorhanden.has(id)).map(([id,d])=>({ ...(d||{}), id, _archiv:true }));
+    return fehlend.length ? [...(playersRoh||[]), ...fehlend] : (playersRoh||[]);
+  },[playersRoh, t.spielerArchiv]);
+  const aufSpielerTD = useAufstellungSpieler();   // V625: für Damen in Herren-Konkurrenzen
   const [beamerOffen,setBeamerOffen]=useState(false);   // Beamer-/Präsentationsmodus
   const [aktiveKonk,setAktiveKonk]=useState(
     [...(turnier.konkurrenzen||[])].sort((a,b)=>(a.name||"").localeCompare(b.name||"",undefined,{numeric:true}))[0]?.key||null
@@ -5910,6 +5940,39 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     });
     setDirty(true);
   }
+  // V625: Stammdaten aller Turnier-Beteiligten (Teilnehmer, Doppel-Partner,
+  // Schiedsrichter) im Turnier archivieren, damit sie bei späterem Passiv-Setzen oder
+  // Löschen weiter mit Namen und QTTR erscheinen. Nur fehlende Einträge werden ergänzt.
+  const beteiligteKey = JSON.stringify([
+    ...(t.konkurrenzen||[]).flatMap(k=>[...(k.teilnehmer||[]), ...(k.doppelTeams||[]).flatMap(tm=>[tm?.s1,tm?.s2])]),
+    ...(t.schiedsrichter||[]),
+  ].filter(Boolean).sort());
+  useEffect(()=>{
+    if(!(isAdmin||isTrainer)) return;
+    const archiv=t.spielerArchiv||{};
+    const ids=[...new Set(JSON.parse(beteiligteKey))];
+    const neu={};
+    for(const id of ids){
+      if(archiv[id]) continue;
+      const p=(playersRoh||[]).find(x=>x.id===id);
+      if(!p) continue;
+      neu[id]={ firstName:p.firstName||"", lastName:p.lastName||"", gender:p.gender||"", group:p.group||"",
+        ...(p.aktuellerQttr!=null && p.aktuellerQttr!=="" ? {aktuellerQttr:p.aktuellerQttr} : {}),
+        ...(p.roles?.erwachsene ? {roles:{erwachsene:true}} : {}) };
+    }
+    if(Object.keys(neu).length) updTurnier({ spielerArchiv:{...archiv, ...neu} });
+    // eslint-disable-next-line
+  },[beteiligteKey, (playersRoh||[]).length, isAdmin, isTrainer]);
+
+  // V625: Sobald eine Konkurrenz gestartet ist, wechselt ein „Geplant"-Turnier
+  // automatisch in den Status „Gestartet" (Testturniere bleiben „Test").
+  const irgendGestartet = (t.konkurrenzen||[]).some(k=>k && k.gestartet);
+  useEffect(()=>{
+    if(!(isAdmin||isTrainer)) return;
+    if(irgendGestartet && turnierStatusVon(t)==="Geplant") updTurnier({ status:"Gestartet" });
+    // eslint-disable-next-line
+  },[irgendGestartet, t.status, isAdmin, isTrainer]);
+
   // Wie updKonk, aber für eine BELIEBIGE Konkurrenz per Key (nicht nur die aktive).
   // Wird u. a. für die Ergebniseingabe direkt in „Laufende Spiele" gebraucht, da dort
   // Begegnungen verschiedener Konkurrenzen gemischt erscheinen.
@@ -6070,9 +6133,11 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
 
   // Kandidaten (aktive Spieler/Erwachsene, passend zur Konkurrenz)
   const kandidaten = konk ? players.filter(p=>{
+    if((konk.teilnehmer||[]).includes(p.id)) return true;   // V625: bereits Gewählte bleiben sichtbar
+    if(p._archiv) return false;
     if(p.status==="passiv") return false;
     if(p.group==="Gast") return false;               // Gäste nehmen nicht an Turnieren teil
-    return konkurrenzPasst(konk.name, p);
+    return konkurrenzPasst(konk.name, p, aufSpielerTD);
   }).sort((a,b)=>{
     if(teilnSort==="qttr"){
       // TTR-Wert absteigend (höchster zuerst); gleiche Werte alphabetisch
@@ -7589,7 +7654,7 @@ function TurnierDetail({ turnier, players, qttrVon, ttrStichtag, isAdmin, isTrai
     if(konk?.abgeschlossen) return isAdmin;
     if(darfAlle) return true;
     if(!myPlayer) return false;
-    return sp.a===myPlayer.id || sp.b===myPlayer.id;
+    return istEigenesSpiel(konk, sp.a, sp.b, myPlayer);   // V623: auch im Doppel
   }
   function setSatz(spIndex, satzIndex, seite, wert){
     const spiele=konk.spiele.map((s,i)=>{
@@ -9574,7 +9639,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
               {spiele.map((sp,si)=>{
                 const fixiert=!!sp.fixiert;
                 const sieger=ko_gewinnerVon(sp);
-                const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || (myPlayer && (sp.a===myPlayer.id||sp.b===myPlayer.id)));
+                const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, sp.a, sp.b, myPlayer));   // V623
                 const istErstrunde = ri===0;
                 const tischNr = tischMap[`k_${sp.key}`] || null;
                 return <div key={sp.key} style={{minHeight:einheit,display:"flex",flexDirection:"column",justifyContent:"center"}}>
@@ -9860,7 +9925,7 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
     const sp = { key:mkey, a:v.a, b:v.b, saetze: gesp.saetze || [["",""],["",""],["",""]], fixiert:!!gesp.fixiert };
     const fixiert = !!gesp.fixiert;
     const sieger = v.sieger;
-    const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || (myPlayer && (v.a===myPlayer.id || v.b===myPlayer.id)));
+    const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, v.a, v.b, myPlayer));   // V623
     // Erstrunden-Slot-Indizes nur für WB-Runde 0 (dort ist Tausch/Entfernen erlaubt).
     const slotIdxA = (istErstrunde && m.aSrc.slot!=null) ? m.aSrc.slot : -1;
     const slotIdxB = (istErstrunde && m.bSrc.slot!=null) ? m.bSrc.slot : -1;
@@ -10732,6 +10797,20 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
   // keine Überschriften abgeschnitten werden (v.a. Admin-Ansicht mit vielen Chips).
   const tabBarRef=useRef(null);
   const [tabBarH,setTabBarH]=useState(44);
+  // V626: Die fixierte Kopfzeile der Trainer-Ansicht (Logo, Gruppen- und Spieler-Chips)
+  // ist deutlich höher als die früher fest angenommenen 62 px und wächst, wenn die
+  // Gruppen-Chips umbrechen (Handy). Daher messen – sonst verdeckt sie Reiterleiste
+  // und den Anfang des Inhalts (z. B. die rote Spiel-Kachel).
+  const kopfRef=useRef(null);
+  const [kopfH,setKopfH]=useState(0);
+  useLayoutEffect(()=>{
+    if(!kopfRef.current){ setKopfH(0); return; }
+    const m=()=>setKopfH(kopfRef.current?.offsetHeight||0);
+    m();
+    const ro=new ResizeObserver(m);
+    ro.observe(kopfRef.current);
+    return ()=>ro.disconnect();
+  },[hideHeader]);
   useLayoutEffect(()=>{
     if(!tabBarRef.current) return;
     const measure=()=>setTabBarH(tabBarRef.current?.offsetHeight||44);
@@ -10859,7 +10938,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
     </Modal>}
 
     {/* Standalone header + chips - only when NOT inside RSW */}
-    {!hideHeader&&<div style={{position:"fixed",top:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:APP_MAX_BREITE,zIndex:97,background:MENU_GRUND(),paddingTop:"var(--sat, 0px)"}}>
+    {!hideHeader&&<div ref={kopfRef} style={{position:"fixed",top:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:APP_MAX_BREITE,zIndex:97,background:MENU_GRUND(),paddingTop:"var(--sat, 0px)"}}>
       <div style={{background:`${MENU_TOENUNG}, linear-gradient(135deg,var(--bg2),var(--bg))`,borderBottom:"1px solid var(--club-22)",padding:"14px 14px 6px"}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
           <div style={{display:"flex",alignItems:"center",gap:10}}>
@@ -10950,7 +11029,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
     {/* Tabs — immer fixiert: unter RSWHeader (hideHeader) oder standalone (62px) */}
     <div ref={tabBarRef} style={{display:"flex",borderBottom:"1px solid var(--club-33, #c8102e33)",background:REITER_GRUND(),
       position:"fixed",
-      top:hideHeader?"var(--rsw-height)":"calc(62px + var(--sat, 0px))",
+      top:hideHeader?"var(--rsw-height)":(kopfH?`${kopfH}px`:"calc(62px + var(--sat, 0px))"),   // V626: gemessen
       left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:APP_MAX_BREITE,zIndex:96,
       overflowX:"auto",overflowY:"hidden"}}>
       {tabsNachKacheln(TABS,TR_HOME_GRUPPEN).map(t=>{
@@ -10978,7 +11057,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
     </div>
     {/* Spacer: standalone = header(62) + gemessene Tab-Höhe; im RSW-Modus nur die
         gemessene Tab-Höhe (die fixierte Leiste sitzt bereits bei var(--rsw-height)). */}
-    <div style={{height:hideHeader?tabBarH:`calc(${62+tabBarH}px + var(--sat, 0px))`}}/>
+    <div style={{height:hideHeader?tabBarH:(kopfH?(kopfH+tabBarH):`calc(${62+tabBarH}px + var(--sat, 0px))`)}}/>
 
     {activeTab==="home"&&<TrainerHome user={user} players={players} verfuegbar={new Set(TABS.map(t=>t.key))} aus={kachelAusSet(ichProfil)} onOpen={(key)=>setActiveTab(key)} alleVereinsspiele={ttcModus}/>}
     {activeTab==="einheiten"&&<EinheitenTab user={user} players={players}/>}

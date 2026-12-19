@@ -3158,4 +3158,10 @@ export const EN_TEXTE = {
 "… und {0} weitere": "… and {0} more",  // V620
 "Erwachsenenspiel": "Adult match",  // V620
 "Nächste Erwachsenen-Spiele": "Next adult matches",  // V620
+"Das Tableau enthält noch Einzelspieler statt Doppel.": "The draw still contains singles players instead of doubles.",  // V622
+"Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.": "Please form the doubles above and then reset the draw. Results already entered in this draw will be lost.",  // V622
+"Tableau zurücksetzen": "Reset draw",  // V622
+"Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Reset the draw and recreate it with the doubles?",  // V622
+"Zuerst oben mindestens 2 Doppel bilden.": "First form at least 2 doubles above.",  // V622
+"Gestartet": "Started",  // V625
 };
