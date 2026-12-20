@@ -3164,4 +3164,12 @@ export const EN_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Reset the draw and recreate it with the doubles?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "First form at least 2 doubles above.",  // V622
 "Gestartet": "Started",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Really remove {0} from the group?",  // V627
+"Diese Person": "This person",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Caution: results have already been entered for this person – they will be lost.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Tap to show the view. The box in front sets whether it is shown in the auto cycle.",  // V627
+"alle abwählen": "deselect all",  // V627
+"alle auswählen": "select all",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "In the auto cycle – tap to deselect",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Not in the auto cycle – tap to select",  // V627
 };

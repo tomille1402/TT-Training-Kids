@@ -1,4 +1,4 @@
-// === TTC-App · Version 626 · erstellt 19.12.2026 ===
+// === TTC-App · Version 627 · erstellt 19.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "626";
+const APP_VERSION = "627";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1759,6 +1759,41 @@ function istDoppelKonk(konk){
   if(konk.modus==="Doppel"||konk.modus==="Mixed") return true;
   if(konk.modus==="Einzel") return false;
   return (konk.name||"").startsWith("Doppel");
+}
+// V627: Disziplin einer Konkurrenz (Einzel/Doppel/Mixed) – bei Folgephasen die der 1. Phase.
+function konkDisziplin(k, alle){
+  if(!k) return "Einzel";
+  const w = k.phaseVon ? ((alle||[]).find(x=>x.key===k.phaseVon)||k) : k;
+  return w.modus || k.modus || (istDoppelKonk(w)?"Doppel":"Einzel");
+}
+// V627: Anzeigename mit Disziplin, z. B. „Herren Doppel · 2. Phase (KO)“. Steht die
+// Disziplin schon im Namen, bleibt er unverändert.
+function konkAnzeigeName(k, alle){
+  if(!k) return "";
+  const name=k.name||"";
+  if(/einzel|doppel|mixed/i.test(name)) return name;
+  const d=T(konkDisziplin(k, alle));
+  const w = k.phaseVon ? (alle||[]).find(x=>x.key===k.phaseVon) : null;
+  if(w && w.name && name.startsWith(w.name)) return `${w.name} ${d}${name.slice(w.name.length)}`;
+  return `${name} ${d}`;
+}
+// V627: Konkurrenzen so sortieren, dass Folgephasen direkt hinter ihrer 1. Phase stehen
+// (Herren Einzel, Herren Einzel · 2. Phase, Herren Doppel, Herren Doppel · 2. Phase …).
+function konkurrenzenSortiert(alle){
+  const liste=alle||[];
+  const wurzel=(k)=> k.phaseVon ? (liste.find(x=>x.key===k.phaseVon)||k) : k;
+  const dOrd={Einzel:0,Doppel:1,Mixed:2};
+  return [...liste].sort((a,b)=>{
+    const wa=wurzel(a), wb=wurzel(b);
+    if(wa.key!==wb.key){
+      const c=(wa.name||"").localeCompare(wb.name||"",undefined,{numeric:true});
+      if(c) return c;
+      const d=(dOrd[konkDisziplin(wa,liste)]??9)-(dOrd[konkDisziplin(wb,liste)]??9);
+      if(d) return d;
+      return String(wa.key).localeCompare(String(wb.key));
+    }
+    return (a.phaseVon?(Number(a.phaseIndex)||0):0)-(b.phaseVon?(Number(b.phaseIndex)||0):0);
+  });
 }
 // Ist eine Konkurrenz ein Mixed (Doppel mit der Vorgabe „ein Mann + eine Frau je Team")?
 function istMixedKonk(konk){ return konk?.modus==="Mixed"; }
@@ -5406,10 +5441,12 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     return { kA, bloecke };
   };
   const folien = [];
-  konkurrenzen.forEach((k,ki)=>{
+  const kName=(k)=>konkAnzeigeName(k, konkurrenzen);   // V627: mit Disziplin (Einzel/Doppel/Mixed)
+  konkurrenzenSortiert(konkurrenzen).forEach((k)=>{
+    const ki=konkurrenzen.indexOf(k);   // V627: Reihenfolge sortiert, Index bleibt der Original-Index
     const hatKO = Array.isArray(k.koSlots) && k.koSlots.some(Boolean);
     const hatGruppen = Array.isArray(k.gruppen) && k.gruppen.length>0;
-    if(hatKO)      folien.push({typ:"tableau",    ki, label:T`${k.name} · Tableau`});
+    if(hatKO)      folien.push({typ:"tableau",    ki, label:T`${kName(k)} · Tableau`});
     if(hatGruppen){
       const n=k.gruppen.length;
       // Gruppen zu Folien bündeln: Vorschau 1 je Folie; Vollbild bis 3, solange die
@@ -5426,7 +5463,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
       pakete.forEach(gis=>{
         const a=gis[0]+1, b=gis[gis.length-1]+1;
         const unter = n<=1 ? T("Tabelle") : gis.length>1 ? T`Gruppen ${a}–${b}` : T`Gruppe ${a}`;
-        folien.push({typ:"gruppen", ki, gis, unter, label:`${k.name} · ${unter}`});
+        folien.push({typ:"gruppen", ki, gis, unter, label:`${kName(k)} · ${unter}`});
       });
     }
     if(k.abgeschlossen){
@@ -5435,11 +5472,11 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         bloecke.forEach((b,bi)=>{
           const von=b[0].platz, bis=b[b.length-1].platz;
           const bereich = von===bis ? `${von}` : `${von}–${bis}`;
-          folien.push({typ:"platz", ki, block:bi, unter:T`Platz ${bereich}`, label:T`${k.name} · Platz ${bereich}`});
+          folien.push({typ:"platz", ki, block:bi, unter:T`Platz ${bereich}`, label:T`${kName(k)} · Platz ${bereich}`});
         });
-      }catch(e){ folien.push({typ:"platz", ki, block:0, unter:T("Platzierungen"), label:T`${k.name} · Platzierungen`}); }
+      }catch(e){ folien.push({typ:"platz", ki, block:0, unter:T("Platzierungen"), label:T`${kName(k)} · Platzierungen`}); }
     }
-    if(!hatKO && !hatGruppen && !k.abgeschlossen) folien.push({typ:"gruppen", ki, gis:[0], label:`${k.name}`});
+    if(!hatKO && !hatGruppen && !k.abgeschlossen) folien.push({typ:"gruppen", ki, gis:[0], label:`${kName(k)}`});
   });
   folien.push({typ:"laufende", ki:-1, label:"Alle laufenden Spiele"});
 
@@ -5464,12 +5501,36 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
     return ()=>document.removeEventListener("fullscreenchange",h);
   },[]);
 
-  // Auto-Durchlauf
+  // V627: Auswahl, welche Folien im Auto-Durchlauf gezeigt werden (je Turnier gemerkt).
+  // Standard: alle – außer Platzierungen einer Phase, solange die Konkurrenz insgesamt
+  // (letzte Phase) noch nicht abgeschlossen ist.
+  const durchlaufSpeicher="ttc_beamer_durchlauf_"+(turnier?.id||turnier?.name||"");
+  const [durchlaufWahl,setDurchlaufWahl]=useState(()=>{ try{ return JSON.parse(localStorage.getItem(durchlaufSpeicher)||"{}")||{}; }catch(e){ return {}; } });
+  const folienKey=(f)=>`${f.typ}|${konkurrenzen[f.ki]?.key||"-"}|${(f.gis||[]).join(",")}|${f.block??""}`;
+  const durchlaufStandard=(f)=>{
+    if(f.typ!=="platz") return true;
+    const k=konkurrenzen[f.ki]; const w=phasenWurzel(turnier,k);
+    if(w && istPhasenKonk(w)){ const letzte=phasenKonk(turnier,w,w.phasen.length-1); return !!(letzte && letzte.abgeschlossen); }
+    return true;
+  };
+  const imDurchlauf=(f)=>{ const v=durchlaufWahl[folienKey(f)]; return v===undefined ? durchlaufStandard(f) : !!v; };
+  const durchlaufSetzen=(liste,wert)=>{
+    setDurchlaufWahl(prev=>{ const n={...prev}; liste.forEach(f=>{ n[folienKey(f)]=wert; });
+      try{ localStorage.setItem(durchlaufSpeicher, JSON.stringify(n)); }catch(e){}
+      return n; });
+  };
+  const durchlaufMuster=folien.map(f=>imDurchlauf(f)?"1":"0").join("");
+
+  // Auto-Durchlauf (V627: nur über die ausgewählten Folien)
   useEffect(()=>{
     if(!rotieren || folien.length<=1) return;
-    const t=setInterval(()=>{ setSelIdx(i=>(i+1)%folien.length); }, Math.max(1,intervall)*1000);
+    const t=setInterval(()=>{ setSelIdx(i=>{
+      for(let s=1;s<=folien.length;s++){ const j=(i+s)%folien.length; if(imDurchlauf(folien[j])) return j; }
+      return i;
+    }); }, Math.max(1,intervall)*1000);
     return ()=>clearInterval(t);
-  },[rotieren,intervall,folien.length]);
+    // eslint-disable-next-line
+  },[rotieren,intervall,folien.length,durchlaufMuster]);
 
   // Sicherstellen, dass selIdx gültig bleibt
   useEffect(()=>{ if(selIdx>=folien.length) setSelIdx(0); },[folien.length]);
@@ -5673,7 +5734,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:4}}>
           <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
             {badge(`#${x.nr}`)}
-            {mehrKonk && badge(k.name,"#7c3aed")}
+            {mehrKonk && badge(kName(k),"#7c3aed")}
             {x.key.startsWith("g_") && x.mehrGr && badge(T`Gruppe ${(x.gi??0)+1}`,"#0369a1")}
             {x.rundenName && badge(T(x.rundenName),"#0369a1")}
           </div>
@@ -5707,7 +5768,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
             <div style={{flex:1,minWidth:0,padding:"10px 14px 10px 0",display:"flex",flexDirection:"column",gap:6}}>
               <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
                 {badge(`#${x.nr}`)}
-                {mehrKonk && badge(k.name,"#7c3aed")}
+                {mehrKonk && badge(kName(k),"#7c3aed")}
                 {x.key.startsWith("g_") && x.mehrGr && badge(T`Gruppe ${(x.gi??0)+1}`,"#0369a1")}
                 {x.rundenName && badge(T(x.rundenName),"#0369a1")}
               </div>
@@ -5756,7 +5817,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
   const titel={fontSize:12,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:.6,marginBottom:8};
   // Folien je Konkurrenz gruppiert (für die Ansichtsauswahl)
   const folienGruppen=[]; folien.forEach((f,i)=>{
-    const name = f.ki>=0 ? (konkurrenzen[f.ki]?.name||"") : T("Turnier");
+    const name = f.ki>=0 ? kName(konkurrenzen[f.ki]) : T("Turnier");
     let g=folienGruppen.find(x=>x.ki===f.ki); if(!g){ g={ki:f.ki,name,eintraege:[]}; folienGruppen.push(g); }
     g.eintraege.push({f,i});
   });
@@ -5790,7 +5851,7 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
           {logo && <img src={logo} alt="" style={{height:48,width:48,objectFit:"contain",background:"#fff",borderRadius:10,padding:3,flexShrink:0}}/>}
           <div style={{minWidth:0,flex:1,display:"flex",alignItems:"baseline",gap:12,flexWrap:"wrap"}}>
             {/* V618: Konkurrenz, Gruppe und Turnier in gleicher Schriftgröße */}
-            <span style={{fontSize:19,fontWeight:900}}>{k?k.name:(folie?.typ==="laufende"?T("Turnier"):"")}</span>
+            <span style={{fontSize:19,fontWeight:900}}>{k?kName(k):(folie?.typ==="laufende"?T("Turnier"):"")}</span>
             <span style={{fontSize:19,fontWeight:800,color:"var(--club-hell, #ffd7dd)"}}>{untertitelVon(folie)}</span>
           </div>
           <span style={{fontSize:19,fontWeight:800,opacity:.9,textAlign:"right",maxWidth:"40%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{turnier?.name}</span>
@@ -5838,19 +5899,33 @@ function BeamerModus({ turnier, players, qttrVon, koHelpers, onClose }){
         </div>
       </div>
 
-      {/* Ansicht wählen – nach Konkurrenz gruppiert */}
+      {/* Ansicht wählen – nach Konkurrenz gruppiert (V627: mit Auswahl für den Auto-Durchlauf) */}
       <div style={karte}>
         <div style={titel}>{T("Ansicht wählen")}</div>
+        <div style={{fontSize:12,color:"#64748b",marginBottom:10,lineHeight:1.4}}>{T("Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.")}</div>
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
-          {folienGruppen.map(g=><div key={g.ki} style={{display:"flex",gap:10,alignItems:"flex-start",flexWrap:"wrap"}}>
-            <div style={{width:150,flexShrink:0,fontSize:13,fontWeight:900,color:"#0f172a",paddingTop:7}}>{g.name}</div>
-            <div style={{display:"flex",gap:6,flexWrap:"wrap",flex:1,minWidth:200}}>
-              {g.eintraege.map(({f,i})=>{ const akt=i===selIdx;
-                return <button key={i} onClick={()=>setSelIdx(i)} style={{padding:"7px 12px",borderRadius:20,fontSize:13,fontWeight:700,cursor:"pointer",
-                  border:`2px solid ${akt?"var(--club, #c8102e)":"#d5dbe5"}`,background:akt?"var(--club-12, #c8102e12)":"#fff",
-                  color:akt?"var(--club, #c8102e)":"#334155"}}>{akt?"▶ ":""}{f.ki>=0 ? untertitelVon(f) : f.label}</button>; })}
+          {folienGruppen.map(g=>{
+            const fl=g.eintraege.map(e=>e.f);
+            const alleAn=fl.every(imDurchlauf);
+            return <div key={g.ki} style={{display:"flex",gap:10,alignItems:"flex-start",flexWrap:"wrap"}}>
+            <div style={{width:170,flexShrink:0,paddingTop:5,display:"flex",flexDirection:"column",gap:4}}>
+              <span style={{fontSize:13,fontWeight:900,color:"#0f172a"}}>{g.name}</span>
+              <button onClick={()=>durchlaufSetzen(fl,!alleAn)} style={{alignSelf:"flex-start",padding:"2px 8px",borderRadius:7,border:"1px solid #d5dbe5",
+                background:"#fff",color:"#475569",fontSize:11,fontWeight:700,cursor:"pointer"}}>{alleAn?T("alle abwählen"):T("alle auswählen")}</button>
             </div>
-          </div>)}
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",flex:1,minWidth:200}}>
+              {g.eintraege.map(({f,i})=>{ const akt=i===selIdx; const an=imDurchlauf(f);
+                return <span key={i} style={{display:"inline-flex",alignItems:"stretch",borderRadius:20,overflow:"hidden",
+                  border:`2px solid ${akt?"var(--club, #c8102e)":"#d5dbe5"}`,opacity:an?1:.55}}>
+                  <button onClick={()=>durchlaufSetzen([f],!an)} title={an?T("Im Auto-Durchlauf – tippen zum Abwählen"):T("Nicht im Auto-Durchlauf – tippen zum Auswählen")}
+                    style={{padding:"0 9px",border:"none",borderRight:"1px solid #e3e7ee",cursor:"pointer",fontSize:14,fontWeight:900,
+                      background:an?"#10b98118":"#f1f5f9",color:an?"#059669":"#94a3b8"}}>{an?"☑":"☐"}</button>
+                  <button onClick={()=>setSelIdx(i)} style={{padding:"7px 12px",border:"none",fontSize:13,fontWeight:700,cursor:"pointer",
+                    background:akt?"var(--club-12, #c8102e12)":"#fff",
+                    color:akt?"var(--club, #c8102e)":"#334155",textDecoration:an?"none":"line-through"}}>{akt?"▶ ":""}{f.ki>=0 ? untertitelVon(f) : T(f.label)}</button>
+                </span>; })}
+            </div>
+          </div>; })}
         </div>
       </div>
     </div>}
@@ -5871,7 +5946,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
   const aufSpielerTD = useAufstellungSpieler();   // V625: für Damen in Herren-Konkurrenzen
   const [beamerOffen,setBeamerOffen]=useState(false);   // Beamer-/Präsentationsmodus
   const [aktiveKonk,setAktiveKonk]=useState(
-    [...(turnier.konkurrenzen||[])].sort((a,b)=>(a.name||"").localeCompare(b.name||"",undefined,{numeric:true}))[0]?.key||null
+    konkurrenzenSortiert(turnier.konkurrenzen||[])[0]?.key||null
   );
   const [dirty,setDirty]=useState(false);
   const [autoStatus,setAutoStatus]=useState("");   // "" | "speichert" | "gespeichert"
@@ -6960,17 +7035,13 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         pdf.text(`in der ${disziplin} Konkurrenz ${k.name}`, mid, y, {align:"center"}); y+=12;
         // „hat/haben" (grau, wie die übrigen kleinen Wörter)
         setF(14,"normal",GRAU); pdf.text(hatWort, mid, y, {align:"center"}); y+=12;
-        // Name (zwischen Zierlinien) – Einzel 1 Zeile, Doppel/Mixed 2 Zeilen
+        // Name – Einzel 1 Zeile, Doppel/Mixed 2 Zeilen
         setF(30,"bold",SCHWARZ);
         const nameZeilen=Array.isArray(sp.name)?sp.name:[sp.name];
         const nameStartY=y;
         const zeilenH=11;
         nameZeilen.forEach(z=>{ pdf.text(z, mid, y, {align:"center"}); y+=zeilenH; });
-        // Zierlinien links/rechts: bei zwei Zeilen genau mittig zwischen die Namen.
-        pdf.setDrawColor(200,16,46); pdf.setLineWidth(0.5);
-        const linY = nameZeilen.length>=2 ? (nameStartY - 3 + zeilenH) : (nameStartY - 3);
-        pdf.line(28, linY, 28+26, linY);
-        pdf.line(PW-28-26, linY, PW-28, linY);
+        // V627: keine Zierlinien mehr neben dem Namen
         y+=2;
         // „den" (grau)
         setF(14,"normal",GRAU); pdf.text("den", mid, y, {align:"center"}); y+=10;
@@ -7135,6 +7206,11 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
   }
   function ausGruppen(id){
     if(!isAdmin) return;
+    // V627: Kontrollabfrage – im laufenden Turnier sollte das nicht versehentlich passieren.
+    { const p=players.find(x=>x.id===id); const nm=p?`${p.firstName||""} ${p.lastName||""}`.trim():"";
+      const hatErg=(konk.spiele||[]).some(sp=>(sp.a===id||sp.b===id) && (sp.saetze||[]).some(x=>Array.isArray(x) && x.some(v=>String(v??"").trim()!=="")));
+      const frage = T`${nm||T("Diese Person")} wirklich aus der Gruppe entfernen?` + (hatErg ? "\n\n"+T("Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.") : "");
+      if(!window.confirm(frage)) return; }
     const gruppen=(konk.gruppen||[]).map(g=>g.filter(x=>x!==id));
     updKonk({gruppen, spiele:erzeugeSpiele(gruppen, konk.spiele||[])});
   }
@@ -7993,10 +8069,10 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       </div>;
     })()}
 
-    {/* Konkurrenz-Auswahl (P3: alphabetisch sortiert) */}
+    {/* Konkurrenz-Auswahl (P3: alphabetisch; V627: Folgephasen direkt hinter ihrer 1. Phase) */}
     <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:14}}>
-      {[...(t.konkurrenzen||[])].sort((a,b)=>(a.name||"").localeCompare(b.name||"",undefined,{numeric:true})).map(k=>{
-        const modus=k.modus || (istDoppelKonk(k)?"Doppel":"Einzel");   // P7
+      {konkurrenzenSortiert(t.konkurrenzen||[]).map(k=>{
+        const modus=konkDisziplin(k, t.konkurrenzen);   // P7 (V627: Folgephase = Disziplin der 1. Phase)
         const aktiv=k.key===aktiveKonk;
         return <span key={k.key} onClick={()=>setAktiveKonk(k.key)} style={{
           display:"inline-flex",flexDirection:"column",alignItems:"center",lineHeight:1.15,
@@ -9723,6 +9799,10 @@ function KoSpielBox({ sp, ri, si, istErstrunde, nameVon, qttrVon, spielerVon, fi
         background: markiert?"#8b5cf6": istSieger?"#10b98118":"var(--bg2)",
         borderRadius:5,cursor:(istErstrunde&&isAdmin)?"pointer":(istDoppelName?"pointer":"default"),
         border: markiert?"1px solid #8b5cf6":"1px solid transparent"}}>
+      {/* V627: rotes X vor dem Namen (einheitlich mit den Gruppen) */}
+      {istErstrunde && isAdmin && id && slotLeeren &&
+        <span onClick={(e)=>{e.stopPropagation(); slotLeeren(slotIdx);}} title="Spieler entfernen"
+          style={{cursor:"pointer",color:markiert?"#fff":"#ef4444",fontSize:11,fontWeight:700,lineHeight:1,flexShrink:0}}>✕</span>}
       <span onClick={nameKlick} title={istDoppelName?voll:undefined}
         style={{fontSize:11,fontWeight:istSieger?800:600,color:markiert?"#fff":(id?"var(--text)":"var(--text4)"),
           maxWidth: offen?"none":160, minWidth:0, flex:"1 1 auto",
@@ -9732,9 +9812,6 @@ function KoSpielBox({ sp, ri, si, istErstrunde, nameVon, qttrVon, spielerVon, fi
       <span style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
         {id && vorgabePunkte>0 && <span title="Vorgabe pro Satz" style={{fontSize:9,fontWeight:800,color:markiert?"#fff":"#f59e0b",background:markiert?"transparent":"#f59e0b22",borderRadius:4,padding:"0 4px"}}>+{vorgabePunkte}</span>}
         {id && qEinheit!=null && <span style={{fontSize:9,color:markiert?"#fff":"var(--text4)"}}>{istDoppelName?`Σ${qEinheit}`:qEinheit}</span>}
-        {istErstrunde && isAdmin && id && slotLeeren &&
-          <span onClick={(e)=>{e.stopPropagation(); slotLeeren(slotIdx);}} title="Spieler entfernen"
-            style={{cursor:"pointer",color:markiert?"#fff":"#ef4444",fontSize:11,fontWeight:700,lineHeight:1}}>✕</span>}
       </span>
     </div>;
   };
@@ -30456,12 +30533,11 @@ async function anzahlSpieleUrkundePdfErzeugen({ vor, nach, stufe, datumIso }){
   const name=`${vor||""} ${nach||""}`.trim();
 
   let y=156;
-  // Name zwischen roten Zierlinien (schwarz, fett) – bei Überlänge kleiner
+  // Name (schwarz, fett) – bei Überlänge kleiner
   let gr=30; setF(gr,"bold",SCHWARZ);
   while(gr>18 && pdf.getTextWidth(name)>PW-76){ gr-=1; pdf.setFontSize(gr); }
   pdf.text(name, mid, y, {align:"center"});
-  pdf.setDrawColor(200,16,46); pdf.setLineWidth(0.5);
-  pdf.line(28, y-3, 28+26, y-3); pdf.line(PW-28-26, y-3, PW-28, y-3);
+  // V627: keine Zierlinien mehr neben dem Namen
   y+=13;
   setF(14,"normal",GRAU); pdf.text("wird hiermit geehrt,", mid, y, {align:"center"}); y+=15;
   setF(27,"bold",ROT);    pdf.text(`${stufe} Spiele`, mid, y, {align:"center"}); y+=11;
@@ -30521,12 +30597,11 @@ async function qttrUrkundenPdfErzeugen(liste, datumIso){
     if(urkundeBg){ try{ pdf.addImage(urkundeBg, "JPEG", 0, 0, PW, PH, "qttr_bg", "FAST"); }catch(e){} }
     const name=`${x.vor||""} ${x.nach||""}`.trim();
     let y=150;
-    // Name zwischen roten Zierlinien (schwarz, fett) – bei Überlänge kleiner
+    // Name (schwarz, fett) – bei Überlänge kleiner
     let gr=30; setF(gr,"bold",SCHWARZ);
     while(gr>18 && pdf.getTextWidth(name)>PW-76){ gr-=1; pdf.setFontSize(gr); }
     pdf.text(name, mid, y, {align:"center"});
-    pdf.setDrawColor(200,16,46); pdf.setLineWidth(0.5);
-    pdf.line(28, y-3, 28+26, y-3); pdf.line(PW-28-26, y-3, PW-28, y-3);
+    // V627: keine Zierlinien mehr neben dem Namen
     y+=13;
     setF(14,"normal",GRAU); pdf.text("hat sich im letzten Quartal um", mid, y, {align:"center"}); y+=13;
     setF(27,"bold",ROT);    pdf.text(`${x.delta} TTR-${x.delta===1?"Punkt":"Punkte"}`, mid, y, {align:"center"}); y+=11;

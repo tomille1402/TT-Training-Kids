@@ -3162,4 +3162,12 @@ export const RO_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Resetați tabloul și îl recreați cu dublurile?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "Formați mai întâi cel puțin 2 perechi de dublu mai sus.",  // V622
 "Gestartet": "Început",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Sigur eliminați {0} din grupă?",  // V627
+"Diese Person": "Această persoană",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Atenție: pentru această persoană au fost deja introduse rezultate – se vor pierde.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Atingeți pentru a afișa vizualizarea. Căsuța din față stabilește dacă apare în derularea automată.",  // V627
+"alle abwählen": "deselectează tot",  // V627
+"alle auswählen": "selectează tot",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "În derularea automată – atingeți pentru a deselecta",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Nu este în derularea automată – atingeți pentru a selecta",  // V627
 };

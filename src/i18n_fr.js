@@ -3164,4 +3164,12 @@ export const FR_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Réinitialiser le tableau et le recréer avec les doubles ?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "Formez d'abord au moins 2 doubles ci-dessus.",  // V622
 "Gestartet": "Commencé",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Vraiment retirer {0} du groupe ?",  // V627
+"Diese Person": "Cette personne",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Attention : des résultats ont déjà été saisis pour cette personne – ils seront perdus.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Touchez pour afficher la vue. La case devant détermine si elle apparaît dans le défilement automatique.",  // V627
+"alle abwählen": "tout désélectionner",  // V627
+"alle auswählen": "tout sélectionner",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "Dans le défilement automatique – touchez pour désélectionner",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Pas dans le défilement automatique – touchez pour sélectionner",  // V627
 };

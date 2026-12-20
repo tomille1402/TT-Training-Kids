@@ -3162,4 +3162,12 @@ export const PT_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Redefinir o quadro e recriá-lo com as duplas?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "Forme primeiro pelo menos 2 duplas acima.",  // V622
 "Gestartet": "Iniciado",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Remover mesmo {0} do grupo?",  // V627
+"Diese Person": "Esta pessoa",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Atenção: já foram introduzidos resultados para esta pessoa – serão perdidos.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Toque para mostrar a vista. A caixa à frente define se aparece na passagem automática.",  // V627
+"alle abwählen": "desmarcar todas",  // V627
+"alle auswählen": "selecionar todas",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "Na passagem automática – toque para desmarcar",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Fora da passagem automática – toque para selecionar",  // V627
 };

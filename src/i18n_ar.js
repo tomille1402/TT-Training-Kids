@@ -3162,4 +3162,12 @@ export const AR_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "إعادة تعيين الجدول وإنشاؤه من جديد بالأزواج؟",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "شكّل أولاً زوجين على الأقل أعلاه.",  // V622
 "Gestartet": "بدأ",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "هل تريد حقًا إزالة {0} من المجموعة؟",  // V627
+"Diese Person": "هذا الشخص",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "تنبيه: تم إدخال نتائج لهذا الشخص بالفعل – ستفقد.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "اضغط لعرض العرض. يحدد المربع أمامه ما إذا كان يظهر في العرض التلقائي.",  // V627
+"alle abwählen": "إلغاء تحديد الكل",  // V627
+"alle auswählen": "تحديد الكل",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "ضمن العرض التلقائي – اضغط لإلغاء التحديد",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "خارج العرض التلقائي – اضغط للتحديد",  // V627
 };

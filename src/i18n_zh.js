@@ -3164,4 +3164,12 @@ export const ZH_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "重置对阵表并按双打组合重新创建？",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "请先在上方组成至少 2 个双打组合。",  // V622
 "Gestartet": "已开始",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "确定要将 {0} 从小组中移除吗？",  // V627
+"Diese Person": "此人",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "注意：此人已有录入的结果，将会丢失。",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "点击显示该视图。前面的方框决定它是否出现在自动轮播中。",  // V627
+"alle abwählen": "全部取消",  // V627
+"alle auswählen": "全部选择",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "在自动轮播中 – 点击取消",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "不在自动轮播中 – 点击选择",  // V627
 };

@@ -3164,4 +3164,12 @@ export const PL_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Zresetować drabinkę i utworzyć ją ponownie z deblami?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "Najpierw utwórz powyżej co najmniej 2 pary deblowe.",  // V622
 "Gestartet": "Rozpoczęty",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Na pewno usunąć {0} z grupy?",  // V627
+"Diese Person": "Ta osoba",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Uwaga: dla tej osoby wprowadzono już wyniki – zostaną utracone.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Dotknij, aby wyświetlić widok. Pole przed nim określa, czy pojawia się w automatycznym przewijaniu.",  // V627
+"alle abwählen": "odznacz wszystkie",  // V627
+"alle auswählen": "zaznacz wszystkie",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "W automatycznym przewijaniu – dotknij, aby odznaczyć",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Poza automatycznym przewijaniem – dotknij, aby zaznaczyć",  // V627
 };

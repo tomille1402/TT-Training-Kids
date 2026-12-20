@@ -3164,4 +3164,12 @@ export const IT_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Reimpostare il tabellone e ricrearlo con i doppi?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "Forma prima almeno 2 doppi qui sopra.",  // V622
 "Gestartet": "Avviato",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Rimuovere davvero {0} dal girone?",  // V627
+"Diese Person": "Questa persona",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Attenzione: per questa persona sono già stati inseriti risultati – andranno persi.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Tocca per mostrare la vista. La casella davanti stabilisce se compare nello scorrimento automatico.",  // V627
+"alle abwählen": "deseleziona tutto",  // V627
+"alle auswählen": "seleziona tutto",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "Nello scorrimento automatico – tocca per deselezionare",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Non nello scorrimento automatico – tocca per selezionare",  // V627
 };

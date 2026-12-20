@@ -3164,4 +3164,12 @@ export const LA_TEXTE = {
 "Tableau zurücksetzen und mit den Doppeln neu erstellen?": "Tabulamne restituere et cum binis denuo creare?",  // V622
 "Zuerst oben mindestens 2 Doppel bilden.": "Primum saltem bina duo supra forma.",  // V622
 "Gestartet": "Inceptum",  // V625
+"{0} wirklich aus der Gruppe entfernen?": "Verene {0} e grege removere?",  // V627
+"Diese Person": "Haec persona",  // V627
+"Achtung: Für diese Person sind bereits Ergebnisse eingetragen – sie gehen verloren.": "Cave: eventus huius personae iam inscripti sunt – amittentur.",  // V627
+"Tippen zeigt die Ansicht. Das Kästchen davor legt fest, ob sie im Auto-Durchlauf gezeigt wird.": "Tange ut conspectum ostendas. Quadratum ante statuit, num in cursu automatico ostendatur.",  // V627
+"alle abwählen": "omnia deselige",  // V627
+"alle auswählen": "omnia elige",  // V627
+"Im Auto-Durchlauf – tippen zum Abwählen": "In cursu automatico – tange ut deseligas",  // V627
+"Nicht im Auto-Durchlauf – tippen zum Auswählen": "Non in cursu automatico – tange ut eligas",  // V627
 };
