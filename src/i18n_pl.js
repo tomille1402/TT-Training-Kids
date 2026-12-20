@@ -3172,4 +3172,5 @@ export const PL_TEXTE = {
 "alle auswählen": "zaznacz wszystkie",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "W automatycznym przewijaniu – dotknij, aby odznaczyć",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Poza automatycznym przewijaniem – dotknij, aby zaznaczyć",  // V627
+"Spiel um Platz 3": "Mecz o 3. miejsce",  // V628
 };

@@ -3172,4 +3172,5 @@ export const IT_TEXTE = {
 "alle auswählen": "seleziona tutto",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "Nello scorrimento automatico – tocca per deselezionare",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Non nello scorrimento automatico – tocca per selezionare",  // V627
+"Spiel um Platz 3": "Finale per il 3° posto",  // V628
 };

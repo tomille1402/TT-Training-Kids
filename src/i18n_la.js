@@ -3172,4 +3172,5 @@ export const LA_TEXTE = {
 "alle auswählen": "omnia elige",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "In cursu automatico – tange ut deseligas",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Non in cursu automatico – tange ut eligas",  // V627
+"Spiel um Platz 3": "Certamen de loco tertio",  // V628
 };

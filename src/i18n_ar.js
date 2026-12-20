@@ -3170,4 +3170,5 @@ export const AR_TEXTE = {
 "alle auswählen": "تحديد الكل",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "ضمن العرض التلقائي – اضغط لإلغاء التحديد",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "خارج العرض التلقائي – اضغط للتحديد",  // V627
+"Spiel um Platz 3": "مباراة المركز الثالث",  // V628
 };

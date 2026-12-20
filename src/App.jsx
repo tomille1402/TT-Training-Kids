@@ -1,4 +1,4 @@
-// === TTC-App · Version 627 · erstellt 19.12.2026 ===
+// === TTC-App · Version 628 · erstellt 20.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "627";
+const APP_VERSION = "628";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3899,6 +3899,17 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
                   {istPhasenKonk(k) && <PhasenEditor k={k} updKonk={updKonk}
                     gestartet={t.konkurrenzen.some(x=>x.phaseVon===k.key)}/>}
 
+                  {/* V628: Spiel um Platz 3 im einfachen KO (auch als KO-Phase) – optional */}
+                  {(k.art==="einfaches KO-System" || k.art==="gemischt" || (istPhasenKonk(k) && (k.phasen||[]).some(ph=>ph && ph.art==="einfaches KO-System"))) &&
+                    <Feld label="Spiel um Platz 3" klein>
+                      <select value={k.platz3?"ja":"nein"} onChange={e=>{ const v=e.target.value==="ja";
+                          // auch auf bereits angelegte Folgephasen übertragen
+                          setT(prev=>({...prev, konkurrenzen:(prev.konkurrenzen||[]).map(x=>(x.key===k.key||x.phaseVon===k.key)?{...x,platz3:v}:x)})); }}
+                        style={{...selT2,width:120}}>
+                        <option value="nein">{T("nein")}</option><option value="ja">{T("ja")}</option>
+                      </select>
+                    </Feld>}
+
                   {/* Gruppen-Anzahl nur bei Art "Gruppen" oder "gemischt" */}
                   {!istPhasenKonk(k) && (k.art==="Gruppen"||k.art==="gemischt") &&
                     <Feld label="Anzahl Gruppen" klein>
@@ -6546,6 +6557,11 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       const hatSieger=Object.values(pl).includes(1);
       // zusätzlich müssen die KO-Spiele mit Ergebnis fixiert sein
       const alleFix=Object.values(k.koSpiele||{}).every(s=> !s || !s.saetze || ko_sieger(s.saetze, k.gewinnsaetze??3)==null || s.fixiert);
+      // V628: aktiviertes Spiel um Platz 3 muss gespielt und gespeichert sein
+      if(k.platz3 && k.art!=="doppeltes KO-System"){
+        const p3=ko_spielUmPlatz3(k, ko_baueRunden(k.koSlots, k.koSpiele||{}, k.gewinnsaetze??3), k.gewinnsaetze??3);
+        if(p3 && p3.a && p3.b && !(p3.fixiert && ko_sieger(p3.saetze, k.gewinnsaetze??3))) return false;
+      }
       return hatSieger && alleFix;
     }
     // reines Gruppensystem: alle Gruppenspiele fertig + fixiert
@@ -6683,6 +6699,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       const rundenKeys=Object.keys(rundenMap).map(Number).sort((a,b)=>a-b);
       const rundenTitel=(rk,anzahl)=>{
         if(rk===99) return "Finale (Gesamt)";
+        if(!Number.isInteger(rk)) return "Spiel um Platz 3";   // V628
         if(anzahl===1) return "Finale";
         if(anzahl===2) return "Halbfinale";
         if(anzahl<=4) return "Viertelfinale";
@@ -8850,6 +8867,20 @@ function ko_baueRunden(slots, spieleMap, gewinnsaetze=3){
   return runden;
 }
 
+// V628: Optionales Spiel um Platz 3 im einfachen KO (konk.platz3). Die beiden
+// Halbfinal-Verlierer spielen gegeneinander; gespeichert unter koSpiele["p3"].
+// Liefert null, wenn nicht aktiviert oder das Tableau kein Halbfinale hat.
+function ko_spielUmPlatz3(konk, runden, gewinnsaetze=3){
+  if(!konk || !konk.platz3 || !Array.isArray(runden) || runden.length<2) return null;
+  const hf=runden[runden.length-2]||[];
+  if(hf.length!==2) return null;
+  const verl=(sp)=> (sp && sp.a && sp.b && sp._gewinner) ? (sp._gewinner===sp.a ? sp.b : sp.a) : null;
+  const gesp=(konk.koSpiele||{})["p3"]||{};
+  const g=Math.max(1, Number(gewinnsaetze)||3);
+  return { key:"p3", a:verl(hf[0]), b:verl(hf[1]),
+    saetze: gesp.saetze || Array.from({length:g},()=>["",""]), fixiert:!!gesp.fixiert };
+}
+
 // Gewinner eines Spiels. seiteABelegt/seiteBBelegt sagen, ob der jeweilige Teilbaum
 // überhaupt einen Spieler enthält. Fehlt ein Spieler und ist sein Teilbaum LEER, ist
 // es ein echtes Freilos → der andere rückt auf. Ist der Teilbaum dagegen belegt (der
@@ -9201,6 +9232,12 @@ function endplatzierungenKonk(konk, helpers, opts={}){
         const verlierer = sieger ? (finale.a===sieger?finale.b:finale.a) : null;
         setPlatz(sieger,1); setPlatz(verlierer,2);
       }
+      // V628: Spiel um Platz 3 – entschieden → Sieger 3., Verlierer 4. (sonst geteilter 3. Platz)
+      const p3=ko_spielUmPlatz3(konk, runden, g);
+      if(p3 && p3.a && p3.b){
+        const s3=ko_gewinnerVon(p3, true, true, g);
+        if(s3){ setPlatz(s3,3); setPlatz(s3===p3.a?p3.b:p3.a,4); }
+      }
       // Verlierer je Runde (von der vorletzten nach vorne) bekommen aufsteigende Plätze.
       let pl=3;
       for(let r=runden.length-2;r>=0;r--){
@@ -9314,6 +9351,10 @@ function begegnungenDerKonkurrenz(k){
         liste.push({ key:`k_${sp.key}`, a:sp.a, b:sp.b, saetze:sp.saetze,
           gi:0, runde:ri, rundenName:koRundenName(ri, runden.length), fertig:istFertig(sp.saetze, sp.fixiert) });
       }));
+      // V628: Spiel um Platz 3 – Reihenfolge zwischen Halbfinale und Finale
+      const p3=ko_spielUmPlatz3(k, runden, k.gewinnsaetze??3);
+      if(p3 && p3.a && p3.b) liste.push({ key:"k_p3", a:p3.a, b:p3.b, saetze:p3.saetze,
+        gi:0, runde:runden.length-1.5, rundenName:"Spiel um Platz 3", fertig:istFertig(p3.saetze, p3.fixiert) });
     }
   }
   return liste;
@@ -9726,6 +9767,20 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
                     setSatz={setSatz} setSatzBeide={setSatzBeide} toggleFix={toggleFix} vorgabe={vorgabeInfo(sp.a, sp.b)} qttrEinheit={einheitQttr} gewinnsaetze={konk.gewinnsaetze??3}/>
                 </div>;
               })}
+              {/* V628: Spiel um Platz 3 unter dem Finale */}
+              {ri===runden.length-1 && (()=>{
+                const p3=ko_spielUmPlatz3(konk, runden, konk.gewinnsaetze??3);
+                if(!p3) return null;
+                const darf3 = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, p3.a, p3.b, myPlayer));
+                return <div style={{marginTop:14}}>
+                  <div style={{fontSize:11,fontWeight:800,color:"#b45309",textAlign:"center",textTransform:"uppercase",letterSpacing:"0.04em",marginBottom:8}}>🥉 {T("Spiel um Platz 3")}</div>
+                  <KoSpielBox sp={p3} ri={ri} si={1} istErstrunde={false}
+                    nameVon={nameVon} qttrVon={qttrVon} spielerVon={spielerVon}
+                    fixiert={p3.fixiert} sieger={ko_gewinnerVon(p3, true, true, konk.gewinnsaetze??3)} darf={darf3 && !!(p3.a&&p3.b)} isAdmin={darfAlle} tischNr={tischMap["k_p3"]||null}
+                    slots={slots} tippSlot={tippSlot} slotAntippen={slotAntippen} slotLeeren={slotLeeren}
+                    setSatz={setSatz} setSatzBeide={setSatzBeide} toggleFix={toggleFix} vorgabe={vorgabeInfo(p3.a, p3.b)} qttrEinheit={einheitQttr} gewinnsaetze={konk.gewinnsaetze??3}/>
+                </div>;
+              })()}
             </div>
             {/* Verbindungslinien zur nächsten Runde (nicht nach dem Finale) */}
             {ri<runden.length-1 && <div style={{position:"relative",width:18,marginTop:24}}>

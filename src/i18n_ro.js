@@ -3170,4 +3170,5 @@ export const RO_TEXTE = {
 "alle auswählen": "selectează tot",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "În derularea automată – atingeți pentru a deselecta",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Nu este în derularea automată – atingeți pentru a selecta",  // V627
+"Spiel um Platz 3": "Meciul pentru locul 3",  // V628
 };

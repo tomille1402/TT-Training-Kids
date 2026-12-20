@@ -3172,4 +3172,5 @@ export const EN_TEXTE = {
 "alle auswählen": "select all",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "In the auto cycle – tap to deselect",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Not in the auto cycle – tap to select",  // V627
+"Spiel um Platz 3": "Third-place match",  // V628
 };

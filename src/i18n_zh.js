@@ -3172,4 +3172,5 @@ export const ZH_TEXTE = {
 "alle auswählen": "全部选择",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "在自动轮播中 – 点击取消",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "不在自动轮播中 – 点击选择",  // V627
+"Spiel um Platz 3": "三四名决赛",  // V628
 };

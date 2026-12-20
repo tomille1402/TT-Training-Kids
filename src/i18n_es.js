@@ -3170,4 +3170,5 @@ export const ES_TEXTE = {
 "alle auswählen": "seleccionar todas",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "En el pase automático – toque para quitar",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Fuera del pase automático – toque para seleccionar",  // V627
+"Spiel um Platz 3": "Partido por el tercer puesto",  // V628
 };

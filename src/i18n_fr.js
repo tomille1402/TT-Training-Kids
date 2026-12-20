@@ -3172,4 +3172,5 @@ export const FR_TEXTE = {
 "alle auswählen": "tout sélectionner",  // V627
 "Im Auto-Durchlauf – tippen zum Abwählen": "Dans le défilement automatique – touchez pour désélectionner",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Pas dans le défilement automatique – touchez pour sélectionner",  // V627
+"Spiel um Platz 3": "Match pour la 3e place",  // V628
 };
