@@ -1,4 +1,4 @@
-// === TTC-App · Version 628 · erstellt 20.12.2026 ===
+// === TTC-App · Version 630 · erstellt 22.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "628";
+const APP_VERSION = "630";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -6656,7 +6656,11 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     // Fakten
     const modusText = ({1:"Best of 1",2:"Best of 3",3:"Best of 5",4:"Best of 7"})[g] || `Gewinnsätze: ${g}`;
     const disziplin = k.modus || (istDoppelK?"Doppel":"Einzel");
-    const art = k.art || "—";
+    // V629: Phasen-Konkurrenz → alle Phasen nennen (z. B. „Gruppen → einfaches KO-System")
+    const wurzelArt=phasenWurzel(t,k);
+    const art = (wurzelArt && istPhasenKonk(wurzelArt))
+      ? (wurzelArt.phasen||[]).map(ph=>ph?.art||"?").join(" → ")
+      : (k.art || "—");
     const hatVorg = k.vorgabe==="ja" && (k.vorgabeArt||"QTTR")==="QTTR";
     const vorgabeText = hatVorg
       ? T`QTTR-Vorgabe aktiv · je ${k.diffQTTR||"?"} QTTR-Punkte 1 Vorgabepunkt${k.maxVorgabe?T` · max. ${k.maxVorgabe}`:""}`
@@ -6678,8 +6682,10 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     platzEinheiten.sort((a,b)=>a.platz-b.platz);
     const medaille=(pl)=> pl===1?"🥇":pl===2?"🥈":pl===3?"🥉":"";
 
-    // Tabelle (Gruppen) bzw. Tableau (KO)
+    // Tabelle (Gruppen) bzw. Tableau (KO) – V629: je Phase
+    const tabelleFuer=(k)=>{
     const hatKO = Array.isArray(k.koSlots) && k.koSlots.some(Boolean);
+    const art = k.art || "—";
     let tabelleHtml="";
     if(!hatKO && Array.isArray(k.gruppen) && k.gruppen.length){
       k.gruppen.forEach((grp,gi)=>{
@@ -6718,11 +6724,13 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         tabelleHtml += `</div>`;
       }
     }
+    return tabelleHtml;
+    };
 
     // Alle Spiele mit Sätzen + Vorgabe
-    const alleSp=begegnungenDerKonk(k);
-    let spieleHtml=`<table class="spiele"><thead><tr><th>#</th><th>Begegnung</th><th>Ergebnis</th>${hatVorg?"<th>Vorgabe</th>":""}</tr></thead><tbody>`;
-    alleSp.forEach((sp,i)=>{
+    const spieleZeilen=(k, startNr)=>{
+    let spieleHtml="";
+    begegnungenDerKonk(k).forEach((sp,i0)=>{ const i=startNr+i0;
       const erg=satzErgebnisText(sp.saetze)||"–";
       let vorgTxt="";
       if(hatVorg){
@@ -6734,6 +6742,27 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         } else vorgTxt="—";
       }
       spieleHtml += `<tr><td>${i+1}</td><td class="l">${esc(einheitName(sp.a))} <b>vs</b> ${esc(einheitName(sp.b))}</td><td class="erg">${esc(erg)}</td>${hatVorg?`<td class="vorg">${esc(vorgTxt)}</td>`:""}</tr>`;
+    });
+    return spieleHtml;
+    };
+
+    // V629: Bei Phasen-Konkurrenzen (z. B. Gruppen → KO) alle Phasen zeigen – bisher
+    // erschienen nur Tableau und Spiele der letzten Phase.
+    const wurzelB=phasenWurzel(t, konkArg||konk);
+    const phasenListe = (wurzelB && istPhasenKonk(wurzelB))
+      ? [wurzelB, ...(t.konkurrenzen||[]).filter(x=>x.phaseVon===wurzelB.key).sort((x,y)=>(Number(x.phaseIndex)||0)-(Number(y.phaseIndex)||0))]
+      : [k];
+    const mehrPhasen = phasenListe.length>1;
+    const phasenTitel=(pk,i)=> mehrPhasen ? `<h3 class="phase">${i+1}. Phase · ${esc(pk.art||"—")}</h3>` : "";
+    let tabelleHtml="";
+    phasenListe.forEach((pk,i)=>{ const h=tabelleFuer(pk); if(h) tabelleHtml += phasenTitel(pk,i) + h; });
+    let spieleHtml=`<table class="spiele"><thead><tr><th>#</th><th>Begegnung</th><th>Ergebnis</th>${hatVorg?"<th>Vorgabe</th>":""}</tr></thead><tbody>`;
+    let nrB=0;
+    phasenListe.forEach((pk,i)=>{
+      const z=spieleZeilen(pk, nrB); nrB += begegnungenDerKonk(pk).length;
+      if(!z) return;
+      if(mehrPhasen) spieleHtml += `<tr><td colspan="${hatVorg?4:3}" class="l" style="font-weight:800;background:#f7f7f8">${i+1}. Phase · ${esc(pk.art||"—")}</td></tr>`;
+      spieleHtml += z;
     });
     spieleHtml += `</tbody></table>`;
 
@@ -12144,10 +12173,11 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
           const gesamtE = playerGroups.reduce((s,g)=>s+countFor(g).e,0);
           const gesamtU = playerGroups.reduce((s,g)=>s+countFor(g).u,0);
           const SumRow = ({label,counts,bold})=>(
-            <div style={{display:"grid",gridTemplateColumns:"1fr 44px 44px 44px",gap:4,marginBottom:4,alignItems:"center",
+            <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) 44px 44px 44px",gap:4,marginBottom:4,alignItems:"center",
               background:bold?"var(--bg3)":"var(--bg)",borderRadius:8,padding:"5px 8px",
               borderInlineStart:bold?"3px solid #10b981":"3px solid var(--border2)"}}>
-              <div style={{fontSize:11,fontWeight:700,color:bold?"#10b981":"var(--text3)",textTransform:"uppercase",letterSpacing:"0.06em"}}>{label}</div>
+              {/* V630: lange Gruppennamen umbrechen statt die Spalten zu verschieben */}
+              <div lang="de" style={{fontSize:11,fontWeight:700,color:bold?"#10b981":"var(--text3)",textTransform:"uppercase",letterSpacing:"0.06em",minWidth:0,overflowWrap:"anywhere",hyphens:"auto",WebkitHyphens:"auto",lineHeight:1.25}}>{label}</div>
               <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:"#10b981"}}>{counts.a}</div>
               <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:"#f59e0b"}}>{counts.e}</div>
               <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:"#ef4444"}}>{counts.u}</div>
@@ -12155,7 +12185,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
           );
           return <>
             {/* Spaltenköpfe */}
-            <div style={{display:"grid",gridTemplateColumns:"1fr 44px 44px 44px",gap:4,marginBottom:6,padding:"0 8px"}}>
+            <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) 44px 44px 44px",gap:4,marginBottom:6,padding:"0 8px"}}>
               <div/>
               {COL_HEADERS.map(h=>(
                 <div key={h.key} style={{display:"flex",justifyContent:"center"}}>
@@ -12184,7 +12214,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
               const alsTrainer = group==="Trainer" && p.group!=="Trainer";
               const feld = alsTrainer ? "trainerAttendances" : "attendances";
               const val=sessionData[feld]?.[p.id]||"a";
-              return <div key={p.id} style={{display:"grid",gridTemplateColumns:"1fr 44px 44px 44px",gap:4,marginBottom:5,alignItems:"center",background:"var(--bg)",borderRadius:8,padding:"7px 8px"}}>
+              return <div key={p.id} style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) 44px 44px 44px",gap:4,marginBottom:5,alignItems:"center",background:"var(--bg)",borderRadius:8,padding:"7px 8px"}}>
                 {/* V596: Absage-Hinweis in eigener Zeile unter dem Namen – der Name bleibt auch
                     im Hochformat lesbar (bisher verdrängte das Etikett den Namen). */}
                 <div style={{display:"flex",alignItems:"center",gap:6,minWidth:0}}>
