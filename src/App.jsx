@@ -1,4 +1,4 @@
-// === TTC-App · Version 632 · erstellt 23.12.2026 ===
+// === TTC-App · Version 633 · erstellt 23.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "632";
+const APP_VERSION = "633";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -26815,8 +26815,11 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     label:x.key,
     auf: x.current ? aufstellungKeyVon(x) : aufstellungKeyVon(x,"R"),
     aktuell: !!x.current,
+    // V633: Vor- und Rückrunden-Aufstellung getrennt – jedes Spiel nutzt die seiner Halbserie.
+    aufV: aufstellungKeyVon(x,"V"), aufR: aufstellungKeyVon(x,"R"),
+    rueckAb: (()=>{ const j=saisonJahre(x); return j?`${j.y2}-01-01`:"9999-01-01"; })(),
   }));
-  const seasonOptsSig = SEASON_OPTS.map(o=>o.id+"|"+o.auf).join(",");
+  const seasonOptsSig = SEASON_OPTS.map(o=>o.id+"|"+o.auf+"|"+o.aufV+"|"+o.aufR).join(",");
   useEffect(()=>{ if(!SEASON_OPTS.some(o=>o.id===selSeasonId)) setSelSeasonId(aktSpielplanKey()); },[seasonOptsSig]);
 
   useEffect(()=>{
@@ -26827,11 +26830,14 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
           ? snap.data().spiele : (SPIELPLAN_DATA[so.id]||[]);
         setSpielplaene(p=>({...p,[so.id]:data}));
       },()=>{ setSpielplaene(p=>({...p,[so.id]:SPIELPLAN_DATA[so.id]||[]})); }));
-      unsubs.push(onSnapshot(doc(db,"config",so.auf),snap=>{
-        const data = snap.exists()&&(snap.data().spieler||[]).length>0
-          ? snap.data().spieler : (aufstellungEingebettet()[so.auf]||[]);
-        setAufstellungen(p=>({...p,[so.auf]:data}));
-      },()=>{ setAufstellungen(p=>({...p,[so.auf]:aufstellungEingebettet()[so.auf]||[]})); }));
+      // V633: beide Halbserien abonnieren (Vorrunde und Rückrunde)
+      for(const ak of [...new Set([so.auf, so.aufV, so.aufR])]){
+        unsubs.push(onSnapshot(doc(db,"config",ak),snap=>{
+          const data = snap.exists()&&(snap.data().spieler||[]).length>0
+            ? snap.data().spieler : (aufstellungEingebettet()[ak]||[]);
+          setAufstellungen(p=>({...p,[ak]:data}));
+        },()=>{ setAufstellungen(p=>({...p,[ak]:aufstellungEingebettet()[ak]||[]})); }));
+      }
     }
     return ()=>unsubs.forEach(u=>u());
   },[seasonOptsSig]);
@@ -26882,7 +26888,15 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
 
   const curSeasonOpt = SEASON_OPTS.find(s=>s.id===selSeasonId)||SEASON_OPTS[0];
   const spiele = spielplaene[selSeasonId]||[];
-  const aufSpieler = aufstellungen[curSeasonOpt.auf]||[];
+  // V633: Aufstellung je Halbserie. Spiele ab 1. Januar des zweiten Saisonjahres gehören
+  // zur Rückrunde und nutzen deren Aufstellung (falls hochgeladen), alle anderen die der
+  // Vorrunde – so bleiben die Vorrunden-Einsätze unverändert.
+  const aufV = aufstellungen[curSeasonOpt.aufV]||[];
+  const aufR = aufstellungen[curSeasonOpt.aufR]||[];
+  const istRueckSpiel = (sp)=> !!(sp && sp.datum && sp.datum>=curSeasonOpt.rueckAb);
+  // Allgemeine Aufstellung (Mannschaftsliste, Rechte, Vorauswahl): in der aktuellen Saison
+  // die Rückrunde, sobald sie hochgeladen ist; sonst wie bisher.
+  const aufSpieler = (curSeasonOpt.aktuell && aufR.length) ? aufR : (aufstellungen[curSeasonOpt.auf]||[]);
   // Aufstellungsdaten führen die 1. Mannschaft teils noch als "Erwachsene" (ohne
   // Ziffer). Für die einheitliche Anzeige/Filterung auf "Erwachsene I" normalisieren.
   const allTeams = [...new Set(aufSpieler.map(r=>normAufName(r.mannschaft)))];
@@ -26937,7 +26951,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     return aufName===normAufName(selTeam);
   }).sort((a,b)=>a.datum.localeCompare(b.datum));
 
-  const spielberechtigt = (()=>{
+  const spielberechtigtAus = (aufSpieler)=>{
     if(!selTeam) return [];
     const result=[];
     for(const p of players){
@@ -26967,7 +26981,11 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     const rv=r=>{const m=(r||"").split(".");return m.length===2?parseInt(m[0])*100+parseInt(m[1]):9999;};
     result.sort((a,b)=>rv(a._rang)-rv(b._rang));
     return result;
-  })();
+  };
+  // V633: je Halbserie einmal berechnen; Spiel → passende Liste (Reihenfolge laut Aufstellung)
+  const sbVor   = spielberechtigtAus(aufV.length ? aufV : aufSpieler);
+  const sbRueck = aufR.length ? spielberechtigtAus(aufR) : sbVor;
+  const spielberechtigtFuer = (sp)=> istRueckSpiel(sp) ? sbRueck : sbVor;
 
   function spielKey(s){ return `${s.datum}_${s.mannschaft}_${normName(s.gegner)}`.replace(/[.#$/\[\]]/g,"_"); }
 
@@ -27137,7 +27155,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     // gespeicherte ⭐-Markierung für eine nicht (mehr) spielberechtigte Person – z. B. weil
     // unter ihrer Profil-ID früher jemand anderes stand – wird nicht mehr angezeigt.
     const geordnet=[
-      ...spielberechtigt.filter(p=>ids.includes(p.id)).map(p=>`${p.firstName} ${p.lastName}`),
+      ...spielberechtigtFuer(spiel).filter(p=>ids.includes(p.id)).map(p=>`${p.firstName} ${p.lastName}`),
     ];
     if(geordnet.length===0){
       if(!viewerCanEditAll) return null;
@@ -27179,7 +27197,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     const sk=spielKey(spiel);
     const cur=einsaetze[sk]||{};
     const nominiertHier=Array.isArray(cur._nominiert)?cur._nominiert:[];
-    const verfuegbar=spielberechtigt.filter(p=> (cur[p.id]||{}).status==="ja");
+    const verfuegbar=spielberechtigtFuer(spiel).filter(p=> (cur[p.id]||{}).status==="ja");
     if(verfuegbar.length===0 && nominiertHier.length===0) return null;
 
     // Wer ist zur gleichen Zeit anderweitig fest aufgestellt?
@@ -27322,6 +27340,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       const entries=einsaetze[sk]||{};
       const past = spiel.datum < heuteStr;
       const counts={ja:0,nein:0,vielleicht:0,verletzt:0};
+      const spielberechtigt = spielberechtigtFuer(spiel);   // V633: Aufstellung der Halbserie dieses Spiels
       spielberechtigt.forEach(p=>{ const st=entries[p.id]?.status; if(st&&counts[st]!=null) counts[st]++; });
       // Nur Zusagen zählen: Der Bedarf gilt als gedeckt, wenn genug Spieler zugesagt haben.
       const rueckmeldungen=counts.ja;
