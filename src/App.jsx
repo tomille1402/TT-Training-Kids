@@ -1,4 +1,4 @@
-// === TTC-App · Version 630 · erstellt 22.12.2026 ===
+// === TTC-App · Version 632 · erstellt 23.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "630";
+const APP_VERSION = "632";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -22739,6 +22739,40 @@ function BirthdayBtn({players, attendance, meId, istAdmin=false}) {
 
 // ─── MANNSCHAFTEN VERWALTUNG ──────────────────────────────────────────────────
 // AufstellungUpload
+// V631: Beim Hochladen der Rückrunden-Aufstellung: Erwachsene, die gegenüber der
+// Vorrunde in eine HÖHERE Mannschaft wechseln, dürfen in ihrer bisherigen (jetzt
+// tieferen) Mannschaft nicht mehr spielen. Ihre Einsatz-Angaben für künftige Spiele
+// dieser tieferen Mannschaften werden auf „offen" zurückgesetzt. Angaben für die neue
+// Mannschaft und alle höheren Mannschaften bleiben erhalten.
+// Liefert {liste:[{name, von, nach, anzahl}], updates:{spielKey:{playerId:{status:""}}}, gesamt}
+function rueckrundeAufstiegeErmitteln(players, vorRows, rueckRows, spiele, einsaetzeData, abDatum){
+  const erwNr=(p,rows)=>{
+    const nrs=teamsOfPlayerOhneNES(p, rows||[]).filter(istErwachsenenMannschaft).map(t=>ERW_NUM[normAufName(t)]).filter(n=>n!=null);
+    return nrs.length ? Math.max(...nrs) : null;   // gemeldete (tiefste) Erwachsenen-Mannschaft
+  };
+  const nameVonNr=(n)=>Object.keys(ERW_NUM).find(k=>ERW_NUM[k]===n)||String(n);
+  const liste=[], updates={}; let gesamt=0;
+  for(const p of (players||[])){
+    const alt=erwNr(p,vorRows), neu=erwNr(p,rueckRows);
+    if(alt==null || neu==null || !(neu<alt)) continue;   // nur Aufsteiger (kleinere Nummer = höher)
+    let anzahl=0;
+    for(const sp of (spiele||[])){
+      if(!sp || !sp.datum || sp.datum<abDatum) continue;
+      const team=normAufName(SPIELPLAN_TO_AUFSTELLUNG[sp.mannschaft]||sp.mannschaft||"");
+      const nr=ERW_NUM[team];
+      if(nr==null || !(nr>neu)) continue;             // nur Mannschaften unterhalb der neuen
+      const sk=spielKeyFromSpiel(sp);
+      const e=(einsaetzeData[sk]||{})[p.id];
+      if(!e || !e.status) continue;
+      (updates[sk]=updates[sk]||{})[p.id]={status:""};
+      anzahl++;
+    }
+    gesamt+=anzahl;
+    liste.push({ name:`${p.firstName||""} ${p.lastName||""}`.trim(), von:nameVonNr(alt), nach:nameVonNr(neu), anzahl });
+  }
+  return {liste, updates, gesamt};
+}
+
 function AufstellungUpload({showToast}) {
   const [uploading,setUploading]=useState(false);
   const [saved,setSaved]=useState([]);
@@ -22922,8 +22956,34 @@ function AufstellungUpload({showToast}) {
       );
       if(!ok){ setUploading(false); return; }
 
+      // V631: Vorrunden-Aufstellung merken (für den Abgleich der Einsätze)
+      let vorRowsV631=null;
+      if(isRueck){
+        const vKey=key.replace(/_R$/,"_V");
+        try{ const vs=await getDoc(doc(db,"config",vKey)); vorRowsV631 = vs.exists()&&(vs.data().spieler||[]).length ? vs.data().spieler : (aufstellungEingebettet()[vKey]||[]); }catch(e){ vorRowsV631=aufstellungEingebettet()[vKey]||[]; }
+      }
+
       // 1. Spielerdaten + Timestamp speichern
       await setDoc(doc(db,"config",key),{saison,runde,spieler:spielerData,lastUpdated:ts});
+
+      // V631: Aufsteiger – Einsätze für tiefere Erwachsenen-Mannschaften auf „offen"
+      if(isRueck && vorRowsV631 && vorRowsV631.length){
+        try{
+          const spKey=`spielplan_${saison.replace("/","_")}`;
+          const [plSnap, spSnap, eiSnap] = await Promise.all([
+            getDocs(collection(db,"players")), getDoc(doc(db,"config",spKey)), getDoc(doc(db,"einsaetze",spKey))]);
+          const pl=plSnap.docs.map(d=>({id:d.id,...d.data()}));
+          const spiele = spSnap.exists()&&(spSnap.data().spiele||[]).length ? spSnap.data().spiele : (SPIELPLAN_DATA[spKey]||[]);
+          const eiData = eiSnap.exists() ? (eiSnap.data().data||{}) : {};
+          const heute = new Date().toLocaleDateString("sv");
+          const erg = rueckrundeAufstiegeErmitteln(pl, vorRowsV631, spielerData, spiele, eiData, heute);
+          // V632: ohne Rückfrage – betroffene Angaben direkt auf „offen“, alles andere bleibt
+          if(erg.gesamt>0){
+            await setDoc(doc(db,"einsaetze",spKey),{data:erg.updates,lastUpdated:Date.now()},{merge:true});
+            showToast(T`${erg.gesamt} Einsatz-Angaben auf „offen“ gesetzt`,"✅");
+          }
+        }catch(e){ showToast(T("Einsätze konnten nicht abgeglichen werden"),"⚠️"); }
+      }
 
       // 2. PDF separat (on-demand geladen)
       const reader=new FileReader();

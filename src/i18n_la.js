@@ -3173,4 +3173,10 @@ export const LA_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "In cursu automatico – tange ut deseligas",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Non in cursu automatico – tange ut eligas",  // V627
 "Spiel um Platz 3": "Certamen de loco tertio",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "Nemo in turmam superiorem adultorum ascendit",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "In turmam superiorem ascenderunt:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "Visne nunc {0} indicationes pro certaminibus futuris turmarum priorum (inferiorum) ad „apertum“ reducere?\nIndicationes novae et omnium superiorum turmarum manent.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Nullae indicationes pro certaminibus futuris turmarum priorum adsunt.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} indicationes ad „apertum“ redactae",  // V631
+"Einsätze konnten nicht abgeglichen werden": "Indicationes componi non potuerunt",  // V631
 };

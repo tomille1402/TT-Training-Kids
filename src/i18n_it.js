@@ -3173,4 +3173,10 @@ export const IT_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "Nello scorrimento automatico – tocca per deselezionare",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Non nello scorrimento automatico – tocca per selezionare",  // V627
 "Spiel um Platz 3": "Finale per il 3° posto",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "Nessun giocatore promosso in una squadra adulti superiore",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "Promossi in una squadra superiore:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "Impostare ora su «aperto» {0} indicazioni per le prossime partite delle squadre precedenti (inferiori)?\nLe indicazioni per la nuova squadra e per tutte quelle superiori restano.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Non ci sono indicazioni per le prossime partite delle squadre precedenti.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} indicazioni impostate su «aperto»",  // V631
+"Einsätze konnten nicht abgeglichen werden": "Impossibile allineare le indicazioni",  // V631
 };

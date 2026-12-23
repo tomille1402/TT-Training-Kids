@@ -3173,4 +3173,10 @@ export const PL_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "W automatycznym przewijaniu – dotknij, aby odznaczyć",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Poza automatycznym przewijaniem – dotknij, aby zaznaczyć",  // V627
 "Spiel um Platz 3": "Mecz o 3. miejsce",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "Brak awansów do wyższej drużyny dorosłych",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "Awans do wyższej drużyny:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "Ustawić teraz {0} deklaracji na przyszłe mecze dotychczasowych (niższych) drużyn na „otwarte”?\nDeklaracje dla nowej i wszystkich wyższych drużyn zostaną zachowane.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Brak deklaracji na przyszłe mecze dotychczasowych drużyn.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} deklaracji ustawiono na „otwarte”",  // V631
+"Einsätze konnten nicht abgeglichen werden": "Nie udało się uzgodnić deklaracji",  // V631
 };

@@ -3173,4 +3173,10 @@ export const EN_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "In the auto cycle – tap to deselect",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Not in the auto cycle – tap to select",  // V627
 "Spiel um Platz 3": "Third-place match",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "No players moved up to a higher adult team",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "Moved up to a higher team:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "Set {0} availability entries for upcoming matches of the previous (lower) teams to “open” now?\nEntries for the new team and all higher teams are kept.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "There are no availability entries for upcoming matches of the previous teams.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} availability entries set to “open”",  // V631
+"Einsätze konnten nicht abgeglichen werden": "Availability could not be reconciled",  // V631
 };

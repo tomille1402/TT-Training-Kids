@@ -3171,4 +3171,10 @@ export const ES_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "En el pase automático – toque para quitar",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Fuera del pase automático – toque para seleccionar",  // V627
 "Spiel um Platz 3": "Partido por el tercer puesto",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "Ningún jugador sube a un equipo adulto superior",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "Suben a un equipo superior:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "¿Poner ahora en «abierto» {0} indicaciones para próximos partidos de los equipos anteriores (inferiores)?\nSe conservan las del nuevo equipo y de todos los superiores.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "No hay indicaciones para próximos partidos de los equipos anteriores.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} indicaciones puestas en «abierto»",  // V631
+"Einsätze konnten nicht abgeglichen werden": "No se pudieron ajustar las indicaciones",  // V631
 };

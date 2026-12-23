@@ -3171,4 +3171,10 @@ export const RO_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "În derularea automată – atingeți pentru a deselecta",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "Nu este în derularea automată – atingeți pentru a selecta",  // V627
 "Spiel um Platz 3": "Meciul pentru locul 3",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "Niciun jucător promovat într-o echipă de seniori superioară",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "Promovați într-o echipă superioară:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "Setați acum {0} disponibilități pentru meciurile viitoare ale echipelor anterioare (inferioare) pe „deschis”?\nDatele pentru echipa nouă și toate echipele superioare se păstrează.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Nu există disponibilități pentru meciurile viitoare ale echipelor anterioare.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} disponibilități setate pe „deschis”",  // V631
+"Einsätze konnten nicht abgeglichen werden": "Disponibilitățile nu au putut fi sincronizate",  // V631
 };

@@ -3173,4 +3173,10 @@ export const ZH_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "在自动轮播中 – 点击取消",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "不在自动轮播中 – 点击选择",  // V627
 "Spiel um Platz 3": "三四名决赛",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "没有球员升入更高的成年队",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "升入更高球队：\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "现在将以前（较低）球队未来比赛的 {0} 条出场登记设为“未定”？\n新球队及所有更高球队的登记将保留。",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "以前球队的未来比赛没有出场登记。",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "已将 {0} 条出场登记设为“未定”",  // V631
+"Einsätze konnten nicht abgeglichen werden": "无法同步出场登记",  // V631
 };

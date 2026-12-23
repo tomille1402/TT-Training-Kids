@@ -3171,4 +3171,10 @@ export const AR_TEXTE = {
 "Im Auto-Durchlauf – tippen zum Abwählen": "ضمن العرض التلقائي – اضغط لإلغاء التحديد",  // V627
 "Nicht im Auto-Durchlauf – tippen zum Auswählen": "خارج العرض التلقائي – اضغط للتحديد",  // V627
 "Spiel um Platz 3": "مباراة المركز الثالث",  // V628
+"Keine Aufsteiger in eine höhere Erwachsenen-Mannschaft": "لا يوجد لاعبون انتقلوا إلى فريق كبار أعلى",  // V631
+"Aufsteiger in eine höhere Mannschaft:\n{0}\n\n": "انتقلوا إلى فريق أعلى:\n{0}\n\n",  // V631
+"{0} Einsatz-Angaben für künftige Spiele der bisherigen (tieferen) Mannschaften jetzt auf „offen“ setzen?\nAngaben für die neue und alle höheren Mannschaften bleiben erhalten.": "هل تريد الآن تعيين {0} إدخالات للمباريات القادمة للفرق السابقة (الأدنى) إلى «مفتوح»؟\nتبقى إدخالات الفريق الجديد وجميع الفرق الأعلى.",  // V631
+"Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "لا توجد إدخالات للمباريات القادمة للفرق السابقة.",  // V631
+"{0} Einsatz-Angaben auf „offen“ gesetzt": "تم تعيين {0} إدخالات إلى «مفتوح»",  // V631
+"Einsätze konnten nicht abgeglichen werden": "تعذّر مطابقة الإدخالات",  // V631
 };
