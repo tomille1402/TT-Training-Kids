@@ -3179,4 +3179,17 @@ export const EN_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "There are no availability entries for upcoming matches of the previous teams.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} availability entries set to “open”",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Availability could not be reconciled",  // V631
+"Frohes Fest!": "Merry Christmas!",  // V634
+"Weihnachtsgruß gespeichert": "Christmas greeting saved",  // V634
+"Speichern fehlgeschlagen": "Saving failed",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Show Christmas greeting when the app opens",  // V634
+"Anzeigen ab": "Show from",  // V634
+"Anzeigen bis": "Show until",  // V634
+"Überschrift": "Heading",  // V634
+"Text": "Text",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Tags (separated by commas, empty = none)",  // V634
+"Text des Buttons": "Button text",  // V634
+"Nach dem Speichern allen erneut anzeigen": "Show to everyone again after saving",  // V634
+"Vorschau": "Preview",  // V634
+"Weihnachtsgruß": "Christmas greeting",  // V634
 };

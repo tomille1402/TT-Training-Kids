@@ -3179,4 +3179,17 @@ export const ZH_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "以前球队的未来比赛没有出场登记。",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "已将 {0} 条出场登记设为“未定”",  // V631
 "Einsätze konnten nicht abgeglichen werden": "无法同步出场登记",  // V631
+"Frohes Fest!": "节日快乐！",  // V634
+"Weihnachtsgruß gespeichert": "圣诞祝福已保存",  // V634
+"Speichern fehlgeschlagen": "保存失败",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "打开应用时显示圣诞祝福",  // V634
+"Anzeigen ab": "显示开始",  // V634
+"Anzeigen bis": "显示截止",  // V634
+"Überschrift": "标题",  // V634
+"Text": "文字",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "标签（用逗号分隔，留空 = 无）",  // V634
+"Text des Buttons": "按钮文字",  // V634
+"Nach dem Speichern allen erneut anzeigen": "保存后再次向所有人显示",  // V634
+"Vorschau": "预览",  // V634
+"Weihnachtsgruß": "圣诞祝福",  // V634
 };

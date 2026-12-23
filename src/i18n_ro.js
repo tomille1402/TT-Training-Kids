@@ -3177,4 +3177,17 @@ export const RO_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Nu există disponibilități pentru meciurile viitoare ale echipelor anterioare.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} disponibilități setate pe „deschis”",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Disponibilitățile nu au putut fi sincronizate",  // V631
+"Frohes Fest!": "Sărbători fericite!",  // V634
+"Weihnachtsgruß gespeichert": "Felicitarea de Crăciun a fost salvată",  // V634
+"Speichern fehlgeschlagen": "Salvarea a eșuat",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Afișează felicitarea de Crăciun la deschiderea aplicației",  // V634
+"Anzeigen ab": "Afișează de la",  // V634
+"Anzeigen bis": "Afișează până la",  // V634
+"Überschrift": "Titlu",  // V634
+"Text": "Text",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Etichete (separate prin virgulă, gol = niciuna)",  // V634
+"Text des Buttons": "Textul butonului",  // V634
+"Nach dem Speichern allen erneut anzeigen": "După salvare, afișează din nou tuturor",  // V634
+"Vorschau": "Previzualizare",  // V634
+"Weihnachtsgruß": "Felicitare de Crăciun",  // V634
 };

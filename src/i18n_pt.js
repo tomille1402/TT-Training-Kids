@@ -3177,4 +3177,17 @@ export const PT_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Não há indicações para próximos jogos das equipas anteriores.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} indicações colocadas em «aberto»",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Não foi possível ajustar as indicações",  // V631
+"Frohes Fest!": "Boas festas!",  // V634
+"Weihnachtsgruß gespeichert": "Mensagem de Natal guardada",  // V634
+"Speichern fehlgeschlagen": "Falha ao guardar",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Mostrar a mensagem de Natal ao abrir a app",  // V634
+"Anzeigen ab": "Mostrar a partir de",  // V634
+"Anzeigen bis": "Mostrar até",  // V634
+"Überschrift": "Título",  // V634
+"Text": "Texto",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Etiquetas (separadas por vírgulas, vazio = nenhuma)",  // V634
+"Text des Buttons": "Texto do botão",  // V634
+"Nach dem Speichern allen erneut anzeigen": "Mostrar novamente a todos após guardar",  // V634
+"Vorschau": "Pré-visualização",  // V634
+"Weihnachtsgruß": "Mensagem de Natal",  // V634
 };

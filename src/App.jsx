@@ -1,4 +1,4 @@
-// === TTC-App · Version 633 · erstellt 23.12.2026 ===
+// === TTC-App · Version 634 · erstellt 23.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "633";
+const APP_VERSION = "634";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -12821,6 +12821,116 @@ function komprimiereBild(file, opts={}){
   });
 }
 
+// ─── V634: SAISONGRUSS (Weihnachtsgruß) ──────────────────────────────────────
+// Festliche Karte im Stil einer Benachrichtigung, die beim Öffnen der App einmal je Gerät
+// erscheint – im Zeitraum von/bis. Text, Zeitraum und Button pflegt der Admin unter
+// Verwaltung → Darstellung → „Weihnachtsgruß“ (config/saisonGruss). In der Mitte steht das
+// Vereinslogo aus config/clubConfig.logo. Jedes Speichern mit „erneut anzeigen“ setzt eine
+// neue Version, damit der Gruß allen noch einmal erscheint.
+const SAISONGRUSS_STANDARD = {
+  aktiv:true, von:"2026-12-23", bis:"2027-01-06",
+  titel:"Frohe Weihnachten!",
+  text:"Danke an alle Spielerinnen und Spieler, Trainerinnen und Trainer, Eltern und Helfer für ein tolles Tischtennisjahr 2026!",
+  chips:"Weihnachtsturnier, Hinrunde 2026/27",
+  button:"Frohes Fest!", version:1,
+};
+function SaisonGrussKarte({g, logo, vereinsname, onClose}){
+  const chips=String(g.chips||"").split(",").map(x=>x.trim()).filter(Boolean);
+  const initialen=String(vereinsname||"TTC").split(/\s+/)[0].slice(0,4)||"TTC";
+  return <div style={{width:"100%",maxWidth:340,background:"#14532d",borderRadius:20,padding:"20px 18px 18px",color:"#fff",textAlign:"center",boxShadow:"0 24px 60px rgba(0,0,0,.45)",position:"relative"}}>
+    {onClose&&<button onClick={onClose} aria-label={T("Schließen")} style={{position:"absolute",top:10,right:12,background:"none",border:"none",color:"#dcfce7",fontSize:20,cursor:"pointer",lineHeight:1}}>✕</button>}
+    <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:16}}>
+      <svg viewBox="0 0 50 60" width="52" height="62" aria-hidden="true">
+        <polygon points="25,4 12,24 18,24 7,40 14,40 3,56 47,56 36,40 43,40 32,24 38,24" fill="#22c55e"/>
+        <polygon points="25,0 27,5 32,5 28,8 29,13 25,10 21,13 22,8 18,5 23,5" fill="#fbbf24"/>
+        <circle cx="20" cy="32" r="2.6" fill="#fca5a5"/><circle cx="30" cy="46" r="2.6" fill="#fbbf24"/><circle cx="17" cy="48" r="2.4" fill="#93c5fd"/><circle cx="29" cy="28" r="2.2" fill="#fbbf24"/>
+        <rect x="22" y="56" width="6" height="4" fill="#92400e"/>
+      </svg>
+      <div style={{width:74,height:74,borderRadius:"50%",background:"#fff",border:"3px solid #fbbf24",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
+        {logo ? <img src={logo} alt={vereinsname||""} style={{width:"86%",height:"86%",objectFit:"contain"}}/>
+              : <span style={{color:"#c8102e",fontWeight:900,fontSize:18}}>{initialen}</span>}
+      </div>
+      <svg viewBox="0 0 50 60" width="52" height="62" aria-hidden="true">
+        <g transform="rotate(20 25 30)"><ellipse cx="25" cy="22" rx="15" ry="17" fill="#c8102e" stroke="#fff" strokeWidth="1.5"/><rect x="22" y="38" width="6" height="18" rx="2" fill="#a16207"/></g>
+        <circle cx="44" cy="10" r="5" fill="#fff"/>
+      </svg>
+    </div>
+    {vereinsname&&<div style={{fontSize:12,color:"#bbf7d0",marginTop:10,fontWeight:700,letterSpacing:".03em"}}>{vereinsname}</div>}
+    <div style={{fontSize:22,fontWeight:900,marginTop:4}}>{g.titel}</div>
+    <div style={{fontSize:14,lineHeight:1.5,marginTop:8,color:"#dcfce7",whiteSpace:"pre-wrap"}}>{g.text}</div>
+    {chips.length>0&&<div style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:8,marginTop:12}}>
+      {chips.map((c,i)=><span key={i} style={{background:"#ffffff22",borderRadius:9,padding:"5px 10px",fontSize:12,fontWeight:700}}>{c}</span>)}
+    </div>}
+    <button onClick={onClose||undefined} style={{display:"block",width:"100%",marginTop:16,padding:"11px",borderRadius:12,border:"none",background:"#fff",color:"#14532d",fontWeight:900,fontSize:15,cursor:onClose?"pointer":"default"}}>{g.button||T("Frohes Fest!")}</button>
+  </div>;
+}
+function SaisonGruss({clubConfig}){
+  const [g,setG]=useState(null);
+  const [offen,setOffen]=useState(false);
+  useEffect(()=>{
+    const u=onSnapshot(doc(db,"config","saisonGruss"),
+      sn=>setG(sn.exists()?{...SAISONGRUSS_STANDARD,...sn.data()}:SAISONGRUSS_STANDARD),
+      ()=>setG(SAISONGRUSS_STANDARD));
+    return ()=>u&&u();
+  },[]);
+  useEffect(()=>{
+    if(!g||!g.aktiv) { setOffen(false); return; }
+    const heute=new Date().toLocaleDateString("sv");
+    if((g.von&&heute<g.von)||(g.bis&&heute>g.bis)) { setOffen(false); return; }
+    let gesehen=""; try{ gesehen=localStorage.getItem("ttc_saisongruss_gesehen")||""; }catch(e){}
+    if(gesehen!==String(g.version||1)) setOffen(true);
+  },[g]);
+  if(!offen||!g) return null;
+  const schliessen=()=>{ try{ localStorage.setItem("ttc_saisongruss_gesehen",String(g.version||1)); }catch(e){} setOffen(false); };
+  return <div onClick={schliessen} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.55)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+    <div onClick={e=>e.stopPropagation()} style={{width:"100%",display:"flex",justifyContent:"center"}}>
+      <SaisonGrussKarte g={g} logo={clubConfig?.logo||""} vereinsname={VEREIN?.vollname||clubConfig?.name||""} onClose={schliessen}/>
+    </div>
+  </div>;
+}
+function SaisonGrussEditor({showToast}){
+  const [g,setG]=useState(SAISONGRUSS_STANDARD);
+  const [logo,setLogo]=useState("");
+  const [erneut,setErneut]=useState(true);
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{ (async()=>{
+    try{ const sn=await getDoc(doc(db,"config","saisonGruss")); if(sn.exists()) setG({...SAISONGRUSS_STANDARD,...sn.data()}); }catch(e){}
+    try{ const c=await getDoc(doc(db,"config","clubConfig")); if(c.exists()) setLogo(c.data().logo||""); }catch(e){}
+  })(); },[]);
+  const set=(k,v)=>setG(p=>({...p,[k]:v}));
+  async function speichern(){
+    setBusy(true);
+    const neu={aktiv:!!g.aktiv, von:g.von||"", bis:g.bis||"", titel:g.titel||"", text:g.text||"", chips:g.chips||"", button:g.button||"",
+      version: erneut ? Date.now() : (g.version||1)};
+    try{ await setDoc(doc(db,"config","saisonGruss"),neu); setG(neu); showToast&&showToast(T("Weihnachtsgruß gespeichert"),"✅"); }
+    catch(e){ showToast&&showToast(T("Speichern fehlgeschlagen"),"❌"); }
+    setBusy(false);
+  }
+  const inp={width:"100%",padding:"9px 11px",borderRadius:9,border:"1px solid var(--border2)",background:"var(--bg3)",color:"var(--text)",fontSize:14,boxSizing:"border-box",fontFamily:"inherit"};
+  const lb={fontSize:12,fontWeight:700,color:"var(--text3)",margin:"10px 0 4px"};
+  return <div>
+    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:14,fontWeight:700,color:"var(--text)",cursor:"pointer"}}>
+      <input type="checkbox" checked={!!g.aktiv} onChange={e=>set("aktiv",e.target.checked)}/> {T("Weihnachtsgruß beim Öffnen der App anzeigen")}
+    </label>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+      <div><div style={lb}>{T("Anzeigen ab")}</div><input type="date" value={g.von||""} onChange={e=>set("von",e.target.value)} style={inp}/></div>
+      <div><div style={lb}>{T("Anzeigen bis")}</div><input type="date" value={g.bis||""} onChange={e=>set("bis",e.target.value)} style={inp}/></div>
+    </div>
+    <div style={lb}>{T("Überschrift")}</div><input value={g.titel||""} onChange={e=>set("titel",e.target.value)} style={inp}/>
+    <div style={lb}>{T("Text")}</div><textarea value={g.text||""} onChange={e=>set("text",e.target.value)} rows={4} style={{...inp,resize:"vertical"}}/>
+    <div style={lb}>{T("Hinweis-Kacheln (durch Komma getrennt, leer = keine)")}</div><input value={g.chips||""} onChange={e=>set("chips",e.target.value)} style={inp}/>
+    <div style={lb}>{T("Text des Buttons")}</div><input value={g.button||""} onChange={e=>set("button",e.target.value)} style={inp}/>
+    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"var(--text2)",marginTop:12,cursor:"pointer"}}>
+      <input type="checkbox" checked={erneut} onChange={e=>setErneut(e.target.checked)}/> {T("Nach dem Speichern allen erneut anzeigen")}
+    </label>
+    <div style={{...lb,marginTop:14}}>{T("Vorschau")}</div>
+    <div style={{display:"flex",justifyContent:"center",background:"rgba(0,0,0,.45)",borderRadius:14,padding:"18px 12px"}}>
+      <SaisonGrussKarte g={g} logo={logo} vereinsname={VEREIN?.vollname||""}/>
+    </div>
+    <button onClick={speichern} disabled={busy} style={{marginTop:12,width:"100%",padding:"11px",borderRadius:10,border:"none",background:TTC_ROT,color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}}>{busy?"…":T("Speichern")}</button>
+  </div>;
+}
+
 // ─── FAKSIMILE EDITOR (Unterschriften für Urkunden) ───────────────────────────
 // Je Rolle (Verein, Turnierleitung) bis zu 3 Faksimile-Bilder; eines ist als aktiv
 // markiert und wird auf den Urkunden über die jeweilige Unterschriftslinie gedruckt.
@@ -16348,6 +16458,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
   const [showEhr,setShowEhr]=useState(false);
   const [showAppDesign,setShowAppDesign]=useState(false);
   const [showFaksimile,setShowFaksimile]=useState(false);
+  const [showSaisonGruss,setShowSaisonGruss]=useState(false);   // V634
   const [showUebungsUrkunden,setShowUebungsUrkunden]=useState(false);
   const [showTrainingsUrkunden,setShowTrainingsUrkunden]=useState(false);   // V529
   const [showTurnierUrkunde,setShowTurnierUrkunde]=useState(false);
@@ -18545,6 +18656,17 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div>
       {showFaksimile&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <FaksimileEditor showToast={showToast}/>
+      </div></ErrorBoundary>}
+    </div>
+
+    {/* V634: Weihnachtsgruß – eigener Bereich, standardmäßig zugeklappt */}
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+      <div onClick={()=>setShowSaisonGruss(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎄 {T("Weihnachtsgruß")}</div>
+        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showSaisonGruss?"▲":"▼"}</span>
+      </div>
+      {showSaisonGruss&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
+        <SaisonGrussEditor showToast={showToast}/>
       </div></ErrorBoundary>}
     </div>
 
@@ -32827,7 +32949,7 @@ function AppInhalt() {
   // Die Benachrichtigungen (Nachrichten + Geburtstage) sitzen jetzt im Glocken-Button
   // in der Kopfzeile jeder Ansicht. Zusätzlich blendet der PushBanner oben eine
   // Aufforderung zum Aktivieren der Benachrichtigungen ein, solange kein Abo besteht.
-  const mitPopup = (view) => <><PushBanner meId={myPlayer?.id}/>{view}</>;
+  const mitPopup = (view) => <><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary>{view}</>;   // V634: Weihnachtsgruß
 
   // Wenn nur eine View verfügbar → direkt rendern ohne Switch
   if (availableViews.length <= 1 && availableViews[0]!=="ttc") {   // V505: TTC immer im Rahmen mit Kopfleiste

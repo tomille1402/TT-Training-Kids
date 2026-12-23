@@ -3179,4 +3179,17 @@ export const FR_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Aucune disponibilité n’est saisie pour les prochains matchs des anciennes équipes.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} disponibilités remises à « ouvert »",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Les disponibilités n’ont pas pu être synchronisées",  // V631
+"Frohes Fest!": "Joyeuses fêtes !",  // V634
+"Weihnachtsgruß gespeichert": "Message de Noël enregistré",  // V634
+"Speichern fehlgeschlagen": "Échec de l’enregistrement",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Afficher le message de Noël à l’ouverture de l’app",  // V634
+"Anzeigen ab": "Afficher à partir du",  // V634
+"Anzeigen bis": "Afficher jusqu’au",  // V634
+"Überschrift": "Titre",  // V634
+"Text": "Texte",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Étiquettes (séparées par des virgules, vide = aucune)",  // V634
+"Text des Buttons": "Texte du bouton",  // V634
+"Nach dem Speichern allen erneut anzeigen": "Réafficher à tous après l’enregistrement",  // V634
+"Vorschau": "Aperçu",  // V634
+"Weihnachtsgruß": "Message de Noël",  // V634
 };

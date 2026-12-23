@@ -3179,4 +3179,17 @@ export const LA_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Nullae indicationes pro certaminibus futuris turmarum priorum adsunt.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} indicationes ad „apertum“ redactae",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Indicationes componi non potuerunt",  // V631
+"Frohes Fest!": "Festum laetum!",  // V634
+"Weihnachtsgruß gespeichert": "Salutatio natalicia servata",  // V634
+"Speichern fehlgeschlagen": "Servare non successit",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Salutationem nataliciam in aperiendo ostende",  // V634
+"Anzeigen ab": "Ostende ab",  // V634
+"Anzeigen bis": "Ostende usque ad",  // V634
+"Überschrift": "Titulus",  // V634
+"Text": "Textus",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Tesserae (commate separatae, vacuum = nullae)",  // V634
+"Text des Buttons": "Textus globuli",  // V634
+"Nach dem Speichern allen erneut anzeigen": "Post servationem omnibus iterum ostende",  // V634
+"Vorschau": "Praevisio",  // V634
+"Weihnachtsgruß": "Salutatio natalicia",  // V634
 };

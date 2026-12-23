@@ -3177,4 +3177,17 @@ export const AR_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "لا توجد إدخالات للمباريات القادمة للفرق السابقة.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "تم تعيين {0} إدخالات إلى «مفتوح»",  // V631
 "Einsätze konnten nicht abgeglichen werden": "تعذّر مطابقة الإدخالات",  // V631
+"Frohes Fest!": "أعياد سعيدة!",  // V634
+"Weihnachtsgruß gespeichert": "تم حفظ تهنئة عيد الميلاد",  // V634
+"Speichern fehlgeschlagen": "فشل الحفظ",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "عرض تهنئة عيد الميلاد عند فتح التطبيق",  // V634
+"Anzeigen ab": "العرض من",  // V634
+"Anzeigen bis": "العرض حتى",  // V634
+"Überschrift": "العنوان",  // V634
+"Text": "النص",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "وسوم (مفصولة بفواصل، فارغ = لا شيء)",  // V634
+"Text des Buttons": "نص الزر",  // V634
+"Nach dem Speichern allen erneut anzeigen": "إظهاره للجميع مرة أخرى بعد الحفظ",  // V634
+"Vorschau": "معاينة",  // V634
+"Weihnachtsgruß": "تهنئة عيد الميلاد",  // V634
 };

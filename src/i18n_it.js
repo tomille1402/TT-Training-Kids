@@ -3179,4 +3179,17 @@ export const IT_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Non ci sono indicazioni per le prossime partite delle squadre precedenti.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} indicazioni impostate su «aperto»",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Impossibile allineare le indicazioni",  // V631
+"Frohes Fest!": "Buone feste!",  // V634
+"Weihnachtsgruß gespeichert": "Auguri di Natale salvati",  // V634
+"Speichern fehlgeschlagen": "Salvataggio non riuscito",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Mostra gli auguri di Natale all’apertura dell’app",  // V634
+"Anzeigen ab": "Mostra dal",  // V634
+"Anzeigen bis": "Mostra fino al",  // V634
+"Überschrift": "Titolo",  // V634
+"Text": "Testo",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Etichette (separate da virgole, vuoto = nessuna)",  // V634
+"Text des Buttons": "Testo del pulsante",  // V634
+"Nach dem Speichern allen erneut anzeigen": "Dopo il salvataggio mostra di nuovo a tutti",  // V634
+"Vorschau": "Anteprima",  // V634
+"Weihnachtsgruß": "Auguri di Natale",  // V634
 };

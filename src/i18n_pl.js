@@ -3179,4 +3179,17 @@ export const PL_TEXTE = {
 "Für die bisherigen Mannschaften liegen keine Einsatz-Angaben für künftige Spiele vor.": "Brak deklaracji na przyszłe mecze dotychczasowych drużyn.",  // V631
 "{0} Einsatz-Angaben auf „offen“ gesetzt": "{0} deklaracji ustawiono na „otwarte”",  // V631
 "Einsätze konnten nicht abgeglichen werden": "Nie udało się uzgodnić deklaracji",  // V631
+"Frohes Fest!": "Wesołych Świąt!",  // V634
+"Weihnachtsgruß gespeichert": "Życzenia świąteczne zapisane",  // V634
+"Speichern fehlgeschlagen": "Zapis nie powiódł się",  // V634
+"Weihnachtsgruß beim Öffnen der App anzeigen": "Pokazuj życzenia świąteczne przy otwarciu aplikacji",  // V634
+"Anzeigen ab": "Pokazuj od",  // V634
+"Anzeigen bis": "Pokazuj do",  // V634
+"Überschrift": "Nagłówek",  // V634
+"Text": "Tekst",  // V634
+"Hinweis-Kacheln (durch Komma getrennt, leer = keine)": "Kafelki (oddzielone przecinkami, puste = brak)",  // V634
+"Text des Buttons": "Tekst przycisku",  // V634
+"Nach dem Speichern allen erneut anzeigen": "Po zapisaniu pokaż wszystkim ponownie",  // V634
+"Vorschau": "Podgląd",  // V634
+"Weihnachtsgruß": "Życzenia świąteczne",  // V634
 };
