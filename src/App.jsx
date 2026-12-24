@@ -1,4 +1,4 @@
-// === TTC-App · Version 634 · erstellt 23.12.2026 ===
+// === TTC-App · Version 636 · erstellt 24.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "634";
+const APP_VERSION = "636";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -6717,7 +6717,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         tabelleHtml += `<div class="ko-runde"><div class="ko-titel">${rundenTitel(rk,spiele.length)}</div>`;
         for(const sp of spiele){
           const erg=satzErgebnisText(sp.saetze);
-          const sieger=ko_sieger(sp.saetze, g);
+          const sieger=ko_sieger(sp.saetze, k.gewinnsaetze??g);
           const aWin=sieger==="a", bWin=sieger==="b";
           tabelleHtml += `<div class="ko-spiel"><span class="${aWin?"win":""}">${esc(einheitName(sp.a))}</span><span class="erg">${esc(erg||"–")}</span><span class="${bWin?"win":""}">${esc(einheitName(sp.b))}</span></div>`;
         }
@@ -6756,6 +6756,11 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     const phasenTitel=(pk,i)=> mehrPhasen ? `<h3 class="phase">${i+1}. Phase · ${esc(pk.art||"—")}</h3>` : "";
     let tabelleHtml="";
     phasenListe.forEach((pk,i)=>{ const h=tabelleFuer(pk); if(h) tabelleHtml += phasenTitel(pk,i) + h; });
+    // V636: Überschrift hier bestimmen – seit V629 war „hatKO“ an dieser Stelle nicht mehr
+    // definiert, dadurch brach der Bericht ohne Meldung ab.
+    const mitKO=phasenListe.some(pk=>Array.isArray(pk.koSlots) && pk.koSlots.some(Boolean));
+    const mitGruppen=phasenListe.some(pk=>!(Array.isArray(pk.koSlots) && pk.koSlots.some(Boolean)) && Array.isArray(pk.gruppen) && pk.gruppen.length);
+    const tabellenTitel = mitKO ? (mitGruppen ? "Tabellen und Tableau" : "Tableau") : "Tabelle";
     let spieleHtml=`<table class="spiele"><thead><tr><th>#</th><th>Begegnung</th><th>Ergebnis</th>${hatVorg?"<th>Vorgabe</th>":""}</tr></thead><tbody>`;
     let nrB=0;
     phasenListe.forEach((pk,i)=>{
@@ -6873,7 +6878,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
   <h2>Platzierungen</h2>
   <ol class="platz">${platzHtml||"<li>Keine Platzierungen ermittelbar.</li>"}</ol>
 
-  <h2>${hatKO?"Tableau":"Tabelle"}</h2>
+  <h2>${tabellenTitel}</h2>
   ${tabelleHtml||"<p>Keine Tabellendaten.</p>"}
 
   <h2 class="seitenumbruch">Alle Spiele</h2>
@@ -12648,9 +12653,14 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
   });
   // V562: Handynummern in Erwachsenen-Mannschaften nur für Personen mit der Funktion
   // Mannschaftsführer oder Admin (eigenes Profil mit der Login-Adresse).
-  const loginMail=String(auth.currentUser?.email||"").toLowerCase();
-  const darfHandy=!!loginMail && players.some(p=>String(p.email||"").toLowerCase()===loginMail &&
-    (p.roles?.mannschaftsfuehrer===true || p.roles?.admin===true));
+  // V635: Als Mannschaftsführer gilt auch, wer im Profil eine MF-Mannschaft eingetragen hat
+  // (Feld „Mannschaftsführer“ bzw. „MF Click-tt“) – genau daraus entsteht die Anzeige „MF: …“
+  // im Kopf der Mannschaft. Bisher war zusätzlich die Funktion „Mannschaftsführer“ nötig;
+  // fehlte sie, sah der eingetragene MF keine Handynummern. E-Mail-Vergleich ohne Leerzeichen.
+  const loginMail=String(auth.currentUser?.email||"").trim().toLowerCase();
+  const darfHandy=!!loginMail && players.some(p=>String(p.email||"").trim().toLowerCase()===loginMail &&
+    (p.roles?.mannschaftsfuehrer===true || p.roles?.admin===true ||
+     !!String(p.mannschaftsfuehrerTeam||"").trim() || (Array.isArray(p.mfClickTT) && p.mfClickTT.length>0)));
 
   const NACHWUCHS_MANN=["Mädchen 17","Mädchen 15","Mädchen 13","Mädchen 11","Jugend 15","Jugend 13","Jugend 11"];
   // Anzeige-Name der Mannschaft: durchgängig "Erwachsene" (erste Mannschaft = "Erwachsene I").
