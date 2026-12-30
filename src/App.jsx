@@ -1,4 +1,4 @@
-// === TTC-App · Version 636 · erstellt 24.12.2026 ===
+// === TTC-App · Version 638 · erstellt 30.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "636";
+const APP_VERSION = "638";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1337,8 +1337,10 @@ function SprachMenue(){
 // V521: Spracheinstellung in der Verwaltung (V522: auch in „Meine Verwaltung“ aller Nutzer)
 function SprachEinstellung({eingebettet=false}={}){
   const opt=SPRACH_OPTIONEN;   // V542: zentrale Liste (auch für das Sprachmenü oben)
-  return <div style={eingebettet?{}:{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12,padding:14}}>
-    {!eingebettet&&<div style={{fontSize:14,fontWeight:800,color:"var(--text)",marginBottom:4}}>🌐 Sprache / Language / Langue / Język / Limbă / Idioma / Lingua / اللغة / 语言</div>}
+  // V637: in der Verwaltung einklappbar wie die übrigen Abschnitte, standardmäßig zugeklappt.
+  // Eingebettet („Meine Verwaltung“) klappt schon der umgebende Abschnitt.
+  const [offen,setOffen]=useState(false);
+  const inhalt=<>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.5}}>
       Persönliche Einstellung für dieses Gerät · Personal setting for this device · Réglage personnel pour cet appareil · Ustawienie osobiste dla tego urządzenia · Setare personală pentru acest dispozitiv · Ajuste personal para este dispositivo · Definição pessoal para este dispositivo · Impostazione personale per questo dispositivo · Optio personalis huius instrumenti · إعداد شخصي لهذا الجهاز · 此设备的个人设置
     </div>
@@ -1349,6 +1351,14 @@ function SprachEinstellung({eingebettet=false}={}){
           border:`2px solid ${aktiv?"#10b981":"var(--border2)"}`,background:aktiv?"#10b98122":"var(--bg3)",
           color:aktiv?"#10b981":"var(--text2)"}}>{o.flag} {o.label}{aktiv?" ✓":""}</button>; })}
     </div>
+  </>;
+  if(eingebettet) return <div>{inhalt}</div>;
+  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div onClick={()=>setOffen(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,cursor:"pointer"}}>
+      <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🌐 Sprache / Language / Langue / Język / Limbă / Idioma / Lingua / اللغة / 语言</div>
+      <span style={{fontSize:12,color:TTC_ROT,fontWeight:800,flexShrink:0}}>{offen?"▲":"▼"}</span>
+    </div>
+    {offen&&<div style={{padding:"0 14px 14px"}}>{inhalt}</div>}
   </div>;
 }
 
@@ -18547,7 +18557,11 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
     </>}
     {vwKapitel==="system" && <>
-    {/* V506: Datensicherung (vor der Umstellung auf getrennte Vereinsbereiche) */}
+    {/* V638: Abschnitte alphabetisch nach der angezeigten Überschrift (je Sprache), Symbole zählen nicht.
+        „Sprache“ steht in jeder Sprache fest, weil ihre Überschrift nicht übersetzt wird. */}
+    {[
+    /* V506: Datensicherung (vor der Umstellung auf getrennte Vereinsbereiche) */
+    [T("💾 Datensicherung"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowSicherung(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>💾 Datensicherung</div>
@@ -18556,9 +18570,10 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showSicherung&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <SicherungPanel showToast={showToast} user={user}/>
       </div></ErrorBoundary>}
-    </div>
-    {/* V518: Vereine verwalten / neuen Verein anlegen – nur Betreiber */}
-    {PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) && DATEN_MODUS==="verein" &&
+    </div>],
+    /* V518: Vereine verwalten / neuen Verein anlegen – nur Betreiber */
+    [T("🏢 Vereine (Betreiber)"),
+    PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) && DATEN_MODUS==="verein" &&
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowVereine(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏢 Vereine (Betreiber)</div>
@@ -18567,9 +18582,10 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showVereine&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <VereineVerwaltungPanel user={user}/>
       </div></ErrorBoundary>}
-    </div>}
-    {/* V507: Vereinsbereich (Kopie, Prüfung, Zugangsliste, Wiederherstellen) – nur Betreiber */}
-    {PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) &&
+    </div>],
+    /* V507: Vereinsbereich (Kopie, Prüfung, Zugangsliste, Wiederherstellen) – nur Betreiber */
+    [T("🏗️ Vereinsbereich (Umstellung)"),
+    PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) &&
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowVereinsbereich(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏗️ Vereinsbereich (Umstellung)</div>
@@ -18578,10 +18594,12 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showVereinsbereich&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <VereinsbereichPanel user={user} players={players}/>
       </div></ErrorBoundary>}
-    </div>}
-    {/* V521: Sprache je Nutzer */}
-    <SprachEinstellung/>
-    {/* App-Design — P4 ausblendbar */}
+    </div>],
+    /* V521: Sprache je Nutzer */
+    ["Sprache",
+    <SprachEinstellung/>],
+    /* App-Design — P4 ausblendbar */
+    [T("🎨 App-Design"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowAppDesign(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎨 App-Design</div>
@@ -18623,9 +18641,9 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
           Persönliche Einstellung aktiv. Der Theme-Button oben im Menü schaltet um.
         </div>}
       </div></ErrorBoundary>}
-    </div>
-
-    {/* Farbschema (Whitelabel) */}
+    </div>],
+    /* Farbschema (Whitelabel) */
+    [T("🎨 Farbschema"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowFarbschema(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎨 Farbschema</div>
@@ -18634,9 +18652,9 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showFarbschema&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <FarbschemaVerwaltung showToast={showToast}/>
       </div></ErrorBoundary>}
-    </div>
-
-    {/* V497: Vereinsdaten */}
+    </div>],
+    /* V497: Vereinsdaten */
+    [T("🏢 Vereinsdaten"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowVereinsdaten(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏢 Vereinsdaten</div>
@@ -18645,9 +18663,9 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showVereinsdaten&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <VereinsdatenEditor showToast={showToast}/>
       </div></ErrorBoundary>}
-    </div>
-
-    {/* Vereins-Branding als eigener Abschnitt */}
+    </div>],
+    /* Vereins-Branding als eigener Abschnitt */
+    [T("🏛️ Vereins-Branding"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowBranding(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏛️ Vereins-Branding</div>
@@ -18656,9 +18674,9 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showBranding&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <BrandingEditor showToast={showToast} teil="design"/>
       </div></ErrorBoundary>}
-    </div>
-
-    {/* Unterschriften (Faksimile) — eigener Bereich, standardmäßig zugeklappt */}
+    </div>],
+    /* Unterschriften (Faksimile) — eigener Bereich, standardmäßig zugeklappt */
+    [T("✍️ Unterschriften (Faksimile)"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowFaksimile(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>✍️ Unterschriften (Faksimile)</div>
@@ -18667,9 +18685,9 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showFaksimile&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <FaksimileEditor showToast={showToast}/>
       </div></ErrorBoundary>}
-    </div>
-
-    {/* V634: Weihnachtsgruß – eigener Bereich, standardmäßig zugeklappt */}
+    </div>],
+    /* V634: Weihnachtsgruß – eigener Bereich, standardmäßig zugeklappt */
+    [T("Weihnachtsgruß"),
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowSaisonGruss(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎄 {T("Weihnachtsgruß")}</div>
@@ -18678,9 +18696,10 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showSaisonGruss&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <SaisonGrussEditor showToast={showToast}/>
       </div></ErrorBoundary>}
-    </div>
-
-
+    </div>],
+    ].sort((x,y)=>{ const n=(v)=>String(v[0]).replace(/^[^\p{L}]+/u,"");
+        return n(x).localeCompare(n(y), SPRACHE||"de", {ignorePunctuation:true, sensitivity:"base"}); })
+     .map(([titel,inhalt])=><React.Fragment key={titel}>{inhalt}</React.Fragment>)}
     </>}
     {vwKapitel==="training" && <>
     {/* Übungs-Urkunden (aus dem Bereich Darstellung hierher verschoben) */}
