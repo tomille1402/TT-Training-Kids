@@ -1,5 +1,5 @@
-/* === TTC-App · Version 268 · public/sw.js · erstellt 29.07.2026 === */
-/* TTC Niederzeuzheim – Service Worker
+/* === TTC-App · Version 649 · public/sw.js · erstellt 31.12.2026 (V649: neutraler Ersatztext, Symbol des Vereins) === */
+/* Vereins-App – Service Worker
    Aufgabe: Push-Nachrichten empfangen und anzeigen.
    Bewusst OHNE Caching: die App setzt auf "no-cache", damit Aktualisierungen
    sofort ankommen. Der Service Worker soll dieses Verhalten nicht verändern.
@@ -21,13 +21,13 @@ self.addEventListener("push", (event) => {
     daten = event.data ? event.data.json() : {};
   } catch (e) {
     // Falls die Nachricht kein JSON ist, den Text als Inhalt verwenden
-    daten = { titel: "TTC Niederzeuzheim", text: event.data ? event.data.text() : "" };
+    daten = { titel: "Vereins-App", text: event.data ? event.data.text() : "" };
   }
 
-  const titel = daten.titel || "TTC Niederzeuzheim";
+  const titel = daten.titel || "Vereins-App";
   const optionen = {
     body: daten.text || "",
-    icon: daten.icon || "/icon-192.png",
+    icon: daten.icon || "/vereins-icon-192.png",
     badge: "/icon-192.png",
     tag: daten.tag || "ttc-termin",          // gleiche tag => ersetzt alte Meldung
     renotify: !!daten.erneutMelden,
