@@ -1,4 +1,4 @@
-// === TTC-App · Version 651 · netlify/functions/sicherung-background.js · erstellt 31.12.2026 (V651: neu) ===
+// === TTC-App · Version 652 · netlify/functions/sicherung-background.js · erstellt 31.12.2026 (V652: Vertragsdaten werden nie überschrieben) ===
 // Automatische Datensicherung je Verein (Hintergrundfunktion, bis zu 15 Minuten Laufzeit).
 //   art "sichern"  – alle Sammlungen von vereine/<id> lesen, gepackt nach Firebase Storage
 //                    (sicherungen/<id>/JJJJ-MM-TT_HHMM.json.gz) schreiben, Prüfsumme vergleichen,
@@ -268,10 +268,9 @@ async function zurueck(vid, datei, modus){
   let liste = eintraege(await ladeSicherung(vid, datei)).filter(e=>!NICHT_ZURUECK.has(e.pfad));
   if(!liste.length) throw new Error("Die Sicherung ist leer");
   const vorher = await sichern(vid, "_vor-ruecksicherung");   // schlägt das fehl, wird nichts geändert
-  if(modus!=="alles"){
-    const da = await alleLesen(basis,true);
-    liste = liste.filter(e=>!da.has(e.pfad) && !ZUGANG.has(e.sammlung));
-  }
+  const da = await alleLesen(basis,true);
+  // V652: Der Vertrag gehört dem Betreiber – ein vorhandener Stand wird nie zurückgedreht.
+  liste = liste.filter(e=> modus==="alles" ? !(e.sammlung==="vertrag" && da.has(e.pfad)) : (!da.has(e.pfad) && !ZUGANG.has(e.sammlung)));
   const n = await schreibe(liste.map(e=>({ name:`${WURZEL}/${basis}/${e.pfad}`, felder:felderZu(e.x) })));
   return { dokumente:n, vorher:vorher.datei };
 }
