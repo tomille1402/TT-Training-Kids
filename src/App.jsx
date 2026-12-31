@@ -1,4 +1,4 @@
-// === TTC-App · Version 642 · erstellt 31.12.2026 ===
+// === TTC-App · Version 643 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "642";
+const APP_VERSION = "643";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -243,6 +243,18 @@ function doc(d, ...seg){ return d===db ? fsDoc(d, ...DATEN_WURZEL, ...seg) : fsD
 function collection(d, ...seg){ return d===db ? fsCollection(d, ...DATEN_WURZEL, ...seg) : fsCollection(d, ...seg); }
 function globalDoc(...seg){ return fsDoc(db, ...seg); }
 function globalCollection(...seg){ return fsCollection(db, ...seg); }
+
+// V643: Aufruf der eigenen Server-Funktionen mit Login-Nachweis (ID-Token) und Vereinskennung.
+// Die Funktionen nehmen nur noch Aufrufe angemeldeter Mitglieder an. Meldet der Server 401
+// (z. B. abgelaufener Nachweis), wird einmal mit frischem Nachweis wiederholt.
+async function serverAufruf(name, daten){
+  const u=auth.currentUser; if(!u) return null;
+  const senden=async(frisch)=>fetch("/.netlify/functions/"+name,{ method:"POST",
+    headers:{"Content-Type":"application/json", Authorization:"Bearer "+(await u.getIdToken(frisch))},
+    body:JSON.stringify({...daten, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{})}) });
+  const r=await senden(false);
+  return r.status===401 ? senden(true) : r;
+}
 
 const appHelper  = initializeApp(firebaseConfig, "helper");
 const authHelper = getAuth(appHelper);
@@ -7743,12 +7755,9 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         return { id, name: p?`${p.firstName} ${p.lastName}`:"", empfaenger:[id].filter(Boolean) };
       };
       const A=seite(idA), B=seite(idB);
-      await fetch("/.netlify/functions/turnieralarm", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({
+      await serverAufruf("turnieralarm", {
           turnier:t.name||"", konkurrenz:konkName||konk?.name||"", tisch,
-          spielerA:A, spielerB:B, rufId, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
-        })
+          spielerA:A, spielerB:B, rufId,
       });
     }catch(e){ /* Push ist Zusatz; Fehler nicht stören lassen */ }
   }
@@ -7761,13 +7770,10 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       const nm=(id)=>{ const tm=teamVonId(id); if(tm){ const p1=spielerVon(tm.s1),p2=spielerVon(tm.s2); return `${p1?p1.firstName:"?"} / ${p2?p2.firstName:"?"}`; } const p=spielerVon(id); return p?`${p.firstName} ${p.lastName}`:""; };
       const sp=spielerVon(schiriId);
       const schiriName = sp?`${sp.firstName} ${sp.lastName}`:nameVon(schiriId);
-      await fetch("/.netlify/functions/turnieralarm", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({
+      await serverAufruf("turnieralarm", {
           turnier:t.name||"", konkurrenz:konkName||konk?.name||"", tisch,
           schiri:{ id:schiriId, name: schiriName, empfaenger:[schiriId] },
-          begegnung:{ a:nm(idA), b:nm(idB) }, rufId, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
-        })
+          begegnung:{ a:nm(idA), b:nm(idB) }, rufId,
       });
     }catch(e){ /* Push ist Zusatz; Fehler nicht stören lassen */ }
   }
@@ -21155,8 +21161,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
       setAbsageForm(null);
       // V548: Trainer und Admins per Push informieren (Fehler blockieren die Absage nicht)
       try{
-        fetch("/.netlify/functions/absagealarm",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),playerId:myPlayer.id,datum:d})}).catch(()=>{});
+        serverAufruf("absagealarm",{playerId:myPlayer.id,datum:d}).catch(()=>{});
       }catch(e){}
     }catch(e){ alert(T("Absage nicht möglich: ")+(e?.message||e)); }
     setAbsageBusy(false);
@@ -27215,11 +27220,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
         // Namen übersetzen; für die Anzeige bleibt der (bekannte) Spielplan-Name erhalten.
         const spielplanName = spiel.mannschaft||"";
         const aufstellungName = SPIELPLAN_TO_AUFSTELLUNG[spielplanName] || spielplanName;
-        fetch("/.netlify/functions/einsatzalarm",{
-          method:"POST",
-          headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({
-            ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),
+        serverAufruf("einsatzalarm",{
             spielerName,
             mannschaft: spielplanName,          // für die Anzeige in der Meldung
             mannschaftAufstellung: aufstellungName, // für die MF-Zuordnung (mannschaftsfuehrerTeam)
@@ -27227,7 +27228,6 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
             datum: spiel.datum||"",
             alterStatus: "ja",
             neuerStatus: nachherStatus
-          })
         }).catch(()=>{}); // Fehler hier darf die Statusänderung nicht blockieren
       }catch(e){ /* Benachrichtigung ist Zusatz */ }
     }
@@ -27262,10 +27262,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     // Stand bringen (z. B. zweiter Fahrer nachgetragen). Kein erneuter Push.
     if(/^_(betreuer|fahrer)/.test(feld)){
       try{
-        fetch("/.netlify/functions/nachrichtaktualisieren",{method:"POST",
-          headers:{"Content-Type":"application/json"}, body:JSON.stringify({spielKey:sk, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),})}).catch(()=>{});
-        if(partnerSk && partnerSk!==sk) fetch("/.netlify/functions/nachrichtaktualisieren",{method:"POST",   // V580
-          headers:{"Content-Type":"application/json"}, body:JSON.stringify({spielKey:partnerSk, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),})}).catch(()=>{});
+        serverAufruf("nachrichtaktualisieren",{spielKey:sk}).catch(()=>{});
+        if(partnerSk && partnerSk!==sk) serverAufruf("nachrichtaktualisieren",{spielKey:partnerSk}).catch(()=>{});
       }catch(e){}
     }
     try {
@@ -27311,8 +27309,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     // V552: Aufstellung steht im Text der Nachwuchs-Erinnerung → bereits abgelegte
     // Glocken-Nachrichten nachziehen (kein erneuter Push).
     try{
-      fetch("/.netlify/functions/nachrichtaktualisieren",{method:"POST",
-        headers:{"Content-Type":"application/json"}, body:JSON.stringify({spielKey:sk, ...(DATEN_MODUS==="verein"?{verein:AKTIVER_VEREIN_ID}:{}),})}).catch(()=>{});
+      serverAufruf("nachrichtaktualisieren",{spielKey:sk}).catch(()=>{});
     }catch(e){}
   }
 
