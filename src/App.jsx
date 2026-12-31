@@ -1,4 +1,4 @@
-// === TTC-App · Version 651 · erstellt 31.12.2026 ===
+// === TTC-App · Version 652 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "651";
+const APP_VERSION = "652";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -14058,6 +14058,98 @@ async function zugangAbgleichen(vid, playersListe, rollen){
   return { anzahl:soll.size, neu:Math.round(schreiben.length/2), entfernt:Math.round(loeschen.length/2) };
 }
 
+// ─── V652: Vertrag je Verein ────────────────────────────────────────────────
+// vereine/<id>/vertrag/status     { status, paket, testEnde, vertragSeit }   (lesen: Mitglieder)
+// vereine/<id>/vertrag/abrechnung { ansprechpartner, mail, zahlweise, nachlass, nachlassBis, offen }  (lesen: Admins)
+// Ändern dürfen nur Betreiber und Server (firestore.rules). Der Status ist in V652 reine Anzeige.
+const TEST_TAGE=28;
+const PAKETE={ basis:{name:"Basis",monat:29,jahr:290,personen:60}, verein:{name:"Verein",monat:49,jahr:490,personen:150}, plus:{name:"Verein Plus",monat:69,jahr:690,personen:0} };
+const VERTRAG_STATUS=[["test","Test","#3b82f6"],["aktiv","Aktiv","#10b981"],["ueberfaellig","Überfällig","#f59e0b"],["nurlesen","Nur lesen","#ef4444"],["beendet","Beendet","#6b7280"],["frei","Kostenlos","#10b981"]];
+function isoInTagen(n){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d.toLocaleDateString("sv"); }
+function isoAnzeige(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||""); return m?new Date(+m[1],m[2]-1,+m[3],12).toLocaleDateString(SPR_LOC,{day:"2-digit",month:"2-digit",year:"numeric"}):""; }
+// Tage bis einschließlich zum Datum (0 = letzter Tag, negativ = vorbei)
+function tageBis(iso){ const heute=new Date().toLocaleDateString("sv"); return Math.round((Date.parse(iso+"T12:00:00Z")-Date.parse(heute+"T12:00:00Z"))/86400000); }
+function euroText(n){ return Number(n||0).toLocaleString(SPR_LOC,{style:"currency",currency:"EUR"}); }
+function vertragsPreis(st, ab){
+  const p=PAKETE[st&&st.paket]; if(!p || (st&&st.status==="frei")) return null;
+  const jahr=!!ab && ab.zahlweise==="jahr", n=Number(ab&&ab.nachlass)||0;
+  const gilt=n>0 && (!ab.nachlassBis || tageBis(ab.nachlassBis)>=0);
+  return { jahr, betrag:Math.round((jahr?p.jahr:p.monat)*(gilt?100-n:100))/100 };
+}
+// Hinweis für die Admins des Vereins während der Testphase
+function TestphasenHinweis(){
+  const [st,setSt]=useState(null);
+  useEffect(()=> DATEN_MODUS==="verein" ? onSnapshot(doc(db,"vertrag","status"),s=>setSt(s.exists()?s.data():null),()=>setSt(null)) : undefined,[]);
+  if(!st || st.status!=="test" || !st.testEnde) return null;
+  const t=tageBis(st.testEnde), mail=PLATTFORM_ADMIN_EMAILS[0];
+  return <div style={{background:"#3b82f614",border:"1px solid #3b82f655",borderRadius:10,padding:"10px 12px",marginBottom:12,fontSize:12,color:"var(--text)",lineHeight:1.5}}>
+    🧪 {t>=0 ? T`Test bis ${isoAnzeige(st.testEnde)} (noch ${t} Tage)` : T`Test am ${isoAnzeige(st.testEnde)} abgelaufen`} · <a href={"mailto:"+mail} style={{color:"#3b82f6"}}>{mail}</a>
+  </div>;
+}
+function VertragForm({vid, status, abrechnung, user, onFertig}){
+  const [f,setF]=useState(()=>({ status:"test", paket:"verein", testEnde:"", vertragSeit:"", ansprechpartner:"", mail:"", zahlweise:"monat", nachlass:"", nachlassBis:"", offen:"", ...(vid==="ttc-niederzeuzheim"&&!status?{status:"frei",paket:"plus"}:{}), ...(status||{}), ...(abrechnung||{}) }));
+  const [busy,setBusy]=useState(false); const [msg,setMsg]=useState("");
+  const zahl=x=>{ const t=String(x??"").trim().replace(/\s|€|%/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."); return t===""?0:Number(t); };
+  const setze=k=>e=>{ const v=e.target.value; setF(x=>({...x,[k]:v})); setMsg(""); };
+  const st={ status:f.status, paket:f.paket, testEnde:f.testEnde||"", vertragSeit:f.vertragSeit||"" };
+  const ab={ ansprechpartner:String(f.ansprechpartner||"").trim(), mail:mailNorm(f.mail), zahlweise:f.zahlweise, nachlass:zahl(f.nachlass), nachlassBis:f.nachlassBis||"", offen:zahl(f.offen) };
+  const falsch=!(ab.nachlass>=0&&ab.nachlass<=100)||!(ab.offen>=0)||(ab.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ab.mail))||(st.status==="test"&&!st.testEnde);
+  const preis=falsch?null:vertragsPreis(st,ab);
+  async function speichern(){
+    setBusy(true); setMsg("");
+    try{
+      const meta={ stand:Date.now(), von:mailNorm(user&&user.email) }, batch=writeBatch(db);
+      batch.set(fsDoc(db,"vereine",vid,"vertrag","status"),{...st,...meta},{merge:true});
+      batch.set(fsDoc(db,"vereine",vid,"vertrag","abrechnung"),{...ab,...meta},{merge:true});
+      await batch.commit(); onFertig(st,ab);
+    }catch(e){ setMsg(T("Fehler: ")+(e&&e.message||e)); setBusy(false); }
+  }
+  const inp={width:"100%",padding:"8px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:13,boxSizing:"border-box"};
+  const feld=(l,el)=><label style={{fontSize:11,color:"var(--text2)",fontWeight:700,display:"block"}}><span style={{display:"block",marginBottom:3}}>{l}</span>{el}</label>;
+  return <div style={{marginTop:8,paddingTop:8,borderTop:"1px solid var(--border2)"}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:8}}>
+      {feld(T("Status"),<select value={f.status} onChange={setze("status")} style={inp}>{VERTRAG_STATUS.map(([k,l])=><option key={k} value={k}>{T(l)}</option>)}</select>)}
+      {feld(T("Paket"),<select value={f.paket} onChange={setze("paket")} style={inp}>{Object.entries(PAKETE).map(([k,p])=><option key={k} value={k}>{p.name}</option>)}</select>)}
+      {feld(T("Test endet am"),<input type="date" value={f.testEnde} onChange={setze("testEnde")} style={inp}/>)}
+      {feld(T("Vertrag seit"),<input type="date" value={f.vertragSeit} onChange={setze("vertragSeit")} style={inp}/>)}
+      {feld(T("Zahlweise"),<select value={f.zahlweise} onChange={setze("zahlweise")} style={inp}><option value="monat">{T("monatlich")}</option><option value="jahr">{T("jährlich")}</option></select>)}
+      {feld(T("Nachlass in %"),<input inputMode="decimal" value={f.nachlass} onChange={setze("nachlass")} style={inp}/>)}
+      {feld(T("Nachlass bis"),<input type="date" value={f.nachlassBis} onChange={setze("nachlassBis")} style={inp}/>)}
+      {feld(T("Offener Betrag in €"),<input inputMode="decimal" value={f.offen} onChange={setze("offen")} style={inp}/>)}
+      {feld(T("Ansprechpartner"),<input value={f.ansprechpartner} onChange={setze("ansprechpartner")} style={inp}/>)}
+      {feld(T("E-Mail für Rechnungen"),<input type="email" value={f.mail} onChange={setze("mail")} style={inp}/>)}
+    </div>
+    {preis && <div style={{fontSize:12,fontWeight:700,color:"var(--text)",marginTop:8}}>{preis.jahr?T`Preis: ${euroText(preis.betrag)} im Jahr`:T`Preis: ${euroText(preis.betrag)} im Monat`}</div>}
+    <div style={{fontSize:11,color:"var(--text3)",margin:"8px 0",lineHeight:1.5}}>{T("Der Status ist bisher nur eine Anzeige und sperrt nichts. Die Angaben sehen auch die Admins des Vereins.")}</div>
+    <button onClick={speichern} disabled={busy||falsch} style={{width:"100%",padding:"9px 12px",background:busy||falsch?"#9ca3af":"#10b981",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:"pointer"}}>{T("Speichern")}</button>
+    {msg && <div style={{fontSize:11,color:"#ef4444",marginTop:6}}>{msg}</div>}
+  </div>;
+}
+// Eine Zeile der Betreiberübersicht: Vertrag, Nutzung und Sicherung eines Vereins
+function VertragZeile({vid, d, laedt, user, onAendern}){
+  const [offen,setOffen]=useState(false);
+  const klein={fontSize:11,color:"var(--text2)",lineHeight:1.6};
+  if(!d) return <div style={{...klein,width:"100%"}}>{laedt?"⏳":T("Zahlen zurzeit nicht abrufbar.")}</div>;
+  const st=d.status, ab=d.abrechnung, s=VERTRAG_STATUS.find(x=>x[0]===(st&&st.status)), p=PAKETE[st&&st.paket];
+  const t=st&&st.status==="test"&&st.testEnde?tageBis(st.testEnde):null;
+  const zeit=ms=>new Date(ms).toLocaleDateString(SPR_LOC,{day:"2-digit",month:"2-digit",year:"numeric"});
+  const grenze=p&&p.personen&&st.status!=="frei"?p.personen:0, voll=grenze>0&&d.personen>=grenze*0.9;
+  const alt=!d.sicherung||!d.sicherung.stand||Date.now()-d.sicherung.stand>50*3600000;
+  return <div style={{width:"100%"}}>
+    <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",marginBottom:2}}>
+      <span style={{fontSize:11,fontWeight:800,color:"#fff",background:s?s[2]:"#6b7280",borderRadius:6,padding:"2px 7px"}}>{s?T(s[1]):T("Kein Vertrag")}</span>
+      {p && st.status!=="frei" && <span style={{fontSize:11,fontWeight:700,color:"var(--text)"}}>{p.name}</span>}
+      {t!==null && <span style={{fontSize:11,fontWeight:700,color:t<0?"#ef4444":t<=7?"#b45309":"var(--text2)"}}>{t>=0?T`Test bis ${isoAnzeige(st.testEnde)} (noch ${t} Tage)`:T`Test am ${isoAnzeige(st.testEnde)} abgelaufen`}</span>}
+      {ab&&ab.offen>0 && <span style={{fontSize:11,fontWeight:800,color:"#ef4444"}}>{T`Offen: ${euroText(ab.offen)}`}</span>}
+    </div>
+    <div style={klein}>{T`${d.personen} Personen mit Zugang · ${d.aktiv7} in den letzten 7 Tagen aktiv`}</div>
+    {voll && <div style={{...klein,color:"#b45309",fontWeight:700}}>{T`⚠️ ${d.personen} von ${grenze} Plätzen belegt`}</div>}
+    <div style={klein}>{d.zuletzt?T`Zuletzt genutzt: ${zeit(d.zuletzt)}`:T("Noch nie genutzt")} · <span style={alt?{color:"#ef4444",fontWeight:700}:undefined}>{d.sicherung&&d.sicherung.stand?T`Sicherung: ${zeit(d.sicherung.stand)}`:T("Keine Sicherung")}</span></div>
+    <button onClick={()=>setOffen(o=>!o)} style={{marginTop:6,padding:"6px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:12,fontWeight:700,cursor:"pointer"}}>{T("📄 Vertrag")} {offen?"▲":"▼"}</button>
+    {offen && <VertragForm vid={vid} status={st} abrechnung={ab} user={user} onFertig={(a,b)=>{ onAendern({...d,status:a,abrechnung:b}); setOffen(false); }}/>}
+  </div>;
+}
+
 // ─── V518 (Etappe 4b): Neuen Verein anlegen (nur Betreiber) ─────────────────
 async function vereinAnlegen({ vid, kurzname, vollname, ort, farbschema, adminMail, user }){
   const m=mailNorm(adminMail);
@@ -14069,6 +14161,8 @@ async function vereinAnlegen({ vid, kurzname, vollname, ort, farbschema, adminMa
     verein:{ kurzname, vollname:vollname||kurzname, ort:ort||"", kontoInhaber:vollname||kurzname, suchname:ort||"" } });
   batch.set(fsDoc(db,"vereine",vid,"zugang",m),{ quellen:["admin"], stand, verzeichnis:true });
   batch.set(fsDoc(db,"nutzer",m,"vereine",vid),{ name:kurzname, stand });
+  // V652: jeder neue Verein beginnt mit der Testphase
+  batch.set(fsDoc(db,"vereine",vid,"vertrag","status"),{ status:"test", paket:"verein", testEnde:isoInTagen(TEST_TAGE), stand, von:mailNorm(user&&user.email) });
   await batch.commit();
   // Login-Konto: neu anlegen und Mail zum Passwort-Setzen schicken; vorhandenes Konto bleibt.
   let konto="neu";
@@ -14084,7 +14178,11 @@ function VereineVerwaltungPanel({user}){
   const [form,setForm]=useState({vid:"",kurzname:"",vollname:"",ort:"",farbschema:"blau",adminMail:""});
   const [busy,setBusy]=useState(false);
   const [meldung,setMeldung]=useState("");
-  const laden=async()=>{ try{ const sn=await getDocsFromServer(globalCollection("vereine")); setListe(sn.docs.map(d=>({id:d.id,...d.data()}))); }catch(e){ setListe([]); } };
+  // V652: Vertrag, Nutzung und Sicherung je Verein (Serverfunktion betreiberuebersicht.js)
+  const [zahlen,setZahlen]=useState(null);
+  const zahlenLaden=async()=>{ let j=null; try{ const a=await serverAufruf("betreiberuebersicht",{}); j=a&&a.ok?await a.json():null; }catch(e){}
+    setZahlen(Object.fromEntries(((j&&j.vereine)||[]).filter(v=>!v.fehler).map(v=>[v.id,v]))); };
+  const laden=async()=>{ zahlenLaden(); try{ const sn=await getDocsFromServer(globalCollection("vereine")); setListe(sn.docs.map(d=>({id:d.id,...d.data()}))); }catch(e){ setListe([]); } };
   useEffect(()=>{ laden(); },[]);
   const slug=t=>String(t||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
   async function anlegen(){
@@ -14114,6 +14212,7 @@ function VereineVerwaltungPanel({user}){
           {v.id!==AKTIVER_VEREIN_ID
             ? <button onClick={()=>vereinWaehlen(v.id)} style={{padding:"5px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11,fontWeight:700,cursor:"pointer"}}>Öffnen</button>
             : <span style={{fontSize:10,fontWeight:800,color:"#10b981"}}>aktiv</span>}
+          <VertragZeile vid={v.id} d={zahlen&&zahlen[v.id]} laedt={zahlen===null} user={user} onAendern={n=>setZahlen(z=>({...z,[v.id]:n}))}/>
         </div>)}
       </div>}
     <DomainEinstellungen liste={liste||[]}/>
@@ -17511,6 +17610,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
 
     {/* ─── Kapitel-Einstieg (Kacheln) ─────────────────────────────────────── */}
+    {!vwKapitel && <TestphasenHinweis/>}
     {!vwKapitel && <div style={{marginBottom:16}}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
         <span style={{fontSize:20}}>⚙️</span>
