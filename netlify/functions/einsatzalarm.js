@@ -1,4 +1,4 @@
-// === TTC-App · Version 586 · netlify/functions/einsatzalarm.js · erstellt 08.12.2026 (V586: abgesagte Spiele ohne Meldung) ===
+// === TTC-App · Version 643 · netlify/functions/einsatzalarm.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
 // Sofort-Benachrichtigung, wenn ein Spieler seinen Einsatz-Status von "verfügbar"
 // (grüner Haken / "ja") auf einen anderen Status ändert. Empfänger: der zuständige
 // Mannschaftsführer der betroffenen Mannschaft sowie alle Admins. Es wird sowohl
@@ -11,6 +11,7 @@
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
 const { sendePush } = require("./webpush.js");
+const { zugangSperre } = require("./zugangpruefung.js");   // V643
 const {
   getDocData, getCollection, patchDoc, normName, setzeVerein
 } = require("./pushversand.js");
@@ -47,6 +48,8 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body||"{}"); }
   catch(e){ return { statusCode:400, headers:cors(), body:"Ungültiger Body." }; }
   setzeVerein(body.verein||null);   // V519: Verein der App
+  const gesperrt = await zugangSperre(event, cors());   // V643
+  if(gesperrt) return gesperrt;
 
   const spielerName = String(body.spielerName||"").trim();
   const mannschaft  = String(body.mannschaft||"").trim();
@@ -205,7 +208,7 @@ function cors(){
     "Content-Type":"application/json; charset=utf-8",
     "Access-Control-Allow-Origin":"*",
     "Access-Control-Allow-Methods":"POST, OPTIONS",
-    "Access-Control-Allow-Headers":"Content-Type"
+    "Access-Control-Allow-Headers":"Content-Type, Authorization"
   };
 }
 

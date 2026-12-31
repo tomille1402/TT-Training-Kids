@@ -1,4 +1,4 @@
-// === TTC-App · Version 548 · netlify/functions/absagealarm.js · erstellt 20.10.2026 ===
+// === TTC-App · Version 643 · netlify/functions/absagealarm.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
 // Sofort-Benachrichtigung, wenn Eltern (oder das Kind selbst) in der App ein Training
 // absagen. Empfänger: alle aktiven Trainer und Admins (Funktion „Trainer" bzw. „Admin"
 // im Personendatensatz). Es wird Web-Push an deren angemeldete Geräte verschickt und
@@ -14,6 +14,7 @@
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
 const { sendePush } = require("./webpush.js");
+const { zugangSperre } = require("./zugangpruefung.js");   // V643
 const { getDocData, getCollection, patchDoc, setzeVerein } = require("./pushversand.js");
 
 exports.handler = async (event) => {
@@ -24,6 +25,8 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body||"{}"); }
   catch(e){ return { statusCode:400, headers:cors(), body:"Ungültiger Body." }; }
   setzeVerein(body.verein||null);
+  const gesperrt = await zugangSperre(event, cors());   // V643
+  if(gesperrt) return gesperrt;
 
   const playerId = String(body.playerId||"").trim();
   const datum    = String(body.datum||"").trim();
@@ -103,7 +106,7 @@ function cors(){
     "Content-Type":"application/json; charset=utf-8",
     "Access-Control-Allow-Origin":"*",
     "Access-Control-Allow-Methods":"POST, OPTIONS",
-    "Access-Control-Allow-Headers":"Content-Type"
+    "Access-Control-Allow-Headers":"Content-Type, Authorization"
   };
 }
 // „Di. 20.10.2026" aus JJJJ-MM-TT

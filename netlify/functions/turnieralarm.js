@@ -1,4 +1,4 @@
-// === TTC-App · Version 621 · netlify/functions/turnieralarm.js · erstellt 07.10.2026 (V519: Verein aus der App) ===
+// === TTC-App · Version 643 · netlify/functions/turnieralarm.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
 // Benachrichtigt die beiden Seiten einer anstehenden Turnier-Begegnung per Web-Push:
 // „Bitte an Tisch X zum Spiel gegen Y einfinden.“ Zusätzlich wird eine In-App-Nachricht
 // (appNachrichten) abgelegt, damit die Meldung auch hinter der Glocke erscheint.
@@ -15,6 +15,7 @@
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
 const { sendePush } = require("./webpush.js");
+const { zugangSperre } = require("./zugangpruefung.js");   // V643
 const { getCollection, patchDoc, legeDocAnFallsNeu, normName, setzeVerein } = require("./pushversand.js");
 
 exports.handler = async (event) => {
@@ -25,6 +26,8 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body||"{}"); }
   catch(e){ return { statusCode:400, headers:cors(), body:"Ungültiger Body." }; }
   setzeVerein(body.verein||null);   // V519: Verein der App
+  const gesperrt = await zugangSperre(event, cors());   // V643
+  if(gesperrt) return gesperrt;
 
   const turnier    = String(body.turnier||"").trim();
   const konkurrenz = String(body.konkurrenz||"").trim();
@@ -157,6 +160,6 @@ function cors(){
     "Content-Type":"application/json; charset=utf-8",
     "Access-Control-Allow-Origin":"*",
     "Access-Control-Allow-Methods":"POST, OPTIONS",
-    "Access-Control-Allow-Headers":"Content-Type"
+    "Access-Control-Allow-Headers":"Content-Type, Authorization"
   };
 }

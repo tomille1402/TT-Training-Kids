@@ -1,4 +1,4 @@
-// === TTC-App · Version 519 · netlify/functions/nachrichtaktualisieren.js · erstellt 07.10.2026 (V519: Verein aus der App) ===
+// === TTC-App · Version 643 · netlify/functions/nachrichtaktualisieren.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
 // Zieht die bereits angelegten Glocken-Nachrichten (appNachrichten) eines Nachwuchsspiels
 // sofort nach, wenn in der App Betreuer oder Fahrer eingetragen bzw. geändert werden –
 // z. B. ein zweiter Fahrer, nachdem die Erinnerung schon verschickt war. Ohne diesen
@@ -6,15 +6,16 @@
 //
 // Es wird KEIN Push verschickt. Geändert werden nur vorhandene Nachrichten, und zwar
 // ausschließlich aus den in Firestore gespeicherten Daten – der Aufrufer liefert nur
-// den Spielschlüssel. Daher ist der Aufruf ohne Anmeldung unbedenklich.
+// den Spielschlüssel. Seit V643 ist trotzdem eine Anmeldung nötig (siehe zugangpruefung.js).
 //
 // Aufruf aus der App per POST mit JSON-Body: { spielKey }
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account).
 
 const pv = require("./pushversand.js");
+const { zugangSperre } = require("./zugangpruefung.js");   // V643
 
 function cors(){
-  return { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"Content-Type",
+  return { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"Content-Type, Authorization",
     "Access-Control-Allow-Methods":"POST, OPTIONS" };
 }
 
@@ -26,6 +27,8 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body||"{}"); }
   catch(e){ return { statusCode:400, headers:cors(), body:"Ungültiger Body." }; }
   pv.setzeVerein(body.verein||null);   // V519: Verein der App
+  const gesperrt = await zugangSperre(event, cors());   // V643
+  if(gesperrt) return gesperrt;
   const spielKey = String(body.spielKey||"").trim();
   if(!spielKey || spielKey.length>200) return { statusCode:400, headers:cors(), body:"spielKey fehlt." };
 
