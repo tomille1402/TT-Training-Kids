@@ -1,4 +1,4 @@
-# === TTC-App · Version 639 · netlify.toml · erstellt 31.12.2026 (V639: keine Source Maps) ===
+# === TTC-App · Version 651 · netlify.toml · erstellt 31.12.2026 (V651: nächtliche Datensicherung) ===
 [build]
   functions = "netlify/functions"
 
@@ -18,6 +18,10 @@
 # ganzjährig will, müsste zwei Cron-Zeilen mit Monatsfiltern nutzen.
 [functions."pushversand"]
   schedule = "0 6 * * *"
+
+# V651: Automatische Datensicherung je Verein, 1:20 UTC = 2:20 Uhr (Winter) bzw. 3:20 Uhr (Sommer).
+[functions."sicherungstart"]
+  schedule = "20 1 * * *"
 
 # Schöner Pfad für den Kalender-Feed: /.netlify/functions/calendar.ics
 [[redirects]]
