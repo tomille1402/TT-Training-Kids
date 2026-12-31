@@ -1,4 +1,4 @@
-// === TTC-App · Version 639 · erstellt 31.12.2026 ===
+// === TTC-App · Version 640 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "639";
+const APP_VERSION = "640";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -2347,7 +2347,7 @@ function historieKey(nachname, vorname){
     .replace(/[^a-z]/g,"");
   return norm(nachname)+"|"+norm(vorname);
 }
-// Entfernt Zusätze in Klammern hinter dem Namen ("Horz, Lara Marie (NES)").
+// Entfernt Zusätze in Klammern hinter dem Namen ("Muster, Anna Maria (NES)").
 // Ohne das würde dieselbe Person je nach Einsatzstatus doppelt gezählt.
 function historieNameBereinigt(voll){
   return String(voll||"").replace(/\s*\([^)]*\)\s*$/,"").trim();
@@ -2376,10 +2376,10 @@ function bilanzAddieren(a, b){
 const ROEMISCH=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
 
 // Liest die Zeilen einer Bilanzübersicht aus.
-// Einzelzeile:  "1.1 Titz, Stefan   17   17   5:12  7:10   12:22"
+// Einzelzeile:  "1.1 Muster, Max   17   17   5:12  7:10   12:22"
 //               Rang, Name, Einsätze gesamt, Einsätze im Einzel, Bilanzen je
 //               Paarkreuz, ganz rechts die Einzelbilanz gesamt.
-// Doppelzeile:  "Meilinger, Thomas / Titz, Stefan   10   3:7"
+// Doppelzeile:  "Beispiel, Erik / Muster, Max   10   3:7"
 //               beide Namen, Anzahl Doppel, Doppelbilanz.
 // Zusammenfassungszeilen (Einzel/Doppel/Gesamt) werden übersprungen.
 //
@@ -12577,14 +12577,12 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
     }
     function rundeFromKey(k){ return k.endsWith("_R")?"Rückrunde":"Vorrunde"; }
 
-    // Firestore-Daten laden; wo vorhanden diese nutzen, sonst eingebettete als Fallback.
+    // Gespeicherte Aufstellungen laden (V640: keine eingebauten Listen mehr).
     Promise.all(ALL_KEYS.map(k=>
       getDoc(doc(db,"config",k))
         .then(s=>{
           const fsSpieler = s.exists()?(s.data().spieler||[]):null;
-          const embedded = aufstellungEingebettet()[k]||null;
-          // Firestore hat Vorrang (echte hochgeladene Daten), sonst eingebettet
-          const spieler = (fsSpieler && fsSpieler.length>0) ? fsSpieler : embedded;
+          const spieler = fsSpieler;
           if(!spieler || spieler.length===0) return null;
           return {
             id:k,
@@ -12592,14 +12590,10 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
             runde:  (s.exists()&&s.data().runde)  || rundeFromKey(k),
             spieler,
             inFirestore: s.exists(),
-            source: (fsSpieler&&fsSpieler.length>0)?"firestore":"embedded",
+            source: "firestore",
           };
         })
-        .catch(()=>{
-          const embedded = aufstellungEingebettet()[k]||null;
-          if(!embedded) return null;
-          return {id:k,saison:saisonFromKey(k),runde:rundeFromKey(k),spieler:embedded,inFirestore:false,source:"embedded"};
-        })
+        .catch(()=>null)
     )).then(results=>{
       const afs=results.filter(Boolean).sort((a,b)=>{
         const sA=a.id.replace(/_[RV]$/,""),sB=b.id.replace(/_[RV]$/,"");
@@ -12610,12 +12604,7 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
       if(afs.length>0) setSelId(afs[0].id);
       setLoading(false);
     }).catch(()=>{
-      // Absoluter Fallback: eingebettete Daten
-      const embedded=Object.keys(aufstellungEingebettet()).map(k=>({
-        id:k,saison:saisonFromKey(k),runde:rundeFromKey(k),spieler:aufstellungEingebettet()[k],inFirestore:false,source:"embedded"
-      }));
-      setAufstellungen(embedded);
-      if(embedded.length>0) setSelId(embedded[0].id);
+      setAufstellungen([]);
       setLoading(false);
     });
   },[]);
@@ -12648,7 +12637,7 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
   </div>;
 
   // Spieler mit stammErsatz + Status aus Verwaltung anreichern
-  // PDF-Name: "Titz, Stefan" → match mit players.lastName="Titz", firstName="Stefan"
+  // PDF-Name: "Muster, Max" → match mit players.lastName="Muster", firstName="Max"
   const spieler=(aufstellungen.find(a=>a.id===selId)?.spieler)||[];
   const enriched=spieler.map(s=>{
     const nameParts=(s.name||"").split(",").map(p=>p.trim());
@@ -15402,7 +15391,7 @@ function PushRegelnVerwaltung({showToast}){
     const aufKey=aufKeyAkt;   // V501
     const u=onSnapshot(doc(db,"config",aufKey),snap=>{
       const data=snap.exists()&&(snap.data().spieler||[]).length>0
-        ? snap.data().spieler : (aufstellungEingebettet()[aufKey]||[]);
+        ? snap.data().spieler : [];
       const namen=[...new Set(data.map(r=>r.mannschaft).filter(Boolean))]
         .sort((a,b)=>a.localeCompare(b,"de"));
       setMannschaften(namen);
@@ -17685,7 +17674,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         <div style={{fontSize:11,color:"var(--text2)",margin:"8px 0 10px",lineHeight:1.5}}>
           Verschickt an alle {mitEchterMail.length} Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt
           sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse
-          liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.
+          liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.
         </div>
         <button onClick={doSammelReparatur} disabled={sammelLauft||mitEchterMail.length===0} style={{
           padding:"9px 16px",background:(sammelLauft||mitEchterMail.length===0)?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",
@@ -19607,9 +19596,9 @@ function BestellungenUebersicht({me, players, isAdmin=false, isMF=false, showToa
     const aufKey=aufKeyAkt;   // V501
     const u=onSnapshot(doc(db,"config",aufKey),snap=>{
       const data=snap.exists()&&(snap.data().spieler||[]).length>0
-        ? snap.data().spieler : (aufstellungEingebettet()[aufKey]||[]);
+        ? snap.data().spieler : [];
       setAufSpieler(data);
-    },()=>setAufSpieler(aufstellungEingebettet()[aufKey]||[]));
+    },()=>setAufSpieler([]));
     return u;
   },[aufKeyAkt]);
 
@@ -20855,8 +20844,8 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
   useEffect(() => {
     const unsub = onSnapshot(doc(db,"config",aufKeyAkt), snap=>{
       const d = snap.exists() ? (snap.data().spieler||[]) : [];
-      setAufSpieler(d.length ? d : (aufstellungEingebettet()[aufKeyAkt]||[]));
-    }, ()=> setAufSpieler(aufstellungEingebettet()[aufKeyAkt]||[]));
+      setAufSpieler(d.length ? d : []);
+    }, ()=> setAufSpieler([]));
     return unsub;
   }, [aufKeyAkt]);
   useEffect(() => {
@@ -23135,8 +23124,7 @@ function AufstellungUpload({showToast}) {
       const ts=Date.now();
 
       if(!spielerData || spielerData.length===0){
-        spielerData = aufstellungEingebettet()[key] || [];
-        if(spielerData.length===0){ showToast("Keine Aufstellungsdaten im PDF erkannt","❌"); setUploading(false); return; }
+        showToast("Keine Aufstellungsdaten im PDF erkannt","❌"); setUploading(false); return;
       }
 
       // ── Sicherheitsabfrage: bestätigen, welche Aufstellung überschrieben/angelegt wird ──
@@ -23150,7 +23138,7 @@ function AufstellungUpload({showToast}) {
       let vorRowsV631=null;
       if(isRueck){
         const vKey=key.replace(/_R$/,"_V");
-        try{ const vs=await getDoc(doc(db,"config",vKey)); vorRowsV631 = vs.exists()&&(vs.data().spieler||[]).length ? vs.data().spieler : (aufstellungEingebettet()[vKey]||[]); }catch(e){ vorRowsV631=aufstellungEingebettet()[vKey]||[]; }
+        try{ const vs=await getDoc(doc(db,"config",vKey)); vorRowsV631 = vs.exists()&&(vs.data().spieler||[]).length ? vs.data().spieler : []; }catch(e){ vorRowsV631=[]; }
       }
 
       // 1. Spielerdaten + Timestamp speichern
@@ -25120,11 +25108,11 @@ const ICON_APPLE_KARTEN = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAB
 // V501: aus der aktuellen Saison (Vor-/Rückrunde laut Saisons-Editor).
 function useAufstellungSpieler(){
   const id = aktAufstellungKey();
-  const [liste,setListe]=useState(aufstellungEingebettet()[id]||[]);
+  const [liste,setListe]=useState([]);
   useEffect(()=>{
     const u=onSnapshot(doc(db,"config",id), snap=>{
       const d=snap.exists()&&(snap.data().spieler||[]).length>0
-        ? snap.data().spieler : (aufstellungEingebettet()[id]||[]);
+        ? snap.data().spieler : [];
       setListe(d);
     },()=>{});
     return u;
@@ -27024,9 +27012,9 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       for(const ak of [...new Set([so.auf, so.aufV, so.aufR])]){
         unsubs.push(onSnapshot(doc(db,"config",ak),snap=>{
           const data = snap.exists()&&(snap.data().spieler||[]).length>0
-            ? snap.data().spieler : (aufstellungEingebettet()[ak]||[]);
+            ? snap.data().spieler : [];
           setAufstellungen(p=>({...p,[ak]:data}));
-        },()=>{ setAufstellungen(p=>({...p,[ak]:aufstellungEingebettet()[ak]||[]})); }));
+        },()=>{ setAufstellungen(p=>({...p,[ak]:[]})); }));
       }
     }
     return ()=>unsubs.forEach(u=>u());
@@ -27917,222 +27905,9 @@ function SpielbetrieblTab({isSuperAdmin, scrollToTeam=""}) {
 
 
 // ─── INITIAL SPIELPLAN DATA ──────────────────────────────────────────────────
-// ─── AUFSTELLUNGEN ALLE 4 HALBRUNDEN ─────────────────────────────────────────
-
-// RR 2025/26
-const AUFSTELLUNG_2025_2026_R = [
-  {mannschaft:"Erwachsene",rang:"1.1",qTtr:"1683",name:"Titz, Stefan"},
-  {mannschaft:"Erwachsene",rang:"1.2",qTtr:"1640",name:"Martin, Peter"},
-  {mannschaft:"Erwachsene",rang:"1.3",qTtr:"1608",name:"Meilinger, Thomas"},
-  {mannschaft:"Erwachsene",rang:"1.4",qTtr:"1569",name:"Schütz, Jürgen"},
-  {mannschaft:"Erwachsene II",rang:"2.1",qTtr:"1485",name:"Crăciun, Gheorghe-Dinu",bem:"gA"},
-  {mannschaft:"Erwachsene II",rang:"2.2",qTtr:"1449",name:"Gomolka, Mariusz"},
-  {mannschaft:"Erwachsene II",rang:"2.3",qTtr:"1427",name:"Frodl, Matthias"},
-  {mannschaft:"Erwachsene II",rang:"2.4",qTtr:"1389",name:"Schneider, Patrick"},
-  {mannschaft:"Erwachsene III",rang:"3.1",qTtr:"1372",name:"Heinzmann, Peter"},
-  {mannschaft:"Erwachsene III",rang:"3.2",qTtr:"1366",name:"Uecker, Thomas"},
-  {mannschaft:"Erwachsene III",rang:"3.3",qTtr:"1336",name:"Lammai, Michael"},
-  {mannschaft:"Erwachsene III",rang:"3.4",qTtr:"1336",name:"Heinzmann, Wolfgang"},
-  {mannschaft:"Erwachsene IV",rang:"4.1",qTtr:"1340",name:"Heep, Marcel",bem:"RES"},
-  {mannschaft:"Erwachsene IV",rang:"4.2",qTtr:"1315",name:"Emmel, Thomas"},
-  {mannschaft:"Erwachsene IV",rang:"4.3",qTtr:"1222",name:"Köhler, Esther"},
-  {mannschaft:"Erwachsene IV",rang:"4.4",qTtr:"1211",name:"Heistrüvers, Ralf"},
-  {mannschaft:"Erwachsene IV",rang:"4.5",qTtr:"1205",name:"Ries, Timo",bem:"RES"},
-  {mannschaft:"Erwachsene IV",rang:"4.6",qTtr:"1188",name:"Bill, Erwin"},
-  {mannschaft:"Erwachsene V",rang:"5.1",qTtr:"1136",name:"Weis, Christoph"},
-  {mannschaft:"Erwachsene V",rang:"5.2",qTtr:"1107",name:"Meilinger, Kira"},
-  {mannschaft:"Erwachsene V",rang:"5.3",qTtr:"1092",name:"Schmid, Heiko"},
-  {mannschaft:"Erwachsene V",rang:"5.4",qTtr:"1085",name:"Göttlich, Julian"},
-  {mannschaft:"Erwachsene V",rang:"5.5",qTtr:"1074",name:"Bonkowski, Jörg"},
-  {mannschaft:"Erwachsene V",rang:"5.6",qTtr:"1064",name:"Schuy, Bärbel"},
-  {mannschaft:"Erwachsene V",rang:"5.7",qTtr:"1055",name:"Riedel, Michael"},
-  {mannschaft:"Erwachsene V",rang:"5.8",qTtr:"1044",name:"Meurer, Thomas"},
-  {mannschaft:"Erwachsene V",rang:"5.9",qTtr:"1029",name:"Beger, René"},
-  {mannschaft:"Erwachsene V",rang:"5.10",qTtr:"1024",name:"Hermansa, Simon"},
-  {mannschaft:"Erwachsene V",rang:"5.11",qTtr:"1012",name:"Bastian, Marianne"},
-  {mannschaft:"Erwachsene V",rang:"5.12",qTtr:"1002",name:"Krombach, Katrin"},
-  {mannschaft:"Erwachsene V",rang:"5.13",qTtr:"957",name:"Meyer, André"},
-  {mannschaft:"Erwachsene V",rang:"5.14",qTtr:"963",name:"Nußer, Antje"},
-  {mannschaft:"Erwachsene V",rang:"5.15",qTtr:"943",name:"Heinzmann, Anna-Maria"},
-  {mannschaft:"Erwachsene V",rang:"5.16",qTtr:"927",name:"Wörner, Thorsten"},
-  {mannschaft:"Erwachsene V",rang:"5.17",qTtr:"900",name:"Höhler, Lukas"},
-  {mannschaft:"Mädchen 15",rang:"1.1",qTtr:"901",name:"Horz, Leonie"},
-  {mannschaft:"Mädchen 15",rang:"1.2",qTtr:"887",name:"Heep, Marietta"},
-  {mannschaft:"Mädchen 15",rang:"1.3",qTtr:"771",name:"Krämer, Victoria"},
-  {mannschaft:"Mädchen 15",rang:"1.4",qTtr:"789",name:"Schwepper, Emilia Sophie",bem:"NES"},
-  {mannschaft:"Mädchen 15",rang:"1.5",qTtr:"788",name:"Horz, Lara Marie",bem:"NES"},
-  {mannschaft:"Mädchen 15",rang:"1.6",qTtr:"715",name:"Riedel, Emma",bem:"NES"},
-  {mannschaft:"Mädchen 15",rang:"1.7",qTtr:"698",name:"Simon, Lina",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.1",qTtr:"789",name:"Schwepper, Emilia Sophie"},
-  {mannschaft:"Mädchen 13",rang:"1.2",qTtr:"788",name:"Horz, Lara Marie"},
-  {mannschaft:"Mädchen 13",rang:"1.3",qTtr:"715",name:"Riedel, Emma"},
-  {mannschaft:"Mädchen 13",rang:"1.4",qTtr:"698",name:"Simon, Lina"},
-];
-
-// VR 2025/26
-const AUFSTELLUNG_2025_2026_V = [
-  {mannschaft:"Erwachsene",rang:"1.1",qTtr:"1683",name:"Titz, Stefan"},
-  {mannschaft:"Erwachsene",rang:"1.2",qTtr:"1676",name:"Martin, Peter"},
-  {mannschaft:"Erwachsene",rang:"1.3",qTtr:"1616",name:"Meilinger, Thomas"},
-  {mannschaft:"Erwachsene",rang:"1.4",qTtr:"1617",name:"Schütz, Jürgen"},
-  {mannschaft:"Erwachsene II",rang:"2.1",qTtr:"1491",name:"Crăciun, Gheorghe-Dinu",bem:"gA"},
-  {mannschaft:"Erwachsene II",rang:"2.2",qTtr:"1440",name:"Frodl, Matthias"},
-  {mannschaft:"Erwachsene II",rang:"2.3",qTtr:"1427",name:"Gomolka, Mariusz"},
-  {mannschaft:"Erwachsene II",rang:"2.4",qTtr:"1399",name:"Schneider, Patrick"},
-  {mannschaft:"Erwachsene III",rang:"3.1",qTtr:"1360",name:"Lammai, Michael",bem:"RES"},
-  {mannschaft:"Erwachsene III",rang:"3.2",qTtr:"1351",name:"Uecker, Thomas"},
-  {mannschaft:"Erwachsene III",rang:"3.3",qTtr:"1337",name:"Heinzmann, Wolfgang"},
-  {mannschaft:"Erwachsene III",rang:"3.4",qTtr:"1335",name:"Emmel, Thomas"},
-  {mannschaft:"Erwachsene III",rang:"3.5",qTtr:"1330",name:"Heinzmann, Peter"},
-  {mannschaft:"Erwachsene IV",rang:"4.1",qTtr:"1260",name:"Köhler, Esther"},
-  {mannschaft:"Erwachsene IV",rang:"4.2",qTtr:"1248",name:"Heistrüvers, Ralf"},
-  {mannschaft:"Erwachsene IV",rang:"4.3",qTtr:"1203",name:"Ries, Timo",bem:"RES"},
-  {mannschaft:"Erwachsene IV",rang:"4.4",qTtr:"1173",name:"Bill, Erwin"},
-  {mannschaft:"Erwachsene IV",rang:"4.5",qTtr:"1122",name:"Schmid, Heiko"},
-  {mannschaft:"Erwachsene V",rang:"5.1",qTtr:"1116",name:"Weis, Christoph"},
-  {mannschaft:"Erwachsene V",rang:"5.2",qTtr:"1107",name:"Meilinger, Kira"},
-  {mannschaft:"Erwachsene V",rang:"5.3",qTtr:"1099",name:"Göttlich, Julian"},
-  {mannschaft:"Erwachsene V",rang:"5.4",qTtr:"1087",name:"Bonkowski, Jörg"},
-  {mannschaft:"Erwachsene V",rang:"5.5",qTtr:"1064",name:"Schuy, Bärbel"},
-  {mannschaft:"Erwachsene V",rang:"5.6",qTtr:"1057",name:"Riedel, Michael"},
-  {mannschaft:"Erwachsene V",rang:"5.7",qTtr:"1038",name:"Beger, René"},
-  {mannschaft:"Erwachsene V",rang:"5.8",qTtr:"1012",name:"Bastian, Marianne"},
-  {mannschaft:"Erwachsene V",rang:"5.9",qTtr:"1002",name:"Krombach, Katrin"},
-  {mannschaft:"Erwachsene V",rang:"5.10",qTtr:"975",name:"Meyer, André"},
-  {mannschaft:"Erwachsene V",rang:"5.11",qTtr:"963",name:"Nußer, Antje"},
-  {mannschaft:"Erwachsene V",rang:"5.12",qTtr:"943",name:"Heinzmann, Anna-Maria"},
-  {mannschaft:"Erwachsene V",rang:"5.13",qTtr:"939",name:"Wörner, Thorsten"},
-  {mannschaft:"Erwachsene V",rang:"5.14",qTtr:"901",name:"Höhler, Lukas"},
-  {mannschaft:"Erwachsene V",rang:"5.15",qTtr:"—",name:"Hermansa, Simon"},
-  {mannschaft:"Mädchen 15",rang:"1.1",qTtr:"909",name:"Horz, Leonie"},
-  {mannschaft:"Mädchen 15",rang:"1.2",qTtr:"806",name:"Krämer, Victoria"},
-  {mannschaft:"Mädchen 15",rang:"1.3",qTtr:"797",name:"Heep, Marietta"},
-  {mannschaft:"Mädchen 15",rang:"1.4",qTtr:"805",name:"Schwepper, Emilia Sophie",bem:"NES"},
-  {mannschaft:"Mädchen 15",rang:"1.5",qTtr:"747",name:"Horz, Lara Marie",bem:"NES"},
-  {mannschaft:"Mädchen 15",rang:"1.6",qTtr:"739",name:"Riedel, Emma",bem:"NES"},
-  {mannschaft:"Mädchen 15",rang:"1.7",qTtr:"716",name:"Simon, Lina",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.1",qTtr:"805",name:"Schwepper, Emilia Sophie"},
-  {mannschaft:"Mädchen 13",rang:"1.2",qTtr:"747",name:"Horz, Lara Marie"},
-  {mannschaft:"Mädchen 13",rang:"1.3",qTtr:"739",name:"Riedel, Emma"},
-  {mannschaft:"Mädchen 13",rang:"1.4",qTtr:"716",name:"Simon, Lina"},
-];
-
-// RR 2024/25
-const AUFSTELLUNG_2024_2025_R = [
-  {mannschaft:"Erwachsene",rang:"1.1",qTtr:"1676",name:"Titz, Stefan"},
-  {mannschaft:"Erwachsene",rang:"1.2",qTtr:"1670",name:"Martin, Peter"},
-  {mannschaft:"Erwachsene",rang:"1.3",qTtr:"1599",name:"Meilinger, Thomas"},
-  {mannschaft:"Erwachsene",rang:"1.4",qTtr:"1585",name:"Schütz, Jürgen"},
-  {mannschaft:"Erwachsene II",rang:"2.1",qTtr:"1522",name:"Crăciun, Gheorghe-Dinu",bem:"gA"},
-  {mannschaft:"Erwachsene II",rang:"2.2",qTtr:"1457",name:"Frodl, Matthias"},
-  {mannschaft:"Erwachsene II",rang:"2.3",qTtr:"1428",name:"Gomolka, Mariusz"},
-  {mannschaft:"Erwachsene II",rang:"2.4",qTtr:"1389",name:"Schneider, Patrick"},
-  {mannschaft:"Erwachsene III",rang:"3.1",qTtr:"1360",name:"Lammai, Michael"},
-  {mannschaft:"Erwachsene III",rang:"3.2",qTtr:"1346",name:"Emmel, Thomas"},
-  {mannschaft:"Erwachsene III",rang:"3.3",qTtr:"1320",name:"Heinzmann, Wolfgang"},
-  {mannschaft:"Erwachsene III",rang:"3.4",qTtr:"1305",name:"Heinzmann, Peter"},
-  {mannschaft:"Erwachsene IV",rang:"4.1",qTtr:"1313",name:"Uecker, Thomas"},
-  {mannschaft:"Erwachsene IV",rang:"4.2",qTtr:"1298",name:"Köhler, Esther",bem:"WES"},
-  {mannschaft:"Erwachsene IV",rang:"4.3",qTtr:"1240",name:"Heistrüvers, Ralf"},
-  {mannschaft:"Erwachsene IV",rang:"4.4",qTtr:"1223",name:"Münz, Theresa",bem:"WES"},
-  {mannschaft:"Erwachsene IV",rang:"4.5",qTtr:"1186",name:"Bill, Erwin"},
-  {mannschaft:"Erwachsene IV",rang:"4.6",qTtr:"1161",name:"Schmid, Heiko"},
-  {mannschaft:"Erwachsene V",rang:"5.1",qTtr:"1133",name:"Weis, Christoph"},
-  {mannschaft:"Erwachsene V",rang:"5.2",qTtr:"1093",name:"Bonkowski, Jörg"},
-  {mannschaft:"Erwachsene V",rang:"5.3",qTtr:"1090",name:"Göttlich, Julian"},
-  {mannschaft:"Erwachsene V",rang:"5.4",qTtr:"1089",name:"Meilinger, Kira",bem:"WES"},
-  {mannschaft:"Erwachsene V",rang:"5.5",qTtr:"1067",name:"Beger, René"},
-  {mannschaft:"Erwachsene V",rang:"5.6",qTtr:"1061",name:"Riedel, Michael"},
-  {mannschaft:"Erwachsene V",rang:"5.7",qTtr:"975",name:"Meyer, André"},
-  {mannschaft:"Erwachsene V",rang:"5.8",qTtr:"984",name:"Schardt, Rainer"},
-  {mannschaft:"Erwachsene V",rang:"5.9",qTtr:"945",name:"Wörner, Thorsten"},
-  {mannschaft:"Erwachsene V",rang:"5.10",qTtr:"901",name:"Höhler, Lukas"},
-  {mannschaft:"Damen",rang:"1.1",qTtr:"1298",name:"Köhler, Esther"},
-  {mannschaft:"Damen",rang:"1.2",qTtr:"1223",name:"Münz, Theresa"},
-  {mannschaft:"Damen",rang:"1.3",qTtr:"1089",name:"Meilinger, Kira"},
-  {mannschaft:"Damen",rang:"1.4",qTtr:"1086",name:"Schuy, Bärbel"},
-  {mannschaft:"Damen",rang:"1.5",qTtr:"1021",name:"Bastian, Marianne"},
-  {mannschaft:"Damen",rang:"1.6",qTtr:"1014",name:"Krombach, Katrin"},
-  {mannschaft:"Damen",rang:"1.7",qTtr:"963",name:"Nußer, Antje"},
-  {mannschaft:"Damen",rang:"1.8",qTtr:"943",name:"Heinzmann, Anna-Maria"},
-  {mannschaft:"Mädchen 13",rang:"1.1",qTtr:"851",name:"Horz, Leonie"},
-  {mannschaft:"Mädchen 13",rang:"1.2",qTtr:"841",name:"Schwepper, Emilia Sophie",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.3",qTtr:"836",name:"Heep, Marietta"},
-  {mannschaft:"Mädchen 13",rang:"1.4",qTtr:"823",name:"Krämer, Victoria"},
-  {mannschaft:"Mädchen 13",rang:"1.5",qTtr:"785",name:"Horz, Lara Marie",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.6",qTtr:"749",name:"Simon, Lina",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.7",qTtr:"725",name:"Heep, Carlotta",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.8",qTtr:"701",name:"Riedel, Emma",bem:"NES"},
-  {mannschaft:"Mädchen 11",rang:"1.1",qTtr:"841",name:"Schwepper, Emilia Sophie"},
-  {mannschaft:"Mädchen 11",rang:"1.2",qTtr:"785",name:"Horz, Lara Marie"},
-  {mannschaft:"Mädchen 11",rang:"1.3",qTtr:"749",name:"Simon, Lina"},
-  {mannschaft:"Mädchen 11",rang:"1.4",qTtr:"725",name:"Heep, Carlotta"},
-  {mannschaft:"Mädchen 11",rang:"1.5",qTtr:"701",name:"Riedel, Emma"},
-];
-
-// VR 2024/25
-const AUFSTELLUNG_2024_2025_V = [
-  {mannschaft:"Erwachsene",rang:"1.1",qTtr:"1651",name:"Martin, Peter"},
-  {mannschaft:"Erwachsene",rang:"1.2",qTtr:"1631",name:"Titz, Stefan"},
-  {mannschaft:"Erwachsene",rang:"1.3",qTtr:"1627",name:"Schütz, Jürgen"},
-  {mannschaft:"Erwachsene",rang:"1.4",qTtr:"1594",name:"Meilinger, Thomas"},
-  {mannschaft:"Erwachsene II",rang:"2.1",qTtr:"1488",name:"Frodl, Matthias"},
-  {mannschaft:"Erwachsene II",rang:"2.2",qTtr:"1484",name:"Crăciun, Gheorghe-Dinu",bem:"gA"},
-  {mannschaft:"Erwachsene II",rang:"2.3",qTtr:"1444",name:"Gomolka, Mariusz"},
-  {mannschaft:"Erwachsene II",rang:"2.4",qTtr:"1406",name:"Schneider, Patrick"},
-  {mannschaft:"Erwachsene III",rang:"3.1",qTtr:"1360",name:"Lammai, Michael"},
-  {mannschaft:"Erwachsene III",rang:"3.2",qTtr:"1355",name:"Emmel, Thomas"},
-  {mannschaft:"Erwachsene III",rang:"3.3",qTtr:"1333",name:"Heinzmann, Wolfgang"},
-  {mannschaft:"Erwachsene III",rang:"3.4",qTtr:"1274",name:"Köhler, Esther",bem:"WES"},
-  {mannschaft:"Erwachsene III",rang:"3.5",qTtr:"1251",name:"Heinzmann, Peter"},
-  {mannschaft:"Erwachsene IV",rang:"4.1",qTtr:"1257",name:"Uecker, Thomas"},
-  {mannschaft:"Erwachsene IV",rang:"4.2",qTtr:"1241",name:"Heistrüvers, Ralf",bem:"RES"},
-  {mannschaft:"Erwachsene IV",rang:"4.3",qTtr:"1238",name:"Münz, Theresa",bem:"WES"},
-  {mannschaft:"Erwachsene IV",rang:"4.4",qTtr:"1201",name:"Bill, Erwin"},
-  {mannschaft:"Erwachsene IV",rang:"4.5",qTtr:"1165",name:"Schmid, Heiko"},
-  {mannschaft:"Erwachsene IV",rang:"4.6",qTtr:"1158",name:"Weis, Christoph"},
-  {mannschaft:"Erwachsene V",rang:"5.1",qTtr:"1108",name:"Meilinger, Kira",bem:"WES"},
-  {mannschaft:"Erwachsene V",rang:"5.2",qTtr:"1064",name:"Bonkowski, Jörg"},
-  {mannschaft:"Erwachsene V",rang:"5.3",qTtr:"1063",name:"Göttlich, Julian"},
-  {mannschaft:"Erwachsene V",rang:"5.4",qTtr:"1046",name:"Beger, René"},
-  {mannschaft:"Erwachsene V",rang:"5.5",qTtr:"1043",name:"Riedel, Michael"},
-  {mannschaft:"Erwachsene V",rang:"5.6",qTtr:"990",name:"Meyer, André"},
-  {mannschaft:"Erwachsene V",rang:"5.7",qTtr:"984",name:"Schardt, Rainer"},
-  {mannschaft:"Erwachsene V",rang:"5.8",qTtr:"915",name:"Höhler, Lukas"},
-  {mannschaft:"Damen",rang:"1.1",qTtr:"1274",name:"Köhler, Esther"},
-  {mannschaft:"Damen",rang:"1.2",qTtr:"1238",name:"Münz, Theresa"},
-  {mannschaft:"Damen",rang:"1.3",qTtr:"1108",name:"Meilinger, Kira"},
-  {mannschaft:"Damen",rang:"1.4",qTtr:"1101",name:"Bastian, Marianne"},
-  {mannschaft:"Damen",rang:"1.5",qTtr:"1099",name:"Schuy, Bärbel"},
-  {mannschaft:"Damen",rang:"1.6",qTtr:"1009",name:"Krombach, Katrin"},
-  {mannschaft:"Damen",rang:"1.7",qTtr:"986",name:"Nußer, Antje"},
-  {mannschaft:"Damen",rang:"1.8",qTtr:"943",name:"Heinzmann, Anna-Maria"},
-  {mannschaft:"Mädchen 13",rang:"1.1",qTtr:"786",name:"Krämer, Victoria"},
-  {mannschaft:"Mädchen 13",rang:"1.2",qTtr:"749",name:"Schwepper, Emilia Sophie",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.3",qTtr:"747",name:"Heep, Marietta"},
-  {mannschaft:"Mädchen 13",rang:"1.4",qTtr:"731",name:"Horz, Leonie"},
-  {mannschaft:"Mädchen 13",rang:"1.5",qTtr:"726",name:"Riedel, Emma",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.6",qTtr:"683",name:"Horz, Lara Marie",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.7",qTtr:"713",name:"Heep, Carlotta",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.8",qTtr:"641",name:"Simon, Lina",bem:"NES"},
-  {mannschaft:"Mädchen 13",rang:"1.9",qTtr:"639",name:"Termer, Lina",bem:"NES"},
-  {mannschaft:"Mädchen 11",rang:"1.1",qTtr:"749",name:"Schwepper, Emilia Sophie"},
-  {mannschaft:"Mädchen 11",rang:"1.2",qTtr:"726",name:"Riedel, Emma"},
-  {mannschaft:"Mädchen 11",rang:"1.3",qTtr:"683",name:"Horz, Lara Marie"},
-  {mannschaft:"Mädchen 11",rang:"1.4",qTtr:"713",name:"Heep, Carlotta"},
-  {mannschaft:"Mädchen 11",rang:"1.5",qTtr:"641",name:"Simon, Lina"},
-  {mannschaft:"Mädchen 11",rang:"1.6",qTtr:"639",name:"Termer, Lina"},
-];
-
-// Lookup-Tabelle für alle Aufstellungen
-// V509: Eingebaute Aufstellungen früherer Saisons gibt es nur für den Ursprungsverein.
-function aufstellungEingebettet(){ return istUrsprungsverein() ? AUFSTELLUNG_DATA : {}; }
-const AUFSTELLUNG_DATA = {
-  "aufstellung_2025_2026_R": AUFSTELLUNG_2025_2026_R,
-  "aufstellung_2025_2026_V": AUFSTELLUNG_2025_2026_V,
-  "aufstellung_2024_2025_R": AUFSTELLUNG_2024_2025_R,
-  "aufstellung_2024_2025_V": AUFSTELLUNG_2024_2025_V,
-};
+// V640: Die früher hier eingebauten Aufstellungen (2024/25 und 2025/26) sind entfernt. Der Code
+// ist für jeden Besucher ladbar, Namen und QTTR-Werte gehören deshalb nur in die Datenbank
+// (config/aufstellung_<Saison>_<R|V>, lesbar nur für Mitglieder).
 const INITIAL_SPIELPLAN = [{"datum": "05.09.25", "tag": "Fr", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "Tischtennisclub Elz", "ergebnis": "9:1", "aenderung": ""}, {"datum": "09.09.25", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "VfR 1919 Limburg", "ergebnis": "6:4", "aenderung": ""}, {"datum": "09.09.25", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Erwachsene V (P)", "ort": "Heim", "gegner": "TuS Gaudernbach 1911 II", "ergebnis": "2:4", "aenderung": "T"}, {"datum": "19.09.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TTC G.-W. Staffel 1953 IV", "ergebnis": "4:6", "aenderung": ""}, {"datum": "19.09.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "STV 1911 Drommershausen III", "ergebnis": "6:4", "aenderung": ""}, {"datum": "20.09.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TTC 1950 Eisenbach IV", "ergebnis": "3:7", "aenderung": ""}, {"datum": "20.09.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TTC 1968 Oberbrechen V", "ergebnis": "3:7", "aenderung": ""}, {"datum": "26.09.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TV Münster 1902", "ergebnis": "3:7", "aenderung": ""}, {"datum": "26.09.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TuS Wirbelau 1901 III", "ergebnis": "0:10", "aenderung": ""}, {"datum": "27.09.25", "tag": "Sa", "uhrzeit": "13:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC G.-W. Staffel 1953", "ergebnis": "3:7", "aenderung": ""}, {"datum": "27.09.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TTC Bad Camberg III", "ergebnis": "8:2", "aenderung": ""}, {"datum": "30.09.25", "tag": "Di", "uhrzeit": "17:30", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "TuS 1911 Elkerhausen", "ergebnis": "8:2", "aenderung": "V"}, {"datum": "30.09.25", "tag": "Di", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC 1953 Villmar II", "ergebnis": "5:5", "aenderung": "V"}, {"datum": "30.09.25", "tag": "Di", "uhrzeit": "20:30", "mannschaft": "Erwachsene II (P)", "ort": "Heim", "gegner": "TuS Wirbelau 1901 II", "ergebnis": "0:4", "aenderung": ""}, {"datum": "02.10.25", "tag": "Do", "uhrzeit": "17:00", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "TuS Neesbach", "ergebnis": "3:7", "aenderung": ""}, {"datum": "04.10.25", "tag": "Sa", "uhrzeit": "19:30", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TTC G.-W. Staffel 1953 III", "ergebnis": "9:1", "aenderung": ""}, {"datum": "08.10.25", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TTC 1968 Oberbrechen", "ergebnis": "9:1", "aenderung": "T / V"}, {"datum": "15.10.25", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TuS Neesbach IV", "ergebnis": "2:8", "aenderung": "V"}, {"datum": "21.10.25", "tag": "Di", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC Lindenholzhausen", "ergebnis": "7:3", "aenderung": "V"}, {"datum": "22.10.25", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "TTC 1968 Werschau III", "ergebnis": "10:0", "aenderung": ""}, {"datum": "22.10.25", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TuS 1904 Weinbach II", "ergebnis": "6:4", "aenderung": "T / V"}, {"datum": "23.10.25", "tag": "Do", "uhrzeit": "17:00", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "SV Odersbach 1960", "ergebnis": "3:7", "aenderung": ""}, {"datum": "24.10.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TTC 1953 Villmar IV", "ergebnis": "7:3", "aenderung": "V"}, {"datum": "24.10.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TuS Kirschhofen II", "ergebnis": "10:0", "aenderung": ""}, {"datum": "25.10.25", "tag": "Sa", "uhrzeit": "19:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TTF Oberzeuzheim IV", "ergebnis": "10:0", "aenderung": ""}, {"datum": "31.10.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "SG 1908 Blessenbach III", "ergebnis": "7:3", "aenderung": ""}, {"datum": "31.10.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "SG 1908 Blessenbach", "ergebnis": "3:7", "aenderung": ""}, {"datum": "01.11.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TuS 1903 Weilmünster III", "ergebnis": "8:2", "aenderung": ""}, {"datum": "04.11.25", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "Turnverein Würges 1904", "ergebnis": "5:5", "aenderung": "V"}, {"datum": "07.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TUS 05 Dehrn", "ergebnis": "2:8", "aenderung": ""}, {"datum": "07.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TV 1882 Runkel II", "ergebnis": "4:6", "aenderung": ""}, {"datum": "07.11.25", "tag": "Fr", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TTC Offheim 1949", "ergebnis": "7:3", "aenderung": ""}, {"datum": "08.11.25", "tag": "Sa", "uhrzeit": "14:40", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "TTF Oberzeuzheim (M15)", "ergebnis": "1:9", "aenderung": ""}, {"datum": "08.11.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TTC Hausen 1975 III", "ergebnis": "3:7", "aenderung": "T / V"}, {"datum": "08.11.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TTC Bad Camberg II", "ergebnis": "5:5", "aenderung": ""}, {"datum": "14.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TuS 1911 Elkerhausen II", "ergebnis": "2:8", "aenderung": ""}, {"datum": "14.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "Tischtennisclub Elz IV", "ergebnis": "8:2", "aenderung": ""}, {"datum": "14.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TTF Oberzeuzheim VII", "ergebnis": "9:1", "aenderung": ""}, {"datum": "15.11.25", "tag": "Sa", "uhrzeit": "17:00", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TV 1905 Niederselters", "ergebnis": "9:1", "aenderung": ""}, {"datum": "15.11.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "KSG Aulenhausen II", "ergebnis": "5:5", "aenderung": ""}, {"datum": "17.11.25", "tag": "Mo", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TuS Aumenau 1896", "ergebnis": "4:6", "aenderung": ""}, {"datum": "21.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TV 1882 Runkel", "ergebnis": "5:5", "aenderung": ""}, {"datum": "22.11.25", "tag": "Sa", "uhrzeit": "13:00", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "VfR 07 Limburg", "ergebnis": "6:4", "aenderung": ""}, {"datum": "22.11.25", "tag": "Sa", "uhrzeit": "17:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TV Frisch auf Erbach", "ergebnis": "3:7", "aenderung": ""}, {"datum": "23.11.25", "tag": "So", "uhrzeit": "13:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "TTC G.-W. Staffel 1953 VIII", "ergebnis": "9:1", "aenderung": ""}, {"datum": "24.11.25", "tag": "Mo", "uhrzeit": "20:15", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TV 1905 Niederselters", "ergebnis": "10:0", "aenderung": "V"}, {"datum": "25.11.25", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Erwachsene III (P)", "ort": "Heim", "gegner": "STV 1911 Drommershausen", "ergebnis": "4:0", "aenderung": ""}, {"datum": "25.11.25", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "Tischtennisclub Elz VIII", "ergebnis": "7:3", "aenderung": "V"}, {"datum": "28.11.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TTF Oberzeuzheim VI", "ergebnis": "5:5", "aenderung": ""}, {"datum": "29.11.25", "tag": "Sa", "uhrzeit": "15:00", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "TTC Lindenholzhausen", "ergebnis": "6:4", "aenderung": ""}, {"datum": "29.11.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TTC Dillhausen III", "ergebnis": "6:4", "aenderung": ""}, {"datum": "02.12.25", "tag": "Di", "uhrzeit": "19:30", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TTC 1953 Villmar X", "ergebnis": "0:10", "aenderung": "V"}, {"datum": "05.12.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TTC Dillhausen", "ergebnis": "5:5", "aenderung": ""}, {"datum": "06.12.25", "tag": "Sa", "uhrzeit": "14:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC Dillhausen", "ergebnis": "10:0", "aenderung": "T / V"}, {"datum": "06.12.25", "tag": "Sa", "uhrzeit": "15:00", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "SV Rot-Weiß Hadamar", "ergebnis": "7:3", "aenderung": ""}, {"datum": "06.12.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TuS Löhnberg 1909 IV", "ergebnis": "0:10", "aenderung": ""}, {"datum": "09.12.25", "tag": "Di", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC 1953 Villmar", "ergebnis": "1:9", "aenderung": "T / V"}, {"datum": "09.12.25", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TTC Offheim 1949 VI", "ergebnis": "6:4", "aenderung": "V"}, {"datum": "12.12.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TuS Wirbelau 1901", "ergebnis": "0:10", "aenderung": ""}, {"datum": "12.12.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "TV 1882 Runkel III", "ergebnis": "10:0", "aenderung": ""}, {"datum": "12.12.25", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TuS 1912 Obertiefenbach III", "ergebnis": "6:4", "aenderung": ""}, {"datum": "13.12.25", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TV 1896 Nauheim II", "ergebnis": "1:9", "aenderung": ""}, {"datum": "14.12.25", "tag": "So", "uhrzeit": "10:00", "mannschaft": "Erwachsene III (P)", "ort": "Heim", "gegner": "TuS Kirschhofen II", "ergebnis": "1:4", "aenderung": ""}, {"datum": "14.12.25", "tag": "So", "uhrzeit": "13:00", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "TTF Oberzeuzheim", "ergebnis": "4:0", "aenderung": ""}, {"datum": "17.01.26", "tag": "Sa", "uhrzeit": "10:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC Offheim 1949", "ergebnis": "2:8", "aenderung": "V"}, {"datum": "20.01.26", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TTF Oberzeuzheim VII", "ergebnis": "6:4", "aenderung": "V"}, {"datum": "21.01.26", "tag": "Mi", "uhrzeit": "20:15", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "VfR 1919 Limburg", "ergebnis": "7:3", "aenderung": ""}, {"datum": "22.01.26", "tag": "Do", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "TuS Löhnberg 1909 IV", "ergebnis": "9:1", "aenderung": ""}, {"datum": "23.01.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TuS 1912 Obertiefenbach III", "ergebnis": "6:4", "aenderung": ""}, {"datum": "23.01.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "TuS Aumenau 1896", "ergebnis": "7:3", "aenderung": ""}, {"datum": "24.01.26", "tag": "Sa", "uhrzeit": "14:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTC Dillhausen", "ergebnis": "6:4", "aenderung": "V"}, {"datum": "24.01.26", "tag": "Sa", "uhrzeit": "17:30", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "TTC Lindenholzhausen", "ergebnis": "5:5", "aenderung": ""}, {"datum": "30.01.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "SG 1908 Blessenbach", "ergebnis": "7:3", "aenderung": ""}, {"datum": "30.01.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "TTC 1953 Villmar X", "ergebnis": "10:0", "aenderung": ""}, {"datum": "30.01.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TUS 05 Dehrn", "ergebnis": "10:0", "aenderung": ""}, {"datum": "30.01.26", "tag": "Fr", "uhrzeit": "20:15", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TuS 1903 Weilmünster III", "ergebnis": "2:8", "aenderung": ""}, {"datum": "31.01.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TTC G.-W. Staffel 1953 VIII", "ergebnis": "2:8", "aenderung": ""}, {"datum": "04.02.26", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TTC Dillhausen III", "ergebnis": "6:4", "aenderung": ""}, {"datum": "07.02.26", "tag": "Sa", "uhrzeit": "13:00", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "VfR 07 Limburg", "ergebnis": "6:4", "aenderung": "V"}, {"datum": "07.02.26", "tag": "Sa", "uhrzeit": "14:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TTV Eschborn", "ergebnis": "4:3", "aenderung": ""}, {"datum": "11.02.26", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "TV 1882 Runkel II", "ergebnis": "10:0", "aenderung": ""}, {"datum": "12.02.26", "tag": "Do", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "SG 1908 Blessenbach III", "ergebnis": "5:5", "aenderung": ""}, {"datum": "13.02.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TV Frisch auf Erbach", "ergebnis": "6:4", "aenderung": ""}, {"datum": "13.02.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TTC Dillhausen", "ergebnis": "4:6", "aenderung": ""}, {"datum": "14.02.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TV 1882 Runkel", "ergebnis": "7:3", "aenderung": ""}, {"datum": "20.02.26", "tag": "Fr", "uhrzeit": "18:20", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TTC 1953 Villmar II", "ergebnis": "7:3", "aenderung": "V"}, {"datum": "21.02.26", "tag": "Sa", "uhrzeit": "12:30", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "TTF Oberzeuzheim (M15)", "ergebnis": "10:0", "aenderung": ""}, {"datum": "26.02.26", "tag": "Do", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TuS Wirbelau 1901", "ergebnis": "10:0", "aenderung": "V"}, {"datum": "27.02.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TTF Oberzeuzheim VI", "ergebnis": "1:9", "aenderung": ""}, {"datum": "27.02.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "Tischtennisclub Elz VIII", "ergebnis": "6:4", "aenderung": ""}, {"datum": "28.02.26", "tag": "Sa", "uhrzeit": "15:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "TV 1905 Niederselters", "ergebnis": "3:7", "aenderung": ""}, {"datum": "28.02.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TTC 1968 Werschau III", "ergebnis": "0:10", "aenderung": "V"}, {"datum": "28.02.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TTC Offheim 1949 VI", "ergebnis": "3:7", "aenderung": ""}, {"datum": "03.03.26", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TV 1882 Runkel III", "ergebnis": "2:8", "aenderung": ""}, {"datum": "05.03.26", "tag": "Do", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "KSG Aulenhausen II", "ergebnis": "7:3", "aenderung": "V"}, {"datum": "06.03.26", "tag": "Fr", "uhrzeit": "19:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TTF Oberzeuzheim IV", "ergebnis": "4:6", "aenderung": "V"}, {"datum": "06.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TTC 1950 Eisenbach IV", "ergebnis": "3:7", "aenderung": ""}, {"datum": "10.03.26", "tag": "Di", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TuS 1904 Weinbach II", "ergebnis": "6:4", "aenderung": "T / V"}, {"datum": "11.03.26", "tag": "Mi", "uhrzeit": "20:30", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TTC 1968 Oberbrechen VIII", "ergebnis": "3:7", "aenderung": "V"}, {"datum": "13.03.26", "tag": "Fr", "uhrzeit": "17:30", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "TuS 1911 Elkerhausen", "ergebnis": "2:8", "aenderung": ""}, {"datum": "13.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TTC G.-W. Staffel 1953 IV", "ergebnis": "7:3", "aenderung": ""}, {"datum": "13.03.26", "tag": "Fr", "uhrzeit": "20:30", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TV Münster 1902", "ergebnis": "10:0", "aenderung": ""}, {"datum": "20.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TTC G.-W. Staffel 1953 III", "ergebnis": "1:9", "aenderung": ""}, {"datum": "20.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "TuS Neesbach IV", "ergebnis": "8:2", "aenderung": ""}, {"datum": "20.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "TTC Bad Camberg III", "ergebnis": "5:5", "aenderung": ""}, {"datum": "21.03.26", "tag": "Sa", "uhrzeit": "15:00", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "SV Odersbach 1960", "ergebnis": "9:1", "aenderung": ""}, {"datum": "21.03.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TuS Kirschhofen II", "ergebnis": "6:4", "aenderung": ""}, {"datum": "21.03.26", "tag": "Sa", "uhrzeit": "10:00", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TTV 1960 Selters", "ergebnis": "4:1", "aenderung": ""}, {"datum": "25.03.26", "tag": "Mi", "uhrzeit": "20:30", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "TTC 1968 Oberbrechen", "ergebnis": "1:9", "aenderung": "T / V"}, {"datum": "27.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "TuS 1912 Obertiefenbach VI", "ergebnis": "10:0", "aenderung": ""}, {"datum": "27.03.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Heim", "gegner": "TTC 1953 Villmar IV", "ergebnis": "6:4", "aenderung": ""}, {"datum": "28.03.26", "tag": "Sa", "uhrzeit": "15:00", "mannschaft": "Mädchen 15", "ort": "Heim", "gegner": "TuS Neesbach", "ergebnis": "10:0", "aenderung": ""}, {"datum": "28.03.26", "tag": "Sa", "uhrzeit": "15:00", "mannschaft": "Mädchen 13", "ort": "Heim", "gegner": "Tischtennisclub Elz", "ergebnis": "1:9", "aenderung": ""}, {"datum": "28.03.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 3", "ort": "Heim", "gegner": "TuS Wirbelau 1901 III", "ergebnis": "2:8", "aenderung": ""}, {"datum": "04.04.26", "tag": "Sa", "uhrzeit": "14:30", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TTC 1953 Villmar", "ergebnis": "10:0", "aenderung": "T / V"}, {"datum": "10.04.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 5", "ort": "Auswärts", "gegner": "TV 1896 Nauheim II", "ergebnis": "3:7", "aenderung": "V"}, {"datum": "17.04.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TTC Hausen 1975 III", "ergebnis": "9:1", "aenderung": "T"}, {"datum": "17.04.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "Turnverein Würges 1904", "ergebnis": "9:1", "aenderung": ""}, {"datum": "17.04.26", "tag": "Fr", "uhrzeit": "20:15", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TTC 1968 Oberbrechen V", "ergebnis": "10:0", "aenderung": ""}, {"datum": "17.04.26", "tag": "Fr", "uhrzeit": "20:30", "mannschaft": "Herren 1", "ort": "Auswärts", "gegner": "TV 1905 Niederselters", "ergebnis": "10:0", "aenderung": "T"}, {"datum": "18.04.26", "tag": "Sa", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TTC Lindenholzhausen", "ergebnis": "0:10", "aenderung": ""}, {"datum": "22.04.26", "tag": "Mi", "uhrzeit": "20:00", "mannschaft": "Herren 2", "ort": "Auswärts", "gegner": "TuS 1911 Elkerhausen II", "ergebnis": "4:6", "aenderung": ""}, {"datum": "24.04.26", "tag": "Fr", "uhrzeit": "17:30", "mannschaft": "Mädchen 13", "ort": "Auswärts", "gegner": "TTC G.-W. Staffel 1953", "ergebnis": "8:2", "aenderung": ""}, {"datum": "24.04.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 1", "ort": "Heim", "gegner": "Tischtennisclub Elz IV", "ergebnis": "7:3", "aenderung": ""}, {"datum": "24.04.26", "tag": "Fr", "uhrzeit": "20:00", "mannschaft": "Herren 3", "ort": "Auswärts", "gegner": "TTC Bad Camberg II", "ergebnis": "8:2", "aenderung": ""}, {"datum": "25.04.26", "tag": "Sa", "uhrzeit": "16:00", "mannschaft": "Mädchen 15", "ort": "Auswärts", "gegner": "SV Rot-Weiß Hadamar (M15)", "ergebnis": "5:5", "aenderung": ""}, {"datum": "25.04.26", "tag": "Sa", "uhrzeit": "18:00", "mannschaft": "Herren 5", "ort": "Heim", "gegner": "TTC 1953 Villmar IX", "ergebnis": "1:9", "aenderung": ""}, {"datum": "09.05.26", "tag": "Sa", "uhrzeit": "13:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TTC G.-W. Staffel 1953 VIII", "ergebnis": "10:0", "aenderung": ""}, {"datum": "09.05.26", "tag": "Sa", "uhrzeit": "16:00", "mannschaft": "Herren 4", "ort": "Heim", "gegner": "TuS Gaudernbach 1911 II", "ergebnis": "0:10", "aenderung": ""}, {"datum": "09.05.26", "tag": "Sa", "uhrzeit": "19:00", "mannschaft": "Herren 4", "ort": "Auswärts", "gegner": "TTC 1968 Oberbrechen VII", "ergebnis": "10:0", "aenderung": ""}];
 
 // ─── GEBURTSTAGE TAB FÜR ERWACHSENE ─────────────────────────────────────────
@@ -28586,9 +28361,9 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
     const aufKey=`aufstellung_${jahre}_V`;
     const unsub=onSnapshot(doc(db,"config",aufKey),snap=>{
       const data=snap.exists()&&(snap.data().spieler||[]).length>0
-        ? snap.data().spieler : (aufstellungEingebettet()[aufKey]||[]);
+        ? snap.data().spieler : [];
       setAufSpielerKal(data);
-    },()=>setAufSpielerKal(aufstellungEingebettet()[`aufstellung_${jahre}_V`]||[]));
+    },()=>setAufSpielerKal([]));
     return unsub;
   },[vorauswahlPlayer,selSaison]);
 
@@ -29347,9 +29122,9 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
     const aufKey = selSeason===aktSpielplanKey() ? aktAufstellungKey() : `aufstellung_${jahre}_V`;
     const unsub=onSnapshot(doc(db,"config",aufKey),snap=>{
       const data=snap.exists()&&(snap.data().spieler||[]).length>0
-        ? snap.data().spieler : (aufstellungEingebettet()[aufKey]||[]);
+        ? snap.data().spieler : [];
       setAufSpielerSP(data);
-    },()=>setAufSpielerSP(aufstellungEingebettet()[aufKey]||[]));
+    },()=>setAufSpielerSP([]));
     return unsub;
   },[vorauswahlPlayer,selSeason]);
 
@@ -31289,8 +31064,8 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
   useEffect(() => {
     const unsub = onSnapshot(doc(db,"config",aufKeyAkt), snap=>{
       const d = snap.exists() ? (snap.data().spieler||[]) : [];
-      setAufSpieler(d.length ? d : (aufstellungEingebettet()[aufKeyAkt]||[]));
-    }, ()=> setAufSpieler(aufstellungEingebettet()[aufKeyAkt]||[]));
+      setAufSpieler(d.length ? d : []);
+    }, ()=> setAufSpieler([]));
     return unsub;
   }, [aufKeyAkt]);
   // Spielcodes + PINs laden (für Spielbericht-Link und PIN in der Hero-Karte).
