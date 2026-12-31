@@ -1,8 +1,8 @@
-// === TTC-App · Version 549 · netlify/functions/manifest.js · erstellt 20.10.2026 (V549: Querformat erlaubt – orientation "any"; V519: Manifest und Symbol je Verein) ===
+// === TTC-App · Version 649 · netlify/functions/manifest.js · erstellt 31.12.2026 (V649: neutrales Symbol für Vereine ohne Logo; V549: Querformat erlaubt – orientation "any"; V519: Manifest und Symbol je Verein) ===
 // Liefert /manifest.webmanifest und die Startbildschirm-Symbole passend zur aufgerufenen
 // Adresse (eigene Domain bzw. Subdomain je Verein, siehe system/datenbereich.domains /
 // basisDomain). Name, Farben und Logo kommen aus vereine/<id>/config/clubConfig.
-// Ohne Vereinslogo wird auf die bisherigen Symbole (/icon-192.png, /icon-512.png) umgeleitet.
+// Ohne Vereinslogo: TTC → bisherige Symbole (/icon-192.png …), andere Vereine → /icon-neutral-….
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "";
 const API_KEY = process.env.FIREBASE_API_KEY || "";
 
@@ -50,7 +50,7 @@ exports.handler = async (event) => {
     const ttc = vid==="ttc-niederzeuzheim";
     if(art==="icon"){
       const m=/^data:(image\/(png|jpe?g|webp));base64,(.+)$/i.exec(cfg.logo||"");
-      if(!m) return { statusCode:302, headers:{ Location: groesse==="512" ? "/icon-512.png" : "/icon-192.png", "Cache-Control":"no-cache" }, body:"" };
+      if(!m) return { statusCode:302, headers:{ Location: `/icon-${ttc?"":"neutral-"}${groesse}.png`, "Cache-Control":"no-cache" }, body:"" };
       return { statusCode:200, isBase64Encoded:true, body:m[3],
         headers:{ "Content-Type":m[1], "Cache-Control":"public, max-age=3600" } };
     }
@@ -69,6 +69,6 @@ exports.handler = async (event) => {
     };
     return { statusCode:200, headers:{ "Content-Type":"application/manifest+json; charset=utf-8", "Cache-Control":"no-cache" }, body:JSON.stringify(manifest) };
   }catch(e){
-    return { statusCode:302, headers:{ Location: art==="icon" ? "/icon-192.png" : "/manifest-standard.webmanifest" }, body:"" };
+    return { statusCode:302, headers:{ Location: art==="icon" ? "/icon-neutral-192.png" : "/manifest-standard.webmanifest" }, body:"" };
   }
 };
