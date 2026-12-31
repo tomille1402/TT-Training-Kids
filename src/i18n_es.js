@@ -667,7 +667,7 @@ export const ES_TEXTE = {
 "→ Login einrichten": "→ Configurar acceso",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 Correo de contraseña / reparación de accesos",
 "Verschickt an alle": "Envía a todas las",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "personas con correo real registrado un correo de contraseña y garantiza que su acceso use la dirección real. Las personas cuya cuenta aún está en una dirección provisional (p. ej. Heiko Schmid) pasan automáticamente a su correo real — todos los datos se conservan.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "personas con correo real registrado un correo de contraseña y garantiza que su acceso use la dirección real. Las personas cuya cuenta aún está en una dirección provisional (p. ej. Max Mustermann) pasan automáticamente a su correo real — todos los datos se conservan.",
 "⏳ Läuft…": "⏳ En curso…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Iniciar reparación conjunta para {0} {1}",
 "Ergebnis": "Resultado",
@@ -3190,4 +3190,5 @@ export const ES_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Volver a mostrar a todos tras guardar",  // V634
 "Vorschau": "Vista previa",  // V634
 "Weihnachtsgruß": "Felicitación navideña",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "No se pudieron cargar las entradas. Inténtalo de nuevo más tarde o contacta con la administración.",  // V641
 };

@@ -667,7 +667,7 @@ export const PT_TEXTE = {
 "→ Login einrichten": "→ Configurar acesso",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 E-mail da palavra-passe / reparação de acessos",
 "Verschickt an alle": "Envia a todas as",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "pessoas com e-mail real registado um e-mail da palavra-passe e garante que o seu acesso usa o endereço real. As pessoas cuja conta ainda está num endereço provisório (p. ex. Heiko Schmid) passam automaticamente para o e-mail real — todos os dados mantêm-se.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "pessoas com e-mail real registado um e-mail da palavra-passe e garante que o seu acesso usa o endereço real. As pessoas cuja conta ainda está num endereço provisório (p. ex. Max Mustermann) passam automaticamente para o e-mail real — todos os dados mantêm-se.",
 "⏳ Läuft…": "⏳ Em curso…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Iniciar reparação conjunta para {0} {1}",
 "Ergebnis": "Resultado",
@@ -3190,4 +3190,5 @@ export const PT_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Mostrar novamente a todos após guardar",  // V634
 "Vorschau": "Pré-visualização",  // V634
 "Weihnachtsgruß": "Mensagem de Natal",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Não foi possível carregar as entradas. Tenta novamente mais tarde ou contacta a administração.",  // V641
 };

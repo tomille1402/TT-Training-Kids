@@ -669,7 +669,7 @@ export const ZH_TEXTE = {
 "→ Login einrichten": "→ 设置登录",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 密码邮件 / 登录修复",
 "Verschickt an alle": "向所有",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "名存有真实邮箱的人员发送密码邮件，并确保其登录使用真实地址。登录账号仍在占位地址上的人员（例如 Heiko Schmid）会自动切换到其真实邮箱——所有数据都保留。",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "名存有真实邮箱的人员发送密码邮件，并确保其登录使用真实地址。登录账号仍在占位地址上的人员（例如 Max Mustermann）会自动切换到其真实邮箱——所有数据都保留。",
 "⏳ Läuft…": "⏳ 进行中……",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 开始为 {0} {1}批量修复",
 "Ergebnis": "结果",
@@ -3192,4 +3192,5 @@ export const ZH_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "保存后再次向所有人显示",  // V634
 "Vorschau": "预览",  // V634
 "Weihnachtsgruß": "圣诞祝福",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "无法加载记录。请稍后重试或联系管理员。",  // V641
 };

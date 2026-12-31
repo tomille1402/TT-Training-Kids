@@ -667,7 +667,7 @@ export const FR_TEXTE = {
 "→ Login einrichten": "→ Configurer la connexion",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 E-mail de mot de passe / réparation des connexions",
 "Verschickt an alle": "Envoie à toutes les",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "personnes ayant une vraie adresse e-mail un e-mail de mot de passe et s'assure que leur connexion utilise la vraie adresse. Les personnes dont le compte de connexion est encore sur une adresse de substitution (p. ex. Heiko Schmid) sont automatiquement basculées sur leur vraie adresse e-mail — toutes les données sont conservées.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "personnes ayant une vraie adresse e-mail un e-mail de mot de passe et s'assure que leur connexion utilise la vraie adresse. Les personnes dont le compte de connexion est encore sur une adresse de substitution (p. ex. Max Mustermann) sont automatiquement basculées sur leur vraie adresse e-mail — toutes les données sont conservées.",
 "⏳ Läuft…": "⏳ En cours…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Lancer la réparation groupée pour {0} {1}",
 "Ergebnis": "Résultat",
@@ -3192,4 +3192,5 @@ export const FR_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Réafficher à tous après l’enregistrement",  // V634
 "Vorschau": "Aperçu",  // V634
 "Weihnachtsgruß": "Message de Noël",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Impossible de charger les entrées. Réessaie plus tard ou contacte l'administration.",  // V641
 };

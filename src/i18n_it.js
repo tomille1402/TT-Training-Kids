@@ -669,7 +669,7 @@ export const IT_TEXTE = {
 "→ Login einrichten": "→ Configura accesso",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 E-mail password / riparazione accessi",
 "Verschickt an alle": "Invia a tutte le",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "persone con e-mail reale registrata un'e-mail per la password e garantisce che il loro accesso usi l'indirizzo reale. Le persone il cui account è ancora su un indirizzo segnaposto (es. Heiko Schmid) vengono spostate automaticamente sulla loro e-mail reale — tutti i dati restano.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "persone con e-mail reale registrata un'e-mail per la password e garantisce che il loro accesso usi l'indirizzo reale. Le persone il cui account è ancora su un indirizzo segnaposto (es. Max Mustermann) vengono spostate automaticamente sulla loro e-mail reale — tutti i dati restano.",
 "⏳ Läuft…": "⏳ In corso…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Avvia riparazione collettiva per {0} {1}",
 "Ergebnis": "Risultato",
@@ -3192,4 +3192,5 @@ export const IT_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Dopo il salvataggio mostra di nuovo a tutti",  // V634
 "Vorschau": "Anteprima",  // V634
 "Weihnachtsgruß": "Auguri di Natale",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Impossibile caricare le voci. Riprova più tardi o contatta l'amministrazione.",  // V641
 };

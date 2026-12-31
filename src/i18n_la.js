@@ -669,7 +669,7 @@ export const LA_TEXTE = {
 "→ Login einrichten": "→ Inscriptionem institue",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 Epistula tesserae / reparatio inscriptionis",
 "Verschickt an alle": "Mittit omnibus",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "personis cum inscriptione electronica vera deposita epistulam tesserae et curat ut inscriptio earum in veram inscriptionem currat. Personae quarum ratio adhuc in inscriptione vicaria iacet (e.g. Heiko Schmid) hoc modo automatice in veram inscriptionem electronicam transferuntur — omnia data servantur.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "personis cum inscriptione electronica vera deposita epistulam tesserae et curat ut inscriptio earum in veram inscriptionem currat. Personae quarum ratio adhuc in inscriptione vicaria iacet (e.g. Max Mustermann) hoc modo automatice in veram inscriptionem electronicam transferuntur — omnia data servantur.",
 "⏳ Läuft…": "⏳ Fit…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Reparationem communem pro {0} {1} incipe",
 "Ergebnis": "Eventus",
@@ -3192,4 +3192,5 @@ export const LA_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Post servationem omnibus iterum ostende",  // V634
 "Vorschau": "Praevisio",  // V634
 "Weihnachtsgruß": "Salutatio natalicia",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Inscriptiones onerari non potuerunt. Quaeso postea iterum conare aut administratores adi.",  // V641
 };

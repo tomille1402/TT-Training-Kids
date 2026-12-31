@@ -1,4 +1,4 @@
-// === TTC-App · Version 640 · erstellt 31.12.2026 ===
+// === TTC-App · Version 642 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "640";
+const APP_VERSION = "642";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -17090,7 +17090,8 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         updatedAt: Date.now(),
       });
 
-      // 2) Altes Spieler-Dokument löschen
+      // 2) Trainernotizen umziehen (V642), dann altes Spieler-Dokument löschen
+      await notizenUmziehen(newId, oldId);
       await deleteDoc(doc(db,"players", oldId));
 
       // 3) Punkt 3: Anwesenheiten migrieren
@@ -17205,6 +17206,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         const oldId=p.id;
         // Spieler-Dokument auf neue UID umziehen
         await setDoc(doc(db,"players",newId),{...p,id:newId,email:echteMail,noLogin:false,updatedAt:Date.now()});
+        await notizenUmziehen(newId, oldId);   // V642
         await deleteDoc(doc(db,"players",oldId));
         // Anwesenheiten migrieren
         const attSnap=await getDocs(collection(db,"attendance"));
@@ -17526,6 +17528,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                         }
                         await deleteDoc(doc(db,"bestellungen",p.id));
                       }
+                      await notizenUmziehen(andere.id, p.id);   // V642
                     }
                     await deleteDoc(doc(db,"players",p.id));
                     showToast("Profil gelöscht","🗑️");
@@ -21705,6 +21708,7 @@ function ErfolgeTab({player, hideTraining=false}) {
 function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
   const [observations,setObservations] = useState([]);
   const [loading,setLoading] = useState(false);
+  const [ladeFehler,setLadeFehler] = useState(false);   // V641
   const [showForm,setShowForm] = useState(false);
   const [form,setForm] = useState({date:new Date().toLocaleDateString("sv"),context:"Training",strengths:"",weaknesses:"",focus:""});
   const [expandedId,setExpandedId] = useState(null);
@@ -21717,7 +21721,7 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
   // Beobachtungen laden wenn Spieler wechselt
   useEffect(()=>{
     if (!selPlayer) return;
-    setLoading(true);
+    setLoading(true); setLadeFehler(false);
     const unsub = onSnapshot(
       collection(db,"observations",selPlayer.id,"entries"),
       snap=>{
@@ -21726,7 +21730,7 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
         setObservations(data);
         setLoading(false);
       },
-      ()=>setLoading(false)
+      ()=>{ setObservations([]); setLadeFehler(true); setLoading(false); }   // V641: nicht als „keine Einträge" ausgeben
     );
     return unsub;
   },[selPlayer?.id]);
@@ -21755,8 +21759,9 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
 
   async function deleteObs(id) {
     if (!window.confirm(T("Beobachtung löschen?"))) return;
-    await deleteDoc(doc(db,"observations",selPlayer.id,"entries",id)).catch(()=>{});
-    showToast("Gelöscht","🗑️");
+    await deleteDoc(doc(db,"observations",selPlayer.id,"entries",id))
+      .then(()=>showToast("Gelöscht","🗑️"))
+      .catch(e=>showToast(T("Fehler: ")+e.message,"❌"));   // V641
   }
 
   async function updateObs(id) {
@@ -21831,7 +21836,8 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
 
       {/* Liste */}
       {loading&&<div style={{textAlign:"center",color:"var(--text3)",padding:20}}>Lädt…</div>}
-      {!loading&&observations.length===0&&!showForm&&<div style={{textAlign:"center",color:"var(--text3)",padding:30,fontSize:13}}>
+      {!loading&&ladeFehler&&<div style={{textAlign:"center",color:"#f59e0b",padding:"20px 14px",fontSize:13,lineHeight:1.5}}>Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.</div>}
+      {!loading&&!ladeFehler&&observations.length===0&&!showForm&&<div style={{textAlign:"center",color:"var(--text3)",padding:30,fontSize:13}}>
         Noch keine Analyse-Einträge für {selPlayer.firstName}.<br/>
         <span style={{fontSize:11}}>Klicke auf „+ Neue Beobachtung" um zu starten.</span>
       </div>}
@@ -21916,10 +21922,12 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
 function BeobachtungenPlayerTab({player}) {
   const [observations,setObservations] = useState([]);
   const [loading,setLoading] = useState(true);
+  const [ladeFehler,setLadeFehler] = useState(false);   // V641
   const [expandedId,setExpandedId] = useState(null);
 
   useEffect(()=>{
     if (!player) return;
+    setLadeFehler(false);
     const unsub = onSnapshot(
       collection(db,"observations",player.id,"entries"),
       snap=>{
@@ -21928,7 +21936,7 @@ function BeobachtungenPlayerTab({player}) {
         setObservations(data);
         setLoading(false);
       },
-      ()=>setLoading(false)
+      ()=>{ setObservations([]); setLadeFehler(true); setLoading(false); }   // V641
     );
     return unsub;
   },[player?.id]);
@@ -21947,7 +21955,8 @@ function BeobachtungenPlayerTab({player}) {
     </div>}
 
     {loading&&<div style={{textAlign:"center",color:"var(--text3)",padding:20}}>Lädt…</div>}
-    {!loading&&observations.length===0&&<div style={{textAlign:"center",padding:40}}>
+    {!loading&&ladeFehler&&<div style={{textAlign:"center",color:"#f59e0b",padding:"20px 14px",fontSize:13,lineHeight:1.5}}>Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.</div>}
+    {!loading&&!ladeFehler&&observations.length===0&&<div style={{textAlign:"center",padding:40}}>
       <div style={{fontSize:32,marginBottom:8}}>🔍</div>
       <div style={{fontSize:14,color:"var(--text2)",fontWeight:600}}>Noch keine Analyse-Einträge</div>
       <div style={{fontSize:12,color:"var(--text3)",marginTop:4}}>Dein Trainer hat noch keine Einträge hinterlegt.</div>
@@ -22217,8 +22226,9 @@ function EinheitenTab({user, players}) {
 
   async function deleteEinheit(id){
     if(!window.confirm(T("Einheit löschen?"))) return;
-    await deleteDoc(doc(db,"einheiten",id)).catch(()=>{});
-    showToast("Gelöscht","🗑️");
+    await deleteDoc(doc(db,"einheiten",id))
+      .then(()=>showToast("Gelöscht","🗑️"))
+      .catch(e=>showToast(T("Fehler: ")+e.message,"❌"));   // V642
   }
 
   function toggleSel(arr,val,max){
@@ -32144,10 +32154,32 @@ function abgeloesteProfile(players){
   }
   return paare;
 }
+// V642: Trainernotizen (observations/<Person>/entries) auf die neue Kennung umziehen. Erst wird
+// alles geschrieben, dann das Alte gelöscht. Fehler werden weitergegeben, damit der Aufrufer das
+// alte Profil stehen lässt und nichts verloren geht. Rückgabe: Anzahl der Notizen.
+async function notizenUmziehen(neuId, altId){
+  if(!neuId || !altId || neuId===altId) return 0;
+  const snap=await getDocsFromServer(collection(db,"observations",altId,"entries"));
+  if(!snap.size) return 0;
+  await inPaketenSchreiben(snap.docs.map(d=>({ref:doc(db,"observations",neuId,"entries",d.id), data:d.data()})), snap.docs.map(d=>d.ref));
+  return snap.size;
+}
+// V642: Notizen nachholen, die bei früheren Verknüpfungen unter der alten Kennung liegen geblieben
+// sind (Altprofil bereits gelöscht). Solange das Altprofil noch besteht, ist
+// profilZusammenfuehren zuständig.
+async function verwaisteNotizenNachholen(players){
+  const ids=new Set((players||[]).map(p=>p.id));
+  let n=0;
+  for(const p of (players||[])){
+    if(p.verknuepftVon && p.verknuepftVon!==p.id && !ids.has(p.verknuepftVon)) n+=await notizenUmziehen(p.id, p.verknuepftVon);
+  }
+  return n;
+}
 // Daten eines alten Profils auf das behaltene Profil übertragen und das alte löschen
-// (nur mit Admin-Rechten möglich): Anwesenheiten, Bestellung, Push-Abo.
+// (nur mit Admin-Rechten möglich): Trainernotizen, Anwesenheiten, Bestellung, Push-Abo.
 async function profilZusammenfuehren(behaltenId, altId){
   if(!behaltenId || !altId || behaltenId===altId) return;
+  await notizenUmziehen(behaltenId, altId);   // V642: zuerst – bei Fehler bleibt das Altprofil bestehen
   try{
     const attSnap=await getDocs(collection(db,"attendance"));
     for(const d of attSnap.docs){
@@ -32404,6 +32436,21 @@ function AppInhalt() {
     const t=setTimeout(()=>{ zugangAbgleichen(AKTIVER_VEREIN_ID, players, ROLLEN).catch(()=>{}); }, 4000);
     return ()=>clearTimeout(t);
   },[players, isAdmin, playersReady]);
+  // V642: Liegen gebliebene Trainernotizen einmal je Admin-Gerät nachholen (nur mit der
+  // vollständigen Personenliste vom Server). Bei Fehlern versucht es der nächste Start erneut.
+  const notizenNachholRef = useRef(false);
+  useEffect(()=>{
+    if(DATEN_MODUS!=="verein" || !isAdmin || !playersReady || !playersVomServer.current || players.length===0 || notizenNachholRef.current) return;
+    const key="ttc_notizenNachgeholt_"+AKTIVER_VEREIN_ID;
+    try{ if(localStorage.getItem(key)==="1"){ notizenNachholRef.current=true; return; } }catch(e){}
+    const t=setTimeout(()=>{
+      notizenNachholRef.current=true;
+      verwaisteNotizenNachholen(players)
+        .then(n=>{ if(n) console.info(`V642: ${n} Trainernotizen nachgeholt`); try{ localStorage.setItem(key,"1"); }catch(e){} })
+        .catch(e=>console.warn("V642: Notizen nachholen fehlgeschlagen", e&&e.message));
+    }, 6000);
+    return ()=>clearTimeout(t);
+  },[players, isAdmin, playersReady]);
 
   // V568: Nach der Anmeldung bzw. beim Start mit angemeldeter Person Zoom zurücksetzen und
   // ganz nach oben scrollen. Ein beim Tippen im Anmeldeformular entstandener iOS-Zoom
@@ -32624,6 +32671,7 @@ function AppInhalt() {
                   await deleteDoc(doc(db,"bestellungen",alt.id));
                 }
               }catch(e){ /* Bestellung optional – Fehler hier nicht blockieren lassen */ }
+              await notizenUmziehen(authUser.uid, alt.id);   // V642
               await deleteDoc(doc(db,"players",alt.id));
             }
           }catch(e){

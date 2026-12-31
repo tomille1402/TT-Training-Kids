@@ -1458,7 +1458,7 @@ export const EN_TEXTE = {
 "→ Login einrichten": "→ Set up login",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 Password e-mail / login repair",
 "Verschickt an alle": "Sends to all",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "people with a stored real e-mail a password e-mail and makes sure their login runs on the real address. People whose login account is still on a placeholder address (e.g. Heiko Schmid) are automatically switched to their real e-mail — all data is kept.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "people with a stored real e-mail a password e-mail and makes sure their login runs on the real address. People whose login account is still on a placeholder address (e.g. Max Mustermann) are automatically switched to their real e-mail — all data is kept.",
 "⏳ Läuft…": "⏳ Running…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Start bulk repair for {0} {1}",
 "Ergebnis": "Result",
@@ -3192,4 +3192,5 @@ export const EN_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Show to everyone again after saving",  // V634
 "Vorschau": "Preview",  // V634
 "Weihnachtsgruß": "Christmas greeting",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Entries could not be loaded. Please try again later or contact the administrators.",  // V641
 };

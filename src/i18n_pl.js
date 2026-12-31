@@ -667,7 +667,7 @@ export const PL_TEXTE = {
 "→ Login einrichten": "→ Skonfiguruj login",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 E-mail z hasłem / naprawa logowania",
 "Verschickt an alle": "Wysyła do wszystkich",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "osób z zapisanym prawdziwym e-mailem wiadomość z hasłem i zapewnia, że ich login działa na prawdziwym adresie. Osoby, których konto logowania jest jeszcze na adresie zastępczym (np. Heiko Schmid), zostaną automatycznie przełączone na prawdziwy e-mail — wszystkie dane zostaną zachowane.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "osób z zapisanym prawdziwym e-mailem wiadomość z hasłem i zapewnia, że ich login działa na prawdziwym adresie. Osoby, których konto logowania jest jeszcze na adresie zastępczym (np. Max Mustermann), zostaną automatycznie przełączone na prawdziwy e-mail — wszystkie dane zostaną zachowane.",
 "⏳ Läuft…": "⏳ Trwa…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Uruchom naprawę zbiorczą dla {0} {1}",
 "Ergebnis": "Wynik",
@@ -3192,4 +3192,5 @@ export const PL_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "Po zapisaniu pokaż wszystkim ponownie",  // V634
 "Vorschau": "Podgląd",  // V634
 "Weihnachtsgruß": "Życzenia świąteczne",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Nie udało się wczytać wpisów. Spróbuj ponownie później lub skontaktuj się z administracją.",  // V641
 };

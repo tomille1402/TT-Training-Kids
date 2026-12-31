@@ -667,7 +667,7 @@ export const RO_TEXTE = {
 "→ Login einrichten": "→ Configurează contul",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 E-mail cu parola / reparare conturi",
 "Verschickt an alle": "Trimite tuturor celor",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "persoane cu e-mail real înregistrat un e-mail cu parola și se asigură că contul lor folosește adresa reală. Persoanele al căror cont este încă pe o adresă provizorie (de ex. Heiko Schmid) sunt mutate automat pe e-mailul real — toate datele se păstrează.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "persoane cu e-mail real înregistrat un e-mail cu parola și se asigură că contul lor folosește adresa reală. Persoanele al căror cont este încă pe o adresă provizorie (de ex. Max Mustermann) sunt mutate automat pe e-mailul real — toate datele se păstrează.",
 "⏳ Läuft…": "⏳ În curs…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 Pornește repararea colectivă pentru {0} {1}",
 "Ergebnis": "Rezultat",
@@ -3190,4 +3190,5 @@ export const RO_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "După salvare, afișează din nou tuturor",  // V634
 "Vorschau": "Previzualizare",  // V634
 "Weihnachtsgruß": "Felicitare de Crăciun",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Intrările nu au putut fi încărcate. Încearcă din nou mai târziu sau contactează administrația.",  // V641
 };

@@ -667,7 +667,7 @@ export const AR_TEXTE = {
 "→ Login einrichten": "← إعداد الحساب",
 "🔧 Passwort-Mail / Login-Reparatur": "🔧 بريد كلمة المرور / إصلاح الحسابات",
 "Verschickt an alle": "يرسل إلى جميع",
-"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Heiko Schmid), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "الأشخاص الذين لديهم بريد حقيقي مسجل بريدًا لكلمة المرور ويضمن أن حسابهم يعمل على العنوان الحقيقي. الأشخاص الذين لا يزال حسابهم على عنوان مؤقت (مثل Heiko Schmid) يُنقلون تلقائيًا إلى بريدهم الحقيقي — تبقى جميع البيانات محفوظة.",
+"Personen mit hinterlegter echter E-Mail eine Passwort-Mail und stellt sicher, dass ihr Login auf die echte Adresse läuft. Personen, deren Login-Konto noch auf einer Platzhalter-Adresse liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.": "الأشخاص الذين لديهم بريد حقيقي مسجل بريدًا لكلمة المرور ويضمن أن حسابهم يعمل على العنوان الحقيقي. الأشخاص الذين لا يزال حسابهم على عنوان مؤقت (مثل Max Mustermann) يُنقلون تلقائيًا إلى بريدهم الحقيقي — تبقى جميع البيانات محفوظة.",
 "⏳ Läuft…": "⏳ جارٍ…",
 "🔧 Sammel-Reparatur für {0} {1} starten": "🔧 بدء الإصلاح الجماعي لـ {0} {1}",
 "Ergebnis": "النتيجة",
@@ -3190,4 +3190,5 @@ export const AR_TEXTE = {
 "Nach dem Speichern allen erneut anzeigen": "إظهاره للجميع مرة أخرى بعد الحفظ",  // V634
 "Vorschau": "معاينة",  // V634
 "Weihnachtsgruß": "تهنئة عيد الميلاد",  // V634
+"Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "تعذّر تحميل الإدخالات. يرجى المحاولة لاحقًا أو التواصل مع الإدارة.",  // V641
 };
