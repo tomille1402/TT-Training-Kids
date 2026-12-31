@@ -1,4 +1,4 @@
-// === TTC-App · Version 643 · netlify/functions/zugangpruefung.js · erstellt 31.12.2026 (V643: neu) ===
+// === TTC-App · Version 644 · netlify/functions/zugangpruefung.js · erstellt 31.12.2026 (V644: Kalender-Kennung prüfen) ===
 // Gemeinsame Zugangsprüfung für die von der App aufgerufenen Funktionen (absagealarm,
 // einsatzalarm, turnieralarm, nachrichtaktualisieren). Vorher konnte sie jeder aufrufen,
 // der die Adresse kannte.
@@ -13,7 +13,7 @@
 // Service-Account für das Lesen der Zugangsliste, siehe pushversand.js).
 
 const crypto = require("crypto");
-const { getDocData } = require("./pushversand.js");
+const { getDocStreng } = require("./pushversand.js");
 
 const ZERT_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 const BETREIBER = ["thomas@meilinger.net"];   // wie isPlattformAdmin() in firestore.rules
@@ -60,6 +60,10 @@ async function tokenPruefen(token){
   return daten;
 }
 
+async function istZugelassen(email){
+  return BETREIBER.includes(email) || !!(await getDocStreng("zugang/" + encodeURIComponent(email)));
+}
+
 // Vorher muss setzeVerein(...) aufgerufen sein: geprüft wird die Zugangsliste dieses Vereins.
 // Liefert { uid, email } oder wirft einen ZugangFehler (status 401/403/503).
 async function pruefeMitglied(event){
@@ -69,21 +73,32 @@ async function pruefeMitglied(event){
   const daten = await tokenPruefen(m[1]);
   const email = String(daten.email||"").toLowerCase().trim();
   if(!email || email.includes("/")) throw new ZugangFehler(403, "Kein Zugriff.");
-  if(!BETREIBER.includes(email)){
-    const eintrag = await getDocData("zugang/" + encodeURIComponent(email));
-    if(!eintrag) throw new ZugangFehler(403, "Kein Zugriff.");
-  }
+  if(!(await istZugelassen(email))) throw new ZugangFehler(403, "Kein Zugriff.");
   return { uid: daten.sub, email };
 }
 
 // Kurzform für die Funktionen: liefert null (Zugang ok) oder die fertige Fehlerantwort.
 async function zugangSperre(event, kopfzeilen){
   try{ await pruefeMitglied(event); return null; }
-  catch(e){
-    const status = e instanceof ZugangFehler ? e.status : 503;
-    return { statusCode: status, headers: kopfzeilen,
-      body: JSON.stringify({ ok:false, fehler: e instanceof ZugangFehler ? e.message : "Anmeldung zurzeit nicht prüfbar." }) };
-  }
+  catch(e){ return fehlerAntwort(e, kopfzeilen); }
+}
+function fehlerAntwort(e, kopfzeilen){
+  const bekannt = e instanceof ZugangFehler;
+  return { statusCode: bekannt ? e.status : 503, headers: kopfzeilen,
+    body: JSON.stringify({ ok:false, fehler: bekannt ? e.message : "Zurzeit nicht möglich. Bitte später erneut versuchen." }) };
 }
 
-module.exports = { pruefeMitglied, zugangSperre };
+// V644: persönliche Kennung aus dem Kalender-Abo-Link („<Login-Kennung>.<Token>") prüfen.
+// Gültig nur, solange die Person in der Zugangsliste des Vereins steht. Liefert true/false;
+// Lesefehler werden geworfen, damit der Kalender dann seinen letzten Stand behält.
+async function aboGueltig(abo){
+  const m = /^([A-Za-z0-9_-]{1,128})\.([A-Za-z0-9_-]{43})$/.exec(String(abo||""));
+  if(!m) return false;
+  const d = await getDocStreng("kalenderAbos/" + m[1]);
+  if(!d || !d.token || !d.email) return false;
+  const h = x => crypto.createHash("sha256").update(String(x)).digest();
+  if(!crypto.timingSafeEqual(h(d.token), h(m[2]))) return false;
+  return istZugelassen(String(d.email));
+}
+
+module.exports = { pruefeMitglied, zugangSperre, fehlerAntwort, aboGueltig };

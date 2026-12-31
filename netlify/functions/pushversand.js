@@ -1,4 +1,4 @@
-// === TTC-App · Version 621 · netlify/functions/pushversand.js · erstellt 09.12.2026 (V587: Nominierte nur aus der Aufstellung) ===
+// === TTC-App · Version 644 · netlify/functions/pushversand.js · erstellt 31.12.2026 (V644: strenges Lesen für Kalender und Zugangsprüfung) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -101,6 +101,16 @@ async function getDocData(path){
   const token = await getAccessToken();
   const r = await fetch(`${fsBase()}/${datenPfad(path)}`, { headers:{ Authorization:`Bearer ${token}` } });
   if(!r.ok) return null;
+  const j = await r.json();
+  return j.fields ? convertFields(j.fields) : {};
+}
+// V644: wie getDocData, unterscheidet aber „gibt es nicht" (null) von einem Lesefehler (wirft).
+async function getDocStreng(path){
+  await ladeDatenbereich();
+  const token = await getAccessToken();
+  const r = await fetch(`${fsBase()}/${datenPfad(path)}`, { headers:{ Authorization:`Bearer ${token}` } });
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error("Datenbank antwortet mit "+r.status);
   const j = await r.json();
   return j.fields ? convertFields(j.fields) : {};
 }
@@ -314,7 +324,7 @@ function uhrzeitMinusStunden(uhr, stunden){
   return `${hh}:${mm}`;
 }
 
-module.exports = { getDocData, getCollection, patchDoc, legeDocAnFallsNeu, heuteISO, normName, spielKeyOf, convertFields, convertValue, datenPfad, ladeDatenbereich, setzeVerein, alleVereinsIds, vidSauber };
+module.exports = { getDocData, getDocStreng, getCollection, patchDoc, legeDocAnFallsNeu, heuteISO, normName, spielKeyOf, convertFields, convertValue, datenPfad, ladeDatenbereich, setzeVerein, alleVereinsIds, vidSauber };
 // V485: für nachrichtaktualisieren.js (Funktionen werden weiter unten deklariert und gehoben).
 module.exports.nachwuchsNachrichtenNachziehen = (...a)=>nachwuchsNachrichtenNachziehen(...a);
 // V501: als Getter, damit Aufrufer immer die zur Laufzeit ermittelte Saison erhalten.

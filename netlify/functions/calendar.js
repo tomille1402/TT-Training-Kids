@@ -1,4 +1,4 @@
-// === TTC-App · Version 583 · netlify/functions/calendar.js · erstellt 05.12.2026 (V583: neutraler Ort = auswärts) ===
+// === TTC-App · Version 644 · netlify/functions/calendar.js · erstellt 31.12.2026 (V644: Namen nur mit persönlichem Abo-Link) ===
 // Netlify Function: /.netlify/functions/calendar.ics
 // Liefert einen personalisierten iCalendar-Feed zum Abonnieren.
 // Query-Parameter:
@@ -11,6 +11,13 @@
 // WICHTIG: Damit der Feed ohne Login funktioniert, müssen die Firestore-Rules für die
 // gelesenen Dokumente (config/spielplan_* und config/vereinstermine) öffentliches Lesen
 // erlauben ODER es wird ein API-Key/Token genutzt. Siehe KALENDER_SETUP.md.
+//
+// V644: Betreuer und Fahrer sind nicht mehr öffentlich. Sie werden mit dem Service-Account
+// gelesen und nur ausgegeben, wenn der Link eine gültige persönliche Kennung enthält
+// (?abo=…, siehe kalenderlink.js). Links ohne Kennung liefern weiter alle Spiele, aber ohne
+// Namen und ohne den Filter „betreute Spiele"; ein Hinweis bittet um ein neues Abo.
+const pv = require("./pushversand.js");
+const { aboGueltig } = require("./zugangpruefung.js");
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "DEIN_PROJECT_ID";
 const API_KEY    = process.env.FIREBASE_API_KEY || ""; // optional
@@ -89,7 +96,7 @@ function convertValue(v){
 function buildICS(opts){
   const {teams=[],vorlaufMin=60,dauerMin=180,includeTermine=false,spiele=[],vereinstermine=[],
     puffer=false,heimVor=60,heimNach=30,auswVor=60,auswNach=30,einsaetzeData={},
-    betreuerName=""}=opts;
+    betreuerName="", namenErlaubt=false}=opts;
   const SENTINEL_BETREUT="__betreut__";
   const echteTeams=teams.filter(t=>t!==SENTINEL_BETREUT);
   const betreutAktiv=teams.includes(SENTINEL_BETREUT);
@@ -98,7 +105,7 @@ function buildICS(opts){
   // wenn b1, b2 oder b3 (V560) mit IRGENDEINEM der gewählten Namen übereinstimmt.
   const betreuerNamen=String(betreuerName||"").split(",").map(n=>normName(n)).filter(Boolean);
   function istBetreutesSpiel(s){
-    if(!betreutAktiv||betreuerNamen.length===0) return false;
+    if(!namenErlaubt||!betreutAktiv||betreuerNamen.length===0) return false;
     const sk=`${s.datum}_${s.mannschaft}_${normName(s.gegner)}`.replace(/[.#$/\[\]]/g,"_");
     const ei=einsaetzeData[sk]||{};
     const b1=normName(ei.b1||""), b2=normName(ei.b2||""), b3=normName(ei.b3||"");
@@ -110,6 +117,17 @@ function buildICS(opts){
     "CALSCALE:GREGORIAN","METHOD:PUBLISH",`X-WR-CALNAME:${VEREIN_NAME} – Spieltermine`,"X-WR-TIMEZONE:Europe/Berlin");
   const d=new Date();const p=n=>String(n).padStart(2,"0");
   const stamp=`${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+  // V644: Alter Link mit „betreute Spiele" – diese Spiele fehlen jetzt. Damit niemand eine
+  // Betreuung verpasst, steht täglich ein ganztägiger Hinweis im Kalender.
+  if(!namenErlaubt && betreutAktiv && betreuerNamen.length>0){
+    const heute=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin"}).format(new Date());
+    const morgen=new Date(Date.parse(heute+"T00:00:00Z")+86400000).toISOString().slice(0,10);
+    L.push("BEGIN:VEVENT",`UID:abo-hinweis@${VEREIN_ID||"ttc-niederzeuzheim"}`,`DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${heute.replace(/-/g,"")}`,`DTEND;VALUE=DATE:${morgen.replace(/-/g,"")}`,"TRANSP:TRANSPARENT",
+      `SUMMARY:${icsEscape("⚠️ Kalender in der App neu abonnieren")}`,
+      `DESCRIPTION:${icsEscape("Deine betreuten Spiele werden über diesen alten Link nicht mehr angezeigt.\nBitte dieses Abo löschen und in der App unter „Kalender“ neu abonnieren.")}`,
+      "END:VEVENT");
+  }
   for(const s of spiele){
     if(!teamPasst(s)) continue;
     const spielStart=icsDateTime(s.datum,s.uhrzeit); if(!spielStart) continue;
@@ -141,7 +159,9 @@ function buildICS(opts){
     //  Auswärts: "Fahrer: …" dann "Betreuer: …"
     //  Heim:     "Betreuer 1: …" dann "Betreuer 2: …"
     const bfZeilen=[];
-    if(pufferHeim){   // V583: neutral → Fahrer + Betreuer
+    if(!namenErlaubt){   // V644
+      if(ei.b1||ei.b2||ei.b3||ei.f||ei.f2) bfZeilen.push("Betreuer/Fahrer: Namen nur mit persönlichem Link – bitte den Kalender in der App neu abonnieren.");
+    } else if(pufferHeim){   // V583: neutral → Fahrer + Betreuer
       if(ei.b1) bfZeilen.push(`Betreuer 1: ${ei.b1}`);
       if(ei.b2) bfZeilen.push(`Betreuer 2: ${ei.b2}`);
       if(ei.b3) bfZeilen.push(`Betreuer 3: ${ei.b3}`);   // V560
@@ -223,7 +243,7 @@ exports.handler = async (event) => {
     const puffer=q.puffer==="1";
 
     // Saison aus Parameter (Default aktuelle Saison)
-    const saisonKey=q.saison||AKT_SPIELPLAN;   // V501
+    const saisonKey=/^[A-Za-z0-9_-]{1,60}$/.test(q.saison||"")?q.saison:AKT_SPIELPLAN;   // V501, V644: nur gültige Schlüssel
     const spielplanDoc=await getDocData("config/"+saisonKey);
     let spiele=(spielplanDoc&&spielplanDoc.spiele)||[];
     // Fallback auf Vorsaison, falls leer
@@ -242,15 +262,17 @@ exports.handler = async (event) => {
         vereinstermine=vereinstermine.filter(t=>rub.includes(String(t.rubrik||"").trim().toLowerCase()||"alle"));
       }
     }
-    // Betreuer/Fahrer aus dem datensparsamen, öffentlich lesbaren Spiegeldokument
-    // laden (nur Namen, keine Verfügbarkeiten). Doc: config/betreuerFahrer_{saison}.
+    // Betreuer/Fahrer aus dem datensparsamen Spiegeldokument laden (nur Namen, keine
+    // Verfügbarkeiten; V644: nicht mehr öffentlich, daher über den Service-Account). Doc: config/betreuerFahrer_{saison}.
     // Beim Abo wird der Feed bei jedem Abruf neu gebaut → Änderungen sind automatisch aktuell.
     let einsaetzeData={};
-    const bfDoc=await getDocData("config/betreuerFahrer_"+saisonKey);
+    pv.setzeVerein(FEST_VEREIN);
+    const namenErlaubt=await aboGueltig(q.abo);
+    const bfDoc=await pv.getDocStreng("config/betreuerFahrer_"+saisonKey);
     if(bfDoc&&bfDoc.data) einsaetzeData=bfDoc.data;
 
     const ics=buildICS({teams,vorlaufMin,dauerMin,includeTermine,puffer,spiele,vereinstermine,einsaetzeData,
-      betreuerName:q.betreuer||""});
+      betreuerName:q.betreuer||"", namenErlaubt});
     return {
       statusCode:200,
       headers:{
@@ -261,12 +283,14 @@ exports.handler = async (event) => {
         // kurzen, positiven Cache-Angabe besser zurecht als mit "no-store" (das manche
         // Abo-Dienste vom Aktualisieren abhält). 1 Stunde ist frisch genug, da der Feed
         // ohnehin bei jedem echten Abruf neu aus Firestore gebaut wird.
-        "Cache-Control":"public, max-age=3600",
+        // V644: „private" – Antworten mit Namen dürfen nicht in gemeinsamen Zwischenspeichern liegen.
+        "Cache-Control":"private, max-age=3600",
         "Access-Control-Allow-Origin":"*",
       },
       body:ics,
     };
   } catch(e){
-    return {statusCode:500,body:"Fehler: "+e.message};
+    console.error("calendar:", e && e.message);
+    return {statusCode:503,body:"Kalender zurzeit nicht verfügbar."};
   }
 };
