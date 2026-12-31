@@ -1,4 +1,4 @@
-// === TTC-App · Version 644 · netlify/functions/pushversand.js · erstellt 31.12.2026 (V644: strenges Lesen für Kalender und Zugangsprüfung) ===
+// === TTC-App · Version 646 · netlify/functions/pushversand.js · erstellt 31.12.2026 (V646: Löschen und Auflisten für kontoloeschen) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -113,6 +113,21 @@ async function getDocStreng(path){
   if(!r.ok) throw new Error("Datenbank antwortet mit "+r.status);
   const j = await r.json();
   return j.fields ? convertFields(j.fields) : {};
+}
+// V646: Dokument löschen (oben=true: Pfad auf oberster Ebene statt im Vereinsbereich).
+async function loescheDoc(path, oben){
+  await ladeDatenbereich();
+  const token = await getAccessToken();
+  const r = await fetch(`${fsBase()}/${oben?path:datenPfad(path)}`, { method:"DELETE", headers:{ Authorization:`Bearer ${token}` } });
+  if(!r.ok && r.status!==404) throw new Error("Löschen fehlgeschlagen: "+r.status);
+}
+// V646: Dokument-Kennungen einer Sammlung auf oberster Ebene.
+async function idsOben(path){
+  const token = await getAccessToken();
+  const r = await fetch(`${fsBase()}/${path}?pageSize=100`, { headers:{ Authorization:`Bearer ${token}` } });
+  if(r.status===404) return [];
+  if(!r.ok) throw new Error("Datenbank antwortet mit "+r.status);
+  return ((await r.json()).documents||[]).map(d=>d.name.split("/").pop());
 }
 // V501: aktuelle Saison aus config/saisons → Spielplan-/Einsatz- und Aufstellungs-Dokument.
 async function ladeSaison(){
@@ -324,7 +339,7 @@ function uhrzeitMinusStunden(uhr, stunden){
   return `${hh}:${mm}`;
 }
 
-module.exports = { getDocData, getDocStreng, getCollection, patchDoc, legeDocAnFallsNeu, heuteISO, normName, spielKeyOf, convertFields, convertValue, datenPfad, ladeDatenbereich, setzeVerein, alleVereinsIds, vidSauber };
+module.exports = { getDocData, getDocStreng, loescheDoc, idsOben, getCollection, patchDoc, legeDocAnFallsNeu, heuteISO, normName, spielKeyOf, convertFields, convertValue, datenPfad, ladeDatenbereich, setzeVerein, alleVereinsIds, vidSauber };
 // V485: für nachrichtaktualisieren.js (Funktionen werden weiter unten deklariert und gehoben).
 module.exports.nachwuchsNachrichtenNachziehen = (...a)=>nachwuchsNachrichtenNachziehen(...a);
 // V501: als Getter, damit Aufrufer immer die zur Laufzeit ermittelte Saison erhalten.

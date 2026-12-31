@@ -1,4 +1,4 @@
-// === TTC-App · Version 644 · netlify/functions/zugangpruefung.js · erstellt 31.12.2026 (V644: Kalender-Kennung prüfen) ===
+// === TTC-App · Version 646 · netlify/functions/zugangpruefung.js · erstellt 31.12.2026 (V646: Betreiberliste exportiert) ===
 // Gemeinsame Zugangsprüfung für die von der App aufgerufenen Funktionen (absagealarm,
 // einsatzalarm, turnieralarm, nachrichtaktualisieren). Vorher konnte sie jeder aufrufen,
 // der die Adresse kannte.
@@ -77,6 +77,17 @@ async function pruefeMitglied(event){
   return { uid: daten.sub, email };
 }
 
+// V645: wie pruefeMitglied, zusätzlich muss die Adresse in der Admin-Liste stehen
+// (config/rollen) – dieselbe Bedingung wie „vIstAdmin" in den Firestore-Regeln.
+async function pruefeAdmin(event){
+  const wer = await pruefeMitglied(event);
+  if(BETREIBER.includes(wer.email)) return wer;
+  const d = (await getDocStreng("config/rollen")) || {};
+  const liste = [].concat(d.admins||[], d.superAdmins||[]).map(x=>String(x).toLowerCase().trim());
+  if(!liste.includes(wer.email)) throw new ZugangFehler(403, "Nur für Admins.");
+  return wer;
+}
+
 // Kurzform für die Funktionen: liefert null (Zugang ok) oder die fertige Fehlerantwort.
 async function zugangSperre(event, kopfzeilen){
   try{ await pruefeMitglied(event); return null; }
@@ -101,4 +112,4 @@ async function aboGueltig(abo){
   return istZugelassen(String(d.email));
 }
 
-module.exports = { pruefeMitglied, zugangSperre, fehlerAntwort, aboGueltig };
+module.exports = { BETREIBER, pruefeMitglied, pruefeAdmin, zugangSperre, fehlerAntwort, aboGueltig };
