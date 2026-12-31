@@ -490,7 +490,7 @@ export const ZH_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "T 恤 Nimatsu 青少年",
 "Druck Vorname vorne Hoodie": "印字 名字 前胸 卫衣",
 "Druck Vereinsname hinten Hoodie": "印字 俱乐部名 后背 卫衣",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim，由俱乐部主席 Thomas Meilinger 代表，地址：Mühlenstraße 33, 65620 Waldbrunn-Hausen，邮箱：thomas@meilinger.net。",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}，由俱乐部主席 {1} 代表，邮箱：{2}。",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "黑森州数据保护与信息自由专员",
 "Mein Verein": "我的俱乐部",
 "Verein": "俱乐部",
@@ -3250,4 +3250,8 @@ export const ZH_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "无法移除登录账户。请在关闭窗口前重试。",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "请手动检查：球队照片、场馆信息、已上传的PDF文件、其他人员父母信息中的登录地址以及旧备份。",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "是否可以使用某人的照片由其本人（未成年人由父母）在“管理 › 照片授权”中单独决定，应用内与公开发布分别选择。该决定是自愿的，可随时更改，且与使用本应用无关。",  // V646
+"👕 T-Shirt {0} erhalten": "👕 已领取 {0} T 恤",  // V649
+"{0}-Schläger": "{0} 球拍",  // V649
+"Summe (Preis {0} gesamt)": "总计（{0} 价合计）",  // V649
+"Vereinsschläger": "俱乐部球拍",  // V649
 };

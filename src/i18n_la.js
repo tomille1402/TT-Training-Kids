@@ -490,7 +490,7 @@ export const LA_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "Tunica T Nimatsu iuventutis",
 "Druck Vorname vorne Hoodie": "Impressio praenominis ante, hoodie",
 "Druck Vereinsname hinten Hoodie": "Impressio nominis sodalicii post, hoodie",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim, repraesentatum a praeside sodalicii Thoma Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, inscriptio electronica: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}, repraesentatum a praeside sodalicii {1}, inscriptio electronica: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "Commissarius Hassiae pro tutela datorum et libertate informationis",
 "Mein Verein": "Sodalicium meum",
 "Verein": "Sodalicium",
@@ -3250,4 +3250,8 @@ export const LA_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Ratio removeri non potuit. Iterum conare antequam fenestram claudas.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Manu inspice: imagines turmarum, nuntios aulae, plicas PDF, rationem in datis parentum aliorum et exemplaria vetera.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Utrum imaginibus personae uti liceat, ipsa – pro minoribus parentes – separatim sub „Administratio › Venia imaginum” constituit, separatim pro applicatione et pro editionibus. Consilium voluntarium est, semper mutabile, ab usu applicationis independens.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 Tunica T {0} accepta",  // V649
+"{0}-Schläger": "Racula {0}",  // V649
+"Summe (Preis {0} gesamt)": "Summa (pretium {0} summa)",  // V649
+"Vereinsschläger": "Batillum sodalicii",  // V649
 };

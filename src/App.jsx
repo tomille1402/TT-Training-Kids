@@ -1,4 +1,4 @@
-// === TTC-App · Version 647 · erstellt 31.12.2026 ===
+// === TTC-App · Version 650 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "647";
+const APP_VERSION = "650";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -975,10 +975,9 @@ const VEREIN_STANDARD = {
   verband:"Hessischer Tischtennis-Verband",
   verbandKuerzel:"HeTTV",
   kontoInhaber:"TTC 1979 Niederzeuzheim e. V.",
-  iban:"DE78 5105 0015 0520 0127 61",
-  bic:"NASSDE55XXX",
-  bank:"Naspa",
-  datenschutzVerantwortlicher:"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.",
+  // V650: Bankverbindung und Datenschutz-Verantwortlicher stehen nicht mehr im Code (er wird an
+  // jeden Besucher ausgeliefert), sondern nur in den Vereinsdaten – siehe vereinsdatenUebernehmen().
+  iban:"", bic:"", bank:"", datenschutzVerantwortlicher:"",
   // V509 (Etappe 3)
   kuerzel:"TTC",                              // Kurzbezeichnung, z. B. Funktion „TTC", Spalte „Preis TTC"
   haendler:"Spin & Speed",                    // Ausrüster/Händler (Spalte „Preis <Händler>" bei Bestellungen)
@@ -992,6 +991,9 @@ const VEREIN_NEUTRAL = {
   kontoInhaber:"", iban:"", bic:"", bank:"", datenschutzVerantwortlicher:"",
   kuerzel:"Verein", haendler:"Händler", aufsichtsbehoerde:"", terminOrte:"",
 };
+// V649: Vereinskürzel für Beschriftungen und Dateinamen (TTC: unverändert „TTC“).
+function vereinsKuerzel(){ return (VEREIN && VEREIN.kuerzel) || "Verein"; }
+function vereinsKuerzelDatei(){ return vereinsKuerzel().replace(/[^A-Za-z0-9ÄÖÜäöüß-]+/g,"_"); }
 function vereinsStandard(){ return (typeof AKTIVER_VEREIN_ID==="undefined" || AKTIVER_VEREIN_ID==="ttc-niederzeuzheim") ? VEREIN_STANDARD : VEREIN_NEUTRAL; }
 let VEREIN = {...VEREIN_STANDARD};
 // V514: Anzeige-Bezeichnungen der Gruppen (interne Schlüssel bleiben „Profis", „Anfänger" …).
@@ -5148,7 +5150,10 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
   };
   // Darf diese Person ein Ergebnis eintragen? Admin/Trainer immer, Spieler nur
   // bei eigenen Spielen. Gäste tragen selbst nichts ein (kein Zugang zur App).
-  const darfErgebnis=(sp)=> darfAlle || istEigenesSpiel(konk, sp.a, sp.b, myPlayer);   // V623: auch im Doppel
+  // V648: Nach Abschluss der Konkurrenz nur noch der Admin (wie bei den anderen Turnierarten).
+  const darfErgebnis=(sp)=> konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, sp.a, sp.b, myPlayer));   // V623: auch im Doppel
+  // V648: Ergebnis endgültig speichern oder wieder freigeben: nur Admin/Trainer, nach Abschluss nur Admin.
+  const darfBestaetigen = konk?.abgeschlossen ? !!isAdmin : !!darfAlle;
 
   // ── Gäste ──────────────────────────────────────────────────────────────────
   function gastHinzufuegen(){
@@ -5220,6 +5225,7 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
     updKonk({ swSpiele:kopie });
   }
   function toggleFix(idx, wert){
+    if(!darfBestaetigen) return;   // V648
     if(wert && !ergebnisSpeicherbar(spiele[idx]?.saetze)) return;   // V608
     updKonk({ swSpiele: spiele.map((s,i)=> i===idx?{...s, fixiert:wert}:s) });
   }
@@ -5346,7 +5352,7 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
           const [sa,sb]=swSatzBilanz(s.saetze);
           const fertig=swEntschieden(s,gew);
           const alsSchiri=!konk?.abgeschlossen && !!meineSchiriSpiele?.has(`sw_${idx}`);   // V647
-          const darfFix=darfErgebnis(s), darf=darfFix || alsSchiri;
+          const darf=darfErgebnis(s) || alsSchiri;
           return <div key={idx} style={{padding:"9px 10px",marginBottom:6,borderRadius:8,
             background:s.fixiert?"#10b98112":"var(--bg)",border:`1px solid ${s.fixiert?"#10b98144":"var(--border)"}`}}>
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}}>
@@ -5373,11 +5379,12 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
                     {...satzInputProps(v=>setzeSatz(idx,si,1,v), v=>setzeSatz(idx,si,0,v), (b,a)=>setzeBeide(idx,si,a,b), 1)}/>
                 </span>;
               })}
-              {darfFix && fertig && !s.fixiert && <button onClick={()=>toggleFix(idx,true)} style={{border:"none",
+              {darfBestaetigen && fertig && !s.fixiert && <button onClick={()=>toggleFix(idx,true)} style={{border:"none",
                 background:"#10b981",color:"#fff",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>
                 ✓ Ergebnis speichern</button>}
-              {!darfFix && alsSchiri && fertig && !s.fixiert && <span style={{fontSize:9,color:"var(--text4)",fontStyle:"italic"}}>{T("wartet auf Bestätigung durch Admin")}</span>}
-              {darfFix && s.fixiert && <button onClick={()=>toggleFix(idx,false)} title="Ergebnis wieder freigeben" style={{border:"none",
+              {!darfBestaetigen && darf && fertig && !s.fixiert && <span style={{fontSize:9,color:"var(--text4)",fontStyle:"italic"}}>{T("wartet auf Bestätigung durch Admin")}</span>}
+              {!darfBestaetigen && s.fixiert && <span style={{fontSize:10,color:"#10b981",fontWeight:700}}>{T("✓ gespeichert")}</span>}
+              {darfBestaetigen && s.fixiert && <button onClick={()=>toggleFix(idx,false)} title="Ergebnis wieder freigeben" style={{border:"none",
                 background:"var(--bg3)",color:"var(--text3)",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>
                 ✓ gespeichert</button>}
             </div>
@@ -6913,7 +6920,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
 
   <footer>
     <div>Erstellt am ${esc(new Date().toLocaleDateString("de-DE"))} · ${esc(vereinName)}</div>
-    <div>TTC-Trainings-App</div>
+    <div>Tischtennis-Vereinsmanager</div>
   </footer>
   </div>
 </body></html>`;
@@ -8661,7 +8668,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
           <DoppelKoTableau konk={konk} players={players} qttrVon={qttrVon}
             isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap} meineSchiriSpiele={meineSchiriSpiele}/>
         </ErrorBoundary>
-      ) : <div style={{padding:20,textAlign:"center",color:"var(--text3)",fontSize:13,background:"var(--bg2)",borderRadius:12}}>
+      ) : istSchweizerKonk(konk) ? null /* V648: wird oben angezeigt */ : <div style={{padding:20,textAlign:"center",color:"var(--text3)",fontSize:13,background:"var(--bg2)",borderRadius:12}}>
         Diese Turnierart („{konk.art}“) folgt in einem späteren Ausbauschritt. Der Gruppen-Modus und das einfache KO-System sind bereits nutzbar.
       </div>}
     </>}
@@ -12870,7 +12877,7 @@ const SAISONGRUSS_STANDARD = {
 };
 function SaisonGrussKarte({g, logo, vereinsname, onClose}){
   const chips=String(g.chips||"").split(",").map(x=>x.trim()).filter(Boolean);
-  const initialen=String(vereinsname||"TTC").split(/\s+/)[0].slice(0,4)||"TTC";
+  const initialen=String(vereinsname||"TT").split(/\s+/)[0].slice(0,4)||"TT";
   return <div style={{width:"100%",maxWidth:340,background:"#14532d",borderRadius:20,padding:"20px 18px 18px",color:"#fff",textAlign:"center",boxShadow:"0 24px 60px rgba(0,0,0,.45)",position:"relative"}}>
     {onClose&&<button onClick={onClose} aria-label={T("Schließen")} style={{position:"absolute",top:10,right:12,background:"none",border:"none",color:"#dcfce7",fontSize:20,cursor:"pointer",lineHeight:1}}>✕</button>}
     <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:16}}>
@@ -14684,6 +14691,29 @@ function GruppenNamenEditor({showToast}){
   </div>;
 }
 
+// V650: Die früher fest eingebauten Angaben des TTC einmalig in die Vereinsdaten übernehmen.
+// Sie kommen von der Serverfunktion vereinsdaten.js (nur für Admins). Nur leere Felder werden
+// gefüllt; der Vermerk vereinsdatenUebernommen verhindert eine Wiederholung, damit später
+// bewusst geleerte Felder leer bleiben.
+const UEBERNAHME_FELDER=["iban","bic","bank","datenschutzVerantwortlicher"];
+const brauchtUebernahme=(d)=> istUrsprungsverein() && !(d&&d.vereinsdatenUebernommen);
+async function vereinsdatenUebernehmen(){
+  const a=await serverAufruf("vereinsdaten",{});
+  const j=a&&a.ok ? await a.json() : null;
+  if(!j || !j.werte || !UEBERNAHME_FELDER.every(k=>typeof j.werte[k]==="string" && j.werte[k])) throw new Error("Antwort "+(a?a.status:"fehlt"));
+  const ref=doc(db,"config","clubConfig");
+  return runTransaction(db, async tx=>{
+    const sn=await tx.get(ref); const d=sn.exists()?sn.data():{};
+    if(d.vereinsdatenUebernommen) return false;
+    const verein={}, leer=k=>!String((d.verein||{})[k]||"").trim();
+    // IBAN, BIC und Bank gehören zusammen: nur ergänzen, wenn keine abweichende IBAN eingetragen ist.
+    const norm=x=>String(x||"").replace(/\s+/g,"").toUpperCase();
+    const kontoOk=leer("iban") || norm(d.verein.iban)===norm(j.werte.iban);
+    UEBERNAHME_FELDER.forEach(k=>{ if(leer(k) && (kontoOk || k==="datenschutzVerantwortlicher")) verein[k]=j.werte[k]; });
+    tx.set(ref,{ vereinsdatenUebernommen:Date.now(), ...(Object.keys(verein).length?{verein}:{}) },{merge:true});
+    return true;
+  });
+}
 function VereinsdatenEditor({showToast}){
   const [werte,setWerte]=useState(null);
   const [busy,setBusy]=useState(false);
@@ -16890,9 +16920,9 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     ["Geburtstag","birthdate"],["Vereinsbeitritt","joinDate"],["Austritt","leaveDate"],
     ["Rolle Spieler","_rolePlayer"],["Rolle Trainer","_roleTrainer"],
     ["Rolle Admin","_roleAdmin"],["Rolle Erwachsene","_roleErwachsene"],["Rolle Mannschaftsführer","_roleMF"],
-    ["Rolle Vorstand","_roleVorstand"],["Rolle TTC","_roleTTC"],
+    ["Rolle Vorstand","_roleVorstand"],[`Rolle ${vereinsKuerzel()}`,"_roleTTC"],
     ["Stamm/Ersatz","stammErsatz"],["Anzugs-Groesse","anzugSize"],
-    ["T-Shirt Groesse","tshirtSize"],["T-Shirt DTTB","tshirtDTTB"],["T-Shirt TTC","tshirtTTC"],
+    ["T-Shirt Groesse","tshirtSize"],["T-Shirt DTTB","tshirtDTTB"],[`T-Shirt ${vereinsKuerzel()}`,"tshirtTTC"],
     ["Trainingstage","trainingDays"],["Trainingsstart","trainingStart"],["Trainingsende","trainingEnd"],
     ["Trainingsheft","trainingsheft"],
     ["Schlaeger-Typ","racketType"],["Schlaeger-Nr","racketNr"],
@@ -16934,7 +16964,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       const wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,"Personen");
       const today=new Date().toLocaleDateString("sv");
-      XLSX.writeFile(wb,`TTC_Personen_${today}.xlsx`);
+      XLSX.writeFile(wb,`${vereinsKuerzelDatei()}_Personen_${today}.xlsx`);
       showToast(T`${rows.length} Personen exportiert`,"📊");
     } catch(e){showToast(T("Fehler: ")+e.message,"❌");}
   }
@@ -16961,6 +16991,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         PERSON_FIELDS.forEach(([label,key])=>{
           if(key.startsWith("_role")) return; // Rollen separat
           let val=row[label];
+          if(val===undefined && key==="tshirtTTC") val=row["T-Shirt TTC"];   // V649: frühere Vorlagen
           if(val===undefined||val===null||String(val).trim()==="") return;
           val=String(val).trim();
           if(["birthdate","joinDate","leaveDate","trainingStart","trainingEnd","racketStart","racketEnd","datenschutzAccepted"].includes(key))
@@ -16973,7 +17004,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         // Rollen zusammenbauen (nur wenn Spalte vorhanden)
         const roles={};
         let hasRoleCol=false;
-        [["Rolle Spieler","player"],["Rolle Trainer","trainer"],["Rolle Admin","admin"],["Rolle Erwachsene","erwachsene"],["Rolle Mannschaftsführer","mannschaftsfuehrer"],["Rolle TTC","ttc"]].forEach(([label,rk])=>{
+        [["Rolle Spieler","player"],["Rolle Trainer","trainer"],["Rolle Admin","admin"],["Rolle Erwachsene","erwachsene"],["Rolle Mannschaftsführer","mannschaftsfuehrer"],["Rolle TTC","ttc"],[`Rolle ${vereinsKuerzel()}`,"ttc"]].forEach(([label,rk])=>{
           if(row[label]!==undefined){hasRoleCol=true; roles[rk]=String(row[label]).trim().toLowerCase()==="ja";}
         });
         const existing=players.find(pl=>
@@ -18401,7 +18432,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               {!isEOnly && <>
               {/* 2d: T-Shirt Felder nach Schläger */}
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
-                {[{k:"tshirtDTTB",l:"👕 T-Shirt DTTB erhalten"},{k:"tshirtTTC",l:"👕 T-Shirt TTC erhalten"}].map(f=>(
+                {[{k:"tshirtDTTB",l:"👕 T-Shirt DTTB erhalten"},{k:"tshirtTTC",l:T`👕 T-Shirt ${vereinsKuerzel()} erhalten`}].map(f=>(
                   <div key={f.k}>
                     <label style={{fontSize:11,color:"var(--text3)",display:"block",marginBottom:3}}>{f.l}</label>
                     <select value={editPlayer[f.k]||"nein"} onChange={e=>setEditPlayer(p=>({...p,[f.k]:e.target.value}))} style={{fontSize:12}}>
@@ -18425,7 +18456,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                   <select value={editPlayer.racketType||""} onChange={e=>setEditPlayer(prev=>({...prev,racketType:e.target.value,racketNr:""}))}>
                     <option value="">— kein —</option>
                     <option value="eigener">Eigener</option>
-                    <option value="TTC">TTC-Schläger</option>
+                    <option value="TTC">{vereinsKuerzel()==="Verein" ? T("Vereinsschläger") : T`${vereinsKuerzel()}-Schläger`}</option>
                   </select>
                 </div>
                 {editPlayer.racketType==="TTC"&&<>
@@ -19553,8 +19584,8 @@ function BestellungenView({me, isAdmin=false, showToast}) {
           <th style={{...th,textAlign:"center"}}>Anzahl</th>
           <th style={{...th,textAlign:"center"}}>Größe</th>
           <th style={{...th,textAlign:"right"}}>Preis Katalog</th>
-          <th style={{...th,textAlign:"right"}}>Preis TTC</th>
-          <th style={{...th,textAlign:"right"}}>Preis TTC gesamt</th>
+          <th style={{...th,textAlign:"right"}}>{T`Preis ${vereinsKuerzel()}`}</th>
+          <th style={{...th,textAlign:"right"}}>{T`Preis ${vereinsKuerzel()} gesamt`}</th>
         </tr></thead>
         <tbody>
           {artikel.map(a=>{
@@ -19594,7 +19625,7 @@ function BestellungenView({me, isAdmin=false, showToast}) {
         </tbody>
         <tfoot>
           <tr>
-            <td style={{...td,fontWeight:800,borderTop:"2px solid var(--border2)"}} colSpan={6}>Summe (Preis TTC gesamt)</td>
+            <td style={{...td,fontWeight:800,borderTop:"2px solid var(--border2)"}} colSpan={6}>{T`Summe (Preis ${vereinsKuerzel()} gesamt)`}</td>
             <td style={{...td,fontWeight:800,textAlign:"right",borderTop:"2px solid var(--border2)",whiteSpace:"nowrap"}}>{eur(summe)}</td>
           </tr>
         </tfoot>
@@ -19894,7 +19925,7 @@ function BestellungenUebersicht({me, players, isAdmin=false, isMF=false, showToa
       const wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,"Bestellungen");
       const today=new Date(Date.now()+2*3600000).toISOString().slice(0,10);
-      XLSX.writeFile(wb,`TTC_Bestellungen_${today}.xlsx`);
+      XLSX.writeFile(wb,`${vereinsKuerzelDatei()}_Bestellungen_${today}.xlsx`);
       notify(T`${rows.length} Zeilen exportiert 📊`,"📊");
     }catch(e){ window.alert(T("Export fehlgeschlagen:\n")+(e.message||"")); }
     setExporting(false);
@@ -30185,6 +30216,11 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
 }
 
 // ─── ÜBUNGSVIDEO UPLOAD (nur Admin) ──────────────────────────────────────────
+// V649: Jeder Verein hat seinen eigenen Ordner (storage.rules: nur dessen Admins). Videos aus
+// dem früheren gemeinsamen Ordner „uebungsvideos/“ laufen über ihre gespeicherte Adresse
+// weiter und werden erst beim Ersetzen oder Löschen dort entfernt.
+const uebungsvideoPfad=(exId)=>`vereine/${AKTIVER_VEREIN_ID}/uebungsvideos/${exId}.mp4`;
+const uebungsvideoLoeschPfad=(exId,url)=> String(url||"").includes("/o/uebungsvideos%2F") ? `uebungsvideos/${exId}.mp4` : uebungsvideoPfad(exId);
 function UebungsvideoUpload({showToast}) {
   const [videos,setVideos]=useState({});
   const [uploadingId,setUploadingId]=useState(null);
@@ -30202,13 +30238,15 @@ function UebungsvideoUpload({showToast}) {
     if(file.size>50*1024*1024){showToast("Video zu groß (max. 50 MB)","❌");return;}
     setUploadingId(exId);
     try {
-      const sRef=storageRef(storage,`uebungsvideos/${exId}.mp4`);
+      const sRef=storageRef(storage,uebungsvideoPfad(exId));
       await uploadBytes(sRef,file);
       const url=await getDownloadURL(sRef);
       const snap=await getDoc(doc(db,"config","uebungsvideos")).catch(()=>null);
       const urls=snap?.exists()?(snap.data().urls||{}):{};
+      const altPfad=urls[exId] ? uebungsvideoLoeschPfad(exId,urls[exId]) : "";
       urls[exId]=url;
       await setDoc(doc(db,"config","uebungsvideos"),{urls,lastUpdated:Date.now()});
+      if(altPfad && altPfad!==uebungsvideoPfad(exId)) await deleteObject(storageRef(storage,altPfad)).catch(()=>{});   // V649: altes Video aus dem gemeinsamen Ordner
       showToast("Video hochgeladen","🎬");
     } catch(e){showToast(T("Fehler: ")+e.message,"❌");}
     setUploadingId(null);
@@ -30217,7 +30255,7 @@ function UebungsvideoUpload({showToast}) {
   async function deleteVideo(exId,name) {
     if(!window.confirm(T`Video für "${name}" löschen?`)) return;
     try {
-      await deleteObject(storageRef(storage,`uebungsvideos/${exId}.mp4`)).catch(()=>{});
+      await deleteObject(storageRef(storage,uebungsvideoLoeschPfad(exId,videos[exId]))).catch(()=>{});
       const snap=await getDoc(doc(db,"config","uebungsvideos")).catch(()=>null);
       const urls=snap?.exists()?(snap.data().urls||{}):{};
       delete urls[exId];
@@ -32297,10 +32335,16 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
 // ─── ROOT ─────────────────────────────────────────────────────────────────────
 // ─── DATENSCHUTZ-ERKLÄRUNG (Volltext + Zustimmungs-Gate) ─────────────────────
 // V497: als Funktion, damit Vereinsname und Verantwortlicher aus den Vereinsdaten kommen.
+// V650: Die übliche Schreibweise wird übersetzt, jede andere unverändert gezeigt.
+function verantwortlicherText(){
+  const v=String(VEREIN.datenschutzVerantwortlicher||"").trim() || VEREIN.vollname || VEREIN.kurzname;
+  const m=/^(.+?), vertreten durch den Vereinsvorsitzenden (.+), E-Mail: (\S+?)\.?$/.exec(v);
+  return m ? T`${m[1]}, vertreten durch den Vereinsvorsitzenden ${m[2]}, E-Mail: ${m[3]}.` : v;
+}
 const datenschutzText = () => [
   {h:"1. Verantwortlicher", t:[
     "Verantwortlich für die Verarbeitung personenbezogener Daten im Sinne von Art. 4 Nr. 7 DSGVO ist:",
-    VEREIN.datenschutzVerantwortlicher,
+    verantwortlicherText(),
     "Ein Datenschutzbeauftragter ist gesetzlich nicht verpflichtend bestellt. Bei Fragen zum Datenschutz wenden Sie sich bitte an den oben genannten Verantwortlichen.",
   ]},
   {h:"2. Zweck und Gegenstand der Verarbeitung", t:[
@@ -32578,7 +32622,7 @@ export default function App() {
     <div style={{fontSize:48}}>🏓</div>
     <div style={{fontSize:14,color:"var(--text3)",maxWidth:380,lineHeight:1.6}}>{text}</div>
   </div>;
-  if(!bereich) return lade(T`${VEREIN.kurzname} wird geladen…`);
+  if(!bereich) return lade(T`${"App"} wird geladen…`)   /* V649: Verein steht hier noch nicht fest */;
   if(bereich.modus==="umstellung"){
     if(authU===undefined) return lade("Wird geladen…");
     if(!(authU && PLATTFORM_ADMIN_EMAILS.includes(mailNorm(authU.email)))) return <div>
@@ -32704,6 +32748,7 @@ function AppInhalt() {
   const [clubConfig,   setClubConfig]    = useState({name:VEREIN_STANDARD.kurzname,subtitle:"Trainings-App",loginFooter:"",logo:"",farbschema:"rot"});
   const [clubConfigLoaded, setClubConfigLoaded] = useState(false);
   const [faksimileAlt,setFaksimileAlt]=useState(false);   // V639: Unterschriften noch in clubConfig?
+  const [uebernahmeOffen,setUebernahmeOffen]=useState(false);   // V650
   // V500: Saisons & Mannschaften aus config/saisons (nach Anmeldung lesbar). Der Zähler
   // sorgt dafür, dass nach einer Änderung die ganze App neu zeichnet.
   const [, setSaisonStand] = useState(0);
@@ -32823,6 +32868,7 @@ function AppInhalt() {
       if(snap.exists()){
         const d=snap.data();
         setFaksimileAlt(hatFaksimileFelder(d));   // V639
+        setUebernahmeOffen(!snap.metadata.fromCache && brauchtUebernahme(d));   // V650
         setzeVereinsdaten(d);   // V497
         setClubConfig({
           name:d.name||VEREIN.kurzname,
@@ -32844,6 +32890,13 @@ function AppInhalt() {
     const t=setTimeout(()=>{ faksimileUmziehen().catch(e=>console.warn("Unterschriften-Umzug:", e&&e.message)); }, 3000);
     return ()=>clearTimeout(t);
   },[faksimileAlt, isAdmin, authUser]);
+  // V650: Bankverbindung/Verantwortlicher einmalig in die Vereinsdaten übernehmen (nur Admin).
+  // Klappt es nicht, versucht es der nächste Start erneut.
+  useEffect(()=>{
+    if(!uebernahmeOffen || !isAdmin || !authUser || DATEN_MODUS==="umstellung") return;
+    const t=setTimeout(()=>{ vereinsdatenUebernehmen().catch(e=>console.warn("Übernahme Vereinsdaten:", e&&e.message)); }, 2000);
+    return ()=>clearTimeout(t);
+  },[uebernahmeOffen, isAdmin, authUser]);
   // Vereinsfarben anwenden (Whitelabel): setzt die CSS-Variablen der gesamten App.
   useEffect(()=>{ setzeFarbschema(clubConfig.farbschema||"rot"); },[clubConfig.farbschema]);
   // V519: Seitentitel und Name für „Zum Home-Bildschirm" aus den Vereinsdaten

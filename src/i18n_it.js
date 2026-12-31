@@ -490,7 +490,7 @@ export const IT_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "Maglietta Nimatsu giovanili",
 "Druck Vorname vorne Hoodie": "Stampa nome davanti felpa",
 "Druck Vereinsname hinten Hoodie": "Stampa nome società dietro felpa",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim, rappresentato dal presidente Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, e-mail: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}, rappresentato dal presidente {1}, e-mail: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "il Commissario dell'Assia per la protezione dei dati e la libertà d'informazione",
 "Mein Verein": "La mia società",
 "Verein": "Società",
@@ -3250,4 +3250,8 @@ export const IT_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Impossibile rimuovere l'account. Riprova prima di chiudere la finestra.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Controlla a mano: foto di squadra, info della palestra, file PDF caricati, l'account nei dati dei genitori di altre persone e i backup precedenti.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Se possono essere usate foto di una persona lo decide lei stessa – per i minorenni i genitori – separatamente in «Amministrazione › Consenso foto», in modo distinto per l'app e per le pubblicazioni. La decisione è volontaria, modificabile in ogni momento e indipendente dall'uso dell'app.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 Maglietta {0} ricevuta",  // V649
+"{0}-Schläger": "Racchetta {0}",  // V649
+"Summe (Preis {0} gesamt)": "Totale (prezzo {0} totale)",  // V649
+"Vereinsschläger": "Racchetta della società",  // V649
 };

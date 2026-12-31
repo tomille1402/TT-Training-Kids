@@ -149,7 +149,7 @@ export const EN_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "T-shirt Nimatsu youth",
 "Druck Vorname vorne Hoodie": "Print first name front hoodie",
 "Druck Vereinsname hinten Hoodie": "Print club name back hoodie",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim, represented by the club chairman Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, e-mail: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}, represented by the club chairman {1}, e-mail: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "the Hessian Commissioner for Data Protection and Freedom of Information",
 "Mein Verein": "My club",
 "Verein": "Club",
@@ -3250,4 +3250,8 @@ export const EN_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "The login could not be removed. Please try again before closing this window.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Please check manually: team photos, hall news, uploaded PDF files, the login in other people's parent details and older backups.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Whether photos of a person may be used is decided separately by that person – for minors by the parents – under “Administration › Photo consent”, separately for the app and for publications. The decision is voluntary, can be changed at any time and is independent of using the app.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 {0} T-shirt received",  // V649
+"{0}-Schläger": "{0} bat",  // V649
+"Summe (Preis {0} gesamt)": "Total ({0} price total)",  // V649
+"Vereinsschläger": "Club bat",  // V649
 };

@@ -488,7 +488,7 @@ export const ES_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "Camiseta Nimatsu cantera",
 "Druck Vorname vorne Hoodie": "Estampado nombre delante sudadera",
 "Druck Vereinsname hinten Hoodie": "Estampado nombre del club detrás sudadera",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim, representado por el presidente del club Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, correo: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}, representado por el presidente del club {1}, correo: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "el Comisionado de Hesse para la Protección de Datos y la Libertad de Información",
 "Mein Verein": "Mi club",
 "Verein": "Club",
@@ -3248,4 +3248,8 @@ export const ES_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "No se pudo eliminar la cuenta. Inténtalo de nuevo antes de cerrar la ventana.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Revisa a mano: fotos de equipo, avisos del pabellón, archivos PDF, la cuenta en los datos de padres de otras personas y copias de seguridad antiguas.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Si se pueden usar fotos de una persona lo decide ella misma –en el caso de menores, los padres– por separado en «Administración › Permiso de fotos», de forma distinta para la aplicación y para publicaciones. La decisión es voluntaria, modificable en cualquier momento e independiente del uso de la aplicación.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 Camiseta {0} recibida",  // V649
+"{0}-Schläger": "Pala {0}",  // V649
+"Summe (Preis {0} gesamt)": "Total (precio {0} total)",  // V649
+"Vereinsschläger": "Pala del club",  // V649
 };

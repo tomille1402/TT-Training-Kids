@@ -488,7 +488,7 @@ export const PL_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "T-shirt Nimatsu młodzież",
 "Druck Vorname vorne Hoodie": "Nadruk imienia z przodu – bluza z kapturem",
 "Druck Vereinsname hinten Hoodie": "Nadruk nazwy klubu z tyłu – bluza z kapturem",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim, reprezentowany przez prezesa klubu Thomasa Meilingera, Mühlenstraße 33, 65620 Waldbrunn-Hausen, e-mail: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}, reprezentowany przez prezesa klubu {1}, e-mail: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "Heski Pełnomocnik ds. Ochrony Danych i Wolności Informacji",
 "Mein Verein": "Mój klub",
 "Verein": "Klub",
@@ -3250,4 +3250,8 @@ export const PL_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Nie udało się usunąć konta. Spróbuj ponownie przed zamknięciem okna.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Sprawdź ręcznie: zdjęcia drużyn, informacje z hali, przesłane pliki PDF, konto w danych rodziców innych osób i starsze kopie zapasowe.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "O tym, czy można używać zdjęć danej osoby, decyduje ona sama – w przypadku niepełnoletnich rodzice – osobno w sekcji „Zarządzanie › Zgoda na zdjęcia”, oddzielnie dla aplikacji i publikacji. Decyzja jest dobrowolna, można ją zmienić w każdej chwili i nie zależy od korzystania z aplikacji.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 Otrzymano T-shirt {0}",  // V649
+"{0}-Schläger": "Rakietka {0}",  // V649
+"Summe (Preis {0} gesamt)": "Suma (cena {0} łącznie)",  // V649
+"Vereinsschläger": "Rakietka klubowa",  // V649
 };

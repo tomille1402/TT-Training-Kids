@@ -488,7 +488,7 @@ export const RO_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "Tricou Nimatsu juniori",
 "Druck Vorname vorne Hoodie": "Imprimare prenume față hanorac",
 "Druck Vereinsname hinten Hoodie": "Imprimare nume club spate hanorac",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim, reprezentat de președintele clubului Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, e-mail: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}, reprezentat de președintele clubului {1}, e-mail: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "Comisarul din Hessa pentru protecția datelor și libertatea informației",
 "Mein Verein": "Clubul meu",
 "Verein": "Club",
@@ -3248,4 +3248,8 @@ export const RO_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Contul nu a putut fi eliminat. Încearcă din nou înainte de a închide fereastra.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Verifică manual: fotografii de echipă, informații din sală, fișiere PDF, contul în datele părinților altor persoane și copiile de siguranță mai vechi.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Dacă pot fi folosite fotografii ale unei persoane decide aceasta – pentru minori părinții – separat la „Administrare › Acord foto”, distinct pentru aplicație și pentru publicări. Decizia este voluntară, modificabilă oricând și independentă de utilizarea aplicației.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 Tricou {0} primit",  // V649
+"{0}-Schläger": "Paletă {0}",  // V649
+"Summe (Preis {0} gesamt)": "Total (preț {0} total)",  // V649
+"Vereinsschläger": "Paletă a clubului",  // V649
 };

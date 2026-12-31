@@ -488,7 +488,7 @@ export const AR_TEXTE = {
 "T-Shirt Nimatsu Nachwuchs": "قميص Nimatsu للناشئين",
 "Druck Vorname vorne Hoodie": "طباعة الاسم الأول أمامًا على الهودي",
 "Druck Vereinsname hinten Hoodie": "طباعة اسم النادي خلفًا على الهودي",
-"TTC Niederzeuzheim, vertreten durch den Vereinsvorsitzenden Thomas Meilinger, Mühlenstraße 33, 65620 Waldbrunn-Hausen, E-Mail: thomas@meilinger.net.": "TTC Niederzeuzheim، ممثلًا برئيس النادي Thomas Meilinger، Mühlenstraße 33، 65620 Waldbrunn-Hausen، البريد: thomas@meilinger.net.",
+"{0}, vertreten durch den Vereinsvorsitzenden {1}, E-Mail: {2}.": "{0}، ممثلًا برئيس النادي {1}، البريد: {2}.",  // V650
 "der Hessische Beauftragte für Datenschutz und Informationsfreiheit": "مفوض ولاية هيسن لحماية البيانات وحرية المعلومات",
 "Mein Verein": "ناديي",
 "Verein": "النادي",
@@ -3248,4 +3248,8 @@ export const AR_TEXTE = {
 "Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "تعذّرت إزالة الحساب. يرجى المحاولة مرة أخرى قبل إغلاق النافذة.",  // V646
 "Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "يرجى التحقق يدويًا: صور الفرق وأخبار الصالة وملفات PDF والحساب في بيانات أولياء أمور آخرين والنسخ الاحتياطية القديمة.",  // V646
 "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "يقرر الشخص نفسه – وفي حالة القاصرين الوالدان – بشكل منفصل ضمن «الإدارة › إذن الصور» ما إذا كان يجوز استخدام صوره، بشكل منفصل للتطبيق وللنشر. القرار اختياري ويمكن تغييره في أي وقت ومستقل عن استخدام التطبيق.",  // V646
+"👕 T-Shirt {0} erhalten": "👕 تم استلام قميص {0}",  // V649
+"{0}-Schläger": "مضرب {0}",  // V649
+"Summe (Preis {0} gesamt)": "المجموع (سعر {0} الإجمالي)",  // V649
+"Vereinsschläger": "مضرب النادي",  // V649
 };
