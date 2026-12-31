@@ -1,4 +1,4 @@
-// === TTC-App · Version 646 · erstellt 31.12.2026 ===
+// === TTC-App · Version 647 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "646";
+const APP_VERSION = "647";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3463,7 +3463,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
       </button>}
     </div>
     {!darfAnlegen && <div style={{fontSize:11,color:"var(--text3)",marginBottom:12}}>
-      Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.
+      Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.
     </div>}
     {sichtbareTurniere.length===0
       ? <div style={{padding:24,textAlign:"center",color:"var(--text3)",fontSize:13,background:"var(--bg2)",borderRadius:12}}>
@@ -5118,7 +5118,7 @@ function HistorieSpieleUpload({ showToast, players=[] }){
 // Gästeverwaltung (Nicht-Vereinsmitglieder), Rundenauslosung, Ergebniseingabe
 // und Tabelle. Bewusst in sich geschlossen, damit die bestehenden Turnierarten
 // (Gruppen/KO/gemischt) unverändert bleiben.
-function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, myPlayer, tischMap={} }){
+function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, myPlayer, tischMap={}, meineSchiriSpiele=null }){
   const LEER={firstName:"",lastName:"",birthdate:"",verein:"",qttr:""};
   const [gastForm,setGastForm]=useState(LEER);
   const [gastFehler,setGastFehler]=useState("");
@@ -5345,7 +5345,8 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
           const sichtbar=anzahlSichtbareSaetze(s.saetze, gew);
           const [sa,sb]=swSatzBilanz(s.saetze);
           const fertig=swEntschieden(s,gew);
-          const darf=darfErgebnis(s);
+          const alsSchiri=!konk?.abgeschlossen && !!meineSchiriSpiele?.has(`sw_${idx}`);   // V647
+          const darfFix=darfErgebnis(s), darf=darfFix || alsSchiri;
           return <div key={idx} style={{padding:"9px 10px",marginBottom:6,borderRadius:8,
             background:s.fixiert?"#10b98112":"var(--bg)",border:`1px solid ${s.fixiert?"#10b98144":"var(--border)"}`}}>
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}}>
@@ -5372,10 +5373,11 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
                     {...satzInputProps(v=>setzeSatz(idx,si,1,v), v=>setzeSatz(idx,si,0,v), (b,a)=>setzeBeide(idx,si,a,b), 1)}/>
                 </span>;
               })}
-              {darf && fertig && !s.fixiert && <button onClick={()=>toggleFix(idx,true)} style={{border:"none",
+              {darfFix && fertig && !s.fixiert && <button onClick={()=>toggleFix(idx,true)} style={{border:"none",
                 background:"#10b981",color:"#fff",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>
                 ✓ Ergebnis speichern</button>}
-              {darf && s.fixiert && <button onClick={()=>toggleFix(idx,false)} title="Ergebnis wieder freigeben" style={{border:"none",
+              {!darfFix && alsSchiri && fertig && !s.fixiert && <span style={{fontSize:9,color:"var(--text4)",fontStyle:"italic"}}>{T("wartet auf Bestätigung durch Admin")}</span>}
+              {darfFix && s.fixiert && <button onClick={()=>toggleFix(idx,false)} title="Ergebnis wieder freigeben" style={{border:"none",
                 background:"var(--bg3)",color:"var(--text3)",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>
                 ✓ gespeichert</button>}
             </div>
@@ -6105,6 +6107,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     // P3: Nach Abschluss der Konkurrenz nur noch durch den Admin änderbar.
     const kZiel=(t.konkurrenzen||[]).find(kk=>kk.key===konkKey);
     if(kZiel?.abgeschlossen && !isAdmin) return;
+    if(!darfAlle && !istMeinSchiriSpiel(`${konkKey}::${lokalKey}`)) return;   // V647
     const val=String(wert).replace(/[^\d]/g,"");
     const seiteIdx = seite==="a" ? 0 : 1;
     if(lokalKey.startsWith("g_")){
@@ -6147,6 +6150,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
   function ergebnisSetzenBeide(konkKey, lokalKey, satzIndex, seiteEigen, wertEigen, wertGegner){
     const kZiel=(t.konkurrenzen||[]).find(kk=>kk.key===konkKey);
     if(kZiel?.abgeschlossen && !isAdmin) return;
+    if(!darfAlle && !istMeinSchiriSpiel(`${konkKey}::${lokalKey}`)) return;   // V647
     const ve=String(wertEigen).replace(/[^\d]/g,"");
     const vg=String(wertGegner).replace(/[^\d]/g,"");
     const setzen=(saetze)=>{
@@ -7345,6 +7349,10 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
   // Alle Schiedsrichter-IDs für Anzeige/Pause-Steuerung (nur wenn Einsatz aktiv).
   const alleSchiris = schiriEinsatzAktiv ? [...schiriZugelassen] : [];
   const schiriPausiert=(id)=> schirisPausiertG.includes(id);
+  // V647: Bin ich bei dieser Begegnung (globaler Key) als Schiedsrichter eingeteilt? Dann
+  // darf ich das Ergebnis eintragen; gespeichert (bestätigt) wird es wie bei den Spielern
+  // durch Admin/Trainer. Mit dem Speichern endet die Einteilung.
+  const istMeinSchiriSpiel=(gkey)=> !!(myPlayer?.id && schiriEinsatzAktiv && schiriMapG[gkey]===myPlayer.id);
   // Prüft, ob eine Person turnierweit noch ein offenes (gestartetes, nicht fertiges)
   // eigenes Spiel hat. Solche Personen werden nicht als Schiedsrichter eingeteilt.
   function schiriHatOffeneSpiele(id){
@@ -7792,6 +7800,9 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
   // Tische der AKTIVEN Konkurrenz auf lokale KO-Keys abgebildet (für das KO-Tableau).
   const koTischMap={};
   if(konk){ for(const [g,tt] of Object.entries(tischMapG)){ const pref=`${konk.key}::`; if(g.startsWith(pref)) koTischMap[g.slice(pref.length)]=tt; } }
+  // V647: lokale Keys der Spiele der aktiven Konkurrenz, bei denen ich Schiedsrichter bin.
+  const meineSchiriSpiele=new Set();
+  if(konk){ const pref=`${konk.key}::`; for(const g of Object.keys(schiriMapG)) if(g.startsWith(pref) && istMeinSchiriSpiel(g)) meineSchiriSpiele.add(g.slice(pref.length)); }
 
   // Ergebnis-Eingabe erlaubt?
   function darfSpielEingeben(sp){
@@ -7799,7 +7810,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     if(konk?.abgeschlossen) return isAdmin;
     if(darfAlle) return true;
     if(!myPlayer) return false;
-    return istEigenesSpiel(konk, sp.a, sp.b, myPlayer);   // V623: auch im Doppel
+    return istEigenesSpiel(konk, sp.a, sp.b, myPlayer) || meineSchiriSpiele.has(`g_${sp._idx}`);   // V623: auch im Doppel · V647: Schiedsrichter
   }
   function setSatz(spIndex, satzIndex, seite, wert){
     const spiele=konk.spiele.map((s,i)=>{
@@ -8036,27 +8047,33 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                     const kX=(t.konkurrenzen||[]).find(kk=>kk.key===x.konkKey);
                     const g=kX?.gewinnsaetze??3;
                     const anz=anzahlSichtbareSaetze(x.saetze, g);
-                    if(!darfAlle){
+                    // V647: Der eingeteilte Schiedsrichter trägt hier ebenfalls ein (ohne Speichern-Knopf).
+                    const alsSchiri = !darfAlle && !kX?.abgeschlossen && istMeinSchiriSpiel(x.gkey);
+                    if(!darfAlle && !alsSchiri){
                       return <span style={{fontSize:11,color:"var(--text3)",fontVariantNumeric:"tabular-nums"}}>{satzText(x.saetze)}</span>;
                     }
                     const fixiert=istBegegnungFixiert(x);
-                    return <span style={{display:"flex",alignItems:"center",gap:3,flexWrap:"wrap"}}>
+                    const satzFeld = alsSchiri ? {...satzInp,width:38,height:38,fontSize:16} : satzInp;
+                    return <span style={{display:"flex",alignItems:"center",gap:alsSchiri?8:3,flexWrap:"wrap",...(alsSchiri?{flexBasis:"100%"}:{})}}>
+                      {alsSchiri && <span style={{flexBasis:"100%",fontSize:12,fontWeight:700,color:"#0ea5e9"}}>{T("🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen")}</span>}
                       {Array.from({length:anz}).map((_,si)=>{
                         const satz=(x.saetze&&x.saetze[si])||["",""];
                         return <span key={si} style={{display:"inline-flex",alignItems:"center",gap:1}}>
-                          <input value={satz[0]??""} disabled={fixiert} style={satzInp}
+                          <input value={satz[0]??""} disabled={fixiert} style={satzFeld}
                             {...satzInputProps(v=>ergebnisSetzenGlobal(x.konkKey,x.key,si,"a",v), v=>ergebnisSetzenGlobal(x.konkKey,x.key,si,"b",v), (e,gg)=>ergebnisSetzenBeide(x.konkKey,x.key,si,0,e,gg), 0)}/>
                           <span style={{fontSize:10,color:"var(--text4)"}}>:</span>
-                          <input value={satz[1]??""} disabled={fixiert} style={satzInp}
+                          <input value={satz[1]??""} disabled={fixiert} style={satzFeld}
                             {...satzInputProps(v=>ergebnisSetzenGlobal(x.konkKey,x.key,si,"b",v), v=>ergebnisSetzenGlobal(x.konkKey,x.key,si,"a",v), (e,gg)=>ergebnisSetzenBeide(x.konkKey,x.key,si,1,e,gg), 1)}/>
                         </span>;
                       })}
-                      <button onClick={()=>ergebnisFixGlobal(x.konkKey,x.key,!fixiert)}
+                      {darfAlle && <button onClick={()=>ergebnisFixGlobal(x.konkKey,x.key,!fixiert)}
                         title={fixiert?"Ergebnis freigeben":"Ergebnis speichern"}
                         style={{flexShrink:0,border:"none",borderRadius:6,fontSize:10,fontWeight:800,padding:"4px 8px",cursor:"pointer",
                           background:fixiert?"#10b981":"var(--bg3)",color:fixiert?"#fff":"var(--text2)"}}>
                         {fixiert?"✓":"💾"}
-                      </button>
+                      </button>}
+                      {alsSchiri && !fixiert && ko_sieger(x.saetze, g)!=null &&
+                        <span style={{flexBasis:"100%",fontSize:11,color:"var(--text3)",fontStyle:"italic"}}>{T("wartet auf Bestätigung durch Admin")}</span>}
                     </span>;
                   })()}
                   {isAdmin && <button onClick={()=>togglePause(x.gkey)} title="Begegnung aussetzen"
@@ -8328,7 +8345,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       {/* Schweizer System */}
       {istSchweizerKonk(konk) && <SchweizerSystem
         konk={konk} updKonk={updKonk} players={players} qttrVon={qttrVon}
-        isAdmin={isAdmin} darfAlle={darfAlle} myPlayer={myPlayer} tischMap={koTischMap}/>}
+        isAdmin={isAdmin} darfAlle={darfAlle} myPlayer={myPlayer} tischMap={koTischMap} meineSchiriSpiele={meineSchiriSpiele}/>}
 
       {/* Gruppen-Modus */}
       {(konk.art==="Gruppen"||konk.art==="gemischt") ? <>
@@ -8598,7 +8615,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
             </div>
             <ErrorBoundary resetKey={aktiveKonk}>
               <KoTableau konk={konk} players={players} qttrVon={qttrVon}
-                isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap}/>
+                isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap} meineSchiriSpiele={meineSchiriSpiele}/>
             </ErrorBoundary>
           </div>}
         </div>}
@@ -8635,14 +8652,14 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       </> : konk.art==="einfaches KO-System" ? (
         <ErrorBoundary resetKey={aktiveKonk}>
           <KoTableau konk={konk} players={players} qttrVon={qttrVon}
-            isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap}/>
+            isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap} meineSchiriSpiele={meineSchiriSpiele}/>
         </ErrorBoundary>
       ) : konk.art==="doppeltes KO-System" ? (
         <ErrorBoundary resetKey={aktiveKonk}>
           {/* V622: Doppel/Mixed auch im doppelten KO-System – zuerst die Teams bilden. */}
           {istDoppelKonk(konk) && <DoppelTeamVerwaltung konk={konk} players={players} qttrVon={qttrVon} darfAlle={darfAlle && !nurErgTD} updKonk={updKonk} koSlots={konk.koSlots||null}/>}
           <DoppelKoTableau konk={konk} players={players} qttrVon={qttrVon}
-            isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap}/>
+            isAdmin={isAdmin} isTrainer={isTrainer} myPlayer={myPlayer} updKonk={updKonk} tischMap={koTischMap} meineSchiriSpiele={meineSchiriSpiele}/>
         </ErrorBoundary>
       ) : <div style={{padding:20,textAlign:"center",color:"var(--text3)",fontSize:13,background:"var(--bg2)",borderRadius:12}}>
         Diese Turnierart („{konk.art}“) folgt in einem späteren Ausbauschritt. Der Gruppen-Modus und das einfache KO-System sind bereits nutzbar.
@@ -9491,7 +9508,7 @@ function ZoomBox({ children, min=0.2, max=1.6, step=0.1 }){
 }
 
 // ─── Grafisches KO-Tableau ──────────────────────────────────────────────────
-function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKonk, tischMap={} }){
+function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKonk, tischMap={}, meineSchiriSpiele=null }){
   const darfAlle = isAdmin || isTrainer;
   const darfOrga = darfAlle && !React.useContext(TurnierRechteCtx).nurErgebnisse;   // V505
 
@@ -9808,7 +9825,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
               {spiele.map((sp,si)=>{
                 const fixiert=!!sp.fixiert;
                 const sieger=ko_gewinnerVon(sp);
-                const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, sp.a, sp.b, myPlayer));   // V623
+                const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, sp.a, sp.b, myPlayer) || !!meineSchiriSpiele?.has(`k_${sp.key}`));   // V623/V647
                 const istErstrunde = ri===0;
                 const tischNr = tischMap[`k_${sp.key}`] || null;
                 return <div key={sp.key} style={{minHeight:einheit,display:"flex",flexDirection:"column",justifyContent:"center"}}>
@@ -9823,7 +9840,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
               {ri===runden.length-1 && (()=>{
                 const p3=ko_spielUmPlatz3(konk, runden, konk.gewinnsaetze??3);
                 if(!p3) return null;
-                const darf3 = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, p3.a, p3.b, myPlayer));
+                const darf3 = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, p3.a, p3.b, myPlayer) || !!meineSchiriSpiele?.has("k_p3"));
                 return <div style={{marginTop:14}}>
                   <div style={{fontSize:11,fontWeight:800,color:"#b45309",textAlign:"center",textTransform:"uppercase",letterSpacing:"0.04em",marginBottom:8}}>🥉 {T("Spiel um Platz 3")}</div>
                   <KoSpielBox sp={p3} ri={ri} si={1} istErstrunde={false}
@@ -9961,7 +9978,7 @@ function KoSpielBox({ sp, ri, si, istErstrunde, nameVon, qttrVon, spielerVon, fi
 // Winners-Bracket läuft nach RECHTS (wie einfaches KO), Losers-Bracket gespiegelt
 // nach LINKS. In der Mitte das Grand Final (+ Reset). Ergebnis-Eingabe/Speichern
 // verhält sich exakt wie beim einfachen KO (KoSpielBox wird wiederverwendet).
-function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKonk, tischMap={} }){
+function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKonk, tischMap={}, meineSchiriSpiele=null }){
   const darfAlle = isAdmin || isTrainer;
   const darfOrga = darfAlle && !React.useContext(TurnierRechteCtx).nurErgebnisse;   // V505
   const spielerVon=(id)=> players.find(x=>x.id===id);
@@ -10109,7 +10126,7 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
     const sp = { key:mkey, a:v.a, b:v.b, saetze: gesp.saetze || [["",""],["",""],["",""]], fixiert:!!gesp.fixiert };
     const fixiert = !!gesp.fixiert;
     const sieger = v.sieger;
-    const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, v.a, v.b, myPlayer));   // V623
+    const darf = konk?.abgeschlossen ? isAdmin : (darfAlle || istEigenesSpiel(konk, v.a, v.b, myPlayer) || !!meineSchiriSpiele?.has(`k_${mkey}`));   // V623/V647
     // Erstrunden-Slot-Indizes nur für WB-Runde 0 (dort ist Tausch/Entfernen erlaubt).
     const slotIdxA = (istErstrunde && m.aSrc.slot!=null) ? m.aSrc.slot : -1;
     const slotIdxB = (istErstrunde && m.bSrc.slot!=null) ? m.bSrc.slot : -1;

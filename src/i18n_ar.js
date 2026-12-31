@@ -1755,7 +1755,8 @@ export const AR_TEXTE = {
 "Lädt…": "جارٍ التحميل…",
 "🏆 Turniere": "🏆 البطولات",
 "+ Neues Turnier": "+ بطولة جديدة",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "تُنشئ إدارة النادي البطولات. يمكنك إدخال نتائج مبارياتك.",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "تُنشئ إدارة النادي البطولات. يمكنك إدخال نتائج مبارياتك والمباريات التي تحكّمها.",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 أنت الحكم: يرجى إدخال النتيجة",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "لا توجد حاليًا بطولات متاحة لك.",
 "Noch keine Turniere angelegt.": "لم تُنشأ بطولات بعد.",
 " Lege mit „+ Neues Turnier“ das erste an.": " أنشئ الأولى بـ «+ بطولة جديدة».",

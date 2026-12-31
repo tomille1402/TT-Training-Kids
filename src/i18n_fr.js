@@ -1755,7 +1755,8 @@ export const FR_TEXTE = {
 "Lädt…": "Chargement…",
 "🏆 Turniere": "🏆 Tournois",
 "+ Neues Turnier": "+ Nouveau tournoi",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "Les tournois sont créés par la direction du club. Tu peux saisir les résultats de tes propres matchs.",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "Les tournois sont créés par la direction du club. Tu peux saisir les résultats de tes propres matchs et de ceux que tu arbitres.",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 Tu es l'arbitre : merci de saisir le résultat",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "Aucun tournoi n'est actuellement disponible pour toi.",
 "Noch keine Turniere angelegt.": "Aucun tournoi créé pour l'instant.",
 " Lege mit „+ Neues Turnier“ das erste an.": " Crée le premier avec « + Nouveau tournoi ».",

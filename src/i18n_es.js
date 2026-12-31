@@ -1755,7 +1755,8 @@ export const ES_TEXTE = {
 "Lädt…": "Cargando…",
 "🏆 Turniere": "🏆 Torneos",
 "+ Neues Turnier": "+ Nuevo torneo",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "Los torneos los crea la dirección del club. Puedes introducir los resultados de tus propios partidos.",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "Los torneos los crea la dirección del club. Puedes introducir los resultados de tus propios partidos y de los que arbitras.",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 Eres el árbitro: introduce el resultado",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "Actualmente no hay torneos disponibles para ti.",
 "Noch keine Turniere angelegt.": "Aún no hay torneos creados.",
 " Lege mit „+ Neues Turnier“ das erste an.": " Crea el primero con «+ Nuevo torneo».",

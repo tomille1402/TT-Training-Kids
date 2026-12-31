@@ -1757,7 +1757,8 @@ export const ZH_TEXTE = {
 "Lädt…": "加载中……",
 "🏆 Turniere": "🏆 比赛",
 "+ Neues Turnier": "+ 新比赛",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "比赛由俱乐部管理层创建。你可以填写自己比赛的结果。",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "比赛由俱乐部管理层创建。你可以填写自己比赛以及由你担任裁判的比赛的结果。",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 你是裁判：请填写比赛结果",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "目前没有向你开放的比赛。",
 "Noch keine Turniere angelegt.": "尚未创建比赛。",
 " Lege mit „+ Neues Turnier“ das erste an.": " 用“+ 新比赛”创建第一个。",

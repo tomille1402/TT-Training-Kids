@@ -281,7 +281,8 @@ export const EN_TEXTE = {
 "Lädt…": "Loading…",
 "🏆 Turniere": "🏆 Tournaments",
 "+ Neues Turnier": "+ New tournament",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "Tournaments are created by the club management. You can enter results of your own matches.",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "Tournaments are created by the club management. You can enter results of your own matches and of matches you umpire.",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 You are the umpire: please enter the result",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "No tournaments are currently available to you.",
 "Noch keine Turniere angelegt.": "No tournaments created yet.",
 " Lege mit „+ Neues Turnier“ das erste an.": " Create the first one with “+ New tournament”.",

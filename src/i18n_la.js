@@ -1757,7 +1757,8 @@ export const LA_TEXTE = {
 "Lädt…": "Oneratur…",
 "🏆 Turniere": "🏆 Torneamenta",
 "+ Neues Turnier": "+ Torneamentum novum",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "Torneamenta a moderatoribus sodalicii creantur. Eventus certaminum tuorum inscribere potes.",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "Torneamenta a moderatoribus sodalicii creantur. Eventus certaminum tuorum et eorum quibus arbiter praees inscribere potes.",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 Arbiter es: eventum inscribe, quaeso",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "Nunc nulla torneamenta tibi patent.",
 "Noch keine Turniere angelegt.": "Nondum torneamenta creata.",
 " Lege mit „+ Neues Turnier“ das erste an.": " Per „+ Torneamentum novum“ primum crea.",

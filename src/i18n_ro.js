@@ -1755,7 +1755,8 @@ export const RO_TEXTE = {
 "Lädt…": "Se încarcă…",
 "🏆 Turniere": "🏆 Turnee",
 "+ Neues Turnier": "+ Turneu nou",
-"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele eintragen.": "Turneele sunt create de conducerea clubului. Poți introduce rezultatele propriilor meciuri.",
+"Turniere werden von der Vereinsleitung angelegt. Du kannst Ergebnisse deiner eigenen Spiele und der Spiele eintragen, bei denen du Schiedsrichter bist.": "Turneele sunt create de conducerea clubului. Poți introduce rezultatele propriilor meciuri și ale meciurilor pe care le arbitrezi.",
+"🎽 Du bist Schiedsrichter: Bitte Ergebnis eintragen": "🎽 Ești arbitru: te rugăm să introduci rezultatul",  // V647
 "Aktuell sind keine Turniere für dich freigegeben.": "Momentan nu există turnee disponibile pentru tine.",
 "Noch keine Turniere angelegt.": "Încă nu au fost create turnee.",
 " Lege mit „+ Neues Turnier“ das erste an.": " Creează primul cu „+ Turneu nou”.",
