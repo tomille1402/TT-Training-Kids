@@ -3252,4 +3252,24 @@ export const ES_TEXTE = {
 "{0}-Schläger": "Pala {0}",  // V649
 "Summe (Preis {0} gesamt)": "Total (precio {0} total)",  // V649
 "Vereinsschläger": "Pala del club",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Copia de seguridad automática",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "Se ejecuta cada noche en el servidor. Las copias se conservan 30 días.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Última copia: {0} · {1} entradas · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Todavía no hay ninguna copia automática.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ El último intento falló: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Prueba del {0}: {1} entradas restauradas por completo",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ La prueba del {0} falló: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ La restauración del {0} falló: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Restauración del {0}: {1} entradas escritas",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ En curso en el servidor. El resultado aparecerá aquí en unos minutos.",
+"💾 Jetzt auf dem Server sichern": "💾 Guardar copia ahora en el servidor",
+"🧪 Rücksicherung proben": "🧪 Probar la restauración",
+"Vorhandene Sicherungen ({0})": "Copias disponibles ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Restaurar: solo añadir lo que falta",
+"Zurücksichern: alles übernehmen": "Restaurar: recuperar todo",
+"🔗 Datei anfordern": "🔗 Solicitar archivo",
+"♻️ Zurücksichern": "♻️ Restaurar",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "¿Recuperar todo de la copia del {0}?\n\nSe perderán los cambios posteriores en entradas existentes, también en permisos y accesos. Las entradas más nuevas se conservan.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "¿Añadir las entradas que faltan de la copia del {0}?\n\nLas entradas existentes no cambian. También volverán las entradas borradas a propósito.",
 };

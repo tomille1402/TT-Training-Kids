@@ -3254,4 +3254,24 @@ export const PL_TEXTE = {
 "{0}-Schläger": "Rakietka {0}",  // V649
 "Summe (Preis {0} gesamt)": "Suma (cena {0} łącznie)",  // V649
 "Vereinsschläger": "Rakietka klubowa",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Automatyczna kopia zapasowa",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "Wykonywana co noc na serwerze. Kopie są przechowywane przez 30 dni.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Ostatnia kopia: {0} · {1} wpisów · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Nie ma jeszcze automatycznej kopii.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ Ostatnia próba nie powiodła się: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Test z {0}: przywrócono w całości {1} wpisów",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ Test z {0} nie powiódł się: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ Przywracanie z {0} nie powiodło się: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Przywracanie z {0}: zapisano {1} wpisów",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ Trwa na serwerze. Wynik pojawi się tutaj za kilka minut.",
+"💾 Jetzt auf dem Server sichern": "💾 Utwórz teraz kopię na serwerze",
+"🧪 Rücksicherung proben": "🧪 Przetestuj przywracanie",
+"Vorhandene Sicherungen ({0})": "Dostępne kopie ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Przywracanie: tylko uzupełnij brakujące",
+"Zurücksichern: alles übernehmen": "Przywracanie: przejmij wszystko",
+"🔗 Datei anfordern": "🔗 Zażądaj pliku",
+"♻️ Zurücksichern": "♻️ Przywróć",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Przejąć wszystko z kopii z {0}?\n\nPóźniejsze zmiany istniejących wpisów zostaną utracone, także praw i dostępów. Nowsze wpisy pozostaną.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Uzupełnić brakujące wpisy z kopii z {0}?\n\nIstniejące wpisy pozostaną bez zmian. Wrócą też wpisy usunięte celowo.",
 };

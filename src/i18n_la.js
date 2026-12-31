@@ -3254,4 +3254,24 @@ export const LA_TEXTE = {
 "{0}-Schläger": "Racula {0}",  // V649
 "Summe (Preis {0} gesamt)": "Summa (pretium {0} summa)",  // V649
 "Vereinsschläger": "Batillum sodalicii",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Exemplar automaticum",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "Singulis noctibus in servitore fit. Exemplaria 30 dies servantur.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Ultimum exemplar: {0} · {1} res · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Nondum exemplar automaticum adest.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ Ultimum conamen defecit: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Probatio diei {0}: {1} res plene restitutae",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ Probatio diei {0} defecit: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ Restitutio diei {0} defecit: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Restitutio diei {0}: {1} res scriptae",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ In servitore agitur. Eventus hic paucis minutis apparebit.",
+"💾 Jetzt auf dem Server sichern": "💾 Nunc in servitore serva",
+"🧪 Rücksicherung proben": "🧪 Restitutionem proba",
+"Vorhandene Sicherungen ({0})": "Exemplaria praesentia ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Restitue: tantum absentia adde",
+"Zurücksichern: alles übernehmen": "Restitue: omnia recipe",
+"🔗 Datei anfordern": "🔗 Fasciculum pete",
+"♻️ Zurücksichern": "♻️ Restitue",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Omnia ex exemplari diei {0} recipere?\n\nMutationes posteriores rerum praesentium peribunt, etiam iurium et aditus. Res recentiores manent.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Res absentes ex exemplari diei {0} addere?\n\nRes praesentes non mutantur. Etiam res consulto deletae redibunt.",
 };

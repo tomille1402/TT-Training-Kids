@@ -3252,4 +3252,24 @@ export const RO_TEXTE = {
 "{0}-Schläger": "Paletă {0}",  // V649
 "Summe (Preis {0} gesamt)": "Total (preț {0} total)",  // V649
 "Vereinsschläger": "Paletă a clubului",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Copie de siguranță automată",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "Rulează în fiecare noapte pe server. Copiile sunt păstrate 30 de zile.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Ultima copie: {0} · {1} înregistrări · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Nu există încă o copie automată.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ Ultima încercare a eșuat: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Test din {0}: {1} înregistrări restaurate complet",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ Testul din {0} a eșuat: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ Restaurarea din {0} a eșuat: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Restaurare din {0}: {1} înregistrări scrise",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ Rulează pe server. Rezultatul apare aici în câteva minute.",
+"💾 Jetzt auf dem Server sichern": "💾 Salvează acum pe server",
+"🧪 Rücksicherung proben": "🧪 Testează restaurarea",
+"Vorhandene Sicherungen ({0})": "Copii disponibile ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Restaurare: adaugă doar ce lipsește",
+"Zurücksichern: alles übernehmen": "Restaurare: preia totul",
+"🔗 Datei anfordern": "🔗 Solicită fișierul",
+"♻️ Zurücksichern": "♻️ Restaurează",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Preiei totul din copia din {0}?\n\nModificările ulterioare ale înregistrărilor existente se pierd, inclusiv drepturile și accesul. Înregistrările mai noi rămân.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Adaugi înregistrările lipsă din copia din {0}?\n\nÎnregistrările existente rămân neschimbate. Revin și cele șterse intenționat.",
 };

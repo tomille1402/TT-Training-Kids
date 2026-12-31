@@ -1,4 +1,4 @@
-// === TTC-App · Version 650 · erstellt 31.12.2026 ===
+// === TTC-App · Version 651 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "650";
+const APP_VERSION = "651";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -13789,7 +13789,7 @@ function fuerSicherung(v){
 }
 async function erstelleSicherung(meldung){
   const sammlungen={}, zaehler={}, fehler={};
-  for(const name of SICHERUNG_SAMMLUNGEN){
+  for(const name of [...SICHERUNG_SAMMLUNGEN,"abrechnung"]){   // V651: Trainerabrechnung fehlte bisher
     meldung && meldung(T`Lese ${name} …`);
     try{
       const snap=await getDocs(collection(db,name));
@@ -13814,6 +13814,77 @@ async function erstelleSicherung(meldung){
   return { format:"ttc-app-sicherung", formatVersion:1, appVersion:APP_VERSION,
     erstellt:new Date().toISOString(), datenWurzel:DATEN_WURZEL.join("/")||"(oberste Ebene)",
     zaehler, fehler, sammlungen, unterSammlungen };
+}
+// V651: Automatische Sicherung auf dem Server (sicherungstart.js, jede Nacht). Stand und Ergebnisse
+// kommen aus config/sicherungAuto, die Dateiliste und alle Aktionen über die Serverfunktion sicherungen.js.
+function AutoSicherung({user}){
+  const [st,setSt]=useState(undefined);
+  const [dateien,setDateien]=useState(null);
+  const [fehler,setFehler]=useState("");
+  const [busy,setBusy]=useState("");
+  const [angestossen,setAngestossen]=useState(0);
+  const [links,setLinks]=useState({});
+  const [modus,setModus]=useState("fehlend");
+  const istBetreiber=PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email));
+  useEffect(()=>onSnapshot(doc(db,"config","sicherungAuto"),s=>setSt(s.exists()?s.data():null),()=>setSt(null)),[]);
+  async function ruf(aktion, extra){
+    setBusy(aktion+((extra&&extra.datei)||"")); setFehler("");
+    let j=null;
+    try{ const a=await serverAufruf("sicherungen",{aktion, ...(extra||{})}); j=a?await a.json().catch(()=>null):null; }catch(e){}
+    setBusy("");
+    if(!j||!j.ok){ setFehler((j&&j.fehler)||T("Zurzeit nicht möglich. Bitte später erneut versuchen.")); return null; }
+    return j;
+  }
+  const sich=st&&st.sicherung, probe=st&&st.probe, rueck=st&&st.ruecksicherung;
+  // Liste neu laden, sobald eine Sicherung fertig ist
+  useEffect(()=>{ if(st===undefined) return; ruf("liste").then(j=>{ if(j) setDateien(j.dateien||[]); }); },[st===undefined, sich&&sich.stand, rueck&&rueck.stand]);
+  const laeuft=!!(st&&st.laeuft && Date.now()-st.laeuft.seit<16*60000);
+  // Bis der Server „läuft“ meldet, gilt der Auftrag als angestoßen
+  const wartet=angestossen>0 && !laeuft && !(Math.max((sich&&sich.stand)||0,(probe&&probe.stand)||0,(rueck&&rueck.stand)||0,(st&&st.fehlerZeit)||0)>angestossen);
+  useEffect(()=>{ if(!angestossen) return; const t=setTimeout(()=>setAngestossen(0),3*60000); return ()=>clearTimeout(t); },[angestossen]);
+  const zu=laeuft||wartet||!!busy;
+  const start=async(aktion,extra)=>{ const t=Date.now(); if(await ruf(aktion,extra)) setAngestossen(t); };
+  const zeit=ms=>new Date(ms).toLocaleString(SPR_LOC,{dateStyle:"short",timeStyle:"short"});
+  const name=d=>{ const m=/^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})/.exec(d); return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).toLocaleString(SPR_LOC,{dateStyle:"short",timeStyle:"short"}):d; };
+  const mb=n=>(n/1048576).toLocaleString(SPR_LOC,{minimumFractionDigits:1,maximumFractionDigits:1})+" MB";
+  function zurueck(d){
+    const frage=modus==="alles"
+      ? T`Alles aus der Sicherung vom ${name(d)} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.`
+      : T`Fehlende Einträge aus der Sicherung vom ${name(d)} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.`;
+    if(!window.confirm(frage)) return;
+    if(window.prompt(T("Zur Bestätigung bitte WIEDERHERSTELLEN eingeben:"))!=="WIEDERHERSTELLEN") return;
+    start("zurueck",{datei:d, modus});
+  }
+  const zeile={fontSize:12,color:"var(--text2)",lineHeight:1.55,marginBottom:6};
+  const knopf={padding:"9px 11px",borderRadius:8,fontSize:12,fontWeight:700,cursor:zu?"wait":"pointer",background:"var(--bg2)",color:"var(--text)",border:"1px solid var(--border2)",opacity:zu?.6:1};
+  return <div style={{background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:10,padding:12,marginBottom:14}}>
+    <div style={{fontSize:13,fontWeight:800,color:"var(--text)",marginBottom:4}}>{T("🕑 Automatische Sicherung")}</div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.55}}>{T("Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.")}</div>
+    {st!==undefined && <div style={zeile}>{sich ? T`Letzte Sicherung: ${zeit(sich.stand)} · ${sich.dokumente} Einträge · ${mb(sich.groesse)}` : T("Noch keine automatische Sicherung vorhanden.")}</div>}
+    {st&&st.fehler && <div style={{...zeile,color:"#ef4444"}}>{T`⚠️ Letzter Versuch fehlgeschlagen: ${String(st.fehler)}`}</div>}
+    {probe && <div style={{...zeile,color:probe.ok?"#10b981":"#ef4444"}}>{probe.ok ? T`✅ Probe vom ${zeit(probe.stand)}: ${probe.dokumente} Einträge vollständig zurückgesichert` : T`⚠️ Probe vom ${zeit(probe.stand)} fehlgeschlagen: ${probe.fehler||String(probe.abweichend)+" ≠"}`}</div>}
+    {rueck && <div style={{...zeile,color:rueck.fehler?"#ef4444":"#10b981"}}>{rueck.fehler ? T`⚠️ Rücksicherung vom ${zeit(rueck.stand)} fehlgeschlagen: ${rueck.fehler}` : T`✅ Rücksicherung vom ${zeit(rueck.stand)}: ${rueck.dokumente} Einträge geschrieben`}</div>}
+    {(laeuft||wartet) && <div style={{...zeile,color:"#3b82f6",fontWeight:700}}>{T("⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.")}</div>}
+    {fehler && <div style={{...zeile,color:"#ef4444"}}>{fehler}</div>}
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"8px 0"}}>
+      <button onClick={()=>start("sichern")} disabled={zu} style={knopf}>{T("💾 Jetzt auf dem Server sichern")}</button>
+      {dateien&&dateien.length>0 && <button onClick={()=>start("probe",{datei:dateien[0].datei})} disabled={zu} style={knopf}>{T("🧪 Rücksicherung proben")}</button>}
+    </div>
+    {dateien&&dateien.length>0 && <details>
+      <summary style={{fontSize:12,fontWeight:700,color:"var(--text)",cursor:"pointer",padding:"4px 0"}}>{T`Vorhandene Sicherungen (${dateien.length})`}</summary>
+      {istBetreiber && <select value={modus} onChange={e=>setModus(e.target.value)} style={{width:"100%",margin:"6px 0",padding:"8px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:12}}>
+        <option value="fehlend">{T("Zurücksichern: nur Fehlendes ergänzen")}</option>
+        <option value="alles">{T("Zurücksichern: alles übernehmen")}</option>
+      </select>}
+      {dateien.map(d=><div key={d.datei} style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",borderTop:"1px solid var(--border)",padding:"7px 0"}}>
+        <span style={{flex:"1 1 130px",fontSize:12,color:"var(--text2)"}}>{name(d.datei)}{/_vor-/.test(d.datei)?" ♻️":""} · {mb(d.groesse)}</span>
+        {links[d.datei]
+          ? <a href={links[d.datei]} target="_blank" rel="noopener noreferrer" style={{...knopf,opacity:1,cursor:"pointer",textDecoration:"none",color:"#3b82f6"}}>{T("⬇️ Herunterladen")}</a>
+          : <button disabled={zu} onClick={async()=>{ const j=await ruf("link",{datei:d.datei}); if(j){ setLinks(l=>({...l,[d.datei]:j.url})); setTimeout(()=>setLinks(l=>{ const n={...l}; delete n[d.datei]; return n; }),9*60000); } }} style={knopf}>{T("🔗 Datei anfordern")}</button>}
+        {istBetreiber && <button disabled={zu} onClick={()=>zurueck(d.datei)} style={{...knopf,color:"#b45309"}}>{T("♻️ Zurücksichern")}</button>}
+      </div>)}
+    </details>}
+  </div>;
 }
 function SicherungPanel({showToast, user}){
   const [laeuft,setLaeuft]=useState(false);
@@ -13859,6 +13930,7 @@ function SicherungPanel({showToast, user}){
   const mb=n=>(n/1048576).toFixed(1).replace(".",",")+" MB";
   const btn={flex:"1 1 140px",padding:"10px 12px",borderRadius:9,fontSize:13,fontWeight:800,cursor:"pointer",border:"none"};
   return <div>
+    {DATEN_MODUS==="verein" && <AutoSicherung user={user}/>}
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.55}}>
       Erstellt eine vollständige Sicherung aller Vereinsdaten (Personen, Anwesenheit, Einsätze,
       Spielpläne, Einstellungen, Fotos, Beobachtungen, Turniere, Nachrichten …) als Datei.
@@ -13903,6 +13975,7 @@ function ausSicherung(v){
   if(v.__typ==="bytes") return Bytes.fromBase64String(v.b64||"");
   if(v.__typ==="geo") return new GeoPoint(v.lat, v.lng);
   if(v.__typ==="referenz") return fsDoc(db, v.pfad);
+  if(v.__typ==="zahl") return Number(v.w);   // V651: NaN/Infinity aus der Server-Sicherung
   const o={}; for(const [k,x] of Object.entries(v)) o[k]=ausSicherung(x); return o;
 }
 // Inhalt vergleichbar machen (Schlüssel sortiert, Firestore-Typen wie in der Sicherung)
@@ -14182,7 +14255,7 @@ async function ausSicherungWiederherstellen(daten, zielWurzel, meldung){
   if(!daten || daten.format!=="ttc-app-sicherung") throw new Error(T("Keine gültige Sicherungsdatei."));
   const ref=(...seg)=>fsDoc(db, ...zielWurzel, ...seg);
   const schreiben=[];
-  for(const [name,docs] of Object.entries(daten.sammlungen||{}))
+  for(const [name,docs] of Object.entries(daten.sammlungen||{}).filter(([n])=>n!=="kalenderAbos"))   // V651: nur serverseitig beschreibbar
     for(const [id,inhalt] of Object.entries(docs||{})) schreiben.push({ ref:ref(name,id), data:ausSicherung(inhalt) });
   for(const [pfad,docs] of Object.entries(daten.unterSammlungen||{})){
     const seg=pfad.split("/");

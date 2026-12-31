@@ -3254,4 +3254,24 @@ export const ZH_TEXTE = {
 "{0}-Schläger": "{0} 球拍",  // V649
 "Summe (Preis {0} gesamt)": "总计（{0} 价合计）",  // V649
 "Vereinsschläger": "俱乐部球拍",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 自动备份",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "每晚在服务器上运行。备份保留 30 天。",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "最近备份：{0} · {1} 条 · {2}",
+"Noch keine automatische Sicherung vorhanden.": "尚无自动备份。",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ 上次尝试失败：{0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ {0} 的测试：{1} 条已完整恢复",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ {0} 的测试失败：{1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ {0} 的恢复失败：{1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ {0} 的恢复：已写入 {1} 条",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ 正在服务器上运行。结果将在几分钟后显示在这里。",
+"💾 Jetzt auf dem Server sichern": "💾 立即在服务器上备份",
+"🧪 Rücksicherung proben": "🧪 测试恢复",
+"Vorhandene Sicherungen ({0})": "现有备份（{0}）",
+"Zurücksichern: nur Fehlendes ergänzen": "恢复：仅补充缺失内容",
+"Zurücksichern: alles übernehmen": "恢复：恢复全部内容",
+"🔗 Datei anfordern": "🔗 请求文件",
+"♻️ Zurücksichern": "♻️ 恢复",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "恢复 {0} 备份中的全部内容？\n\n现有条目之后的更改将丢失，包括权限和访问。较新的条目会保留。",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "从 {0} 的备份中补充缺失条目？\n\n现有条目保持不变。有意删除的条目也会恢复。",
 };

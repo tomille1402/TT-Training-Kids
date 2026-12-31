@@ -3254,4 +3254,24 @@ export const IT_TEXTE = {
 "{0}-Schläger": "Racchetta {0}",  // V649
 "Summe (Preis {0} gesamt)": "Totale (prezzo {0} totale)",  // V649
 "Vereinsschläger": "Racchetta della società",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Backup automatico",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "Viene eseguito ogni notte sul server. I backup sono conservati per 30 giorni.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Ultimo backup: {0} · {1} voci · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Nessun backup automatico presente.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ Ultimo tentativo non riuscito: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Prova del {0}: {1} voci ripristinate completamente",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ Prova del {0} non riuscita: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ Ripristino del {0} non riuscito: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Ripristino del {0}: {1} voci scritte",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ In esecuzione sul server. Il risultato apparirà qui tra pochi minuti.",
+"💾 Jetzt auf dem Server sichern": "💾 Esegui ora il backup sul server",
+"🧪 Rücksicherung proben": "🧪 Prova il ripristino",
+"Vorhandene Sicherungen ({0})": "Backup disponibili ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Ripristino: aggiungi solo ciò che manca",
+"Zurücksichern: alles übernehmen": "Ripristino: recupera tutto",
+"🔗 Datei anfordern": "🔗 Richiedi file",
+"♻️ Zurücksichern": "♻️ Ripristina",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Recuperare tutto dal backup del {0}?\n\nLe modifiche successive alle voci esistenti andranno perse, anche a diritti e accessi. Le voci più recenti restano.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Aggiungere le voci mancanti dal backup del {0}?\n\nLe voci esistenti restano invariate. Torneranno anche le voci eliminate di proposito.",
 };

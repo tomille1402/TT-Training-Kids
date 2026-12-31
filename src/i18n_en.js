@@ -3254,4 +3254,24 @@ export const EN_TEXTE = {
 "{0}-Schläger": "{0} bat",  // V649
 "Summe (Preis {0} gesamt)": "Total ({0} price total)",  // V649
 "Vereinsschläger": "Club bat",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Automatic backup",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "Runs on the server every night. Backups are kept for 30 days.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Last backup: {0} · {1} entries · {2}",
+"Noch keine automatische Sicherung vorhanden.": "No automatic backup yet.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ Last attempt failed: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Test on {0}: {1} entries fully restored",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ Test on {0} failed: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ Restore on {0} failed: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Restore on {0}: {1} entries written",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ Running on the server. The result will appear here in a few minutes.",
+"💾 Jetzt auf dem Server sichern": "💾 Back up on the server now",
+"🧪 Rücksicherung proben": "🧪 Test the restore",
+"Vorhandene Sicherungen ({0})": "Available backups ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Restore: only add missing entries",
+"Zurücksichern: alles übernehmen": "Restore: take over everything",
+"🔗 Datei anfordern": "🔗 Request file",
+"♻️ Zurücksichern": "♻️ Restore",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Take over everything from the backup of {0}?\n\nLater changes to existing entries will be lost, including rights and access. Newer entries are kept.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Add missing entries from the backup of {0}?\n\nExisting entries stay unchanged. Entries deleted on purpose will also come back.",
 };

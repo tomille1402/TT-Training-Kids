@@ -3252,4 +3252,24 @@ export const AR_TEXTE = {
 "{0}-Schläger": "مضرب {0}",  // V649
 "Summe (Preis {0} gesamt)": "المجموع (سعر {0} الإجمالي)",  // V649
 "Vereinsschläger": "مضرب النادي",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 نسخ احتياطي تلقائي",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "يعمل كل ليلة على الخادم. تُحفظ النسخ لمدة 30 يومًا.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "آخر نسخة: {0} · {1} إدخالًا · {2}",
+"Noch keine automatische Sicherung vorhanden.": "لا توجد نسخة تلقائية بعد.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ فشلت المحاولة الأخيرة: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ تجربة {0}: تمت استعادة {1} إدخالًا بالكامل",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ فشلت تجربة {0}: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ فشلت الاستعادة بتاريخ {0}: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ استعادة {0}: كُتب {1} إدخالًا",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ يعمل على الخادم. ستظهر النتيجة هنا خلال بضع دقائق.",
+"💾 Jetzt auf dem Server sichern": "💾 إنشاء نسخة على الخادم الآن",
+"🧪 Rücksicherung proben": "🧪 تجربة الاستعادة",
+"Vorhandene Sicherungen ({0})": "النسخ المتوفرة ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "الاستعادة: إضافة الناقص فقط",
+"Zurücksichern: alles übernehmen": "الاستعادة: استرجاع كل شيء",
+"🔗 Datei anfordern": "🔗 طلب الملف",
+"♻️ Zurücksichern": "♻️ استعادة",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "استرجاع كل شيء من نسخة {0}؟\n\nستضيع التغييرات اللاحقة على الإدخالات الموجودة، بما فيها الصلاحيات والوصول. تبقى الإدخالات الأحدث.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "إضافة الإدخالات الناقصة من نسخة {0}؟\n\nتبقى الإدخالات الموجودة دون تغيير. ستعود أيضًا الإدخالات المحذوفة عمدًا.",
 };

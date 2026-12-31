@@ -3254,4 +3254,24 @@ export const FR_TEXTE = {
 "{0}-Schläger": "Raquette {0}",  // V649
 "Summe (Preis {0} gesamt)": "Total (prix {0} total)",  // V649
 "Vereinsschläger": "Raquette du club",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Sauvegarde automatique",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "S'exécute chaque nuit sur le serveur. Les sauvegardes sont conservées 30 jours.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Dernière sauvegarde : {0} · {1} entrées · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Pas encore de sauvegarde automatique.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ Échec de la dernière tentative : {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Test du {0} : {1} entrées entièrement restaurées",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ Échec du test du {0} : {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ Échec de la restauration du {0} : {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Restauration du {0} : {1} entrées écrites",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ En cours sur le serveur. Le résultat s'affichera ici dans quelques minutes.",
+"💾 Jetzt auf dem Server sichern": "💾 Sauvegarder maintenant sur le serveur",
+"🧪 Rücksicherung proben": "🧪 Tester la restauration",
+"Vorhandene Sicherungen ({0})": "Sauvegardes disponibles ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Restaurer : ajouter seulement ce qui manque",
+"Zurücksichern: alles übernehmen": "Restaurer : tout reprendre",
+"🔗 Datei anfordern": "🔗 Demander le fichier",
+"♻️ Zurücksichern": "♻️ Restaurer",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Tout reprendre de la sauvegarde du {0} ?\n\nLes modifications ultérieures des entrées existantes seront perdues, y compris les droits et les accès. Les entrées plus récentes sont conservées.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Ajouter les entrées manquantes de la sauvegarde du {0} ?\n\nLes entrées existantes restent inchangées. Les entrées supprimées volontairement reviennent aussi.",
 };

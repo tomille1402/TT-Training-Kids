@@ -3252,4 +3252,24 @@ export const PT_TEXTE = {
 "{0}-Schläger": "Raquete {0}",  // V649
 "Summe (Preis {0} gesamt)": "Total (preço {0} total)",  // V649
 "Vereinsschläger": "Raquete do clube",  // V649
+// V651
+"🕑 Automatische Sicherung": "🕑 Cópia de segurança automática",
+"Läuft jede Nacht auf dem Server. Sicherungen werden 30 Tage aufbewahrt.": "É executada todas as noites no servidor. As cópias são guardadas durante 30 dias.",
+"Letzte Sicherung: {0} · {1} Einträge · {2}": "Última cópia: {0} · {1} registos · {2}",
+"Noch keine automatische Sicherung vorhanden.": "Ainda não existe nenhuma cópia automática.",
+"⚠️ Letzter Versuch fehlgeschlagen: {0}": "⚠️ A última tentativa falhou: {0}",
+"✅ Probe vom {0}: {1} Einträge vollständig zurückgesichert": "✅ Teste de {0}: {1} registos restaurados por completo",
+"⚠️ Probe vom {0} fehlgeschlagen: {1}": "⚠️ O teste de {0} falhou: {1}",
+"⚠️ Rücksicherung vom {0} fehlgeschlagen: {1}": "⚠️ O restauro de {0} falhou: {1}",
+"✅ Rücksicherung vom {0}: {1} Einträge geschrieben": "✅ Restauro de {0}: {1} registos escritos",
+"⏳ Läuft auf dem Server. Das Ergebnis erscheint hier in wenigen Minuten.": "⏳ Em curso no servidor. O resultado aparece aqui dentro de alguns minutos.",
+"💾 Jetzt auf dem Server sichern": "💾 Guardar cópia agora no servidor",
+"🧪 Rücksicherung proben": "🧪 Testar o restauro",
+"Vorhandene Sicherungen ({0})": "Cópias disponíveis ({0})",
+"Zurücksichern: nur Fehlendes ergänzen": "Restaurar: acrescentar só o que falta",
+"Zurücksichern: alles übernehmen": "Restaurar: recuperar tudo",
+"🔗 Datei anfordern": "🔗 Pedir ficheiro",
+"♻️ Zurücksichern": "♻️ Restaurar",
+"Alles aus der Sicherung vom {0} übernehmen?\n\nSpätere Änderungen an vorhandenen Einträgen gehen verloren, auch an Rechten und Zugängen. Neuere Einträge bleiben bestehen.": "Recuperar tudo da cópia de {0}?\n\nAs alterações posteriores a registos existentes perdem-se, também em direitos e acessos. Os registos mais recentes mantêm-se.",
+"Fehlende Einträge aus der Sicherung vom {0} ergänzen?\n\nVorhandene Einträge bleiben unverändert. Auch absichtlich gelöschte Einträge kommen zurück.": "Acrescentar os registos em falta da cópia de {0}?\n\nOs registos existentes não mudam. Os registos apagados de propósito também voltam.",
 };
