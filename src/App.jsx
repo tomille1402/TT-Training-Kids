@@ -1,4 +1,4 @@
-// === TTC-App · Version 638 · erstellt 30.12.2026 ===
+// === TTC-App · Version 639 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "638";
+const APP_VERSION = "639";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -285,10 +285,11 @@ function usePersistentState(key, initial){
 //   superAdmins = zusätzlich Zugang zur Verwaltung
 // Fest bleibt nur der Betreiber der App (Notzugang, damit sich niemand aussperrt).
 const PLATTFORM_ADMIN_EMAILS = ["thomas@meilinger.net"];
-// Vorbelegung, solange config/rollen noch nicht gespeichert wurde (bisherige Liste).
+// Vorbelegung, solange config/rollen noch nicht gespeichert wurde. V639: nur noch der
+// Betreiber – private Adressen weiterer Admins gehören nicht in den öffentlich ladbaren Code.
 const ROLLEN_STANDARD = {
-  admins: ["thomas@meilinger.net","kira@meilinger.net","joerg.bonkowski@web.de","dominik.horz@gmx.de","christina@rohschuermann.de"],
-  superAdmins: ["thomas@meilinger.net"],
+  admins: [...PLATTFORM_ADMIN_EMAILS],
+  superAdmins: [...PLATTFORM_ADMIN_EMAILS],
 };
 const mailNorm = m => String(m||"").toLowerCase().trim();
 let ROLLEN = { admins:[...ROLLEN_STANDARD.admins], superAdmins:[...ROLLEN_STANDARD.superAdmins] };
@@ -6946,7 +6947,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     einheiten.sort((a,b)=>a.platz-b.platz);
     if(einheiten.length===0){ alert(T("Keine Teilnehmer mit Platzierung gefunden.")); return; }
 
-    // Vorlage + Wappen + aktive Faksimile-Unterschriften aus clubConfig laden.
+    // Vorlage + Wappen + aktive Faksimile-Unterschriften laden.
     let urkundeBg="", wappen="", faksVerein="", faksTL="";
     try{
       const snap=await getDoc(doc(db,"config","clubConfig"));
@@ -6954,9 +6955,10 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         const d=snap.data();
         urkundeBg=d.urkunde||""; wappen=d.logo||"";
         // Faksimile: bis zu 3 je Rolle, die als aktiv markierte wird verwendet.
-        const av=(d.faksimileVereinAktiv??0), at=(d.faksimileTLAktiv??0);
-        faksVerein=(Array.isArray(d.faksimileVerein)?d.faksimileVerein[av]:"")||"";
-        faksTL=(Array.isArray(d.faksimileTL)?d.faksimileTL[at]:"")||"";
+        const f=await ladeFaksimile(d);   // V639
+        const av=(f.faksimileVereinAktiv??0), at=(f.faksimileTLAktiv??0);
+        faksVerein=(Array.isArray(f.faksimileVerein)?f.faksimileVerein[av]:"")||"";
+        faksTL=(Array.isArray(f.faksimileTL)?f.faksimileTL[at]:"")||"";
       }
     }catch(e){}
 
@@ -12951,10 +12953,47 @@ function SaisonGrussEditor({showToast}){
   </div>;
 }
 
+// ─── UNTERSCHRIFTEN (V639) ────────────────────────────────────────────────────
+// Bis V638 lagen die Unterschriften in config/clubConfig. Dieses Dokument ist ohne Login
+// lesbar (Name und Wappen am Login-Bildschirm). Seit V639 liegen sie in config/faksimile,
+// das nach den bestehenden Regeln nur Mitglieder lesen und nur Admins ändern dürfen.
+const FAKSIMILE_FELDER = ["faksimileVerein","faksimileTL","faksimileVereinAktiv","faksimileTLAktiv"];
+function hatFaksimileFelder(d){ return FAKSIMILE_FELDER.some(k=>d && d[k]!==undefined); }
+// Liefert die Unterschriften; bis zum Umzug ergänzt aus der bisherigen Ablage (clubConfigDaten).
+async function ladeFaksimile(clubConfigDaten){
+  const out={};
+  FAKSIMILE_FELDER.forEach(k=>{ if(clubConfigDaten && clubConfigDaten[k]!==undefined) out[k]=clubConfigDaten[k]; });
+  try{
+    const snap=await getDoc(doc(db,"config","faksimile"));
+    if(snap.exists()){ const d=snap.data(); FAKSIMILE_FELDER.forEach(k=>{ if(d[k]!==undefined) out[k]=d[k]; }); }
+  }catch(e){}
+  return out;
+}
+// Umzug in einem Schritt (Transaktion): erst wenn die neue Ablage geschrieben ist, werden die
+// Felder aus clubConfig gelöscht. Bereits vorhandene neuere Werte werden nicht überschrieben.
+async function faksimileUmziehen(){
+  const alt=doc(db,"config","clubConfig"), neu=doc(db,"config","faksimile");
+  return runTransaction(db, async tx=>{
+    const a=await tx.get(alt);
+    if(!a.exists() || !hatFaksimileFelder(a.data())) return false;
+    const n=await tx.get(neu);
+    const ad=a.data(), nd=n.exists()?n.data():{};
+    const kopie={}, weg={};
+    FAKSIMILE_FELDER.forEach(k=>{
+      if(ad[k]===undefined) return;
+      if(nd[k]===undefined) kopie[k]=ad[k];
+      weg[k]=deleteField();
+    });
+    if(Object.keys(kopie).length) tx.set(neu, kopie, {merge:true});
+    tx.update(alt, weg);
+    return true;
+  });
+}
+
 // ─── FAKSIMILE EDITOR (Unterschriften für Urkunden) ───────────────────────────
 // Je Rolle (Verein, Turnierleitung) bis zu 3 Faksimile-Bilder; eines ist als aktiv
 // markiert und wird auf den Urkunden über die jeweilige Unterschriftslinie gedruckt.
-// Speicherung in config/clubConfig via merge:true (Wappen/Urkunde bleiben erhalten).
+// Speicherung in config/faksimile via merge:true (V639, vorher config/clubConfig).
 function FaksimileEditor({showToast}) {
   const [verein,setVerein]     = useState(["","",""]);
   const [tl,setTl]             = useState(["","",""]);
@@ -12966,8 +13005,8 @@ function FaksimileEditor({showToast}) {
     (async()=>{
       try{
         const snap=await getDoc(doc(db,"config","clubConfig"));
-        if(snap.exists()){
-          const d=snap.data();
+        {
+          const d=await ladeFaksimile(snap.exists()?snap.data():null);
           const fv=Array.isArray(d.faksimileVerein)?d.faksimileVerein:[];
           const ft=Array.isArray(d.faksimileTL)?d.faksimileTL:[];
           setVerein([fv[0]||"",fv[1]||"",fv[2]||""]);
@@ -12980,7 +13019,7 @@ function FaksimileEditor({showToast}) {
   },[]);
 
   async function speichere(feld, wert){
-    try{ await setDoc(doc(db,"config","clubConfig"),{[feld]:wert},{merge:true}); }
+    try{ await setDoc(doc(db,"config","faksimile"),{[feld]:wert},{merge:true}); }
     catch(e){ window.alert(T("Fehler beim Speichern:\n")+(e.message||e)); }
   }
 
@@ -30826,8 +30865,9 @@ async function anzahlSpieleUrkundePdfErzeugen({ vor, nach, stufe, datumIso }){
     if(snap.exists()){
       const d=snap.data();
       urkundeBg=d.urkunde||"";
-      const fv=Array.isArray(d.faksimileVerein)?d.faksimileVerein:[];
-      const av=Number(d.faksimileVereinAktiv??0)||0;
+      const f=await ladeFaksimile(d);   // V639
+      const fv=Array.isArray(f.faksimileVerein)?f.faksimileVerein:[];
+      const av=Number(f.faksimileVereinAktiv??0)||0;
       faks=[fv[av], ...fv.filter((_,i)=>i!==av)].filter(Boolean).slice(0,2);
     }
   }catch(e){}
@@ -30889,8 +30929,9 @@ async function qttrUrkundenPdfErzeugen(liste, datumIso){
     if(snap.exists()){
       const d=snap.data();
       urkundeBg=d.urkunde||"";
-      const fv=Array.isArray(d.faksimileVerein)?d.faksimileVerein:[];
-      const av=Number(d.faksimileVereinAktiv??0)||0;
+      const f=await ladeFaksimile(d);   // V639
+      const fv=Array.isArray(f.faksimileVerein)?f.faksimileVerein:[];
+      const av=Number(f.faksimileVereinAktiv??0)||0;
       faks=[fv[av], ...fv.filter((_,i)=>i!==av)].filter(Boolean).slice(0,2);
     }
   }catch(e){}
@@ -32370,6 +32411,7 @@ function AppInhalt() {
   const [attendance,   setAttendance]   = useState({});
   const [clubConfig,   setClubConfig]    = useState({name:VEREIN_STANDARD.kurzname,subtitle:"Trainings-App",loginFooter:"",logo:"",farbschema:"rot"});
   const [clubConfigLoaded, setClubConfigLoaded] = useState(false);
+  const [faksimileAlt,setFaksimileAlt]=useState(false);   // V639: Unterschriften noch in clubConfig?
   // V500: Saisons & Mannschaften aus config/saisons (nach Anmeldung lesbar). Der Zähler
   // sorgt dafür, dass nach einer Änderung die ganze App neu zeichnet.
   const [, setSaisonStand] = useState(0);
@@ -32488,6 +32530,7 @@ function AppInhalt() {
     const unsub2=onSnapshot(doc(db,"config","clubConfig"),snap=>{
       if(snap.exists()){
         const d=snap.data();
+        setFaksimileAlt(hatFaksimileFelder(d));   // V639
         setzeVereinsdaten(d);   // V497
         setClubConfig({
           name:d.name||VEREIN.kurzname,
@@ -32501,6 +32544,14 @@ function AppInhalt() {
     },()=>{ setClubConfigLoaded(true); });
     return ()=>{ unsub2(); };
   },[]);
+  // V639: Unterschriften einmalig aus dem öffentlich lesbaren clubConfig herausnehmen,
+  // sobald ein Admin angemeldet ist. Schlägt es fehl (z. B. offline), bleibt alles wie es
+  // ist und der nächste Start versucht es erneut.
+  useEffect(()=>{
+    if(!faksimileAlt || !isAdmin || !authUser || DATEN_MODUS==="umstellung") return;
+    const t=setTimeout(()=>{ faksimileUmziehen().catch(e=>console.warn("Unterschriften-Umzug:", e&&e.message)); }, 3000);
+    return ()=>clearTimeout(t);
+  },[faksimileAlt, isAdmin, authUser]);
   // Vereinsfarben anwenden (Whitelabel): setzt die CSS-Variablen der gesamten App.
   useEffect(()=>{ setzeFarbschema(clubConfig.farbschema||"rot"); },[clubConfig.farbschema]);
   // V519: Seitentitel und Name für „Zum Home-Bildschirm" aus den Vereinsdaten
