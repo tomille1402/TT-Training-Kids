@@ -3193,4 +3193,7 @@ export const LA_TEXTE = {
 "Vorschau": "Praevisio",  // V634
 "Weihnachtsgruß": "Salutatio natalicia",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Inscriptiones onerari non potuerunt. Quaeso postea iterum conare aut administratores adi.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Hic est nexus tuus proprius, noli eum aliis tradere. Hoc solo curatores et vectores in calendario apparent. Si ante annum 2027 subscripsisti, dele subscriptionem veterem et hic denuo subscribe.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "Nexus tuus proprius onerari non potuit.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ Nexus proprius oneratur …",  // V644
 };

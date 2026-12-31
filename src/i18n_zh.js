@@ -3193,4 +3193,7 @@ export const ZH_TEXTE = {
 "Vorschau": "预览",  // V634
 "Weihnachtsgruß": "圣诞祝福",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "无法加载记录。请稍后重试或联系管理员。",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 这是你的个人链接，请勿转发。只有使用此链接，日历中才会显示陪同人员和司机。如果你在2027年之前订阅，请删除旧订阅并在此重新订阅。",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "无法加载你的个人链接。",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ 正在加载个人链接 …",  // V644
 };

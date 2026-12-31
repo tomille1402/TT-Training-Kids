@@ -3191,4 +3191,7 @@ export const AR_TEXTE = {
 "Vorschau": "معاينة",  // V634
 "Weihnachtsgruß": "تهنئة عيد الميلاد",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "تعذّر تحميل الإدخالات. يرجى المحاولة لاحقًا أو التواصل مع الإدارة.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 هذا رابطك الشخصي، يرجى عدم مشاركته. لا يظهر المشرفون والسائقون في التقويم إلا من خلاله. إذا كنت قد اشتركت قبل عام 2027، فاحذف الاشتراك القديم واشترك هنا من جديد.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "تعذّر تحميل رابطك الشخصي.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ جارٍ تحميل الرابط الشخصي …",  // V644
 };

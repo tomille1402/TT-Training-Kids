@@ -1,4 +1,4 @@
-// === TTC-App · Version 643 · erstellt 31.12.2026 ===
+// === TTC-App · Version 644 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "643";
+const APP_VERSION = "644";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -27254,8 +27254,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     if(partnerSk && partnerSk!==sk) updated[partnerSk]={...(einsaetze[partnerSk]||{}), [feld]:wert};
     setEinsaetze(updated);
     try { await setDoc(doc(db,"einsaetze",selSeasonId),{data:updated,lastUpdated:Date.now()},{merge:true}); } catch(e){}
-    // Zusätzlich das datensparsame, öffentlich lesbare Spiegeldokument pflegen,
-    // aus dem der Kalender-Abo-Feed (Netlify-Function) ohne Login liest.
+    // Zusätzlich das datensparsame Spiegeldokument pflegen, aus dem der Kalender-Abo-Feed
+    // (Netlify-Function) liest. V644: nicht mehr öffentlich lesbar.
     // Doc: config/betreuerFahrer_{saison}. Ein Fehler hier wird gemeldet, damit ein
     // fehlendes Regel-Deployment o.ä. nicht unbemerkt bleibt.
     // V485: Bereits verschickte Erinnerungen hinter der Glocke sofort auf den neuen
@@ -28436,6 +28436,24 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
+  // V644: persönliche Kennung für den Abo-Link holen. Ohne sie enthält der Kalender keine Namen
+  // von Betreuern und Fahrern – deshalb wird der Link erst angeboten, wenn sie da ist.
+  const [aboKennung,setAboKennung]=useState("");
+  const [aboFehler,setAboFehler]=useState(false);
+  const [aboVersuch,setAboVersuch]=useState(0);
+  useEffect(()=>{
+    let aktiv=true; setAboFehler(false);
+    (async()=>{
+      try{
+        const a=await serverAufruf("kalenderlink",{});
+        const j=a&&a.ok ? await a.json() : null;
+        if(!aktiv) return;
+        if(j&&j.abo) setAboKennung(j.abo); else setAboFehler(true);
+      }catch(e){ if(aktiv) setAboFehler(true); }
+    })();
+    return ()=>{ aktiv=false; };
+  },[aboVersuch]);
+
   // Abo-Link mit Parametern zusammenbauen
   const aboUrl=(()=>{
     const params=new URLSearchParams();
@@ -28457,6 +28475,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
     if(mitTermine) params.set("termine","1");
     if(puffer) params.set("puffer","1");
     if(DATEN_MODUS==="verein") params.set("verein",AKTIVER_VEREIN_ID);   // V519: Kalender-Abo je Verein
+    if(aboKennung) params.set("abo",aboKennung);   // V644
     const origin=typeof window!=="undefined"?window.location.origin:"";
     // Direkt die Netlify-Function ohne ".ics"-Endung aufrufen. Der Redirect von
     // "…/calendar.ics" greift unter /.netlify/functions/ nicht zuverlaessig
@@ -28624,6 +28643,17 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
       <div style={{fontSize:11,color:"var(--text3)",marginBottom:10}}>
         Einmal abonnieren — neue und geänderte Spiele erscheinen automatisch.
       </div>
+      <div style={{fontSize:11,color:"var(--text2)",background:"#f59e0b18",border:"1px solid #f59e0b44",borderRadius:8,padding:"8px 10px",marginBottom:10,lineHeight:1.5}}>
+        🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.
+      </div>
+      {!aboKennung
+        ? <div style={{fontSize:12,color:"var(--text3)",textAlign:"center",padding:"8px 0"}}>
+            {aboFehler
+              ? <><div style={{marginBottom:8}}>Dein persönlicher Link konnte nicht geladen werden.</div>
+                  <button onClick={()=>setAboVersuch(n=>n+1)} style={{padding:"8px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:12,cursor:"pointer"}}>🔄 Erneut versuchen</button></>
+              : <div>⏳ Persönlicher Link wird geladen …</div>}
+          </div>
+        : <>
       {istAndroid
         ? <>
             {/* Android: Die Google-Kalender-APP kann per URL KEINE Kalender abonnieren
@@ -28678,6 +28708,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
           ? "Der kopierte Link (beginnt mit https) lässt sich in ICSx⁵ oder am Rechner unter calendar.google.com → „Weitere Kalender → Per URL“ einfügen. Google aktualisiert Abos nur alle paar Stunden — ICSx⁵ kann häufiger aktualisieren."
           : "Alternativ den Link kopieren und im Kalenderprogramm unter „Kalender abonnieren“ einfügen."}
       </div>
+      </>}
     </div>
 
     {/* Download-Weg */}

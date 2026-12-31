@@ -3193,4 +3193,7 @@ export const FR_TEXTE = {
 "Vorschau": "Aperçu",  // V634
 "Weihnachtsgruß": "Message de Noël",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Impossible de charger les entrées. Réessaie plus tard ou contacte l'administration.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Ceci est ton lien personnel, merci de ne pas le partager. Lui seul affiche les accompagnateurs et les conducteurs dans le calendrier. Si tu t'es abonné avant 2027, supprime l'ancien abonnement et réabonne-toi ici.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "Ton lien personnel n'a pas pu être chargé.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ Chargement du lien personnel …",  // V644
 };

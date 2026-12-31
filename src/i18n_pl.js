@@ -3193,4 +3193,7 @@ export const PL_TEXTE = {
 "Vorschau": "Podgląd",  // V634
 "Weihnachtsgruß": "Życzenia świąteczne",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Nie udało się wczytać wpisów. Spróbuj ponownie później lub skontaktuj się z administracją.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 To Twój osobisty link, nie udostępniaj go. Tylko dzięki niemu w kalendarzu widać opiekunów i kierowców. Jeśli subskrybujesz kalendarz sprzed 2027 roku, usuń starą subskrypcję i dodaj ją tutaj ponownie.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "Nie udało się wczytać Twojego osobistego linku.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ Wczytywanie osobistego linku …",  // V644
 };

@@ -3191,4 +3191,7 @@ export const RO_TEXTE = {
 "Vorschau": "Previzualizare",  // V634
 "Weihnachtsgruß": "Felicitare de Crăciun",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Intrările nu au putut fi încărcate. Încearcă din nou mai târziu sau contactează administrația.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Acesta este linkul tău personal, te rugăm să nu îl distribui. Doar cu el apar însoțitorii și șoferii în calendar. Dacă te-ai abonat înainte de 2027, șterge abonamentul vechi și abonează-te din nou aici.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "Linkul tău personal nu a putut fi încărcat.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ Se încarcă linkul personal …",  // V644
 };

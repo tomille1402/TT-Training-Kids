@@ -3193,4 +3193,7 @@ export const EN_TEXTE = {
 "Vorschau": "Preview",  // V634
 "Weihnachtsgruß": "Christmas greeting",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Entries could not be loaded. Please try again later or contact the administrators.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 This is your personal link, please don't share it. Only with it do supervisors and drivers appear in the calendar. If you subscribed before 2027, delete the old subscription and subscribe again here.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "Your personal link could not be loaded.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ Loading personal link …",  // V644
 };

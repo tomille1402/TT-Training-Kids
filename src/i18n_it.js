@@ -3193,4 +3193,7 @@ export const IT_TEXTE = {
 "Vorschau": "Anteprima",  // V634
 "Weihnachtsgruß": "Auguri di Natale",  // V634
 "Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.": "Impossibile caricare le voci. Riprova più tardi o contatta l'amministrazione.",  // V641
+"🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Questo è il tuo link personale, non condividerlo. Solo con questo link accompagnatori e autisti compaiono nel calendario. Se ti sei abbonato prima del 2027, elimina il vecchio abbonamento e abbonati di nuovo qui.",  // V644
+"Dein persönlicher Link konnte nicht geladen werden.": "Impossibile caricare il tuo link personale.",  // V644
+"⏳ Persönlicher Link wird geladen …": "⏳ Caricamento del link personale …",  // V644
 };
