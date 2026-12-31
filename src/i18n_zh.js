@@ -3196,4 +3196,57 @@ export const ZH_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 这是你的个人链接，请勿转发。只有使用此链接，日历中才会显示陪同人员和司机。如果你在2027年之前订阅，请删除旧订阅并在此重新订阅。",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "无法加载你的个人链接。",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ 正在加载个人链接 …",  // V644
+"📧 E-Mail-Bestätigung": "📧 邮箱确认",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "显示所有已启用地址是否有登录账户以及邮箱是否已确认。不会更改任何内容，也不会发送邮件。",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ 尚未确认",  // V645
+"🚪 Noch kein Konto": "🚪 尚无账户",  // V645
+"📭 Platzhalter-Adresse": "📭 占位地址",  // V645
+"✅ Bestätigt": "✅ 已确认",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "账户已存在，但该地址从未通过邮件中的链接确认。",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "该地址已启用，但没有人用它建立账户。知道该地址的人在技术上可以自行创建账户。",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "此处无法接收邮件。这些账户无法确认。",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "目前无法操作。请稍后重试。",  // V645
+"🔄 Aktualisieren": "🔄 刷新",  // V645
+"Eltern von {0}": "{0} 的父母",  // V645
+" · zuletzt angemeldet {0}": " · 上次登录 {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "你的家人中没有人被指定为陪同人员。",  // V645
+"📷 Fotofreigabe": "📷 照片授权",  // V646
+"Fotofreigabe": "照片授权",  // V646
+"In der App": "应用内",  // V646
+"Öffentlich": "公开",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "球员和球队照片，仅登录会员可见。",  // V646
+"Website, soziale Medien und Presse.": "网站、社交媒体和新闻。",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "自愿选择，可随时更改。选择“否”不会有任何不利影响。已发布的照片请另行告知理事会。",  // V646
+"Zuletzt geändert: {0}": "上次更改：{0}",  // V646
+"Konnte nicht gespeichert werden: ": "无法保存：",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "可以使用包含 {0} 的照片吗？",  // V646
+"Später entscheiden": "稍后决定",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "每次发布前请在此查看谁已同意。“未定”表示尚未决定，请先询问。你可以在此录入已签名的纸质表格。",  // V646
+"❔ Offen": "❔ 未定",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "（未成年或无出生日期）",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ 仍存有球员照片。请在“上传 → 球员照片”中删除。",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "未成年人由父母使用自己的登录账户决定。如果资料中缺少父母地址或出生日期，请联系俱乐部。",  // V646
+"Keine Fotofreigabe für diese Person": "此人未授权照片",  // V646
+"Auskunft oder löschen": "数据导出或删除",  // V646
+"Daten von": "数据：",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 生成数据报告（全部已存数据）",  // V646
+"Nicht lesbar:": "无法读取：",  // V646
+"🗑️ Vollständig löschen": "🗑️ 完全删除",  // V646
+"Du kannst dich nicht selbst löschen.": "你不能删除自己。",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "此人是管理员。请先在“管理员与权限”中移除。",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "将删除资料、照片、教练笔记、出勤、参赛、订单、结算、消息和登录账户。比赛成绩将匿名保留。此操作无法撤销。",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "同时将阵容、战绩和QTTR列表中的姓名替换为“Ehemaliges Mitglied”（前会员）",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "请输入 LÖSCHEN 以确认：",  // V646
+"Endgültig löschen": "永久删除",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "删除已中断。此人仍存在，你可以重试。",  // V646
+"✅ Person gelöscht": "✅ 人员已删除",  // V646
+"Login gelöscht": "登录账户已删除",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "登录账户保留，该地址仍属于其他人",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "登录账户保留，该地址属于管理员",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "已移除对本俱乐部的访问权限，该账户在其他俱乐部使用",  // V646
+"Es gab kein Login": "没有登录账户",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "存在同名人员或姓名缺失。因此仅包含姓名的条目未更改。",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "无法移除登录账户。请在关闭窗口前重试。",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "请手动检查：球队照片、场馆信息、已上传的PDF文件、其他人员父母信息中的登录地址以及旧备份。",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "是否可以使用某人的照片由其本人（未成年人由父母）在“管理 › 照片授权”中单独决定，应用内与公开发布分别选择。该决定是自愿的，可随时更改，且与使用本应用无关。",  // V646
 };

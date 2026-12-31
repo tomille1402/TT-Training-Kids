@@ -3196,4 +3196,57 @@ export const LA_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Hic est nexus tuus proprius, noli eum aliis tradere. Hoc solo curatores et vectores in calendario apparent. Si ante annum 2027 subscripsisti, dele subscriptionem veterem et hic denuo subscribe.",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "Nexus tuus proprius onerari non potuit.",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ Nexus proprius oneratur …",  // V644
+"📧 E-Mail-Bestätigung": "📧 Confirmatio inscriptionis electronicae",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "Ostendit pro omnibus inscriptionibus admissis utrum ratio exstet et utrum inscriptio confirmata sit. Nihil mutatur neque epistula mittitur.",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ Nondum confirmata",  // V645
+"🚪 Noch kein Konto": "🚪 Nondum ratio",  // V645
+"📭 Platzhalter-Adresse": "📭 Inscriptio vicaria",  // V645
+"✅ Bestätigt": "✅ Confirmata",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "Ratio exstat, sed inscriptio numquam per nexum in epistula confirmata est.",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "Inscriptio admissa est, sed nemo cum ea rationem habet. Qui eam novit, ipse rationem creare possit.",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "Huc nulla epistula pervenit. Hae rationes confirmari non possunt.",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "Nunc fieri non potest. Quaeso postea iterum conare.",  // V645
+"🔄 Aktualisieren": "🔄 Renovare",  // V645
+"Eltern von {0}": "Parentes: {0}",  // V645
+" · zuletzt angemeldet {0}": " · novissime inita {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "Nemo in familia tua curator destinatus est.",  // V645
+"📷 Fotofreigabe": "📷 Venia imaginum",  // V646
+"Fotofreigabe": "Venia imaginum",  // V646
+"In der App": "In applicatione",  // V646
+"Öffentlich": "Publice",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "Imagines lusorum et turmarum, sodalibus inscriptis tantum visibiles.",  // V646
+"Website, soziale Medien und Presse.": "Situs interretialis, media socialia et diurna.",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "Voluntarium et semper mutabile. Negatio nihil nocet. De imaginibus iam editis etiam praesides certiores fac.",  // V646
+"Zuletzt geändert: {0}": "Novissime mutatum: {0}",  // V646
+"Konnte nicht gespeichert werden: ": "Servari non potuit: ",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "Licetne imaginibus uti in quibus {0} cernitur?",  // V646
+"Später entscheiden": "Postea constituere",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "Ante omnem editionem hic inspice quis consenserit. „Apertum” significat nondum constitutum, ergo prius roga. Formulas chartaceas subscriptas hic inscribere potes.",  // V646
+"❔ Offen": "❔ Apertum",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "(minor aut sine die natali)",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ Imago lusoris adhuc servata est. Quaeso eam sub Uploads → Imagines lusorum remove.",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "Pro minoribus parentes ratione sua constituunt. Si inscriptio parentum aut dies natalis in profilo deest, societatem adi.",  // V646
+"Keine Fotofreigabe für diese Person": "Nulla venia imaginum pro hac persona",  // V646
+"Auskunft oder löschen": "Datorum excerptum aut deletio",  // V646
+"Daten von": "Data:",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 Excerptum creare (omnia data servata)",  // V646
+"Nicht lesbar:": "Legi non potest:",  // V646
+"🗑️ Vollständig löschen": "🗑️ Omnino delere",  // V646
+"Du kannst dich nicht selbst löschen.": "Te ipsum delere non potes.",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "Haec persona administrator est. Prius eam sub „Administratores et iura” remove.",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "Delentur profilum, imagines, notae exercitatoris, praesentia, munera, mandata, rationes, nuntii et ratio inscriptionis. Eventus certaminum sine nomine manent. Hoc revocari non potest.",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "Nomen etiam in ordinibus, rationibus et indicibus QTTR per „Ehemaliges Mitglied” (sodalis pristinus) substituere",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "Ad confirmandum scribe LÖSCHEN:",  // V646
+"Endgültig löschen": "In perpetuum delere",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "Deletio interrupta est. Persona adhuc exstat, iterum conari potes. ",  // V646
+"✅ Person gelöscht": "✅ Persona deleta",  // V646
+"Login gelöscht": "Ratio deleta",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "Ratio manet, inscriptio ad aliam personam pertinet",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "Ratio manet, inscriptio administratoris est",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "Aditus ad hanc societatem remotus, ratio in alia societate adhibetur",  // V646
+"Es gab kein Login": "Nulla ratio erat",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "Alia persona eiusdem nominis est aut nomen deest. Itaque quae nomen solum continent mutata non sunt.",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Ratio removeri non potuit. Iterum conare antequam fenestram claudas.",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Manu inspice: imagines turmarum, nuntios aulae, plicas PDF, rationem in datis parentum aliorum et exemplaria vetera.",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Utrum imaginibus personae uti liceat, ipsa – pro minoribus parentes – separatim sub „Administratio › Venia imaginum” constituit, separatim pro applicatione et pro editionibus. Consilium voluntarium est, semper mutabile, ab usu applicationis independens.",  // V646
 };

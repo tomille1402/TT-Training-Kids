@@ -3194,4 +3194,57 @@ export const ES_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Este es tu enlace personal, no lo compartas. Solo con él aparecen los acompañantes y conductores en el calendario. Si te suscribiste antes de 2027, elimina la suscripción antigua y suscríbete de nuevo aquí.",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "No se pudo cargar tu enlace personal.",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ Cargando enlace personal …",  // V644
+"📧 E-Mail-Bestätigung": "📧 Confirmación de correo",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "Muestra para todas las direcciones autorizadas si existe una cuenta y si el correo está confirmado. No se cambia nada ni se envía ningún correo.",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ Aún sin confirmar",  // V645
+"🚪 Noch kein Konto": "🚪 Aún sin cuenta",  // V645
+"📭 Platzhalter-Adresse": "📭 Dirección provisional",  // V645
+"✅ Bestätigt": "✅ Confirmado",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "La cuenta existe, pero la dirección nunca se confirmó mediante un enlace en un correo.",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "La dirección está autorizada, pero nadie tiene una cuenta con ella. Quien la conozca podría crear una técnicamente.",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "Aquí no llega ningún correo. Estas cuentas no se pueden confirmar.",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "No es posible en este momento. Inténtalo más tarde.",  // V645
+"🔄 Aktualisieren": "🔄 Actualizar",  // V645
+"Eltern von {0}": "Padres de {0}",  // V645
+" · zuletzt angemeldet {0}": " · último acceso {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "Nadie de tu familia está previsto como acompañante.",  // V645
+"📷 Fotofreigabe": "📷 Permiso de fotos",  // V646
+"Fotofreigabe": "Permiso de fotos",  // V646
+"In der App": "En la aplicación",  // V646
+"Öffentlich": "Público",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "Fotos de jugadores y equipos, visibles solo para miembros registrados.",  // V646
+"Website, soziale Medien und Presse.": "Sitio web, redes sociales y prensa.",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "Voluntario y modificable en cualquier momento. Un no no tiene desventajas. Para fotos ya publicadas, avisa también a la directiva.",  // V646
+"Zuletzt geändert: {0}": "Último cambio: {0}",  // V646
+"Konnte nicht gespeichert werden: ": "No se pudo guardar: ",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "¿Se pueden usar fotos en las que aparece {0}?",  // V646
+"Später entscheiden": "Decidir más tarde",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "Antes de publicar, comprueba aquí quién ha aceptado. «Abierto» significa aún sin decidir, así que pregunta primero. Aquí puedes registrar formularios firmados en papel.",  // V646
+"❔ Offen": "❔ Abierto",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "(menor o sin fecha de nacimiento)",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ Aún hay una foto de jugador guardada. Elimínala en Uploads → Fotos de jugadores.",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "En el caso de menores deciden los padres con su propia cuenta. Si falta la dirección de los padres o la fecha de nacimiento en el perfil, contacta con el club.",  // V646
+"Keine Fotofreigabe für diese Person": "Sin permiso de fotos para esta persona",  // V646
+"Auskunft oder löschen": "Informe o eliminar",  // V646
+"Daten von": "Datos de",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 Crear informe (todos los datos guardados)",  // V646
+"Nicht lesbar:": "No legible:",  // V646
+"🗑️ Vollständig löschen": "🗑️ Eliminar por completo",  // V646
+"Du kannst dich nicht selbst löschen.": "No puedes eliminarte a ti mismo.",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "Esta persona es administradora. Quítala primero en «Admins y permisos».",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "Se eliminan perfil, fotos, notas del entrenador, asistencia, disponibilidad, pedidos, liquidación, mensajes y la cuenta. Los resultados de torneos se conservan sin nombre. No se puede deshacer.",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "Sustituir también el nombre en alineaciones, balances y listas QTTR por «Ehemaliges Mitglied» (antiguo miembro)",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "Para confirmar, escribe LÖSCHEN:",  // V646
+"Endgültig löschen": "Eliminar definitivamente",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "La eliminación se interrumpió. La persona sigue existiendo, puedes intentarlo de nuevo. ",  // V646
+"✅ Person gelöscht": "✅ Persona eliminada",  // V646
+"Login gelöscht": "Cuenta eliminada",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "La cuenta se mantiene, la dirección pertenece a otra persona",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "La cuenta se mantiene, la dirección es de un administrador",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "Acceso a este club eliminado, la cuenta se usa en otro club",  // V646
+"Es gab kein Login": "No había cuenta",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "Hay otra persona con el mismo nombre o falta el nombre. Por eso no se cambiaron las entradas que solo contienen el nombre.",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "No se pudo eliminar la cuenta. Inténtalo de nuevo antes de cerrar la ventana.",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Revisa a mano: fotos de equipo, avisos del pabellón, archivos PDF, la cuenta en los datos de padres de otras personas y copias de seguridad antiguas.",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Si se pueden usar fotos de una persona lo decide ella misma –en el caso de menores, los padres– por separado en «Administración › Permiso de fotos», de forma distinta para la aplicación y para publicaciones. La decisión es voluntaria, modificable en cualquier momento e independiente del uso de la aplicación.",  // V646
 };

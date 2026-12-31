@@ -3196,4 +3196,57 @@ export const EN_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 This is your personal link, please don't share it. Only with it do supervisors and drivers appear in the calendar. If you subscribed before 2027, delete the old subscription and subscribe again here.",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "Your personal link could not be loaded.",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ Loading personal link …",  // V644
+"📧 E-Mail-Bestätigung": "📧 E-mail confirmation",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "Shows for all enabled addresses whether a login exists and whether the e-mail address is confirmed. Nothing is changed and no e-mail is sent.",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ Not yet confirmed",  // V645
+"🚪 Noch kein Konto": "🚪 No account yet",  // V645
+"📭 Platzhalter-Adresse": "📭 Placeholder address",  // V645
+"✅ Bestätigt": "✅ Confirmed",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "The account exists, but the address was never confirmed via a link in an e-mail.",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "The address is enabled, but nobody has an account with it. Anyone who knows it could technically create one.",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "No e-mail arrives here. These accounts cannot be confirmed.",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "Not possible right now. Please try again later.",  // V645
+"🔄 Aktualisieren": "🔄 Refresh",  // V645
+"Eltern von {0}": "Parents of {0}",  // V645
+" · zuletzt angemeldet {0}": " · last login {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "Nobody in your family is designated as a supervisor.",  // V645
+"📷 Fotofreigabe": "📷 Photo consent",  // V646
+"Fotofreigabe": "Photo consent",  // V646
+"In der App": "In the app",  // V646
+"Öffentlich": "Public",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "Player and team photos, visible only to signed-in members.",  // V646
+"Website, soziale Medien und Presse.": "Website, social media and press.",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "Voluntary and changeable at any time. A no has no disadvantages. For photos already published, please also inform the board.",  // V646
+"Zuletzt geändert: {0}": "Last changed: {0}",  // V646
+"Konnte nicht gespeichert werden: ": "Could not be saved: ",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "May photos showing {0} be used?",  // V646
+"Später entscheiden": "Decide later",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "Before publishing anything, check here who has agreed. “Open” means not yet decided, so ask first. You can enter signed paper forms here.",  // V646
+"❔ Offen": "❔ Open",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "(minor or no date of birth)",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ A player photo is still stored. Please remove it under Uploads → Player photos.",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "For minors, the parents decide with their own login. If the parents' address or the date of birth is missing in the profile, please contact the club.",  // V646
+"Keine Fotofreigabe für diese Person": "No photo consent for this person",  // V646
+"Auskunft oder löschen": "Data export or delete",  // V646
+"Daten von": "Data of",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 Create data report (all stored data)",  // V646
+"Nicht lesbar:": "Not readable:",  // V646
+"🗑️ Vollständig löschen": "🗑️ Delete completely",  // V646
+"Du kannst dich nicht selbst löschen.": "You cannot delete yourself.",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "This person is an admin. First remove them under “Admins & rights”.",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "This removes profile, photos, coach notes, attendance, match availability, orders, billing, messages and the login. Tournament results remain without the name. This cannot be undone.",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "Also replace the name in line-ups, records and QTTR lists with “Ehemaliges Mitglied” (former member)",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "Type LÖSCHEN to confirm:",  // V646
+"Endgültig löschen": "Delete permanently",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "Deletion was interrupted. The person still exists, you can try again. ",  // V646
+"✅ Person gelöscht": "✅ Person deleted",  // V646
+"Login gelöscht": "Login deleted",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "Login remains, the address still belongs to another person",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "Login remains, the address belongs to an admin",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "Access to this club removed, login is used in another club",  // V646
+"Es gab kein Login": "There was no login",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "There is another person with the same name or the name is missing. Entries containing only the name were therefore not changed.",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "The login could not be removed. Please try again before closing this window.",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Please check manually: team photos, hall news, uploaded PDF files, the login in other people's parent details and older backups.",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Whether photos of a person may be used is decided separately by that person – for minors by the parents – under “Administration › Photo consent”, separately for the app and for publications. The decision is voluntary, can be changed at any time and is independent of using the app.",  // V646
 };

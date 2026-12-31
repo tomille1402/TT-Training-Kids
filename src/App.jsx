@@ -1,4 +1,4 @@
-// === TTC-App · Version 644 · erstellt 31.12.2026 ===
+// === TTC-App · Version 646 · erstellt 31.12.2026 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "644";
+const APP_VERSION = "646";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -13592,6 +13592,53 @@ const VEREINSDATEN_FELDER = [
 ];
 // ─── Admins & Rechte (V504) ─────────────────────────────────────────────────
 // Pflegt config/rollen. Nur Super-Admins dürfen speichern (auch per Firestore-Regel).
+// V645: Übersicht, welche Login-Adressen bestätigt sind (Serverfunktion kontenstatus.js, nur Admins).
+function KontenStatusPanel({players=[]}){
+  const [konten,setKonten]=useState(null);
+  const [fehler,setFehler]=useState("");
+  const [laedt,setLaedt]=useState(false);
+  async function laden(){
+    setLaedt(true); setFehler("");
+    try{
+      const a=await serverAufruf("kontenstatus",{});
+      const j=a ? await a.json().catch(()=>null) : null;
+      if(a&&a.ok&&j&&Array.isArray(j.konten)) setKonten(j.konten);
+      else setFehler((j&&j.fehler)||T("Zurzeit nicht möglich. Bitte später erneut versuchen."));
+    }catch(e){ setFehler(T("Zurzeit nicht möglich. Bitte später erneut versuchen.")); }
+    setLaedt(false);
+  }
+  useEffect(()=>{ laden(); },[]);
+  const wer=(mail)=>{
+    const namen=(players||[]).filter(p=>p.status!=="geloescht"&&mailNorm(p.email)===mail).map(personAnzeigeName);
+    const kinder=(players||[]).filter(p=>p.status!=="geloescht"&&mailNorm(p.email)!==mail&&istElternLogin(p,mail)).map(personAnzeigeName);
+    return [...new Set(namen), ...(kinder.length?[T`Eltern von ${kinder.join(", ")}`]:[])].filter(Boolean).join(" · ") || "—";
+  };
+  const eintraege=(konten||[]).map(k=>({...k, wer:wer(k.email), art:istKuenstlicheEmail(k.email)?"platzhalter":k.status}))
+    .sort((a,b)=>a.wer.localeCompare(b.wer,"de"));
+  const gruppen=[
+    ["unbestaetigt","⚠️ Noch nicht bestätigt","#f59e0b","Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt."],
+    ["ohneKonto","🚪 Noch kein Konto","#ef4444","Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen."],
+    ["platzhalter","📭 Platzhalter-Adresse","#6b7280","Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden."],
+    ["bestaetigt","✅ Bestätigt","#10b981",""],
+  ];
+  return <div>
+    <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:10}}>Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.</div>
+    {laedt&&<div style={{fontSize:12,color:"var(--text3)",padding:"8px 0"}}>⏳ Lade …</div>}
+    {fehler&&<div style={{fontSize:12,color:"#ef4444",marginBottom:8}}>{fehler}</div>}
+    {konten&&gruppen.map(([art,titel,farbe,info])=>{
+      const liste=eintraege.filter(k=>k.art===art);
+      return <details key={art} open={art==="unbestaetigt"} style={{border:"1px solid var(--border2)",borderRadius:9,padding:"9px 11px",marginBottom:8,background:"var(--bg3)"}}>
+        <summary style={{fontSize:13,fontWeight:800,color:farbe,cursor:"pointer"}}><span>{titel}</span> ({liste.length})</summary>
+        {info&&<div style={{fontSize:11,color:"var(--text3)",margin:"6px 0",lineHeight:1.5}}>{info}</div>}
+        {liste.map(k=><div key={k.email} style={{padding:"6px 0",borderTop:"1px solid var(--border)"}}>
+          <div style={{fontSize:12,fontWeight:600,color:"var(--text)"}}>{k.wer}</div>
+          <div style={{fontSize:11,color:"var(--text3)",overflowWrap:"anywhere"}}>{k.email}{k.letzterLogin?T` · zuletzt angemeldet ${new Date(k.letzterLogin).toLocaleDateString(SPR_LOC)}`:""}</div>
+        </div>)}
+      </details>;
+    })}
+    <button onClick={laden} disabled={laedt} style={{padding:"8px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:12,cursor:laedt?"wait":"pointer"}}>🔄 Aktualisieren</button>
+  </div>;
+}
 function RollenEditor({players=[], showToast, user, isSuperAdmin=false}){
   const [liste,setListe]=useState(null);          // [{email, superAdmin}]
   const [nieGespeichert,setNieGespeichert]=useState(false);
@@ -16520,6 +16567,8 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
   const [showBranding,setShowBranding]=useState(false);
   const [showVereinsdaten,setShowVereinsdaten]=useState(false);   // V497
   const [showRollen,setShowRollen]=useState(false);               // V504
+  const [showMailstatus,setShowMailstatus]=useState(false);       // V645
+  const [showFotofreigabe,setShowFotofreigabe]=useState(false);   // V646
   const [showSicherung,setShowSicherung]=useState(false);         // V506
   const [showVereinsbereich,setShowVereinsbereich]=useState(false); // V507
   const [showVereine,setShowVereine]=useState(false);               // V518
@@ -16661,7 +16710,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       if(!z || Date.now()-(z.ts||0)>10000) return;
       window.__vwSuchZiel=null;
       setVwKapitel(z.k);
-      const auf={ rollen:()=>setShowRollen(true), dupletten:()=>setShowDupletten(true), alarmlog:()=>setShowAlarmLog(true),
+      const auf={ rollen:()=>setShowRollen(true), mailstatus:()=>setShowMailstatus(true), fotofreigabe:()=>setShowFotofreigabe(true), dupletten:()=>setShowDupletten(true), alarmlog:()=>setShowAlarmLog(true),
         login:()=>setShowP(p=>({...p,login:true})), liste:()=>setShowP(p=>({...p,liste:true})), uebersicht:()=>setShowP(p=>({...p,uebersicht:true})),
         uebungsurkunden:()=>setShowUebungsUrkunden(true), trainingsurkunden:()=>setShowTrainingsUrkunden(true),
         gruppennamen:()=>setShowGruppenNamen(true), kalender:()=>setShowKalender(true), trainingzr:()=>setShowTrainingZR(true),
@@ -17240,11 +17289,6 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     showToast(T`${ok.length} repariert, ${fehler.length} Fehler`,"🎉");
   }
 
-  async function doDelete(id) {
-    try { await deleteDoc(doc(db,"players",id)); showToast("Gelöscht","🗑️"); }
-    catch(e){showToast("Fehler","❌");}
-    setDeleteConfirmFor(null);
-  }
 
   async function addPlayer() {
     if (!newData.firstName.trim()) return;
@@ -17302,17 +17346,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
           ✏️ Bearbeiten
         </button>
       </div>
-    ))}    {deleteConfirmFor&&<Modal onClose={()=>setDeleteConfirmFor(null)}>
-      <div style={{textAlign:"center"}}>
-        <div style={{fontSize:40,marginBottom:12}}>🗑️</div>
-        <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:8}}>Wirklich löschen?</div>
-        <div style={{fontSize:13,color:"var(--text2)",marginBottom:20}}><b style={{color:"var(--text)"}}>{deleteConfirmFor.firstName} {deleteConfirmFor.lastName}</b> und alle Daten werden dauerhaft gelöscht.</div>
-        <div style={{display:"flex",gap:10}}>
-          <button onClick={()=>setDeleteConfirmFor(null)} style={{flex:1,padding:10,background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:14,fontWeight:600,cursor:"pointer"}}>Abbrechen</button>
-          <button onClick={()=>doDelete(deleteConfirmFor.id)} style={{flex:1,padding:10,background:"linear-gradient(135deg,#ef4444,#dc2626)",border:"none",borderRadius:9,color:"#fff",fontSize:14,fontWeight:700,cursor:"pointer"}}>Löschen</button>
-        </div>
-      </div>
-    </Modal>}
+    ))}    {deleteConfirmFor&&<PersonDatenDialog person={deleteConfirmFor} players={players} showToast={showToast} onClose={()=>setDeleteConfirmFor(null)}/>}
 
     {/* Login-Upgrade Modal */}
     {loginUpgradeFor&&<Modal onClose={()=>{setLoginUpgradeFor(null);setUpgradeEmail("");setUpgradePass("");setUpgradeErr("");}}>
@@ -17398,6 +17432,26 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div>
       {showRollen&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <RollenEditor players={players} showToast={showToast} user={user} isSuperAdmin={isSuperAdmin}/>
+      </div></ErrorBoundary>}
+    </div>
+    {/* V646: Fotofreigabe je Person */}
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+      <div onClick={()=>setShowFotofreigabe(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📷 Fotofreigabe</div>
+        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showFotofreigabe?"▲":"▼"}</span>
+      </div>
+      {showFotofreigabe&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
+        <FotofreigabeUebersicht players={players} showToast={showToast}/>
+      </div></ErrorBoundary>}
+    </div>
+    {/* V645: Welche Login-Adressen sind bestätigt? */}
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+      <div onClick={()=>setShowMailstatus(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📧 E-Mail-Bestätigung</div>
+        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showMailstatus?"▲":"▼"}</span>
+      </div>
+      {showMailstatus&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
+        <KontenStatusPanel players={players}/>
       </div></ErrorBoundary>}
     </div>
 
@@ -17849,7 +17903,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               </div>
               <span style={{fontSize:12,color:"var(--text3)",flexShrink:0}}>{getAward(p).totalStars} ★</span>
               <button onClick={()=>setEditPlayer({...p, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{background:"transparent",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>✏️</button>
-              <button onClick={()=>setDeleteConfirmFor(p)} style={{background:"transparent",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>🗑️</button>
+              <button onClick={()=>setDeleteConfirmFor(p)} title="Auskunft oder löschen" style={{background:"transparent",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>🗑️</button>
             </div>
           ))}
         </div>;
@@ -20337,6 +20391,351 @@ function PushBanner({ meId }) {
   );
 }
 
+// ─── FOTOFREIGABE JE PERSON (V646) ────────────────────────────────────────────
+// Zwei getrennte Entscheidungen am Personendatensatz: fotoApp (Fotos in der App) und
+// fotoOeffentlich (Website, soziale Medien, Presse). true = ja, false = nein, fehlt = offen.
+// fotoStand/fotoVon halten fest, wann und von wem entschieden wurde. Bei Minderjährigen
+// entscheiden die Eltern (auch per Firestore-Regel).
+function istVolljaehrig(p){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String((p&&p.birthdate)||""));
+  if(!m) return p?.roles?.erwachsene===true;
+  return `${+m[1]+18}-${m[2]}-${m[3]}` <= new Date().toLocaleDateString("sv");
+}
+function darfFotoEntscheiden(p){
+  const mail=mailNorm(auth.currentUser?.email);
+  if(!p || !mail) return false;
+  if(istElternLogin(p,mail)) return true;
+  return p.id===auth.currentUser?.uid && istVolljaehrig(p);
+}
+async function fotofreigabeSpeichern(p, werte, von){
+  await updateDoc(doc(db,"players",p.id),{ ...werte, fotoStand:new Date().toLocaleDateString("sv"),
+    fotoVon: von || mailNorm(auth.currentUser?.email) });
+}
+const FOTO_FRAGEN=[
+  ["fotoApp","In der App","Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder."],
+  ["fotoOeffentlich","Öffentlich","Website, soziale Medien und Presse."],
+];
+function FotofreigabeFelder({person, fest=false}){
+  const [laeuft,setLaeuft]=useState("");
+  const [fehler,setFehler]=useState("");
+  async function setze(feld,wert){
+    setLaeuft(feld); setFehler("");
+    try{ await fotofreigabeSpeichern(person,{[feld]:wert}); }
+    catch(e){ setFehler(T("Konnte nicht gespeichert werden: ")+((e&&e.message)||"")); }
+    setLaeuft("");
+  }
+  return <div>
+    {FOTO_FRAGEN.map(([feld,titel,info])=><div key={feld} style={{marginBottom:12}}>
+      <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{titel}</div>
+      <div style={{fontSize:11,color:"var(--text3)",margin:"2px 0 6px",lineHeight:1.5}}>{info}</div>
+      <div style={{display:"flex",gap:8}}>
+        {[[true,"Ja","#10b981"],[false,"Nein","#ef4444"]].map(([w,l,f])=>{ const an=person?.[feld]===w;
+          return <button key={l} disabled={fest||!!laeuft} onClick={()=>setze(feld,w)} style={{flex:1,padding:"9px 0",borderRadius:9,fontSize:13,fontWeight:700,
+            border:`1px solid ${an?f:"var(--border2)"}`,background:an?f:"var(--bg3)",color:an?"#fff":"var(--text2)",cursor:fest?"not-allowed":"pointer",opacity:laeuft===feld?0.6:1}}>{l}</button>; })}
+      </div>
+    </div>)}
+    {fehler&&<div style={{fontSize:11,color:"#ef4444",marginBottom:8}}>{fehler}</div>}
+    <div style={{fontSize:10,color:"var(--text4)",lineHeight:1.6}}>Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.</div>
+    {person?.fotoStand&&<div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>{T`Zuletzt geändert: ${person.fotoStand.split("-").reverse().join(".")}`}</div>}
+  </div>;
+}
+// Einmalige Nachfrage beim Start für alle Personen dieses Logins, zu denen noch keine
+// Entscheidung vorliegt. „Später" fragt nach 7 Tagen erneut.
+function FotofreigabeAbfrage({personen=[]}){
+  const KEY="ttc_fotofrage_spaeter";
+  const [zu,setZu]=useState(()=>{ try{ return Date.now()-Number(localStorage.getItem(KEY)||0) < 7*86400000; }catch(e){ return false; } });
+  const [bereit,setBereit]=useState(false);
+  const [aktuell,setAktuell]=useState(null);   // bleibt stehen, bis beide Fragen beantwortet sind
+  useEffect(()=>{ const t=setTimeout(()=>setBereit(true),4000); return ()=>clearTimeout(t); },[]);
+  const offen=p=>p && (p.fotoApp===undefined || p.fotoOeffentlich===undefined);
+  const liste=(personen||[]).filter(p=>p && p.status!=="passiv" && p.datenschutzAccepted && darfFotoEntscheiden(p));
+  const person=liste.find(p=>p.id===aktuell&&offen(p)) || liste.find(offen) || null;
+  useEffect(()=>{ if(person && person.id!==aktuell) setAktuell(person.id); },[person?.id]);
+  if(zu || !bereit || !person) return null;
+  const spaeter=()=>{ try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} setZu(true); };
+  return <Modal onClose={spaeter}>
+    <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:4}}>📷 Fotofreigabe</div>
+    <div style={{fontSize:13,color:"var(--text2)",marginBottom:14,lineHeight:1.5}}>{T`Dürfen Fotos verwendet werden, auf denen ${personAnzeigeName(person)} zu sehen ist?`}</div>
+    <FotofreigabeFelder key={person.id} person={person}/>
+    <button onClick={spaeter} style={{width:"100%",marginTop:12,padding:10,background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,fontWeight:600,cursor:"pointer"}}>Später entscheiden</button>
+  </Modal>;
+}
+// Übersicht für Admins (Verwaltung → Personen); hier lassen sich auch Papierformulare eintragen.
+function FotofreigabeUebersicht({players=[], showToast}){
+  const [filter,setFilter]=useState("nein");
+  const [suche,setSuche]=useState("");
+  const [fotos,setFotos]=useState(new Set());
+  useEffect(()=>{
+    const u=onSnapshot(collection(db,"spielerFotos"),s=>setFotos(new Set(s.docs.map(d=>d.id))),()=>{}); return u;
+  },[]);
+  const aktive=(players||[]).filter(p=>p.status!=="passiv"&&p.status!=="geloescht"&&(p.firstName||p.lastName));
+  const art=p=>(p.fotoApp===false||p.fotoOeffentlich===false)?"nein":(p.fotoApp===undefined||p.fotoOeffentlich===undefined)?"offen":"ja";
+  const zahl=a=>aktive.filter(p=>art(p)===a).length;
+  const liste=aktive.filter(p=>(suche.trim()?personAnzeigeName(p).toLowerCase().includes(suche.trim().toLowerCase()):art(p)===filter))
+    .sort((a,b)=>personAnzeigeName(a).localeCompare(personAnzeigeName(b),"de"));
+  async function setze(p,feld,roh){
+    const wert = roh==="ja" ? true : roh==="nein" ? false : deleteField();
+    try{ await fotofreigabeSpeichern(p,{[feld]:wert},"Verein: "+mailNorm(auth.currentUser?.email)); showToast&&showToast("Gespeichert","💾"); }
+    catch(e){ showToast&&showToast(T("Fehler: ")+((e&&e.message)||""),"❌"); }
+  }
+  const wahl=(p,feld,titel)=><label style={{flex:1,fontSize:10,color:"var(--text3)"}}><span>{titel}</span>
+    <select value={p[feld]===true?"ja":p[feld]===false?"nein":"offen"} onChange={e=>setze(p,feld,e.target.value)} style={{...sel,marginTop:2,padding:"6px 7px",fontSize:12}}>
+      <option value="offen">offen</option><option value="ja">Ja</option><option value="nein">Nein</option>
+    </select></label>;
+  return <div>
+    <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:10}}>Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.</div>
+    <div style={{display:"flex",gap:6,marginBottom:8}}>
+      {[["nein","❌ Nein"],["offen","❔ Offen"],["ja","✅ Ja"]].map(([k,l])=><button key={k} onClick={()=>{setFilter(k);setSuche("");}} style={{flex:1,padding:"8px 4px",borderRadius:9,fontSize:12,fontWeight:700,cursor:"pointer",
+        border:`1px solid ${filter===k&&!suche?"var(--club)":"var(--border2)"}`,background:filter===k&&!suche?"var(--club-18, #c8102e18)":"var(--bg3)",color:"var(--text)"}}><span>{l}</span> ({zahl(k)})</button>)}
+    </div>
+    <input value={suche} onChange={e=>setSuche(e.target.value)} placeholder="Person suchen …" style={{...sel,marginBottom:8,boxSizing:"border-box"}}/>
+    {liste.map(p=><div key={p.id} style={{border:"1px solid var(--border2)",borderRadius:9,padding:"8px 10px",marginBottom:6,background:"var(--bg3)"}}>
+      <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{personAnzeigeName(p)} {!istVolljaehrig(p)&&<span style={{fontSize:10,color:"var(--text3)"}}>(minderjährig oder ohne Geburtsdatum)</span>}</div>
+      <div style={{display:"flex",gap:8,marginTop:5}}>{wahl(p,"fotoApp","In der App")}{wahl(p,"fotoOeffentlich","Öffentlich")}</div>
+      {p.fotoApp===false&&fotos.has(p.id)&&<div style={{fontSize:11,color:"#ef4444",marginTop:6}}>⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.</div>}
+      {p.fotoStand&&<div style={{fontSize:10,color:"var(--text4)",marginTop:5,overflowWrap:"anywhere"}}>{p.fotoStand.split("-").reverse().join(".")} · {p.fotoVon||""}</div>}
+    </div>)}
+    {liste.length===0&&<div style={{fontSize:12,color:"var(--text4)",padding:"8px 0"}}>Keine Treffer.</div>}
+  </div>;
+}
+
+// ─── AUSKUNFT UND LÖSCHUNG EINER PERSON (V646, Art. 15/17/20 DSGVO) ───────────
+// Beides nutzt dieselbe Erkennung: Kennung der Person und Name in beiden Schreibweisen
+// („Vorname Nachname", „Nachname, Vorname", auch mit Zusatz in Klammern).
+const PERSON_ERSATZ="Ehemaliges Mitglied";
+const PERSON_DIREKT=["bestellungen","pushAbos","abrechnung","spielerFotos","trainerFotos","trainers"];   // Dokument-ID = Person
+const PERSON_HISTORIE=k=>k==="ttrListe"||k==="historie_spiele"||k==="turniererfolge_extern"||k.startsWith("aufstellung_");
+function personErkennung(p){
+  const vn=(p.firstName||"").trim(), nn=(p.lastName||"").trim();
+  const kurz=x=>normName(String(x).replace(/\s*\([^)]*\)\s*$/,""));
+  const formen=new Set(vn&&nn?[normName(vn+nn),normName(nn+vn)]:[]);
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const imText=vn&&nn?new RegExp(`(^|[^\\p{L}])(${esc(vn)}\\s+${esc(nn)}|${esc(nn)},\\s*${esc(vn)})(?![\\p{L}])`,"iu"):null;
+  return { id:p.id,
+    istName:x=>typeof x==="string" && x.length<90 && formen.size>0 && formen.has(kurz(x)),
+    getrennt:o=>!!vn&&!!nn&&[["vorname","nachname"],["firstName","lastName"],["vor","nach"]].some(([a,b])=>typeof o[a]==="string"&&typeof o[b]==="string"&&normName(o[a])===normName(vn)&&normName(o[b])===normName(nn)),
+    imText:x=>typeof x==="string" && !!imText && imText.test(x) };
+}
+const istObjekt=v=>!!v && typeof v==="object" && Object.getPrototypeOf(v)===Object.prototype;
+// Alle Fundstellen in einem Dokument: [{ort, wert}] – nur Angaben zur Person, keine Nachbareinträge.
+function personFundstellen(v, e, ort, out){
+  if(typeof v==="string"){ if(v===e.id || e.istName(v)) out.push({ort, wert:"genannt"}); }
+  else if(Array.isArray(v)) v.forEach((x,i)=>personFundstellen(x,e,`${ort} › ${i+1}`,out));
+  else if(istObjekt(v)){
+    const eigen=v.id===e.id||v.playerId===e.id||e.istName(v.name)||e.istName(v.spielerName)||e.getrennt(v);
+    if(eigen){ out.push({ort, wert:v}); return out; }
+    for(const [k,x] of Object.entries(v)){
+      if(k===e.id||e.istName(k)) out.push({ort, wert:x}); else personFundstellen(x,e,`${ort} › ${k}`,out);
+    }
+  }
+  return out;
+}
+// Kennung der Person entfernen: Schlüssel und Listeneinträge fallen weg, einzelne Felder werden leer.
+function personKennungEntfernen(v, id){
+  if(v===id) return "";
+  if(Array.isArray(v)) return v.filter(x=>x!==id && !(istObjekt(x)&&(x.id===id||x.playerId===id))).map(x=>personKennungEntfernen(x,id));
+  if(istObjekt(v)){ const o={}; for(const [k,x] of Object.entries(v)) if(k!==id) o[k]=personKennungEntfernen(x,id); return o; }
+  return v;
+}
+// Namen ersetzen (ersatz="" leert Felder wie Betreuer/Fahrer).
+function personNameErsetzen(v, e, ersatz){
+  if(typeof v==="string") return e.istName(v)?ersatz:v;
+  if(Array.isArray(v)) return v.map(x=>personNameErsetzen(x,e,ersatz));
+  if(istObjekt(v)){
+    const o={}, getrennt=e.getrennt(v);
+    for(const [k,x] of Object.entries(v)){
+      let kk=k; if(e.istName(k)){ kk="ehemalig"; let n=1; while(kk in v||kk in o) kk="ehemalig"+(++n); }
+      if(getrennt&&["vorname","firstName","vor"].includes(k)) o[kk]="Ehemaliges";
+      else if(getrennt&&["nachname","lastName","nach"].includes(k)) o[kk]="Mitglied";
+      else o[kk]=personNameErsetzen(x,e,ersatz);
+    }
+    return o;
+  }
+  return v;
+}
+// Gibt es eine zweite Person gleichen Namens? Dann lassen sich Namen nicht eindeutig zuordnen.
+function personNamensvetter(p, players){
+  const k=normName(`${p.firstName||""}${p.lastName||""}`);
+  return !k || (players||[]).some(x=>x.id!==p.id && normName(`${x.firstName||""}${x.lastName||""}`)===k);
+}
+async function personAuskunftSammeln(p, players, meldung){
+  const e=personErkennung(p), out={}, fehler=[];
+  const lies=async(titel,fn)=>{ meldung&&meldung(titel); try{ const r=await fn(); if(r&&(Array.isArray(r)?r.length:Object.keys(r).length)) out[titel]=r; }catch(x){ fehler.push(titel); } };
+  const eins=async(c,id)=>{ const s=await getDoc(doc(db,c,id)); return s.exists()?fuerSicherung(s.data()):null; };
+  const alle=async c=>(await getDocs(collection(db,c))).docs.map(d=>[d.id,fuerSicherung(d.data())]);
+  const {id:_i, ...profil}=p;
+  out["Profil"]=fuerSicherung(profil);
+  await lies("Trainernotizen",async()=>(await getDocs(collection(db,"observations",p.id,"entries"))).docs.map(d=>fuerSicherung(d.data())));
+  await lies("Trainingsteilnahme",async()=>{ const o={}; (await alle("attendance")).forEach(([d,v])=>{ const x=v.attendances&&v.attendances[p.id]; if(x!==undefined) o[d]=x; }); return o; });
+  await lies("Trainingsabsagen",async()=>(await alle("absagen")).map(x=>x[1]).filter(v=>v.playerId===p.id));
+  await lies("Einsätze",async()=>(await alle("einsaetze")).flatMap(([d,v])=>personFundstellen(v.data||{},e,d,[])));
+  await lies("Bestellungen",()=>eins("bestellungen",p.id));
+  await lies("Trainerabrechnung",()=>eins("abrechnung",p.id));
+  await lies("Benachrichtigungen",async()=>{ const a=await eins("pushAbos",p.id); return a?{aktiv:a.aktiv!==false,geraete:Object.keys(a.geraete||{}).length}:null; });
+  await lies("Spielerfoto",()=>eins("spielerFotos",p.id));
+  await lies("Trainerfoto",()=>eins("trainerFotos",p.id));
+  await lies("Schläger",async()=>(await alle("rackets")).filter(([,v])=>e.istName(v.vergebenAn)).map(([n,v])=>({nr:n,...v})));
+  await lies("Turniere",async()=>(await alle("turniere")).filter(([,v])=>personFundstellen(v,e,"",[]).length).map(([,v])=>({name:v.name||"",datum:v.datum||"",konkurrenzen:(v.konkurrenzen||[]).filter(k=>personFundstellen(k,e,"",[]).length).map(k=>k.name||"")})));
+  // Nur Nachrichten, die die Person nennen, im Wortlaut; von den übrigen empfangenen nur die
+  // Anzahl – sie enthalten oft Angaben über andere (z. B. Absagegründe).
+  await lies("Nachrichten",async()=>{ const a=(await alle("appNachrichten")).map(x=>x[1]), nennt=v=>e.imText(v.titel)||e.imText(v.text);
+    const g=a.filter(nennt).map(v=>({erstellt:v.erstellt||"",titel:v.titel||"",text:v.text||""})), n=a.filter(v=>!nennt(v)&&(v.empfaenger||[]).includes(p.id)).length;
+    return g.length||n ? {nennenDiePerson:g, weitereEmpfangene:n} : null; });
+  await lies("Protokoll Sofort-Nachrichten",async()=>(await alle("einsatzalarmLog")).map(x=>x[1]).filter(v=>e.istName(v.spielerName)).map(({empfaenger,...v})=>v));
+  await lies("Trainingseinheiten",async()=>(await alle("einheiten")).filter(([,v])=>[v.trainer1,v.trainer2,v.trainer3].includes(p.id)).map(([,v])=>({datum:v.datum||"",titel:v.titel||"",gruppe:v.gruppe||""})));
+  await lies("Vereinslisten (Aufstellungen, QTTR, Bilanzen, Einstellungen)",async()=>(await alle("config")).filter(([k])=>!k.startsWith("pdf_")).flatMap(([k,v])=>personFundstellen(v,e,k,[])));
+  return { person:personAnzeigeName(p), verein:VEREIN.vollname||VEREIN.kurzname||"", erstellt:new Date().toISOString(),
+    hinweis:personNamensvetter(p,players)?"Es gibt eine weitere Person mit demselben Namen. Fundstellen, die nur über den Namen erkannt wurden, können zu ihr gehören.":"",
+    nichtLesbar:fehler, daten:out };
+}
+async function personAuskunftPdf(a){
+  const jsPDF=await ladeJsPDF_V(); const pdf=new jsPDF({unit:"mm",format:"a4"});
+  const L=16,B=178; let y=20;
+  const sauber=t=>String(t).replace(/[^\u0020-\u00ff€„“”‚‘’–—…\n]/g,"");
+  const zeile=(t,g=9,fett=false,ein=0)=>{ pdf.setFont("helvetica",fett?"bold":"normal"); pdf.setFontSize(g);
+    for(const z of pdf.splitTextToSize(sauber(t),B-ein)){ if(y>282){ pdf.addPage(); y=18; } pdf.text(z,L+ein,y); y+=g*0.46; } };
+  const wert=v=>v===true?"ja":v===false?"nein":v===null||v===undefined||v===""?"–":typeof v==="string"&&v.startsWith("data:")?`[Datei, ${Math.round(v.length*0.75/1024)} KB, liegt der JSON-Datei bei]`:String(v);
+  const gib=(v,ein)=>{
+    if(Array.isArray(v)){ if(v.every(x=>x===null||typeof x!=="object")) return zeile(v.map(wert).join(", ")||"–",9,false,ein);
+      v.forEach((x,i)=>{ zeile(`${i+1}.`,9,true,ein); gib(x,Math.min(ein+4,24)); }); }
+    else if(v&&typeof v==="object") Object.entries(v).forEach(([k,x])=>{ if(x&&typeof x==="object"&&(Array.isArray(x)?x.length:Object.keys(x).length)){ zeile(k+":",9,true,ein); gib(x,Math.min(ein+4,24)); } else if(!(x&&typeof x==="object")) zeile(`${k}: ${wert(x)}`,9,false,ein); });
+    else zeile(wert(v),9,false,ein);
+  };
+  zeile("Auskunft über gespeicherte Daten",16,true); y+=2;
+  zeile(`${a.person} · ${a.verein} · erstellt am ${new Date(a.erstellt).toLocaleString("de-DE")}`,10); y+=2;
+  zeile("Auszug aus der Vereins-App (Art. 15 DSGVO). Zusätzlich speichert Google Firebase zum Login-Konto die E-Mail-Adresse, ein verschlüsseltes Passwort und den Zeitpunkt der letzten Anmeldung. Hochgeladene PDF-Dateien und Mannschaftsfotos sind nicht durchsucht.",9);
+  if(a.hinweis) zeile("Hinweis: "+a.hinweis,9,true);
+  if(a.nichtLesbar.length) zeile("Nicht lesbar: "+a.nichtLesbar.join(", "),9,true);
+  for(const [t,v] of Object.entries(a.daten)){ y+=4; zeile(t,12,true); y+=1; gib(v,0); }
+  return pdf.output("blob");
+}
+function dateiSpeichern(blob, name){
+  const u=URL.createObjectURL(blob), l=document.createElement("a"); l.href=u; l.download=name; document.body.appendChild(l); l.click();
+  setTimeout(()=>{ try{ document.body.removeChild(l); URL.revokeObjectURL(u); }catch(e){} },4000);
+}
+// Löscht alle Daten einer Person. Der Personendatensatz kommt erst ganz zum Schluss: Bricht
+// etwas ab, bleibt die Person sichtbar und das Löschen lässt sich wiederholen.
+async function personVollstaendigLoeschen(p, players, {historie=false}={}, meldung){
+  const id=p.id, e=personErkennung(p), namen=!personNamensvetter(p,players);
+  const bericht=[]; const zaehl=(t,n)=>{ if(n) bericht.push(`${t}: ${n}`); };
+  const schritt=t=>meldung&&meldung(t);
+  const holen=async c=>(await getDocsFromServer(collection(db,c))).docs;
+  const aendern=async(ref,fn)=>runTransaction(db,async tx=>{
+    const s=await tx.get(ref); if(!s.exists()) return false;
+    const alt=s.data(), neu=fn(alt); if(stabilerText(alt)===stabilerText(neu)) return false;
+    tx.set(ref,neu); return true; });
+  const inAllen=async(c,filter,fn)=>{ let n=0; for(const d of await holen(c)) if(filter(d.id)&&await aendern(d.ref,fn)) n++; return n; };
+
+  schritt("Trainernotizen");
+  const notizen=(await getDocsFromServer(collection(db,"observations",id,"entries"))).docs;
+  await inPaketenSchreiben([],notizen.map(d=>d.ref)); await deleteDoc(doc(db,"observations",id)); zaehl("Trainernotizen",notizen.length);
+  schritt("Trainingsteilnahme");
+  const absagen=(await holen("absagen")).filter(d=>d.data().playerId===id);
+  await inPaketenSchreiben([],absagen.map(d=>d.ref)); zaehl("Trainingsabsagen",absagen.length);
+  zaehl("Trainingstage",await inAllen("attendance",()=>true,v=>{ if(!v.attendances||!(id in v.attendances)) return v; const a={...v.attendances}; delete a[id]; return {...v,attendances:a}; }));
+  schritt("Einsätze");
+  const einsatzNeu=v=>{ const o=personKennungEntfernen(v,id); return namen?personNameErsetzen(o,e,""):o; };
+  zaehl("Einsatzlisten",await inAllen("einsaetze",()=>true,einsatzNeu));
+  if(namen) await inAllen("config",k=>k.startsWith("betreuerFahrer_"),v=>personNameErsetzen(v,e,""));
+  await inAllen("config",k=>k==="trainingszeiten",v=>personKennungEntfernen(v,id));
+  await inAllen("einheiten",()=>true,v=>personKennungEntfernen(v,id));
+  schritt("Nachrichten");
+  let nachrichten=0;
+  for(const d of await holen("appNachrichten")){
+    const v=d.data(), dabei=(v.empfaenger||[]).includes(id);
+    if((namen&&(e.imText(v.titel)||e.imText(v.text))) || (dabei&&v.empfaenger.length===1)){ await deleteDoc(d.ref); nachrichten++; }
+    else if(dabei){ await aendern(d.ref,x=>({...x,empfaenger:(x.empfaenger||[]).filter(y=>y!==id)})); nachrichten++; }
+  }
+  for(const d of await holen("einsatzalarmLog")){
+    if(namen&&e.istName(d.data().spielerName)) await deleteDoc(d.ref);
+    else await aendern(d.ref,v=>personKennungEntfernen(v,id));
+  }
+  zaehl("Nachrichten",nachrichten);
+  if(namen) zaehl("Schläger freigegeben",await inAllen("rackets",()=>true,v=>e.istName(v.vergebenAn)?{...v,vergebenAn:"",status:"frei"}:v));
+  if(namen) await inAllen("turniere",()=>true,v=>personNameErsetzen(v,e,PERSON_ERSATZ));
+  if(historie&&namen){ schritt("Vereinslisten"); zaehl("Vereinslisten",await inAllen("config",PERSON_HISTORIE,v=>personNameErsetzen(v,e,PERSON_ERSATZ))); }
+  schritt("Profil");
+  for(const c of PERSON_DIREKT) await deleteDoc(doc(db,c,id));
+  await deleteDoc(doc(db,"players",id));
+  return { bericht, namen };
+}
+// Dialog: Auskunft erstellen und/oder Person vollständig löschen.
+function PersonDatenDialog({person, players, onClose, showToast}){
+  const [stand,setStand]=useState("");
+  const [fehler,setFehler]=useState("");
+  const [historie,setHistorie]=useState(false);
+  const [wort,setWort]=useState("");
+  const [fertig,setFertig]=useState(null);      // {bericht, namen}
+  const [konto,setKonto]=useState(null);        // null | "fehler" | [{mail,status}]
+  const [auskunft,setAuskunft]=useState(null);
+  const laeuft=!!stand;
+  const name=personAnzeigeName(person);
+  const datei=`Auskunft_${name.replace(/[^\p{L}0-9]+/gu,"_")}_${new Date().toLocaleDateString("sv")}`;
+  const istAdminAdresse=isAdminEmail(person.email);
+  const selbst=person.id===auth.currentUser?.uid || (!!person.email&&mailNorm(person.email)===mailNorm(auth.currentUser?.email));
+  const mails=[...new Set([mailNorm(person.email),...elternLoginMails(person)])].filter(m=>m.includes("@"));
+  async function auskunftErstellen(){
+    setFehler(""); setAuskunft(null);
+    try{ const a=await personAuskunftSammeln(person,players,t=>setStand(t)); setStand("PDF");
+      setAuskunft({ pdf:await personAuskunftPdf(a), json:new Blob([JSON.stringify(a,null,1)],{type:"application/json"}), luecken:a.nichtLesbar }); }
+    catch(e){ setFehler((e&&e.message)||String(e)); }
+    setStand("");
+  }
+  async function kontoEntfernen(){
+    setKonto(null);
+    try{ const a=await serverAufruf("kontoloeschen",{mails}); const j=a&&a.ok?await a.json():null; setKonto(j&&j.ergebnis?j.ergebnis:"fehler"); }
+    catch(e){ setKonto("fehler"); }
+  }
+  async function loeschen(){
+    setFehler("");
+    try{
+      const r=await personVollstaendigLoeschen(person,players,{historie},t=>setStand(t));
+      setFertig(r); setStand("Login");
+      if(mails.length) await kontoEntfernen(); else setKonto([]);
+      showToast&&showToast("Gelöscht","🗑️");
+    }catch(e){ setFehler(T("Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ")+((e&&e.message)||"")); }
+    setStand("");
+  }
+  const STATUS={geloescht:"Login gelöscht",genutzt:"Login bleibt, die Adresse gehört noch zu einer anderen Person",geschuetzt:"Login bleibt, die Adresse gehört einem Admin",andererVerein:"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt",ohneKonto:"Es gab kein Login"};
+  const knopf={width:"100%",padding:10,borderRadius:9,fontSize:13,fontWeight:700,cursor:laeuft?"wait":"pointer",border:"1px solid var(--border2)",background:"var(--bg3)",color:"var(--text)",marginBottom:8};
+  const kasten={fontSize:11,lineHeight:1.6,color:"var(--text2)",background:"var(--bg3)",borderRadius:9,padding:"9px 11px",marginBottom:10};
+  return <Modal onClose={()=>{ if(!laeuft) onClose(); }}>
+    <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:10}}>🔒 <span>Daten von</span> {name}</div>
+    {fehler&&<div style={{...kasten,color:"#ef4444"}}>{fehler}</div>}
+    {laeuft&&<div style={{...kasten,fontWeight:700}}>⏳ {stand} …</div>}
+    {fertig ? <>
+      <div style={kasten}><b>✅ Person gelöscht</b>
+        {fertig.bericht.map(b=><div key={b}>{b}</div>)}
+        {Array.isArray(konto)&&konto.map(k=><div key={k.mail} style={{overflowWrap:"anywhere"}}>{k.mail}: <span>{STATUS[k.status]||k.status}</span></div>)}
+        {!fertig.namen&&<div style={{color:"#b45309",marginTop:6}}>Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.</div>}
+      </div>
+      {konto==="fehler"&&<><div style={{...kasten,color:"#ef4444"}}>Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.</div>
+        <button onClick={kontoEntfernen} style={knopf}>🔄 Erneut versuchen</button></>}
+      <div style={kasten}>Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.</div>
+      <button onClick={onClose} style={knopf}>Schließen</button>
+    </> : <>
+      <button disabled={laeuft} onClick={auskunftErstellen} style={knopf}>📄 Auskunft erstellen (alle gespeicherten Daten)</button>
+      {auskunft&&<div style={{display:"flex",gap:8}}>
+        <button onClick={()=>dateiSpeichern(auskunft.pdf,datei+".pdf")} style={knopf}>⬇️ PDF</button>
+        <button onClick={()=>dateiSpeichern(auskunft.json,datei+".json")} style={knopf}>⬇️ JSON</button>
+      </div>}
+      {auskunft&&auskunft.luecken.length>0&&<div style={{...kasten,color:"#b45309"}}><span>Nicht lesbar:</span> {auskunft.luecken.join(", ")}</div>}
+      <div style={{borderTop:"1px solid var(--border2)",margin:"6px 0 12px"}}/>
+      <div style={{fontSize:14,fontWeight:800,color:"#ef4444",marginBottom:6}}>🗑️ Vollständig löschen</div>
+      {(istAdminAdresse||selbst) ? <div style={kasten}>{selbst?"Du kannst dich nicht selbst löschen.":"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“."}</div> : <>
+        <div style={kasten}>Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.</div>
+        <label style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:12,color:"var(--text)",marginBottom:10,lineHeight:1.5}}>
+          <input type="checkbox" checked={historie} disabled={laeuft} onChange={e=>setHistorie(e.target.checked)}/>
+          <span>Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen</span></label>
+        <label style={{fontSize:12,color:"var(--text2)",display:"block",marginBottom:4}}>Zur Bestätigung LÖSCHEN eingeben:</label>
+        <input value={wort} disabled={laeuft} onChange={e=>setWort(e.target.value)} autoCapitalize="characters" style={{...sel,boxSizing:"border-box",marginBottom:10}}/>
+        <button disabled={laeuft||wort.trim().toUpperCase()!=="LÖSCHEN"} onClick={loeschen} style={{...knopf,background:wort.trim().toUpperCase()==="LÖSCHEN"&&!laeuft?"#dc2626":"var(--bg3)",color:wort.trim().toUpperCase()==="LÖSCHEN"&&!laeuft?"#fff":"var(--text4)"}}>Endgültig löschen</button>
+      </>}
+      <button disabled={laeuft} onClick={onClose} style={knopf}>Abbrechen</button>
+    </>}
+  </Modal>;
+}
+
 function MeineVerwaltung({me, showToast, group, kachel=null}) {
   const notify = typeof showToast==="function" ? showToast : (()=>{});
   const [offen,setOffen] = useState({});   // V569: aufklappbare Abschnitte, Standard zu
@@ -20514,6 +20913,10 @@ function MeineVerwaltung({me, showToast, group, kachel=null}) {
         background:"#f59e0b18",border:"1px solid #f59e0b44",borderRadius:6,padding:"6px 8px"}}>
         {dsFehler}
       </div>}
+    </> },
+    { k:"fotofreigabe", icon:"📷", label:"Fotofreigabe", info:(me.fotoApp===undefined||me.fotoOeffentlich===undefined)?"offen":"", inhalt:()=><>
+      {!darfFotoEntscheiden(me)&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.6}}>Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.</div>}
+      <FotofreigabeFelder person={me} fest={!darfFotoEntscheiden(me)}/>
     </> },
     ...(kachel ? [{ k:"kachelansicht", icon:"🧩", label:"Kachelansicht", info:(me.kachelAus||[]).length?T`${(me.kachelAus||[]).length} ausgeblendet`:"",
       inhalt:()=><KachelAuswahl profil={me} gruppen={kachel.gruppen} verfuegbar={kachel.verfuegbar} oben={kachel.oben} notify={notify}/> }] : []),
@@ -23572,6 +23975,7 @@ function SpielerfotosUpload({ players=[], showToast }){
 
   async function hochladen(pid,file){
     if(!file) return;
+    if((players||[]).find(x=>x.id===pid)?.fotoApp===false){ showToast&&showToast("Keine Fotofreigabe für diese Person","🚫"); return; }   // V646
     if(!file.type.startsWith("image/")){ showToast&&showToast("Bitte eine Bilddatei wählen","❌"); return; }
     setBusy(b=>({...b,[pid]:true}));
     try{
@@ -23601,7 +24005,7 @@ function SpielerfotosUpload({ players=[], showToast }){
             display:"flex",alignItems:"center",justifyContent:"center",border:"1px solid var(--border)"}}>
             {foto?<img src={foto} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:15}}>🏓</span>}
           </div>
-          <div style={{flex:1,minWidth:0,fontSize:12,fontWeight:700,color:"var(--text)"}}>{personAnzeigeName(pl)}</div>
+          <div style={{flex:1,minWidth:0,fontSize:12,fontWeight:700,color:"var(--text)"}}>{personAnzeigeName(pl)} {pl.fotoApp===false?"🚫":pl.fotoApp===true?"✅":"❔"}</div>
           <label style={{padding:"6px 10px",background:"var(--bg3)",border:"1px dashed var(--border2)",borderRadius:8,
             cursor:b?"not-allowed":"pointer",fontSize:11,color:b?"#6b7280":"var(--text2)",fontWeight:600}}>
             {b?"⏳":"📎 Upload"}
@@ -23715,6 +24119,8 @@ const VW_SUCH_ABSCHNITTE = [
   {a:"rollen", k:"personen", t:"🔐 Admins & Rechte", w:"Rollen Rechte Admin Superadmin Berechtigung roles rights"},
   {a:"dupletten", k:"personen", t:"⚠️ Doppelte Profile", w:"Doppelprofile Duplikate doppelt duplicate"},
   {a:"alarmlog", k:"personen", t:"⚠️ Einsatz-Benachrichtigungen", w:"Alarm Protokoll Benachrichtigung Einsatz notification log"},
+  {a:"mailstatus", k:"personen", t:"📧 E-Mail-Bestätigung", w:"E-Mail bestätigt unbestätigt Konto Konten Login verified"},
+  {a:"fotofreigabe", k:"personen", t:"📷 Fotofreigabe", w:"Foto Fotos Bildrechte Einwilligung Freigabe photo consent"},
   {a:"login", k:"personen", t:"🔑 Login & Passwort", w:"Anmeldung Passwort Login Reparatur Passwort-Mail password"},
   {a:"liste", k:"personen", t:"👥 Personenverwaltung", w:"Personenliste Personen Spieler bearbeiten anlegen neu Ehrungen Urkunden Turniererfolge people"},
   {a:"uebersicht", k:"personen", t:"📋 Personenübersicht", w:"Übersicht Tabelle Personen overview"},
@@ -26092,7 +26498,7 @@ function TrainingszeitenView({ players=[] }){
               {/* Trainer (mehrere möglich, mit Foto) */}
               {tids.length>0&&<div style={{display:"flex",flexWrap:"wrap",gap:"6px 14px"}}>
                 {tids.map(tid=>{
-                  const nm=trainerName(tid); const foto=fotos[tid];
+                  const nm=trainerName(tid); const foto=(players||[]).find(x=>x.id===tid)?.fotoApp===false?null:fotos[tid];   // V646
                   return <div key={tid} style={{display:"flex",alignItems:"center",gap:7}}>
                     <div style={{width:26,height:26,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:"var(--bg3)",display:"flex",alignItems:"center",justifyContent:"center",border:"1px solid var(--border)"}}>
                       {foto?<img src={foto} alt={nm} style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:12}}>🏓</span>}
@@ -26166,6 +26572,7 @@ function TrainingszeitenVerwaltung({ players=[], showToast }){
   }
   async function trainerFotoUpload(trainerId,file){
     if(!file) return;
+    if((players||[]).find(x=>x.id===trainerId)?.fotoApp===false){ showToast&&showToast("Keine Fotofreigabe für diese Person","🚫"); return; }   // V646
     if(!file.type.startsWith("image/")){ showToast&&showToast("Bitte eine Bilddatei wählen","❌"); return; }
     setFotoUpload(p=>({...p,[trainerId]:true}));
     try{
@@ -26968,18 +27375,42 @@ function fahrerKandidaten(selTeam, players, aufSpieler){
   return [...namen].sort((a,b)=>a.localeCompare(b,"de"));
 }
 
+// V645: Ist die Person für die Betreuung vorgesehen? Aktive Trainer und Erwachsene, bei denen in
+// der Verwaltung „Betreuer Nachwuchs = Ja" gesetzt ist (gemeinsame Regel für Einsätze und Kalender).
+function istBetreuerVorgesehen(p){
+  return !!p && p.status!=="passiv" && p.betreuerNachwuchs==="Ja" &&
+    (p.roles?.trainer===true || p.roles?.erwachsene===true || p.group==="Erwachsene");
+}
+// V645: Kennungen der Personen, die mit der Ausgangsperson bzw. dem Login familiär verbunden sind:
+// die Person selbst, ihre Kinder und deren Eltern (also auch der andere Elternteil) sowie die
+// eigenen Eltern und Geschwister samt deren Eltern. Grundlage sind die Elternangaben im Profil der Kinder.
+function familienIds(players, person, loginMail){
+  const alle=players||[], mail=mailNorm(loginMail);
+  const nameVonP=p=>normName(`${p.firstName||""}${p.lastName||""}`);
+  const elternVon=k=>[1,2].map(i=>({ name:normName(`${k[`elternVorname${i}`]||""}${k[`elternNachname${i}`]||""}`), mail:mailNorm(k[`elternEmail${i}`]) }))
+    .filter(e=>e.name||e.mail);
+  // Treffer über den Namen oder die Adresse. Die Adresse zählt nur bei Erwachsenen, weil Kinder
+  // oft die Adresse der Eltern nutzen.
+  const istElternteil=(p,k)=>p.id!==k.id && elternVon(k).some(e=> (e.name && nameVonP(p)===e.name)
+    || (e.mail && mailNorm(p.email)===e.mail && (istErwachsenerPlayer(p)||p.roles?.trainer===true)));
+  const ich=new Set(alle.filter(p=>(person&&p.id===person.id) || (mail && mailNorm(p.email)===mail)).map(p=>p.id));
+  const kinder=new Set(alle.filter(k=>istElternLogin(k,mail) || [...ich].some(id=>{ const p=alle.find(x=>x.id===id); return istElternteil(p,k); })).map(k=>k.id));
+  const eltern=new Set();
+  for(const id of [...ich,...kinder]){ const k=alle.find(x=>x.id===id); alle.forEach(p=>{ if(istElternteil(p,k)) eltern.add(p.id); }); }
+  const geschwister=alle.filter(k=>[...eltern].some(id=>istElternteil(alle.find(x=>x.id===id),k))).map(k=>k.id);
+  // Eltern der Geschwister: hilft, wenn bei einem Kind nur ein Elternteil eingetragen ist.
+  for(const id of geschwister){ const k=alle.find(x=>x.id===id); alle.forEach(p=>{ if(istElternteil(p,k)) eltern.add(p.id); }); }
+  return new Set([...ich,...kinder,...eltern,...geschwister]);
+}
+
 // BETREUER-KANDIDATEN (Nachwuchs, Heim & Auswärts):
 // Trainer + aktive Erwachsene, dedupliziert, alphabetisch nach Vorname,
 // OHNE Trainer, die selbst laut Aufstellung in DIESER Mannschaft stehen.
 function betreuerKandidaten(selTeam, players, aufSpieler){
   const map=new Map(); // key "Vorname Nachname" -> label
   for(const p of players){
-    if(p.status==="passiv") continue;
+    if(!istBetreuerVorgesehen(p)) continue;   // V645: gemeinsame Regel
     const istTrainer = p.roles?.trainer===true;
-    const istErwachsene = p.roles?.erwachsene===true || (p.group==="Erwachsene");
-    if(!istTrainer && !istErwachsene) continue;
-    // Nur Personen, die in der Verwaltung als Betreuer Nachwuchs = „Ja" markiert sind.
-    if(p.betreuerNachwuchs!=="Ja") continue;
     // Trainer, die selbst in dieser Mannschaft aufgestellt sind, ausschließen
     if(istTrainer && teamsOfPlayer(p, aufSpieler).includes(selTeam)) continue;
     const vn=(p.firstName||"").trim(), nn=(p.lastName||"").trim();
@@ -28261,11 +28692,19 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
   // Person selbst; es können aber mehrere beliebige Personen gewählt werden
   // (z.B. beide Elternteile, damit deren Betreuungs-Spiele gemeinsam im Abo sind).
   const [betreutPersonIds,setBetreutPersonIds]=useState(vorauswahlPlayer?.id?[vorauswahlPlayer.id]:[]);
-  // Personen alphabetisch für die Auswahl-Liste.
-  const personenSortiert = [...(players||[])]
-    .filter(p=>p && (p.firstName||p.lastName))
-    .sort((a,b)=>personAnzeigeName(a).localeCompare(personAnzeigeName(b)));
-  const betreutPersonen = (players||[]).filter(p=>betreutPersonIds.includes(p.id));
+  // Personen alphabetisch für die Auswahl-Liste. V645: nur für die Betreuung vorgesehene
+  // Personen; Admins und Trainer sehen alle, alle anderen nur die eigene Familie.
+  const loginMailKal = auth.currentUser?.email||"";
+  const personenSortiert = useMemo(()=>{
+    const ich=(players||[]).filter(p=>p.id===auth.currentUser?.uid || (loginMailKal && mailNorm(p.email)===mailNorm(loginMailKal)));
+    const siehtAlle = isAdminEmail(loginMailKal) || ich.some(p=>p.roles?.admin===true||p.roles?.trainer===true);
+    const familie = siehtAlle ? null : familienIds(players, vorauswahlPlayer, loginMailKal);
+    return (players||[])
+      .filter(p=>p && (p.firstName||p.lastName) && istBetreuerVorgesehen(p) && (!familie || familie.has(p.id)))
+      .sort((a,b)=>personAnzeigeName(a).localeCompare(personAnzeigeName(b)));
+  },[players, vorauswahlPlayer, loginMailKal]);
+  // Nur Personen aus der sichtbaren Liste zählen (die Vorauswahl kann sonst unsichtbar sein).
+  const betreutPersonen = personenSortiert.filter(p=>betreutPersonIds.includes(p.id));
   const betreutUserSetRef = useRef(false);
   useEffect(()=>{
     // Solange der Nutzer die Auswahl nicht selbst geändert hat, der betrachteten
@@ -28385,7 +28824,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
     // Punkt 4: Erwachsene UND Trainer bekommen "betreute Spiele" vorbelegt, damit
     // diese immer im Kalender landen. Rolle: Erwachsenen-Ansicht ODER Trainer-Flag.
     const istTrainer=vorauswahlPlayer.roles?.trainer===true;
-    const mitBetreut = istErwachseneView || istTrainer;
+    const mitBetreut = (istErwachseneView || istTrainer) && istBetreuerVorgesehen(vorauswahlPlayer);   // V645
     const vorauswahl=[];
     if(match) vorauswahl.push(match);
     if(mitBetreut) vorauswahl.push(SENTINEL_BETREUT);
@@ -28552,7 +28991,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
                   {personAnzeigeName(p)}{p.id===vorauswahlPlayer?.id?<span style={{fontSize:10,color:"var(--text4)"}}> (ich)</span>:null}
                 </label>
               ))}
-              {personenSortiert.length===0&&<div style={{fontSize:11,color:"var(--text4)",padding:"4px 0"}}>Keine Personen verfügbar.</div>}
+              {personenSortiert.length===0&&<div style={{fontSize:11,color:"var(--text4)",padding:"4px 0"}}>In deiner Familie ist niemand als Betreuer vorgesehen.</div>}
             </div>
             <div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>
               {betreutPersonen.length>0
@@ -31860,6 +32299,7 @@ const datenschutzText = () => [
   ]},
   {h:"5. Fotos und Videos", t:[
     "Fotos und kurze Videos (z. B. Mannschaftsfotos, Übungsvideos) werden ausschließlich innerhalb der vereinsinternen Trainings-App verarbeitet und sind nur für angemeldete Mitglieder sichtbar. Eine Veröffentlichung außerhalb der App erfolgt nicht ohne gesonderte, ausdrückliche Einwilligung.",
+    "Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.",
   ]},
   {h:"6. Speicherung und technische Verarbeitung", t:[
     "Die Daten werden über Google Firebase (Google Ireland Limited) gespeichert; es besteht eine Auftragsverarbeitung gemäß Art. 28 DSGVO. Die Server befinden sich vorzugsweise innerhalb der EU. Die App wird über Netlify bereitgestellt, Zugriffe erfolgen verschlüsselt (HTTPS). Passwörter werden ausschließlich verschlüsselt gespeichert.",
@@ -32769,7 +33209,7 @@ function AppInhalt() {
   const hatEigeneFunktion = ownRoles.admin===true || ownRoles.trainer===true;
   if (meineKinder.length > 0 && !hatEigeneFunktion) {
     const bannerId = myPlayer?.id || meineKinder[0]?.id;
-    return <><PushBanner meId={bannerId}/>
+    return <><PushBanner meId={bannerId}/><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>
       <ElternView user={authUser} players={players} attendance={attendance} rackets={rackets}
       kinder={meineKinder} ownProfile={myPlayer||null}
       viewsForPerson={viewsForPerson} sharedProps={sharedPropsGlobal}
@@ -32880,7 +33320,7 @@ function AppInhalt() {
   // Die Benachrichtigungen (Nachrichten + Geburtstage) sitzen jetzt im Glocken-Button
   // in der Kopfzeile jeder Ansicht. Zusätzlich blendet der PushBanner oben eine
   // Aufforderung zum Aktivieren der Benachrichtigungen ein, solange kein Abo besteht.
-  const mitPopup = (view) => <><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary>{view}</>;   // V634: Weihnachtsgruß
+  const mitPopup = (view) => <><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>{view}</>;   // V634: Weihnachtsgruß
 
   // Wenn nur eine View verfügbar → direkt rendern ohne Switch
   if (availableViews.length <= 1 && availableViews[0]!=="ttc") {   // V505: TTC immer im Rahmen mit Kopfleiste

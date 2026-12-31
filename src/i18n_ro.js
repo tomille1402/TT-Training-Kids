@@ -3194,4 +3194,57 @@ export const RO_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 Acesta este linkul tău personal, te rugăm să nu îl distribui. Doar cu el apar însoțitorii și șoferii în calendar. Dacă te-ai abonat înainte de 2027, șterge abonamentul vechi și abonează-te din nou aici.",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "Linkul tău personal nu a putut fi încărcat.",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ Se încarcă linkul personal …",  // V644
+"📧 E-Mail-Bestätigung": "📧 Confirmarea e-mailului",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "Arată pentru toate adresele activate dacă există un cont și dacă adresa de e-mail este confirmată. Nu se modifică nimic și nu se trimite niciun e-mail.",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ Neconfirmat încă",  // V645
+"🚪 Noch kein Konto": "🚪 Încă fără cont",  // V645
+"📭 Platzhalter-Adresse": "📭 Adresă provizorie",  // V645
+"✅ Bestätigt": "✅ Confirmat",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "Contul există, dar adresa nu a fost niciodată confirmată printr-un link din e-mail.",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "Adresa este activată, dar nimeni nu are un cont cu ea. Cine o cunoaște ar putea crea tehnic unul.",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "Aici nu ajunge niciun e-mail. Aceste conturi nu pot fi confirmate.",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "Momentan nu este posibil. Încearcă din nou mai târziu.",  // V645
+"🔄 Aktualisieren": "🔄 Actualizează",  // V645
+"Eltern von {0}": "Părinții lui {0}",  // V645
+" · zuletzt angemeldet {0}": " · ultima autentificare {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "Nimeni din familia ta nu este prevăzut ca însoțitor.",  // V645
+"📷 Fotofreigabe": "📷 Acord foto",  // V646
+"Fotofreigabe": "Acord foto",  // V646
+"In der App": "În aplicație",  // V646
+"Öffentlich": "Public",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "Fotografii ale jucătorilor și echipelor, vizibile doar pentru membrii autentificați.",  // V646
+"Website, soziale Medien und Presse.": "Site web, rețele sociale și presă.",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "Voluntar și modificabil oricând. Un nu nu are dezavantaje. Pentru fotografiile deja publicate, anunță și conducerea.",  // V646
+"Zuletzt geändert: {0}": "Ultima modificare: {0}",  // V646
+"Konnte nicht gespeichert werden: ": "Nu s-a putut salva: ",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "Pot fi folosite fotografii în care apare {0}?",  // V646
+"Später entscheiden": "Decide mai târziu",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "Înainte de orice publicare, verifică aici cine a fost de acord. „Deschis” înseamnă încă nedecis, deci întreabă mai întâi. Aici poți introduce formularele semnate pe hârtie.",  // V646
+"❔ Offen": "❔ Deschis",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "(minor sau fără dată de naștere)",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ Există încă o fotografie de jucător. Șterge-o la Uploads → Fotografii jucători.",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "Pentru minori decid părinții cu propriul cont. Dacă lipsește adresa părinților sau data nașterii din profil, contactează clubul.",  // V646
+"Keine Fotofreigabe für diese Person": "Fără acord foto pentru această persoană",  // V646
+"Auskunft oder löschen": "Extras de date sau ștergere",  // V646
+"Daten von": "Datele lui",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 Creează extras (toate datele salvate)",  // V646
+"Nicht lesbar:": "Necitibil:",  // V646
+"🗑️ Vollständig löschen": "🗑️ Șterge complet",  // V646
+"Du kannst dich nicht selbst löschen.": "Nu te poți șterge singur.",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "Această persoană este admin. Elimin-o mai întâi la „Admini și drepturi”.",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "Se șterg profilul, fotografiile, notițele antrenorului, prezența, disponibilitatea, comenzile, decontările, mesajele și contul. Rezultatele turneelor rămân fără nume. Acțiunea nu poate fi anulată.",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "Înlocuiește numele și în formații, bilanțuri și liste QTTR cu „Ehemaliges Mitglied” (fost membru)",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "Pentru confirmare, scrie LÖSCHEN:",  // V646
+"Endgültig löschen": "Șterge definitiv",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "Ștergerea a fost întreruptă. Persoana există încă, poți încerca din nou. ",  // V646
+"✅ Person gelöscht": "✅ Persoană ștearsă",  // V646
+"Login gelöscht": "Cont șters",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "Contul rămâne, adresa aparține încă altei persoane",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "Contul rămâne, adresa aparține unui admin",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "Accesul la acest club a fost eliminat, contul este folosit în alt club",  // V646
+"Es gab kein Login": "Nu exista cont",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "Există o altă persoană cu același nume sau numele lipsește. Intrările care conțin doar numele nu au fost modificate.",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Contul nu a putut fi eliminat. Încearcă din nou înainte de a închide fereastra.",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Verifică manual: fotografii de echipă, informații din sală, fișiere PDF, contul în datele părinților altor persoane și copiile de siguranță mai vechi.",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "Dacă pot fi folosite fotografii ale unei persoane decide aceasta – pentru minori părinții – separat la „Administrare › Acord foto”, distinct pentru aplicație și pentru publicări. Decizia este voluntară, modificabilă oricând și independentă de utilizarea aplicației.",  // V646
 };

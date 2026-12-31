@@ -3196,4 +3196,57 @@ export const PL_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 To Twój osobisty link, nie udostępniaj go. Tylko dzięki niemu w kalendarzu widać opiekunów i kierowców. Jeśli subskrybujesz kalendarz sprzed 2027 roku, usuń starą subskrypcję i dodaj ją tutaj ponownie.",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "Nie udało się wczytać Twojego osobistego linku.",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ Wczytywanie osobistego linku …",  // V644
+"📧 E-Mail-Bestätigung": "📧 Potwierdzenie e-maili",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "Pokazuje dla wszystkich dopuszczonych adresów, czy istnieje konto i czy adres e-mail jest potwierdzony. Nic nie jest zmieniane i żaden e-mail nie jest wysyłany.",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ Jeszcze niepotwierdzone",  // V645
+"🚪 Noch kein Konto": "🚪 Jeszcze bez konta",  // V645
+"📭 Platzhalter-Adresse": "📭 Adres zastępczy",  // V645
+"✅ Bestätigt": "✅ Potwierdzone",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "Konto istnieje, ale adres nigdy nie został potwierdzony przez link w e-mailu.",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "Adres jest dopuszczony, ale nikt nie ma na niego konta. Kto go zna, mógłby technicznie sam je założyć.",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "Tu nie docierają e-maile. Tych kont nie można potwierdzić.",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "Obecnie niemożliwe. Spróbuj ponownie później.",  // V645
+"🔄 Aktualisieren": "🔄 Odśwież",  // V645
+"Eltern von {0}": "Rodzice: {0}",  // V645
+" · zuletzt angemeldet {0}": " · ostatnie logowanie {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "Nikt w Twojej rodzinie nie jest przewidziany jako opiekun.",  // V645
+"📷 Fotofreigabe": "📷 Zgoda na zdjęcia",  // V646
+"Fotofreigabe": "Zgoda na zdjęcia",  // V646
+"In der App": "W aplikacji",  // V646
+"Öffentlich": "Publicznie",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "Zdjęcia zawodników i drużyn, widoczne tylko dla zalogowanych członków.",  // V646
+"Website, soziale Medien und Presse.": "Strona internetowa, media społecznościowe i prasa.",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "Dobrowolne i możliwe do zmiany w każdej chwili. Odmowa nie ma negatywnych skutków. Już opublikowane zdjęcia zgłoś dodatkowo zarządowi.",  // V646
+"Zuletzt geändert: {0}": "Ostatnia zmiana: {0}",  // V646
+"Konnte nicht gespeichert werden: ": "Nie udało się zapisać: ",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "Czy można używać zdjęć, na których widać: {0}?",  // V646
+"Später entscheiden": "Zdecyduj później",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "Przed każdą publikacją sprawdź tutaj, kto wyraził zgodę. „Otwarte” oznacza brak decyzji, więc najpierw zapytaj. Możesz tu wpisać podpisane formularze papierowe.",  // V646
+"❔ Offen": "❔ Otwarte",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "(niepełnoletni lub bez daty urodzenia)",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ Zapisane jest jeszcze zdjęcie zawodnika. Usuń je w sekcji Uploads → Zdjęcia zawodników.",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "W przypadku niepełnoletnich decydują rodzice przez własne konto. Jeśli w profilu brakuje adresu rodziców lub daty urodzenia, skontaktuj się z klubem.",  // V646
+"Keine Fotofreigabe für diese Person": "Brak zgody na zdjęcia tej osoby",  // V646
+"Auskunft oder löschen": "Wyciąg danych lub usunięcie",  // V646
+"Daten von": "Dane:",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 Utwórz wyciąg (wszystkie zapisane dane)",  // V646
+"Nicht lesbar:": "Nie do odczytania:",  // V646
+"🗑️ Vollständig löschen": "🗑️ Usuń całkowicie",  // V646
+"Du kannst dich nicht selbst löschen.": "Nie możesz usunąć samego siebie.",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "Ta osoba jest administratorem. Najpierw usuń ją w sekcji „Administratorzy i uprawnienia”.",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "Usunięte zostaną profil, zdjęcia, notatki trenera, obecność, dostępność, zamówienia, rozliczenia, wiadomości i konto. Wyniki turniejów pozostaną bez nazwiska. Tego nie można cofnąć.",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "Zastąp nazwisko także w składach, bilansach i listach QTTR tekstem „Ehemaliges Mitglied” (były członek)",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "Aby potwierdzić, wpisz LÖSCHEN:",  // V646
+"Endgültig löschen": "Usuń na zawsze",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "Usuwanie zostało przerwane. Osoba nadal istnieje, możesz spróbować ponownie. ",  // V646
+"✅ Person gelöscht": "✅ Osoba usunięta",  // V646
+"Login gelöscht": "Konto usunięte",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "Konto pozostaje, adres należy jeszcze do innej osoby",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "Konto pozostaje, adres należy do administratora",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "Dostęp do tego klubu usunięty, konto jest używane w innym klubie",  // V646
+"Es gab kein Login": "Nie było konta",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "Istnieje inna osoba o tym samym nazwisku lub brakuje nazwiska. Wpisy zawierające tylko nazwisko nie zostały więc zmienione.",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "Nie udało się usunąć konta. Spróbuj ponownie przed zamknięciem okna.",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "Sprawdź ręcznie: zdjęcia drużyn, informacje z hali, przesłane pliki PDF, konto w danych rodziców innych osób i starsze kopie zapasowe.",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "O tym, czy można używać zdjęć danej osoby, decyduje ona sama – w przypadku niepełnoletnich rodzice – osobno w sekcji „Zarządzanie › Zgoda na zdjęcia”, oddzielnie dla aplikacji i publikacji. Decyzja jest dobrowolna, można ją zmienić w każdej chwili i nie zależy od korzystania z aplikacji.",  // V646
 };

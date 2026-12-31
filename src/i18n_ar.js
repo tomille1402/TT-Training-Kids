@@ -3194,4 +3194,57 @@ export const AR_TEXTE = {
 "🔑 Das ist dein persönlicher Link, bitte nicht weitergeben. Nur damit stehen Betreuer und Fahrer im Kalender. Hast du den Kalender vor 2027 abonniert, lösche das alte Abo und abonniere hier neu.": "🔑 هذا رابطك الشخصي، يرجى عدم مشاركته. لا يظهر المشرفون والسائقون في التقويم إلا من خلاله. إذا كنت قد اشتركت قبل عام 2027، فاحذف الاشتراك القديم واشترك هنا من جديد.",  // V644
 "Dein persönlicher Link konnte nicht geladen werden.": "تعذّر تحميل رابطك الشخصي.",  // V644
 "⏳ Persönlicher Link wird geladen …": "⏳ جارٍ تحميل الرابط الشخصي …",  // V644
+"📧 E-Mail-Bestätigung": "📧 تأكيد البريد الإلكتروني",  // V645
+"Zeigt für alle freigeschalteten Adressen, ob es ein Login gibt und ob die E-Mail-Adresse bestätigt ist. Es wird nichts geändert und keine E-Mail verschickt.": "يعرض لجميع العناوين المسموح بها ما إذا كان هناك حساب وما إذا كان البريد الإلكتروني مؤكدًا. لا يتم تغيير أي شيء ولا إرسال أي رسالة.",  // V645
+"⚠️ Noch nicht bestätigt": "⚠️ غير مؤكد بعد",  // V645
+"🚪 Noch kein Konto": "🚪 لا يوجد حساب بعد",  // V645
+"📭 Platzhalter-Adresse": "📭 عنوان مؤقت",  // V645
+"✅ Bestätigt": "✅ مؤكد",  // V645
+"Das Konto besteht, die Adresse wurde aber nie über einen Link in einer E-Mail bestätigt.": "الحساب موجود، لكن العنوان لم يُؤكد قط عبر رابط في رسالة بريد إلكتروني.",  // V645
+"Die Adresse ist freigeschaltet, aber niemand hat damit ein Konto. Wer sie kennt, könnte sich technisch selbst eines anlegen.": "العنوان مسموح به، لكن لا أحد لديه حساب به. من يعرفه يمكنه تقنيًا إنشاء حساب بنفسه.",  // V645
+"Hier kommt keine E-Mail an. Diese Konten können nicht bestätigt werden.": "لا تصل أي رسائل إلى هنا. لا يمكن تأكيد هذه الحسابات.",  // V645
+"Zurzeit nicht möglich. Bitte später erneut versuchen.": "غير ممكن حاليًا. يرجى المحاولة لاحقًا.",  // V645
+"🔄 Aktualisieren": "🔄 تحديث",  // V645
+"Eltern von {0}": "والدا {0}",  // V645
+" · zuletzt angemeldet {0}": " · آخر تسجيل دخول {0}",  // V645
+"In deiner Familie ist niemand als Betreuer vorgesehen.": "لا أحد في عائلتك محدد كمشرف.",  // V645
+"📷 Fotofreigabe": "📷 إذن الصور",  // V646
+"Fotofreigabe": "إذن الصور",  // V646
+"In der App": "في التطبيق",  // V646
+"Öffentlich": "علنًا",  // V646
+"Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder.": "صور اللاعبين والفرق، مرئية فقط للأعضاء المسجلين.",  // V646
+"Website, soziale Medien und Presse.": "الموقع الإلكتروني ووسائل التواصل والصحافة.",  // V646
+"Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.": "اختياري ويمكن تغييره في أي وقت. الرفض ليس له أي عواقب. بالنسبة للصور المنشورة بالفعل، يرجى إبلاغ الإدارة أيضًا.",  // V646
+"Zuletzt geändert: {0}": "آخر تغيير: {0}",  // V646
+"Konnte nicht gespeichert werden: ": "تعذّر الحفظ: ",  // V646
+"Dürfen Fotos verwendet werden, auf denen {0} zu sehen ist?": "هل يمكن استخدام الصور التي يظهر فيها {0}؟",  // V646
+"Später entscheiden": "القرار لاحقًا",  // V646
+"Vor jeder Veröffentlichung hier prüfen, wer zugestimmt hat. „Offen“ heißt: noch nicht entschieden, also vorher fragen. Unterschriebene Papierformulare kannst du hier eintragen.": "قبل أي نشر، تحقق هنا ممن وافق. «مفتوح» يعني لم يُقرر بعد، لذا اسأل أولًا. يمكنك إدخال النماذج الورقية الموقعة هنا.",  // V646
+"❔ Offen": "❔ مفتوح",  // V646
+"(minderjährig oder ohne Geburtsdatum)": "(قاصر أو بدون تاريخ ميلاد)",  // V646
+"⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.": "⚠️ لا تزال هناك صورة لاعب محفوظة. يرجى إزالتها ضمن Uploads ← صور اللاعبين.",  // V646
+"Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.": "بالنسبة للقاصرين يقرر الوالدان عبر حسابهما الخاص. إذا كان عنوان الوالدين أو تاريخ الميلاد مفقودًا في الملف، يرجى التواصل مع النادي.",  // V646
+"Keine Fotofreigabe für diese Person": "لا يوجد إذن صور لهذا الشخص",  // V646
+"Auskunft oder löschen": "استخراج البيانات أو الحذف",  // V646
+"Daten von": "بيانات",  // V646
+"📄 Auskunft erstellen (alle gespeicherten Daten)": "📄 إنشاء تقرير (جميع البيانات المحفوظة)",  // V646
+"Nicht lesbar:": "غير قابل للقراءة:",  // V646
+"🗑️ Vollständig löschen": "🗑️ حذف كامل",  // V646
+"Du kannst dich nicht selbst löschen.": "لا يمكنك حذف نفسك.",  // V646
+"Diese Person ist Admin. Entferne sie zuerst unter „Admins & Rechte“.": "هذا الشخص مشرف. أزله أولًا ضمن «المشرفون والصلاحيات».",  // V646
+"Entfernt werden Profil, Fotos, Trainernotizen, Teilnahme, Einsätze, Bestellungen, Abrechnung, Nachrichten und das Login. Turnierergebnisse bleiben ohne Namen erhalten. Das lässt sich nicht rückgängig machen.": "سيتم حذف الملف والصور وملاحظات المدرب والحضور والتوفر والطلبات والحسابات والرسائل وتسجيل الدخول. تبقى نتائج البطولات بدون اسم. لا يمكن التراجع عن ذلك.",  // V646
+"Name auch in Aufstellungen, Bilanzen und QTTR-Listen durch „Ehemaliges Mitglied“ ersetzen": "استبدال الاسم أيضًا في التشكيلات والسجلات وقوائم QTTR بـ «Ehemaliges Mitglied» (عضو سابق)",  // V646
+"Zur Bestätigung LÖSCHEN eingeben:": "للتأكيد اكتب LÖSCHEN:",  // V646
+"Endgültig löschen": "حذف نهائي",  // V646
+"Das Löschen wurde unterbrochen. Die Person ist noch vorhanden, du kannst es erneut versuchen. ": "تم قطع عملية الحذف. لا يزال الشخص موجودًا، يمكنك المحاولة مرة أخرى. ",  // V646
+"✅ Person gelöscht": "✅ تم حذف الشخص",  // V646
+"Login gelöscht": "تم حذف الحساب",  // V646
+"Login bleibt, die Adresse gehört noch zu einer anderen Person": "يبقى الحساب، العنوان لا يزال يخص شخصًا آخر",  // V646
+"Login bleibt, die Adresse gehört einem Admin": "يبقى الحساب، العنوان يخص مشرفًا",  // V646
+"Zugang zu diesem Verein entfernt, Login wird in einem anderen Verein genutzt": "أُزيل الوصول إلى هذا النادي، الحساب مستخدم في نادٍ آخر",  // V646
+"Es gab kein Login": "لم يكن هناك حساب",  // V646
+"Es gibt eine weitere Person mit demselben Namen oder der Name fehlt. Einträge, die nur den Namen enthalten, wurden deshalb nicht verändert.": "يوجد شخص آخر بنفس الاسم أو الاسم مفقود. لذلك لم تُغيَّر الإدخالات التي تحتوي على الاسم فقط.",  // V646
+"Das Login konnte nicht entfernt werden. Bitte erneut versuchen, bevor du das Fenster schließt.": "تعذّرت إزالة الحساب. يرجى المحاولة مرة أخرى قبل إغلاق النافذة.",  // V646
+"Bitte noch von Hand prüfen: Mannschaftsfotos, Halleninfos, hochgeladene PDF-Dateien, das Login in den Elternangaben anderer Personen und ältere Datensicherungen.": "يرجى التحقق يدويًا: صور الفرق وأخبار الصالة وملفات PDF والحساب في بيانات أولياء أمور آخرين والنسخ الاحتياطية القديمة.",  // V646
+"Ob Fotos einer Person verwendet werden dürfen, entscheidet sie – bei Minderjährigen die Eltern – gesondert unter „Verwaltung › Fotofreigabe“, getrennt für die App und für Veröffentlichungen. Die Entscheidung ist freiwillig, jederzeit änderbar und unabhängig von der Nutzung der App.": "يقرر الشخص نفسه – وفي حالة القاصرين الوالدان – بشكل منفصل ضمن «الإدارة › إذن الصور» ما إذا كان يجوز استخدام صوره، بشكل منفصل للتطبيق وللنشر. القرار اختياري ويمكن تغييره في أي وقت ومستقل عن استخدام التطبيق.",  // V646
 };
