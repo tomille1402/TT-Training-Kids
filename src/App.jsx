@@ -1,4 +1,4 @@
-// === TTC-App · Version 659 · erstellt 01.01.2027 ===
+// === TTC-App · Version 660 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "659";
+const APP_VERSION = "660";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -11502,7 +11502,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
 
     {/* ── GEBURTSTAGE TAB ── */}
     {activeTab==="geburtstage"&&<GeburtstageTab players={players} showToast={showToast}/>}
-    {activeTab==="meineverwaltung"&&<MeineVerwaltung me={ichProfil} showToast={showToast}
+    {activeTab==="meineverwaltung"&&<MeineVerwaltung players={players} me={ichProfil} showToast={showToast}
       kachel={{gruppen:TR_HOME_GRUPPEN, verfuegbar:new Set(TABS_ALLE.map(t=>t.key)), oben:["_naechstesSpiel","_naechsteSpiele"]}}/>}
     {activeTab==="abrechnung"&&<ErrorBoundary><TrainerAbrechnungView players={players} attendance={attendance} user={user} isSuperAdmin={isSuperAdmin} showToast={showToast}/></ErrorBoundary>}
     {activeTab==="halleninfo"&&<HalleninfoView/>}
@@ -16634,6 +16634,9 @@ const VW_KAPITEL = [
   { key:"uploads",       icon:"📤", label:"Uploads",       sub:"Dateien, Import & Export" },
   { key:"system",        icon:"🎨", label:"Darstellung",   sub:"Sicherung, Vereinsdaten, Farbschema, Branding" },
   { key:"vertrag",       icon:"📄", label:"Vertrag",       sub:"Paket, Plätze und Preis" },   // V655
+  // V660: nur Betreiber – eigener Abschnitt unter der Verwaltung des Vereins
+  { key:"vereine",       icon:"🏢", label:"Vereine",       sub:"Anlegen, Verträge, Demo-Verein", betreiber:true },
+  { key:"umstellung",    icon:"🏗️", label:"Umstellung",    sub:"Vereinsbereich, Prüfung, Zugänge", betreiber:true },
 ];
 
 // ─── Urkunden-Ausgabe ohne Seitenwechsel (V493) ─────────────────────────────
@@ -17112,8 +17115,6 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
   const [showMailstatus,setShowMailstatus]=useState(false);       // V645
   const [showFotofreigabe,setShowFotofreigabe]=useState(false);   // V646
   const [showSicherung,setShowSicherung]=useState(false);         // V506
-  const [showVereinsbereich,setShowVereinsbereich]=useState(false); // V507
-  const [showVereine,setShowVereine]=useState(false);               // V518
   const [showFarbschema,setShowFarbschema]=useState(false);
   const [showTrainingZR,setShowTrainingZR]=useState(false);
   const [showKalender,setShowKalender]=useState(false);   // V510
@@ -17937,13 +17938,13 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
     {/* ─── Kapitel-Einstieg (Kacheln) ─────────────────────────────────────── */}
     {!vwKapitel && <VertragHinweis onOeffnen={()=>{ setVwKapitel("vertrag"); try{window.scrollTo({top:0,behavior:"auto"});}catch(e){} }}/>}
-    {!vwKapitel && <div style={{marginBottom:16}}>
-      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-        <span style={{fontSize:20}}>⚙️</span>
-        <span style={{fontSize:16,fontWeight:800,color:"var(--text)"}}>Verwaltung</span>
-      </div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(140px, 1fr))",gap:10}}>
-        {VW_KAPITEL.filter(k=>k.key!=="vertrag" || DATEN_MODUS==="verein").map(k=>(
+    {!vwKapitel && (()=>{
+      // V660: Für den Betreiber stehen Vertrag und Vereine in einem eigenen Abschnitt darunter.
+      const betreiber=PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email));
+      const sichtbar=VW_KAPITEL.filter(k=>(!k.betreiber||betreiber) && (!["vertrag","vereine"].includes(k.key)||DATEN_MODUS==="verein"));
+      const unten=k=>betreiber && (k.betreiber||k.key==="vertrag");
+      const kacheln=liste=><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(140px, 1fr))",gap:10}}>
+        {liste.map(k=>(
           <button key={k.key} onClick={()=>{ setVwKapitel(k.key); try{window.scrollTo({top:0,behavior:"auto"});}catch(e){} }}
             style={{textAlign:"start",background:"var(--bg2)",border:"1px solid var(--border2)",
               borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,padding:"13px 12px",cursor:"pointer",
@@ -17955,8 +17956,18 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
             <span style={{fontSize:11,color:"var(--text3)"}}>{k.sub}</span>
           </button>
         ))}
-      </div>
-    </div>}
+      </div>;
+      const kopf=(icon,titel)=><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+        <span style={{fontSize:20}}>{icon}</span>
+        <span style={{fontSize:16,fontWeight:800,color:"var(--text)"}}>{titel}</span>
+      </div>;
+      return <>
+        <div style={{marginBottom:16}}>{kopf("⚙️","Verwaltung")}{kacheln(sichtbar.filter(k=>!unten(k)))}</div>
+        {betreiber&&<div style={{marginBottom:16,paddingTop:16,borderTop:"2px solid var(--border2)"}}>
+          {kopf("🏢","Andere Vereine (Betreiber)")}{kacheln(sichtbar.filter(unten))}
+        </div>}
+      </>;
+    })()}
 
     {/* Kopfzeile innerhalb eines Kapitels mit Zurueck-Schaltflaeche */}
     {vwKapitel && <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
@@ -19209,30 +19220,6 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         <SicherungPanel showToast={showToast} user={user}/>
       </div></ErrorBoundary>}
     </div>],
-    /* V518: Vereine verwalten / neuen Verein anlegen – nur Betreiber */
-    [T("🏢 Vereine (Betreiber)"),
-    PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) && DATEN_MODUS==="verein" &&
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
-      <div onClick={()=>setShowVereine(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
-        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏢 Vereine (Betreiber)</div>
-        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showVereine?"▲":"▼"}</span>
-      </div>
-      {showVereine&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
-        <VereineVerwaltungPanel user={user}/>
-      </div></ErrorBoundary>}
-    </div>],
-    /* V507: Vereinsbereich (Kopie, Prüfung, Zugangsliste, Wiederherstellen) – nur Betreiber */
-    [T("🏗️ Vereinsbereich (Umstellung)"),
-    PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) &&
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
-      <div onClick={()=>setShowVereinsbereich(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
-        <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏗️ Vereinsbereich (Umstellung)</div>
-        <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showVereinsbereich?"▲":"▼"}</span>
-      </div>
-      {showVereinsbereich&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
-        <VereinsbereichPanel user={user} players={players}/>
-      </div></ErrorBoundary>}
-    </div>],
     /* V521: Sprache je Nutzer */
     ["Sprache",
     <SprachEinstellung/>],
@@ -19417,6 +19404,11 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
     </>}
     {vwKapitel==="vertrag" && <ErrorBoundary><VertragSeite/></ErrorBoundary>}
+    {/* V660: aus „Darstellung" hierher (V518 Vereine, V507 Vereinsbereich) – nur Betreiber */}
+    {vwKapitel==="vereine" && PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) && DATEN_MODUS==="verein" &&
+      <ErrorBoundary><VereineVerwaltungPanel user={user}/></ErrorBoundary>}
+    {vwKapitel==="umstellung" && PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) &&
+      <ErrorBoundary><VereinsbereichPanel user={user} players={players}/></ErrorBoundary>}
     {vwKapitel==="uploads" && <>
     {/* Uploads – je Bereich ein eigener aufklappbarer Abschnitt, alphabetisch sortiert */}
     {(()=>{
@@ -20954,8 +20946,22 @@ function darfFotoEntscheiden(p){
   const mail=mailNorm(auth.currentUser?.email);
   if(!p || !mail) return false;
   if(istElternLogin(p,mail)) return true;
-  return p.id===auth.currentUser?.uid && istVolljaehrig(p);
+  if(p.id===auth.currentUser?.uid) return istVolljaehrig(p);
+  // V660: weitere Person an derselben Login-Adresse (Familienadresse) – siehe firestore.rules
+  return mailNorm(p.email)===mail;
 }
+// V660: Alle Personen, die zu diesem Login gehören: eigenes Profil, Kinder (Elternadresse) und
+// weitere Personen mit derselben Login-Adresse. Doppelte Profile derselben Person zählen einmal.
+function fotoPersonen(players){
+  const mail=mailNorm(auth.currentUser?.email), uid=auth.currentUser?.uid;
+  if(!mail) return [];
+  const rang=p=>p.id===uid?0:istElternLogin(p,mail)?1:2;
+  const gesehen=new Set();
+  return (players||[]).filter(p=>p && p.status!=="passiv" && p.status!=="geloescht" && (p.firstName||p.lastName) && (p.id===uid || mailNorm(p.email)===mail || istElternLogin(p,mail)))
+    .sort((a,b)=>rang(a)-rang(b) || personAnzeigeName(a).localeCompare(personAnzeigeName(b),"de"))
+    .filter(p=>{ const k=normName(personAnzeigeName(p)); if(gesehen.has(k)) return false; gesehen.add(k); return true; });
+}
+const fotoOffen=p=>!!p && (p.fotoApp===undefined || p.fotoOeffentlich===undefined);
 async function fotofreigabeSpeichern(p, werte, von){
   await updateDoc(doc(db,"players",p.id),{ ...werte, fotoStand:new Date().toLocaleDateString("sv"),
     fotoVon: von || mailNorm(auth.currentUser?.email) });
@@ -20964,50 +20970,98 @@ const FOTO_FRAGEN=[
   ["fotoApp","In der App","Spieler- und Mannschaftsfotos, sichtbar nur für angemeldete Mitglieder."],
   ["fotoOeffentlich","Öffentlich","Website, soziale Medien und Presse."],
 ];
-function FotofreigabeFelder({person, fest=false}){
-  const [laeuft,setLaeuft]=useState("");
+// V660: Eine Karte je Person. Auswählen, „Speichern" tippen, danach steht sichtbar da, was
+// gespeichert ist. Die Bestätigung erscheint erst, wenn der Server den Eintrag angenommen hat.
+function FotofreigabeKarte({person, fest=false, onEntwurf=null}){
+  const [wahl,setWahl]=useState({});
+  const [aendern,setAendern]=useState(false);
+  const [laeuft,setLaeuft]=useState(false);
+  const [frisch,setFrisch]=useState(false);
   const [fehler,setFehler]=useState("");
-  async function setze(feld,wert){
-    setLaeuft(feld); setFehler("");
-    try{ await fotofreigabeSpeichern(person,{[feld]:wert}); }
-    catch(e){ setFehler(T("Konnte nicht gespeichert werden: ")+((e&&e.message)||"")); }
-    setLaeuft("");
+  const name=personAnzeigeName(person);
+  const wert=f=>wahl[f]!==undefined?wahl[f]:person?.[f];
+  const beide=FOTO_FRAGEN.every(([f])=>wert(f)!==undefined);
+  const geaendert=FOTO_FRAGEN.some(([f])=>wahl[f]!==undefined && wahl[f]!==person?.[f]);
+  useEffect(()=>{ onEntwurf&&onEntwurf(person.id, geaendert&&!laeuft); },[geaendert,laeuft]);
+  async function speichern(){
+    setLaeuft(true); setFehler("");
+    const werte={}; for(const [f] of FOTO_FRAGEN) werte[f]=wert(f);
+    const fertig=()=>{ setWahl({}); setAendern(false); setFehler(""); setFrisch(true); setLaeuft(false); };
+    const vorgang=fotofreigabeSpeichern(person,werte);
+    let zeit;
+    try{
+      await Promise.race([vorgang, new Promise((_,nein)=>{ zeit=setTimeout(()=>nein({wartet:true}),10000); })]);
+      fertig();
+    }catch(e){
+      setLaeuft(false);
+      if(e&&e.wartet){ setFehler(T("Noch nicht gespeichert: keine Antwort vom Server. Bitte Internetverbindung prüfen.")); vorgang.then(fertig,x=>setFehler(T("Konnte nicht gespeichert werden: ")+((x&&x.message)||""))); }
+      else setFehler(T("Konnte nicht gespeichert werden: ")+((e&&e.message)||""));
+    }
+    clearTimeout(zeit);
   }
-  return <div>
-    {FOTO_FRAGEN.map(([feld,titel,info])=><div key={feld} style={{marginBottom:12}}>
-      <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{titel}</div>
-      <div style={{fontSize:11,color:"var(--text3)",margin:"2px 0 6px",lineHeight:1.5}}>{info}</div>
-      <div style={{display:"flex",gap:8}}>
-        {[[true,"Ja","#10b981"],[false,"Nein","#ef4444"]].map(([w,l,f])=>{ const an=person?.[feld]===w;
-          return <button key={l} disabled={fest||!!laeuft} onClick={()=>setze(feld,w)} style={{flex:1,padding:"9px 0",borderRadius:9,fontSize:13,fontWeight:700,
-            border:`1px solid ${an?f:"var(--border2)"}`,background:an?f:"var(--bg3)",color:an?"#fff":"var(--text2)",cursor:fest?"not-allowed":"pointer",opacity:laeuft===feld?0.6:1}}>{l}</button>; })}
-      </div>
-    </div>)}
-    {fehler&&<div style={{fontSize:11,color:"#ef4444",marginBottom:8}}>{fehler}</div>}
-    <div style={{fontSize:10,color:"var(--text4)",lineHeight:1.6}}>Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.</div>
-    {person?.fotoStand&&<div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>{T`Zuletzt geändert: ${person.fotoStand.split("-").reverse().join(".")}`}</div>}
+  const zu=!fest && !fotoOffen(person) && !aendern && !laeuft && !fehler;
+  const jn=w=>w===true?T("Ja"):w===false?T("Nein"):T("offen");
+  const rand=zu?"#10b981":fest?"var(--border2)":"#f59e0b";
+  return <div data-foto={person.id} style={{border:`1px solid ${rand}`,borderInlineStart:`4px solid ${rand}`,borderRadius:11,padding:"11px 12px",marginBottom:10,background:"var(--bg2)"}}>
+    <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:zu||fest?4:10,overflowWrap:"anywhere"}}>{person.avatar||"👤"} {name}</div>
+    {(zu||fest)?<>
+      {FOTO_FRAGEN.map(([f,titel])=><div key={f} style={{fontSize:13,color:"var(--text2)",lineHeight:1.7}}><span>{titel}</span>: <b style={{color:person[f]===true?"#10b981":person[f]===false?"#ef4444":"var(--text3)"}}>{jn(person[f])}</b></div>)}
+      {fest&&<div style={{fontSize:11,color:"var(--text3)",marginTop:6,lineHeight:1.6}}>Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.</div>}
+      {zu&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,marginTop:6,flexWrap:"wrap"}}>
+        <span role="status" style={{fontSize:frisch?13:12,fontWeight:700,color:"#10b981"}}>✅ {person.fotoStand?T`Gespeichert am ${person.fotoStand.split("-").reverse().join(".")}`:T("Gespeichert")}</span>
+        <button onClick={()=>{ setAendern(true); setFrisch(false); }} style={{padding:"7px 12px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg3)",color:"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer"}}>Ändern</button>
+      </div>}
+    </>:<>
+      {FOTO_FRAGEN.map(([feld,titel,info])=><div key={feld} style={{marginBottom:10}}>
+        <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{titel}</div>
+        <div style={{fontSize:11,color:"var(--text3)",margin:"2px 0 6px",lineHeight:1.5}}>{info}</div>
+        <div style={{display:"flex",gap:8}}>
+          {[[true,"Ja","#10b981"],[false,"Nein","#ef4444"]].map(([w,l,f])=>{ const an=wert(feld)===w;
+            return <button key={l} disabled={laeuft} aria-pressed={an} onClick={()=>setWahl(x=>({...x,[feld]:w}))} style={{flex:1,padding:"9px 0",borderRadius:9,fontSize:13,fontWeight:700,
+              border:`1px solid ${an?f:"var(--border2)"}`,background:an?f:"var(--bg3)",color:an?"#fff":"var(--text2)",cursor:"pointer"}}>{l}</button>; })}
+        </div>
+      </div>)}
+      <button disabled={!beide||laeuft} onClick={speichern} style={{width:"100%",padding:"11px 8px",borderRadius:9,border:"none",fontSize:14,fontWeight:800,
+        background:beide?"var(--club)":"var(--bg3)",color:beide?"#fff":"var(--text3)",cursor:beide&&!laeuft?"pointer":"default",opacity:laeuft?0.7:1,overflowWrap:"anywhere"}}>
+        {laeuft?T("⏳ Wird gespeichert …"):T`💾 Für ${name} speichern`}</button>
+      {!fehler&&!laeuft&&<div style={{fontSize:11,color:beide?"#b45309":"var(--text3)",marginTop:6}}>{beide?T("Noch nicht gespeichert."):T("Bitte beide Fragen beantworten.")}</div>}
+      {fehler&&<div role="alert" style={{fontSize:12,fontWeight:700,color:"#ef4444",marginTop:6,lineHeight:1.5}}>❌ {fehler}</div>}
+    </>}
   </div>;
 }
-// Einmalige Nachfrage beim Start für alle Personen dieses Logins, zu denen noch keine
-// Entscheidung vorliegt. „Später" fragt nach 7 Tagen erneut.
-function FotofreigabeAbfrage({personen=[]}){
-  const KEY="ttc_fotofrage_spaeter";
+function FotofreigabeHinweis(){
+  return <div style={{fontSize:10,color:"var(--text4)",lineHeight:1.6}}>Freiwillig und jederzeit änderbar. Ein Nein hat keine Nachteile. Bereits veröffentlichte Fotos bitte zusätzlich beim Vorstand melden.</div>;
+}
+// Nachfrage beim Start, solange für eine Person dieses Logins eine Entscheidung fehlt. V660: alle
+// Personen untereinander, jede mit eigenem Speichern. „Später" fragt nach 7 Tagen erneut (je Login).
+function FotofreigabeAbfrage({players=[]}){
+  const KEY="ttc_fotofrage_spaeter_"+(auth.currentUser?.uid||"");
   const [zu,setZu]=useState(()=>{ try{ return Date.now()-Number(localStorage.getItem(KEY)||0) < 7*86400000; }catch(e){ return false; } });
   const [bereit,setBereit]=useState(false);
-  const [aktuell,setAktuell]=useState(null);   // bleibt stehen, bis beide Fragen beantwortet sind
+  const [gezeigt,setGezeigt]=useState(false);   // bleibt stehen, bis die Person selbst schließt
+  const entwurf=useRef({});
   useEffect(()=>{ const t=setTimeout(()=>setBereit(true),4000); return ()=>clearTimeout(t); },[]);
-  const offen=p=>p && (p.fotoApp===undefined || p.fotoOeffentlich===undefined);
-  const liste=(personen||[]).filter(p=>p && p.status!=="passiv" && p.datenschutzAccepted && darfFotoEntscheiden(p));
-  const person=liste.find(p=>p.id===aktuell&&offen(p)) || liste.find(offen) || null;
-  useEffect(()=>{ if(person && person.id!==aktuell) setAktuell(person.id); },[person?.id]);
-  if(zu || !bereit || !person) return null;
-  const spaeter=()=>{ try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} setZu(true); };
-  return <Modal onClose={spaeter}>
+  const liste=fotoPersonen(players).filter(darfFotoEntscheiden);
+  const offen=liste.filter(fotoOffen).length;
+  useEffect(()=>{ if(bereit && !zu && offen>0) setGezeigt(true); },[bereit,zu,offen>0]);
+  if(zu || !gezeigt || !liste.length) return null;
+  const schliessen=()=>{
+    if(Object.values(entwurf.current).some(Boolean) && !window.confirm(T("Es gibt eine Auswahl, die noch nicht gespeichert ist. Trotzdem schließen?"))) return;
+    if(offen>0){ try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} setZu(true); }
+    else setGezeigt(false);
+  };
+  return <Modal onClose={schliessen}>
     <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:4}}>📷 Fotofreigabe</div>
-    <div style={{fontSize:13,color:"var(--text2)",marginBottom:14,lineHeight:1.5}}>{T`Dürfen Fotos verwendet werden, auf denen ${personAnzeigeName(person)} zu sehen ist?`}</div>
-    <FotofreigabeFelder key={person.id} person={person}/>
-    <button onClick={spaeter} style={{width:"100%",marginTop:12,padding:10,background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,fontWeight:600,cursor:"pointer"}}>Später entscheiden</button>
+    <div style={{fontSize:13,color:"var(--text2)",marginBottom:12,lineHeight:1.5}}>{liste.length>1?T("Dürfen Fotos dieser Personen verwendet werden? Bitte für jede Person einzeln entscheiden und speichern."):T`Dürfen Fotos verwendet werden, auf denen ${personAnzeigeName(liste[0])} zu sehen ist?`}</div>
+    {liste.map(p=><FotofreigabeKarte key={p.id} person={p} onEntwurf={(id,x)=>{ entwurf.current[id]=x; }}/>)}
+    <FotofreigabeHinweis/>
+    <button onClick={schliessen} style={{width:"100%",marginTop:12,padding:10,background:offen?"var(--bg3)":"#10b981",border:offen?"1px solid var(--border2)":"none",borderRadius:9,color:offen?"var(--text2)":"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{offen?T("Später entscheiden"):T("✅ Alles gespeichert – Schließen")}</button>
   </Modal>;
+}
+// „Meine Verwaltung": die angezeigte Person zuerst, danach die übrigen Personen dieses Logins.
+function fotoPersonenProfil(me, players){
+  const alle=fotoPersonen(players);
+  return alle.some(p=>p.id===me.id) ? [me, ...alle.filter(p=>p.id!==me.id)] : [me];
 }
 // Übersicht für Admins (Verwaltung → Personen); hier lassen sich auch Papierformulare eintragen.
 function FotofreigabeUebersicht({players=[], showToast}){
@@ -21024,7 +21078,7 @@ function FotofreigabeUebersicht({players=[], showToast}){
     .sort((a,b)=>personAnzeigeName(a).localeCompare(personAnzeigeName(b),"de"));
   async function setze(p,feld,roh){
     const wert = roh==="ja" ? true : roh==="nein" ? false : deleteField();
-    try{ await fotofreigabeSpeichern(p,{[feld]:wert},"Verein: "+mailNorm(auth.currentUser?.email)); showToast&&showToast("Gespeichert","💾"); }
+    try{ await fotofreigabeSpeichern(p,{[feld]:wert},"Verein: "+mailNorm(auth.currentUser?.email)); showToast&&showToast(T`Gespeichert für ${personAnzeigeName(p)}`,"💾"); }
     catch(e){ showToast&&showToast(T("Fehler: ")+((e&&e.message)||""),"❌"); }
   }
   const wahl=(p,feld,titel)=><label style={{flex:1,fontSize:10,color:"var(--text3)"}}><span>{titel}</span>
@@ -21040,6 +21094,7 @@ function FotofreigabeUebersicht({players=[], showToast}){
     <input value={suche} onChange={e=>setSuche(e.target.value)} placeholder="Person suchen …" style={{...sel,marginBottom:8,boxSizing:"border-box"}}/>
     {liste.map(p=><div key={p.id} style={{border:"1px solid var(--border2)",borderRadius:9,padding:"8px 10px",marginBottom:6,background:"var(--bg3)"}}>
       <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{personAnzeigeName(p)} {!istVolljaehrig(p)&&<span style={{fontSize:10,color:"var(--text3)"}}>(minderjährig oder ohne Geburtsdatum)</span>}</div>
+      {!istVolljaehrig(p)&&fotoOffen(p)&&elternLoginMails(p).length===0&&<div style={{fontSize:11,color:"#b45309",marginTop:3}}>Keine Elternadresse hinterlegt: Die Eltern werden in der App nicht gefragt.</div>}
       <div style={{display:"flex",gap:8,marginTop:5}}>{wahl(p,"fotoApp","In der App")}{wahl(p,"fotoOeffentlich","Öffentlich")}</div>
       {p.fotoApp===false&&fotos.has(p.id)&&<div style={{fontSize:11,color:"#ef4444",marginTop:6}}>⚠️ Es ist noch ein Spielerfoto hinterlegt. Bitte unter Uploads → Spielerfotos entfernen.</div>}
       {p.fotoStand&&<div style={{fontSize:10,color:"var(--text4)",marginTop:5,overflowWrap:"anywhere"}}>{p.fotoStand.split("-").reverse().join(".")} · {p.fotoVon||""}</div>}
@@ -21285,7 +21340,7 @@ function PersonDatenDialog({person, players, onClose, showToast}){
   </Modal>;
 }
 
-function MeineVerwaltung({me, showToast, group, kachel=null}) {
+function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
   const notify = typeof showToast==="function" ? showToast : (()=>{});
   const [offen,setOffen] = useState({});   // V569: aufklappbare Abschnitte, Standard zu
   const [phone,setPhone]     = useState(me?.phone||"");
@@ -21463,9 +21518,10 @@ function MeineVerwaltung({me, showToast, group, kachel=null}) {
         {dsFehler}
       </div>}
     </> },
-    { k:"fotofreigabe", icon:"📷", label:"Fotofreigabe", info:(me.fotoApp===undefined||me.fotoOeffentlich===undefined)?"offen":"", inhalt:()=><>
-      {!darfFotoEntscheiden(me)&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.6}}>Bei Minderjährigen entscheiden die Eltern mit ihrem eigenen Login. Fehlt die Elternadresse oder das Geburtsdatum im Profil, wende dich bitte an den Verein.</div>}
-      <FotofreigabeFelder person={me} fest={!darfFotoEntscheiden(me)}/>
+    { k:"fotofreigabe", icon:"📷", label:"Fotofreigabe", info:fotoPersonenProfil(me,players).some(fotoOffen)?"offen":"", inhalt:()=><>
+      {fotoPersonenProfil(me,players).length>1&&<div style={{fontSize:12,color:"var(--text2)",marginBottom:10,lineHeight:1.5}}>Bitte für jede Person einzeln entscheiden und speichern.</div>}
+      {fotoPersonenProfil(me,players).map(p=><FotofreigabeKarte key={p.id} person={p} fest={!darfFotoEntscheiden(p)}/>)}
+      <FotofreigabeHinweis/>
     </> },
     ...(kachel ? [{ k:"kachelansicht", icon:"🧩", label:"Kachelansicht", info:(me.kachelAus||[]).length?T`${(me.kachelAus||[]).length} ausgeblendet`:"",
       inhalt:()=><KachelAuswahl profil={me} gruppen={kachel.gruppen} verfuegbar={kachel.verfuegbar} oben={kachel.oben} notify={notify}/> }] : []),
@@ -22477,7 +22533,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
       viewerCanEditAll={false}/>}
 
     {activeTab==="bestellungen"&&<BestellungenView me={myPlayer} isAdmin={false}/>}
-    {activeTab==="meineverwaltung"&&<MeineVerwaltung me={myPlayer}
+    {activeTab==="meineverwaltung"&&<MeineVerwaltung players={players} me={myPlayer}
       kachel={{gruppen:SP_HOME_GRUPPEN, verfuegbar:new Set(TABS_ALLE.map(t=>t.key)), oben:["_naechstesSpiel","_naechsteSpiele"]}}/>}
     {activeTab==="halleninfo"&&<HalleninfoView/>}
     {activeTab==="spiellokale"&&<SpiellokaleView ziel={lokalZiel}/>}
@@ -32538,7 +32594,7 @@ function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,
     {/* Übersicht: maßgeblich ist die betrachtete Person (der ausgewählte Mannschaftsführer),
         damit die Mannschaft dieses MF gilt — nicht die eingeloggte Person. */}
     {activeTab==="bestelluebersicht"&&<BestellungenUebersicht me={myPlayer} players={players} isAdmin={false} isMF={isMF} showToast={showToast}/>}
-    {activeTab==="meineverwaltung"&&<MeineVerwaltung me={myPlayer} showToast={showToast}
+    {activeTab==="meineverwaltung"&&<MeineVerwaltung players={players} me={myPlayer} showToast={showToast}
       kachel={{gruppen:EW_HOME_GRUPPEN, verfuegbar:new Set(TABS_ALLE.map(t=>t.key)), oben:["_naechstesSpiel","_naechsteSpiele","_naechsteBetreuung"]}}/>}
     {activeTab==="halleninfo"&&<HalleninfoView/>}
     {activeTab==="spiellokale"&&<SpiellokaleView ziel={lokalZiel}/>}
@@ -33899,7 +33955,7 @@ function AppInhalt() {
   const hatEigeneFunktion = ownRoles.admin===true || ownRoles.trainer===true;
   if (meineKinder.length > 0 && !hatEigeneFunktion) {
     const bannerId = myPlayer?.id || meineKinder[0]?.id;
-    return <><NurLesenLeiste/><PushBanner meId={bannerId}/><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>
+    return <><NurLesenLeiste/><PushBanner meId={bannerId}/><FotofreigabeAbfrage players={players}/>
       <ElternView user={authUser} players={players} attendance={attendance} rackets={rackets}
       kinder={meineKinder} ownProfile={myPlayer||null}
       viewsForPerson={viewsForPerson} sharedProps={sharedPropsGlobal}
@@ -34010,7 +34066,7 @@ function AppInhalt() {
   // Die Benachrichtigungen (Nachrichten + Geburtstage) sitzen jetzt im Glocken-Button
   // in der Kopfzeile jeder Ansicht. Zusätzlich blendet der PushBanner oben eine
   // Aufforderung zum Aktivieren der Benachrichtigungen ein, solange kein Abo besteht.
-  const mitPopup = (view) => <><NurLesenLeiste/><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>{view}</>;   // V634: Weihnachtsgruß
+  const mitPopup = (view) => <><NurLesenLeiste/><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary><FotofreigabeAbfrage players={players}/>{view}</>;   // V634: Weihnachtsgruß
 
   // Wenn nur eine View verfügbar → direkt rendern ohne Switch
   if (availableViews.length <= 1 && availableViews[0]!=="ttc") {   // V505: TTC immer im Rahmen mit Kopfleiste
