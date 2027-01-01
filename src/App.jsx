@@ -1,4 +1,4 @@
-// === TTC-App · Version 665 · erstellt 01.01.2027 ===
+// === TTC-App · Version 667 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "665";
+const APP_VERSION = "667";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -17178,7 +17178,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     try{ sessionStorage.removeItem(URKUNDE_RUECKKEHR_KEY); }catch(e){}
     setVwKapitel("personen");
     setShowP(prev=>({...prev, liste:true}));
-    setEditPlayer({...p, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""});
+    setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""});
     setShowGrp(prev=>({...prev, [p.group||"Anfänger"]:true}));
     setPersonAbschn({id:p.id, offen:{urkUebungen:true, urkTraining:true}});   // V527/V529
     setTimeout(()=>{ if(!zumUrkundenDatum(p.id, ziel.key)){
@@ -17197,7 +17197,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       // öffnen, sonst ist der Spieler gar nicht gerendert und der Sprung liefe ins Leere.
       setVwKapitel("personen");
       setShowP(prev=>({...prev, liste:true}));
-      setEditPlayer({...p, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""});
+      setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""});
       const grp = p.group || "Anfänger";
       setShowGrp(prev=>({...prev, [grp]:true}));   // Gruppe des Spielers aufklappen
       // Nach dem Rendern zum Ziel scrollen (kurzer Timeout, bis es sichtbar ist).
@@ -17584,6 +17584,12 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
   async function saveEdit() {
     if (!editPlayer) return;
     setSaving(true);
+    // V667: Bereitschaft zur Betreuung nur schreiben, wenn sie hier geändert wurde. Sonst würde ein länger
+    // geöffnetes Formular überschreiben, was die Person inzwischen selbst eingestellt hat.
+    const betreuerGeaendert=()=>{
+      const v=editPlayer._betreuerVorher||{}, ja=editPlayer.betreuerNachwuchs||"Nein", tage=betreuerTageVon(editPlayer);
+      return (ja!==(v.betreuerNachwuchs||"Nein") || tage.join()!==betreuerTageVon(v).join()) ? {betreuerNachwuchs:ja,betreuerTage:tage} : {};
+    };
     try {
       await updateDoc(doc(db,"players",editPlayer.id),{
         firstName:     editPlayer.firstName||"",
@@ -17616,7 +17622,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         mannschaftsfuehrerTeam: editPlayer.mannschaftsfuehrerTeam||"",
         ...( ((editPlayer.group||"Anfänger")==="Erwachsene"||editPlayer.roles?.erwachsene===true) ? {stammErsatz:editPlayer.stammErsatz||"Stammspieler"} : {} ),
         ...( ((editPlayer.group||"Anfänger")==="Erwachsene"||editPlayer.roles?.erwachsene===true||editPlayer.roles?.trainer===true)
-             ? {betreuerNachwuchs:editPlayer.betreuerNachwuchs||"Nein",
+             ? {...betreuerGeaendert(),
                 fahrerNachwuchs:editPlayer.fahrerNachwuchs||"Nein"} : {} ),
         birthdate:     editPlayer.birthdate||"",
         trainingStart: editPlayer.trainingStart||"",
@@ -17902,7 +17908,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         <div style={{flex:1,fontSize:12,color:"#93c5fd"}}>
           <b>{p.firstName} {p.lastName}</b> hat Gruppe „Trainer" aber noch keine Funktionen gesetzt. Bitte Funktionen zuweisen damit die Person in der richtigen Ansicht erscheint.
         </div>
-        <button onClick={()=>setEditPlayer({...p, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>
+        <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>
           ✏️ Bearbeiten
         </button>
       </div>
@@ -18083,7 +18089,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       <div key={p.id} style={{background:"#3b82f622",border:"2px solid #3b82f6",borderRadius:10,padding:"10px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}}>
         <span style={{fontSize:16}}>ℹ️</span>
         <div style={{flex:1,fontSize:12,color:"#93c5fd"}}><b>{p.firstName} {p.lastName}</b> — Gruppe „Trainer" aber keine Funktionen gesetzt.</div>
-        <button onClick={()=>setEditPlayer({...p,_originalRacketNr:p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>✏️ Bearbeiten</button>
+        <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr:p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>✏️ Bearbeiten</button>
       </div>
     ))}
 
@@ -18473,7 +18479,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                 </div>
               </div>
               <span style={{fontSize:12,color:"var(--text3)",flexShrink:0}}>{getAward(p).totalStars} ★</span>
-              <button onClick={()=>setEditPlayer({...p, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{background:"transparent",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>✏️</button>
+              <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{background:"transparent",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>✏️</button>
               <button onClick={()=>setDeleteConfirmFor(p)} title="Auskunft oder löschen" style={{background:"transparent",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>🗑️</button>
             </div>
           ))}
@@ -18792,7 +18798,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               </div>}
               </>)}
 
-              {abschnitt("mf","📋 Mannschaftsführer", editPlayer.mannschaftsfuehrerTeam||"", ()=><>
+              {abschnitt("mf","📋 Mannschaftsführer und Betreuer", editPlayer.mannschaftsfuehrerTeam||"", ()=><>
               {/* MF Click-tt (Mehrfachauswahl) + Mannschaftsführer (Einzelauswahl) — nebeneinander */}
               <div style={{display:"flex",gap:10,marginBottom:14,flexWrap:"wrap"}}>
                 <div style={{flex:1,minWidth:150}}>
@@ -18835,13 +18841,16 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               {((editPlayer.group||"Anfänger")==="Erwachsene"||editPlayer.roles?.erwachsene===true||editPlayer.roles?.trainer===true)&&
               <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:14}}>
                 {[["betreuerNachwuchs","Betreuer Nachwuchs"],["fahrerNachwuchs","Fahrer Nachwuchs"]].map(([feld,titel])=>
-                  <div key={feld} style={{flex:"1 1 160px",minWidth:0}}>
+                  <div key={feld} style={{flex:feld==="betreuerNachwuchs"&&editPlayer.betreuerNachwuchs==="Ja"?"1 1 250px":"1 1 160px",minWidth:0}}>
                     <label style={{fontSize:12,color:"var(--text2)",display:"block",marginBottom:4}}>{titel}</label>
-                    <select value={editPlayer[feld]||"Nein"} onChange={e=>setEditPlayer(prev=>({...prev,[feld]:e.target.value}))}
+                    <select value={editPlayer[feld]||"Nein"} onChange={e=>{ const v=e.target.value; setEditPlayer(prev=>({...prev,[feld]:v,...(feld==="betreuerNachwuchs"&&v==="Ja"?{betreuerTage:[...BETREUER_WOCHE]}:{})})); }}
                       style={{width:"100%",padding:"9px 10px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text)",fontSize:13}}>
                       <option value="Ja">Ja</option>
                       <option value="Nein">Nein</option>
                     </select>
+                    {feld==="betreuerNachwuchs"&&editPlayer.betreuerNachwuchs==="Ja"&&<div style={{marginTop:8}}>
+                      <BetreuerTage tage={betreuerTageVon(editPlayer)} onChange={t=>setEditPlayer(prev=>({...prev,betreuerTage:t}))}/>
+                    </div>}
                   </div>)}
               </div>}
 
@@ -19205,7 +19214,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         V492: direkt im Abschnitt, ohne eigenen Unterabschnitt „Personen-Übersicht". */}
     {isSuperAdmin && <PersonenUebersicht players={players} eingebettet
       onPersonKlick={(id)=>{ const p=players.find(x=>x.id===id); if(!p) return;   // V571: Person zum Bearbeiten öffnen
-        setVwKapitel("personen"); setShowP(prev=>({...prev, liste:true})); setEditPlayer({...p, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""}); }}/>}
+        setVwKapitel("personen"); setShowP(prev=>({...prev, liste:true})); setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""}); }}/>}
 
 
     {joinNotFound.length>0&&<div style={{background:"#ef444422",border:"1px solid #ef444466",borderRadius:10,padding:"10px 14px",marginBottom:12}}>
@@ -21490,6 +21499,7 @@ function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
 
   // V569: Abschnitte einheitlich auf- und zuklappbar (Standard zu), alphabetisch sortiert
   const abschnitte=[
+    ...(istBetreuerMoeglich(me) ? [{ k:"betreuung", icon:"🧑‍🏫", label:"Betreuung Nachwuchs", info:betreuerBereitInfo(me), inhalt:()=><BetreuerBereitschaft person={me}/> }] : []),
     { k:"benachrichtigungen", icon:"🔔", label:"Benachrichtigungen", info: !gehoertZuLogin(me)?"":pushAn?"aktiv":"aus", inhalt:()=>(!gehoertZuLogin(me)
         ? <div style={{fontSize:12,color:"var(--text3)",lineHeight:1.6}}>Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.</div>
         : !pushMoeglich()
@@ -28114,6 +28124,56 @@ function istBetreuerVorgesehen(p){
   return !!p && p.status!=="passiv" && p.betreuerNachwuchs==="Ja" &&
     (p.roles?.trainer===true || p.roles?.erwachsene===true || p.group==="Erwachsene");
 }
+// V667: Wochentage, an denen eine Person betreuen kann (players.betreuerTage). Ohne Angabe: alle Tage.
+const BETREUER_WOCHE=["Mo","Di","Mi","Do","Fr","Sa","So"];
+function betreuerTageVon(p){ return p&&Array.isArray(p.betreuerTage) ? BETREUER_WOCHE.filter(t=>p.betreuerTage.includes(t)) : [...BETREUER_WOCHE]; }
+function betreutAmTag(p, datum){ const t=wochentagKurz(datum); return !t || betreuerTageVon(p).includes(t); }
+function istBetreuerMoeglich(p){ return !!p && ((p.group||"Anfänger")==="Erwachsene" || p.roles?.erwachsene===true || p.roles?.trainer===true); }
+function betreuerBereitInfo(p){
+  if(!p || p.betreuerNachwuchs!=="Ja") return T("Nein");
+  const t=betreuerTageVon(p);
+  return t.length===7 ? T("alle Tage") : t.length ? t.map(x=>T(x)).join(", ") : T("kein Tag");
+}
+// Häkchen Mo bis So; gemeinsam für die Personen-Verwaltung und „Meine Verwaltung"
+function BetreuerTage({tage, onChange, disabled=false}){
+  return <div>
+    <div style={{fontSize:12,color:"var(--text2)",marginBottom:4}}>Betreuung möglich am</div>
+    <div role="group" aria-label={T("Betreuung möglich am")} style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:4}}>
+      {BETREUER_WOCHE.map(t=>{ const an=tage.includes(t);
+        return <label key={t} data-tag={t} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,padding:"7px 0",borderRadius:8,cursor:disabled?"default":"pointer",
+          border:`1px solid ${an?"#10b981":"var(--border2)"}`,background:an?"#10b98118":"var(--bg)",fontSize:12,fontWeight:700,color:an?"var(--text)":"var(--text3)"}}>
+          <span>{T(t)}</span>
+          <input type="checkbox" checked={an} disabled={disabled} onChange={()=>onChange(BETREUER_WOCHE.filter(x=>x===t?!an:tage.includes(x)))} style={{width:18,height:18,margin:0}}/>
+        </label>; })}
+    </div>
+    {!tage.length&&<div style={{fontSize:11,color:"#b45309",fontWeight:700,marginTop:5}}>Kein Tag ausgewählt: Es erfolgt keine Einteilung als Betreuer.</div>}
+  </div>;
+}
+// „Meine Verwaltung": Bereitschaft selbst festlegen. Schreibt dieselben Felder wie die Personen-Verwaltung.
+function BetreuerBereitschaft({person}){
+  const live={ja:person.betreuerNachwuchs==="Ja", tage:betreuerTageVon(person)}, schluessel=JSON.stringify(live);
+  const [wert,setWert]=useState(live); const [fehler,setFehler]=useState(""); const [stand,setStand]=useState("");
+  const schlange=useRef(Promise.resolve()), nr=useRef(0);
+  useEffect(()=>{ setWert(live); },[person.id,schluessel]);
+  const darf=person.id===auth.currentUser?.uid || (!!person.email&&mailNorm(person.email)===mailNorm(auth.currentUser?.email)) || isAdminEmail(auth.currentUser?.email);
+  function setze(neu){
+    const n=++nr.current; setWert(neu); setFehler(""); setStand("laeuft");
+    // nacheinander speichern, damit bei schnellem Tippen der letzte Stand gewinnt
+    schlange.current=schlange.current.then(()=>updateDoc(doc(db,"players",person.id),{betreuerNachwuchs:neu.ja?"Ja":"Nein",betreuerTage:neu.tage}))
+      .then(()=>{ if(n===nr.current) setStand("ok"); })
+      .catch(e=>{ if(n===nr.current){ setStand(""); setWert(live); setFehler(T("Konnte nicht gespeichert werden: ")+((e&&e.message)||"")); } });
+  }
+  return <div>
+    <label style={{display:"flex",alignItems:"center",gap:10,marginBottom:10,cursor:darf?"pointer":"default"}}>
+      <input type="checkbox" checked={wert.ja} disabled={!darf} onChange={e=>setze({ja:e.target.checked,tage:e.target.checked?[...BETREUER_WOCHE]:wert.tage})} style={{width:18,height:18,flexShrink:0}}/>
+      <span style={{fontSize:13,fontWeight:600,color:"var(--text)"}}>Ja, ich kann Nachwuchsmannschaften betreuen</span>
+    </label>
+    {wert.ja&&<BetreuerTage tage={wert.tage} disabled={!darf} onChange={tage=>setze({ja:true,tage})}/>}
+    <div style={{fontSize:11,color:"var(--text3)",marginTop:8,lineHeight:1.6}}>{darf?"Änderungen werden sofort gespeichert und gelten für neue Einteilungen. Bereits eingeteilte Spiele kannst du auf der Startseite ablehnen.":"Ändern kann das nur die Person selbst oder ein Admin."}</div>
+    {stand==="ok"&&<div role="status" style={{fontSize:12,fontWeight:700,color:"#059669",marginTop:5}}>Gespeichert ✅</div>}
+    {fehler&&<div role="alert" style={{fontSize:12,fontWeight:700,color:"#dc2626",marginTop:5}}>❌ {fehler}</div>}
+  </div>;
+}
 // V645: Kennungen der Personen, die mit der Ausgangsperson bzw. dem Login familiär verbunden sind:
 // die Person selbst, ihre Kinder und deren Eltern (also auch der andere Elternteil) sowie die
 // eigenen Eltern und Geschwister samt deren Eltern. Grundlage sind die Elternangaben im Profil der Kinder.
@@ -28195,6 +28255,7 @@ function BetreuerPlanung({players=[], showToast}){
   const [aufSpieler,setAufSpieler]=useState([]);
   const [entwurf,setEntwurf]=useState(()=>{ try{ return JSON.parse(sessionStorage.getItem(ENTWURF_SS)||"{}")||{}; }catch(e){ return {}; } });
   const [team,setTeam]=useState(""); const [zeitraum,setZeitraum]=useState("saison"); /* saison | V | R | Anzahl Wochen */ const [nurOffen,setNurOffen]=useState(false);
+  const [behalten,setBehalten]=useState({});   // V666: bearbeitete Spiele bleiben trotz „Nur offene Spiele" stehen
   const [jeHeim,setJeHeim]=usePersistentState("ttc_betreuer_je_heim",2);
   const [busy,setBusy]=useState(""); const [ergebnis,setErgebnis]=useState(null); const [uebersicht,setUebersicht]=useState(false);
   const { statusVon }=useVerlegungen();
@@ -28225,6 +28286,7 @@ function BetreuerPlanung({players=[], showToast}){
     const sk=spielKeyFromSpiel(s), auf=SPIELPLAN_TO_AUFSTELLUNG[s.mannschaft]||s.mannschaft;
     if(teamsOfPlayer(p,aufSpieler).includes(auf)) return T("spielt selbst in der Mannschaft");
     if(betreuerNamen(ei(sk)).some(n=>normName(n)===normName(personAnzeigeName(p))) && betreuerZusage(ei(sk),personAnzeigeName(p))==="nein") return T("hat abgelehnt");
+    if(!betreutAmTag(p,s.datum)) return T`kann ${T(wochentagKurz(s.datum))} nicht betreuen`;   // V667
     if((eigeneSpiele.get(p.id)||[]).some(x=>spieleKollidieren(x,s))) return T("hat selbst ein Spiel");
     return "";
   };
@@ -28241,11 +28303,14 @@ function BetreuerPlanung({players=[], showToast}){
   };
   const zahlIn=z=>kommend.filter(s=>(!team||s.mannschaft===team)&&inZeitraum(s,z)).length;
   const vollstaendig=s=>{ const sk=spielKeyFromSpiel(s); return namenVon(sk).filter(n=>n&&aktiv(sk,n)).length>=plaetze(s); };
-  const sichtbar=kommend.filter(s=>(!team||s.mannschaft===team) && inZeitraum(s,zeitraum) && (!nurOffen || (!vollstaendig(s)&&!istSpaeter(spielKeyFromSpiel(s)))));
+  // V666: „offen" richtet sich nach dem gespeicherten Stand. Was im Entwurf steht oder hier bearbeitet wurde,
+  // bleibt sichtbar und änderbar, bis das Häkchen neu gesetzt oder die Seite neu geöffnet wird.
+  const gespeichertOffen=s=>{ const e=ei(spielKeyFromSpiel(s)); return !e._spaeter && betreuerAktive(e).length<plaetze(s); };
+  const sichtbar=kommend.filter(s=>{ const sk=spielKeyFromSpiel(s); return (!team||s.mannschaft===team) && inZeitraum(s,zeitraum) && (!nurOffen || !!entwurf[sk] || !!behalten[sk] || gespeichertOffen(s)); });
   const gleich=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
   const geaendert=sk=>!!entwurf[sk] && (!gleich(entwurf[sk].namen.filter(Boolean),betreuerNamen(ei(sk))) || !!entwurf[sk].spaeter!==!!ei(sk)._spaeter);
   const aenderungen=kommend.filter(s=>geaendert(spielKeyFromSpiel(s)));
-  const setze=(sk,w)=>{ setErgebnis(null); setEntwurf(e=>({...e,[sk]:{namen:namenVon(sk),spaeter:istSpaeter(sk),...w}})); };
+  const setze=(sk,w)=>{ setErgebnis(null); setBehalten(b=>({...b,[sk]:true})); setEntwurf(e=>({...e,[sk]:{namen:namenVon(sk),spaeter:istSpaeter(sk),...w}})); };
 
   function vorschlagen(){
     const ziel=sichtbar.filter(s=>!istSpaeter(spielKeyFromSpiel(s))).map(s=>{ const sk=spielKeyFromSpiel(s); return {spiel:s,sk,namen:namenVon(sk).filter(n=>n&&aktiv(sk,n))}; });
@@ -28253,6 +28318,7 @@ function BetreuerPlanung({players=[], showToast}){
       belegt:nw.map(s=>{ const sk=spielKeyFromSpiel(s); return [s,namenVon(sk).filter(n=>n&&aktiv(sk,n))]; }) });
     const fehlt=ziel.filter(z=>erg[z.sk].length<plaetze(z.spiel)).length;
     setEntwurf(e=>{ const neu={...e}; for(const z of ziel) neu[z.sk]={namen:erg[z.sk],spaeter:false}; return neu; });
+    setBehalten(b=>{ const neu={...b}; for(const z of ziel) neu[z.sk]=true; return neu; });
     setErgebnis({art:"vorschlag",fehlt});
   }
   async function speichern(){
@@ -28268,6 +28334,7 @@ function BetreuerPlanung({players=[], showToast}){
       await setDoc(doc(db,"einsaetze",saison),{data,lastUpdated:Date.now(),aenderung:{spiel:"",spiel2:"",person:"",als:leitungsProfilId(players)}},{merge:true});
       await betreuerSpiegelSchreiben(saison,neu);
       for(const k of nachziehen) serverAufruf("nachrichtaktualisieren",{spielKey:k}).catch(()=>{});
+      setBehalten(b=>({...b,...Object.fromEntries(aenderungen.map(s=>[spielKeyFromSpiel(s),true]))}));
       setEinsaetze(neu); setEntwurf({}); setErgebnis({art:"gespeichert",zahl:aenderungen.length}); notify(T("Betreuer gespeichert"),"💾");
     }catch(e){ setErgebnis({art:"fehler",text:T("Konnte nicht gespeichert werden: ")+((e&&e.message)||"")}); }
     setBusy("");
@@ -28295,13 +28362,13 @@ function BetreuerPlanung({players=[], showToast}){
   const knopf=(farbe,an=true)=>({padding:"10px 12px",borderRadius:9,border:"none",background:an?farbe:"var(--bg3)",color:an?"#fff":"var(--text3)",fontSize:13,fontWeight:800,cursor:an&&!busy?"pointer":"default",opacity:busy?0.7:1});
   const teams=[...new Set(kommend.map(s=>s.mannschaft))].sort((a,b)=>a.localeCompare(b,"de"));
   return <div>
-    <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:10}}>Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.</div>
+    <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:10}}>Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.</div>
     {kandidaten.length===0&&<div style={{fontSize:12,color:"#b45309",fontWeight:700,marginBottom:10}}>Noch niemand ist als Betreuer vorgesehen. Bitte unter Personen › Personenverwaltung bei der Person „Betreuer Nachwuchs“ auf „Ja“ stellen.</div>}
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:8,marginBottom:8}}>
       <select aria-label={T("Mannschaft")} value={team} onChange={e=>setTeam(e.target.value)} style={feld}><option value="">{T("Alle Mannschaften")}</option>{teams.map(t=><option key={t} value={t}>{t}</option>)}</select>
       <select aria-label={T("Zeitraum")} value={zeitraum} onChange={e=>setZeitraum(e.target.value)} style={feld}>{[["saison","Ganze Saison"],["V","Vorrunde"],["R","Rückrunde"]].map(([z,t])=><option key={z} value={z}>{T(t)} ({zahlIn(z)})</option>)}{["2","4","8"].map(w=><option key={w} value={w}>{T`Nächste ${w} Wochen`} ({zahlIn(w)})</option>)}</select>
       <select aria-label={T("Betreuer je Heimspiel")} value={jeHeim} onChange={e=>setJeHeim(Number(e.target.value))} style={feld}>{[1,2,3].map(n=><option key={n} value={n}>{T`${n} je Heimspiel`}</option>)}</select>
-      <label style={{...feld,display:"flex",alignItems:"center",gap:6,cursor:"pointer"}}><input type="checkbox" checked={nurOffen} onChange={e=>setNurOffen(e.target.checked)}/><span>Nur offene Spiele</span></label>
+      <label style={{...feld,display:"flex",alignItems:"center",gap:6,cursor:"pointer"}}><input type="checkbox" checked={nurOffen} onChange={e=>{ setNurOffen(e.target.checked); setBehalten({}); }}/><span>Nur offene Spiele</span></label>
     </div>
     <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10}}>
       <button disabled={!!busy||!sichtbar.length||!kandidaten.length} onClick={vorschlagen} style={{...knopf("var(--club)",sichtbar.length>0&&kandidaten.length>0),flex:"2 1 170px"}}>🪄 Vorschlag erzeugen</button>
@@ -28341,7 +28408,7 @@ function BetreuerPlanung({players=[], showToast}){
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:8,marginTop:8}}>
           {Array.from({length:felder},(_,i)=>{ const w=namen[i]||"";
             const p=w?kandidaten.find(x=>normName(personAnzeigeName(x))===normName(w)):null;
-            const grund=p?(konflikt(p,s)||(betreutSchon(p,s)?T("betreut schon ein anderes Spiel"):"")):"";
+            const grund=p?(konflikt(p,s)||(betreutSchon(p,s)?T("betreut schon ein anderes Spiel"):"")):w?T("nicht mehr als Betreuer vorgesehen"):"";
             const gespeichert=betreuerNamen(ei(sk)).some(n=>normName(n)===normName(w));
             return <div key={i} style={{minWidth:0}}>
               <select aria-label={T`Betreuer ${i+1}`} value={w} onChange={e=>{ const l=Array.from({length:felder},(_,j)=>namen[j]||""); l[i]=e.target.value; setze(sk,{namen:l.filter(Boolean)}); }} style={{...feld,width:"100%",background:"var(--bg)"}}>
@@ -28846,7 +28913,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
           <option value="">{placeholder}</option>
           {/* aktuell gespeicherter Wert bleibt wählbar, auch wenn nicht mehr in der Liste */}
           {wert&&!liste.includes(wert)&&<option value={wert}>{wert}</option>}
-          {liste.map(n=><option key={n} value={n}>{n}</option>)}
+          {liste.map(n=>{ const p=/^_betreuer/.test(feldKey)?players.find(x=>istBetreuerVorgesehen(x)&&normName(personAnzeigeName(x))===normName(n)):null;
+            return <option key={n} value={n}>{n}{p&&!betreutAmTag(p,spiel.datum)?" – "+T`kann ${T(wochentagKurz(spiel.datum))} nicht betreuen`:""}</option>; })}
         </select>
         {/^_betreuer/.test(feldKey)&&wert&&<BetreuerStatus ei={cur} name={wert} spiel={spiel}/>}
       </div>
