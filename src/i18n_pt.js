@@ -3404,4 +3404,5 @@ export const PT_TEXTE = {
 "Umstellung": "Migração",
 "Vereinsbereich, Prüfung, Zugänge": "Área do clube, verificação, acessos",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "Não guardado: só treinadores e administradores podem alterar as presenças. Se és treinador, pede a um administrador que verifique se o teu acesso está ligado ao teu perfil.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "Cada pessoa configura as notificações no seu próprio dispositivo. Aqui vês o perfil de outra pessoa.",
 };

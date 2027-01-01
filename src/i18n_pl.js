@@ -3406,4 +3406,5 @@ export const PL_TEXTE = {
 "Umstellung": "Migracja",
 "Vereinsbereich, Prüfung, Zugänge": "Obszar klubu, kontrola, dostępy",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "Nie zapisano: obecność mogą zmieniać tylko trenerzy i administratorzy. Jeśli jesteś trenerem, poproś administratora o sprawdzenie, czy Twój login jest połączony z profilem.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "Każda osoba ustawia powiadomienia na własnym urządzeniu. Oglądasz tu profil innej osoby.",
 };

@@ -3406,4 +3406,5 @@ export const IT_TEXTE = {
 "Umstellung": "Migrazione",
 "Vereinsbereich, Prüfung, Zugänge": "Area della società, verifica, accessi",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "Non salvato: solo allenatori e admin possono modificare le presenze. Se sei allenatore, chiedi a un admin di verificare che il tuo accesso sia collegato al tuo profilo.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "Ogni persona imposta le notifiche sul proprio dispositivo. Qui vedi il profilo di un’altra persona.",
 };

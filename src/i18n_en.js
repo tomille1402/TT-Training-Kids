@@ -3406,4 +3406,5 @@ export const EN_TEXTE = {
 "Umstellung": "Migration",
 "Vereinsbereich, Prüfung, Zugänge": "Club area, checks, access",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "Not saved: only trainers and admins may change attendance. If you are a trainer, please ask an admin to check whether your login is linked to your profile.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "Each person sets up notifications on their own device. You are viewing another person’s profile here.",
 };

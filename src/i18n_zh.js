@@ -3406,4 +3406,5 @@ export const ZH_TEXTE = {
 "Umstellung": "迁移",
 "Vereinsbereich, Prüfung, Zugänge": "俱乐部区域、检查、访问权限",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "未保存：只有教练和管理员可以更改出勤。如果你是教练，请让管理员检查你的登录是否已与你的个人资料关联。",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "每个人在自己的设备上设置通知。你正在查看其他人的个人资料。",
 };

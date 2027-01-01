@@ -3404,4 +3404,5 @@ export const RO_TEXTE = {
 "Umstellung": "Migrare",
 "Vereinsbereich, Prüfung, Zugänge": "Zona clubului, verificare, accesuri",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "Nesalvat: doar antrenorii și administratorii pot modifica prezența. Dacă ești antrenor, roagă un administrator să verifice dacă autentificarea ta este legată de profilul tău.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "Fiecare persoană își setează notificările pe propriul dispozitiv. Aici vezi profilul altei persoane.",
 };

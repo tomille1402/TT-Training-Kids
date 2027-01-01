@@ -3404,4 +3404,5 @@ export const AR_TEXTE = {
 "Umstellung": "النقل",
 "Vereinsbereich, Prüfung, Zugänge": "منطقة النادي والفحص والوصول",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "لم يتم الحفظ: لا يجوز تعديل الحضور إلا للمدربين والمسؤولين. إذا كنت مدربًا، فاطلب من أحد المسؤولين التحقق من ربط تسجيل دخولك بملفك الشخصي.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "يضبط كل شخص الإشعارات على جهازه الخاص. أنت تشاهد هنا ملف شخص آخر.",
 };

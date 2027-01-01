@@ -1,4 +1,4 @@
-// === TTC-App · Version 662 · erstellt 01.01.2027 ===
+// === TTC-App · Version 663 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "662";
+const APP_VERSION = "663";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -20953,6 +20953,11 @@ function istVolljaehrig(p){
   if(!m) return p?.roles?.erwachsene===true;
   return `${+m[1]+18}-${m[2]}-${m[3]}` <= new Date().toLocaleDateString("sv");
 }
+// V663: Gehört die Person zu diesem Login (eigenes Profil, eigene Adresse oder eigenes Kind)?
+function gehoertZuLogin(p){
+  const mail=mailNorm(auth.currentUser?.email);
+  return !!p && !!mail && (p.id===auth.currentUser?.uid || mailNorm(p.email)===mail || istElternLogin(p,mail));
+}
 function darfFotoEntscheiden(p){
   const mail=mailNorm(auth.currentUser?.email);
   if(!p || !mail) return false;
@@ -21382,6 +21387,8 @@ function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
     let abgebrochen=false;
     (async()=>{
       if(!me?.id || !pushMoeglich()) return;
+      // V663: Bei fremden Profilen (Admin sieht sich eine Person an) nie das eigene Gerät anmelden
+      if(!gehoertZuLogin(me)){ setPushAn(false); return; }
       let gespeichertAktiv=null;   // null = noch nie entschieden
       try{
         const snap=await getDoc(doc(db,"pushAbos",me.id));
@@ -21416,7 +21423,7 @@ function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
   },[me?.id]);
 
   async function pushUmschalten(neu){
-    if(!me?.id) return;
+    if(!me?.id || !gehoertZuLogin(me)) return;
     setPushLaeuft(true); setPushHinweis("");
     try{
       if(neu){ await pushAktivieren(me.id); setPushAn(true); notify("Benachrichtigungen aktiviert","🔔"); }
@@ -21479,7 +21486,9 @@ function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
 
   // V569: Abschnitte einheitlich auf- und zuklappbar (Standard zu), alphabetisch sortiert
   const abschnitte=[
-    { k:"benachrichtigungen", icon:"🔔", label:"Benachrichtigungen", info: pushAn?"aktiv":"aus", inhalt:()=>(!pushMoeglich()
+    { k:"benachrichtigungen", icon:"🔔", label:"Benachrichtigungen", info: !gehoertZuLogin(me)?"":pushAn?"aktiv":"aus", inhalt:()=>(!gehoertZuLogin(me)
+        ? <div style={{fontSize:12,color:"var(--text3)",lineHeight:1.6}}>Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.</div>
+        : !pushMoeglich()
         ? <div style={{fontSize:11,color:"var(--text3)",lineHeight:1.6}}>
             Dieser Browser unterstützt keine Benachrichtigungen. Tipp: Die Termine lassen sich
             über den Reiter „Kalender“ abonnieren – dann erinnert dich dein Kalender automatisch.

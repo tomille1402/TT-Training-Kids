@@ -3406,4 +3406,5 @@ export const LA_TEXTE = {
 "Umstellung": "Translatio",
 "Vereinsbereich, Prüfung, Zugänge": "Area sodalitatis, probatio, aditus",
 "Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.": "Non servatum: praesentiam mutare licet solis exercitoribus et administratoribus. Si exercitor es, administratorem roga ut inspiciat num aditus tuus cum persona tua coniunctus sit.",
+"Benachrichtigungen stellt jede Person auf ihrem eigenen Gerät ein. Hier siehst du das Profil einer anderen Person.": "Quisque nuntios in instrumento suo constituit. Hic personam alius vides.",
 };
