@@ -1,4 +1,4 @@
-// === TTC-App · Version 655 · erstellt 01.01.2027 ===
+// === TTC-App · Version 656 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -22,6 +22,7 @@ import {
   getDownloadURL, deleteObject, getMetadata
 } from "firebase/storage";
 import { firebaseConfig } from "./firebaseConfig";
+import { demoDaten, DEMO_ROLLEN } from "./demodaten";   // V656
 import { EN_TEXTE } from "./i18n_en";
 import { FR_TEXTE } from "./i18n_fr";   // V539
 import { PL_TEXTE } from "./i18n_pl";   // V539
@@ -154,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "655";
+const APP_VERSION = "656";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -14356,6 +14357,97 @@ async function vereinAnlegen({ vid, kurzname, vollname, ort, farbschema, adminMa
   }catch(e){ konto = (e && e.code==="auth/email-already-in-use") ? "vorhanden" : ("Fehler: "+(e&&e.message||e)); }
   return { konto };
 }
+// ─── V656: Demo-Verein mit Beispieldaten (nur Betreiber) ────────────────────
+// Feste Kennung „demo“. Angelegt und zurückgesetzt wird ausschließlich dieser Bereich, und nur,
+// wenn er die Kennzeichnung demo:true trägt – ein echter Verein kann so nie überschrieben werden.
+const DEMO_VID="demo";
+const demoMail=rolle=>rolle+"@demo.tt-vereinsmanager.example";   // „.example“ gehört niemandem, es kommt keine E-Mail an
+async function demoKonten(passwort){
+  const uid={};
+  for(const [rolle] of DEMO_ROLLEN){
+    const m=demoMail(rolle);
+    try{ uid[rolle]=(await createUserWithEmailAndPassword(authHelper,m,passwort)).user.uid; }
+    catch(e){
+      if(!e || e.code!=="auth/email-already-in-use") throw e;
+      try{ uid[rolle]=(await signInWithEmailAndPassword(authHelper,m,passwort)).user.uid; }
+      catch(x){ if(x&&/wrong-password|invalid-credential|invalid-login/.test(x.code||"")) throw new Error(T("Die Demo-Zugänge bestehen schon mit einem anderen Passwort. Bitte dieses eingeben oder das Feld leer lassen.")); throw x; }
+    } finally { await signOut(authHelper).catch(()=>{}); }
+  }
+  return uid;
+}
+async function demoVereinAufbauen({ user, passwort="", bekannt=false, meldung=()=>{} }){
+  const von=mailNorm(user&&user.email), bereich=(...seg)=>fsDoc(db,"vereine",DEMO_VID,...seg);
+  const alt=(await getDocsFromServer(globalCollection("vereine"))).docs.find(d=>d.id===DEMO_VID);
+  const altD=alt?alt.data():null;
+  if(altD && altD.demo!==true) throw new Error(T("Die Kennung „demo“ gehört schon zu einem echten Verein. Nichts geändert."));
+  if(altD && !bekannt) throw new Error(T("Der Demo-Verein besteht schon. Bitte die Seite neu öffnen und dann zurücksetzen."));   // nie ohne Rückfrage überschreiben
+  let uid=(altD&&altD.demoKonten)||{};
+  if(passwort){ meldung(T("Lege Zugänge an …")); uid=await demoKonten(passwort); }
+  const mail=Object.fromEntries(DEMO_ROLLEN.filter(([k])=>uid[k]).map(([k])=>[k,demoMail(k)]));
+  const daten=demoDaten({ heute:new Date(), uid, mail, betreiber:von }), stand=Date.now();
+  const schreiben=[{ ref:bereich(), data:{ name:daten["config/clubConfig"].name+" (Demo)", vollname:daten["config/clubConfig"].verein.vollname, demo:true, demoKonten:uid, demoStand:stand, angelegt:(altD&&altD.angelegt)||stand, von } }];
+  for(const [pfad,d] of Object.entries(daten)) schreiben.push({ ref:bereich(...pfad.split("/")), data:pfad.startsWith("turniere/")?turnierFuerFirestore(d):d });
+  const personen=Object.entries(daten).filter(([k])=>k.startsWith("players/")).map(([,d])=>d);
+  const zugang=gewuenschteZugaenge(personen, daten["config/rollen"]);
+  for(const [m,q] of zugang){
+    schreiben.push({ ref:bereich("zugang",m), data:{ quellen:[...q].sort(), stand, verzeichnis:true } });
+    schreiben.push({ ref:fsDoc(db,"nutzer",m,"vereine",DEMO_VID), data:{ name:schreiben[0].data.name, stand } });
+  }
+  // Alles entfernen, was nicht zum Anfangsstand gehört
+  meldung(T("Räume auf …"));
+  const loeschen=[], altePersonen=new Set(personen.map(p=>p.id));
+  if(altD){
+    for(const name of [...SICHERUNG_SAMMLUNGEN,"abrechnung","turnierDruck","zugang"]){
+      const sn=await getDocsFromServer(fsCollection(db,"vereine",DEMO_VID,name));
+      for(const d of sn.docs){
+        if(name==="players"||name==="observations") altePersonen.add(d.id);
+        if(name==="config" && (d.id==="sicherungen"||d.id==="sicherungAuto")) continue;
+        if(name==="zugang" ? zugang.has(d.id) : `${name}/${d.id}` in daten) continue;
+        loeschen.push(bereich(name,d.id));
+        if(name==="zugang") loeschen.push(fsDoc(db,"nutzer",d.id,"vereine",DEMO_VID));
+      }
+    }
+    for(const pid of altePersonen){
+      const sn=await getDocsFromServer(fsCollection(db,"vereine",DEMO_VID,"observations",pid,"entries"));
+      for(const d of sn.docs) if(!(`observations/${pid}/entries/${d.id}` in daten)) loeschen.push(bereich("observations",pid,"entries",d.id));
+    }
+  }
+  // Ein vorhandener Vertrag bleibt (zum Ausprobieren der Pakete)
+  if(!(await getDocsFromServer(fsCollection(db,"vereine",DEMO_VID,"vertrag"))).docs.some(d=>d.id==="status"))
+    schreiben.push({ ref:bereich("vertrag","status"), data:{ status:"frei", paket:"plus", testEnde:"", vertragSeit:"", stand, von } });
+  await inPaketenSchreiben(schreiben, loeschen, (f,g)=>meldung(T`Schreibe Beispieldaten … ${f} von ${g}`));
+  return { dokumente:schreiben.length, geloescht:loeschen.length };
+}
+function DemoVerein({user, verein, onFertig}){
+  const [pass,setPass]=useState(""); const [busy,setBusy]=useState(false); const [msg,setMsg]=useState(""); const [fehler,setFehler]=useState(false);
+  const konten=(verein&&verein.demoKonten)||{}, hatKonten=Object.keys(konten).length>0, link=window.location.origin+"/?verein="+DEMO_VID;
+  async function los(){
+    if(pass && pass.length<8){ setFehler(true); setMsg(T("Das Passwort braucht mindestens 8 Zeichen.")); return; }
+    if(verein && !window.confirm(T("Demo-Verein zurücksetzen? Alle Änderungen in der Demo gehen verloren. Andere Vereine sind nicht betroffen."))) return;
+    setBusy(true); setFehler(false); setMsg("");
+    try{ await demoVereinAufbauen({ user, passwort:pass, bekannt:!!verein, meldung:setMsg }); setPass(""); setMsg(T("✅ Der Demo-Verein ist bereit.")); onFertig(); }
+    catch(e){ setFehler(true); setMsg(T("Fehler: ")+(e&&e.message||e)); }
+    setBusy(false);
+  }
+  const text={fontSize:11,color:"var(--text2)",lineHeight:1.55};
+  return <div style={{background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:10,padding:10,marginBottom:12}}>
+    <div style={{fontSize:12,fontWeight:800,color:"var(--text)",marginBottom:4}}>🎭 {T("Demo-Verein")}</div>
+    <div style={{...text,marginBottom:8}}>{T("Ein kompletter Verein mit frei erfundenen Personen, Spielen, Turnieren und Trainings zum Vorführen und Ausprobieren. Alle Termine richten sich nach dem heutigen Tag.")}</div>
+    {verein && <div style={{...text,marginBottom:8}}>{T`Zuletzt aufgebaut: ${new Date(verein.demoStand||0).toLocaleString(SPR_LOC,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}`}</div>}
+    {hatKonten && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:8,padding:"8px 10px",marginBottom:8}}>
+      <div style={{...text,fontWeight:700,color:"var(--text)"}}>{T("Zugänge zum Weitergeben")}</div>
+      <div style={{...text,overflowWrap:"anywhere"}}>{link}</div>
+      {DEMO_ROLLEN.filter(([k])=>konten[k]).map(([k,l])=><div key={k} style={{...text,overflowWrap:"anywhere"}}><b>{T(l)}:</b> {demoMail(k)}</div>)}
+    </div>}
+    <label style={{...text,display:"block",fontWeight:700}}>{hatKonten?T("Passwort der Zugänge (nur nötig, wenn du sie neu anlegen willst)"):T("Gemeinsames Passwort für die Demo-Zugänge")}
+      <input type="text" autoComplete="off" value={pass} onChange={e=>setPass(e.target.value.trim())} style={{width:"100%",marginTop:3,padding:"8px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:13,boxSizing:"border-box"}}/>
+    </label>
+    {!hatKonten && <div style={{...text,margin:"4px 0 0"}}>{T("Leer lassen: Der Demo-Verein entsteht ohne eigene Zugänge, nur du kannst ihn öffnen.")}</div>}
+    <button onClick={los} disabled={busy} style={{width:"100%",marginTop:8,padding:"9px 12px",background:busy?"#9ca3af":verein?"#f59e0b":"#10b981",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+      {busy?"⏳":verein?T("Demo-Verein zurücksetzen"):T("Demo-Verein anlegen")}</button>
+    {msg && <div style={{fontSize:11,color:fehler?"#ef4444":"var(--text2)",marginTop:6,lineHeight:1.5}}>{msg}</div>}
+  </div>;
+}
 function VereineVerwaltungPanel({user}){
   const [liste,setListe]=useState(null);
   const [form,setForm]=useState({vid:"",kurzname:"",vollname:"",ort:"",farbschema:"blau",adminMail:""});
@@ -14373,7 +14465,7 @@ function VereineVerwaltungPanel({user}){
     if(!vid || vid.length<2){ setMeldung("Bitte eine Vereinskennung angeben."); return; }
     if(!form.kurzname.trim()){ setMeldung("Bitte den Vereinsnamen angeben."); return; }
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mailNorm(form.adminMail))){ setMeldung("Bitte eine gültige E-Mail-Adresse für den ersten Admin angeben."); return; }
-    if((liste||[]).some(v=>v.id===vid)){ setMeldung(T`Die Kennung „${vid}“ ist bereits vergeben.`); return; }
+    if(vid===DEMO_VID || (liste||[]).some(v=>v.id===vid)){ setMeldung(T`Die Kennung „${vid}“ ist bereits vergeben.`); return; }
     if(!window.confirm(T`Verein „${form.kurzname}“ mit der Kennung „${vid}“ anlegen?\nErster Admin: ${mailNorm(form.adminMail)}`)) return;
     setBusy(true); setMeldung("Lege Verein an …");
     try{
@@ -14398,6 +14490,7 @@ function VereineVerwaltungPanel({user}){
           <VertragZeile vid={v.id} d={zahlen&&zahlen[v.id]} laedt={zahlen===null} user={user} onAendern={n=>setZahlen(z=>({...z,[v.id]:n}))}/>
         </div>)}
       </div>}
+    {liste!==null && <DemoVerein user={user} verein={liste.find(v=>v.id===DEMO_VID)||null} onFertig={laden}/>}
     <DomainEinstellungen liste={liste||[]}/>
     <div style={{fontSize:12,fontWeight:800,color:"var(--text)",margin:"6px 0"}}>➕ Neuen Verein anlegen</div>
     <div style={{fontSize:11,color:"var(--text3)",lineHeight:1.5,marginBottom:8}}>
