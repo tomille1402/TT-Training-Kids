@@ -1,4 +1,4 @@
-// === TTC-App · Version 646 · netlify/functions/pushversand.js · erstellt 31.12.2026 (V646: Löschen und Auflisten für kontoloeschen) ===
+// === TTC-App · Version 665 · netlify/functions/pushversand.js · erstellt 01.01.2027 (V665: Erinnerung an die Betreuer, Ablehnungen berücksichtigt) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -388,13 +388,22 @@ function personIdVonName(name, players){
     normName((pl.lastName||"")+(pl.firstName||""))===ziel);
   return p ? p.id : null;
 }
-// Betreuer-IDs: die unter _betreuer1/_betreuer2/_betreuer3 (V560) eingetragenen Personen.
+// V665: Antwort eines Betreuers (einsaetze[Spiel]._zusagen[ID] = {status,name}); Zuordnung über den Namen.
+function betreuerZusage(e, name){
+  const n=normName(name); if(!n||!e) return "";
+  const z=Object.values(e._zusagen||{}).find(x=>x&&normName(x.name)===n);
+  return (z&&z.status)||"";
+}
+// Eingetragene Betreuer, die nicht abgelehnt haben.
+function betreuerAktive(e){ return [e&&e._betreuer1,e&&e._betreuer2,e&&e._betreuer3].filter(Boolean).filter(n=>betreuerZusage(e,n)!=="nein"); }
+Object.assign(module.exports, { betreuerZusage, betreuerAktive, personIdVonName:(...a)=>personIdVonName(...a), deDatumMitTag:(...a)=>deDatumMitTag(...a),
+  adminIds:(...a)=>adminIds(...a), tageBis:(...a)=>tageBis(...a), istVereinsinternesSpiel:(...a)=>istVereinsinternesSpiel(...a), pushTextSauber:(...a)=>pushTextSauber(...a) });
+// Betreuer-IDs: die unter _betreuer1/_betreuer2/_betreuer3 (V560) eingetragenen Personen,
+// seit V665 ohne diejenigen, die abgelehnt haben.
 function betreuerIds(spielKey, einsaetzeData, players){
   const e = einsaetzeData[spielKey] || {};
   const ids = [];
-  for(const feld of ["_betreuer1","_betreuer2","_betreuer3"]){
-    const nm = e[feld];
-    if(!nm) continue;
+  for(const nm of betreuerAktive(e)){
     const id = personIdVonName(nm, players);
     if(id) ids.push(id);
   }
@@ -531,9 +540,21 @@ function austragungsortText(a){
   const adr=[String(a.strasse||"").trim(), [a.plz,a.ort].map(x=>String(x||"").trim()).filter(Boolean).join(" ")].filter(Boolean).join(", ");
   return [String(a.name||"").trim(), adr].filter(Boolean).join(", ");
 }
+// V665: Erinnerung für Betreuer mit dem Stand der Zusagen
+function betreuerNachricht(s, ei, diff){
+  const wann = diff===0 ? "heute" : `in ${diff} Tag${diff===1?"":"en"}`;
+  const neutral = austragungsortVon(s), heim = !neutral && (/heim/i.test(s.ort||"") || istVereinsinternesSpiel(s));
+  const namen = betreuerAktive(ei), ja = namen.filter(n=>betreuerZusage(ei,n)==="ja"), offen = namen.filter(n=>betreuerZusage(ei,n)!=="ja");
+  const ort = neutral ? `📍 ${austragungsortText(neutral)}` : (heim ? "Heimspiel" : "Auswärtsspiel");
+  const text = `${deDatumMitTag(s.datum)}${s.uhrzeit?` ${s.uhrzeit} Uhr`:""} · ${ort} gegen ${s.gegner||"?"}\n`+
+    (ja.length?`Zugesagt: ${ja.join(", ")}\n`:"")+
+    (offen.length?`Noch offen: ${offen.join(", ")}. Bitte in der App zusagen oder ablehnen.`:"");
+  return { titel:`🧑‍🏫 Betreuung ${s.mannschaft} ${wann}`, text };
+}
+module.exports.betreuerNachricht = betreuerNachricht;
 function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const wann = diff===0 ? "heute" : `in ${diff} Tag${diff===1?"":"en"}`;
-  const betreuer = [ei._betreuer1, ei._betreuer2, ei._betreuer3].filter(Boolean);
+  const betreuer = betreuerAktive(ei);   // V665
   const fahrer = [ei._fahrer, ei._fahrer2].filter(Boolean)
     .map(f=>String(f).trim().replace(/\.+$/,"")).filter(Boolean);
   const wtag = deWochentag(s.datum);
@@ -544,7 +565,7 @@ function nachwuchsSpielNachricht(s, ei, diff, ctx){
   const istHeim = /heim/i.test(s.ort||"") || intern;
   const gegner = s.gegner || "unseren Gegner";
   // V583: neutraler Ort → wie Auswärtsspiel nur Betreuer 1 (Betreuer 2/3 gibt es dann nicht)
-  if(austragungsortVon(s)) betreuer.splice(0, betreuer.length, ...[ei._betreuer1].filter(Boolean));
+  if(austragungsortVon(s)) betreuer.splice(0, betreuer.length, ...betreuerAktive({_betreuer1:ei._betreuer1,_zusagen:ei._zusagen}));
   const betreuerSatz = betreuer.length>=2
     ? `Betreuer sind ${betreuer.slice(0,-1).join(", ")} und ${betreuer[betreuer.length-1]}.`   // V560: bis zu drei
     : betreuer.length===1
@@ -778,6 +799,27 @@ async function versandFuerVerein(event){
         kategorie: "mannschaft",
         url: "/"
       });
+    }
+
+    // 1b) V665: Erinnerung an die eingeteilten Betreuer (Regel spiele.betreuer), je Spiel eine Nachricht
+    const regelB = regeln.spiele && regeln.spiele.betreuer;
+    if(regelB && regelB.aktiv){
+      const erledigt = new Set();
+      for(const s of spiele){
+        // Nachwuchs wie auf der Einteilungsseite am Namen erkannt; die Liste der Push-Regeln ergänzt nur
+        if(!s.datum || verlegtGeplant(s) || !(istNachwuchsMannschaft(s.mannschaft, regeln.nachwuchsMannschaften)
+          || /^(mädchen|maedchen|jugend|jungen|schüler|schueler|männliche jugend|maennliche jugend|weibliche jugend)/i.test(String(s.mannschaft||"").trim()))) continue;
+        const diff = tageBis(s.datum, heute);
+        if(!(regelB.tage||[]).includes(diff)) continue;
+        const sk = spielKeyOf(s);
+        // Vereinsinterne Spiele stehen doppelt im Spielplan (je Mannschaft einmal)
+        if(istVereinsinternesSpiel(s) && erledigt.has(spielKeyOf({...s, mannschaft:String(s.gegner||"").trim(), gegner:s.mannschaft}))) continue;
+        const ei = einsaetzeData[sk]||{};
+        const ids = betreuerIds(sk, einsaetzeData, players);
+        if(!ids.length) continue;
+        erledigt.add(sk);
+        zuSenden.push({ sendeId:`betreuung_${sk}_d${diff}`, empfaengerIds:ids, kategorie:"betreuung", url:"/", ...betreuerNachricht(s, ei, diff) });
+      }
     }
 
     // 2) Vereinstermine je Rubrik
