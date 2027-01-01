@@ -1,4 +1,4 @@
-// === TTC-App · Version 654 · erstellt 01.01.2027 ===
+// === TTC-App · Version 655 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -13,9 +13,9 @@ import {
 import {
   getFirestore, initializeFirestore,
   persistentLocalCache, persistentMultipleTabManager,
-  doc as fsDoc, setDoc, collection as fsCollection, addDoc,
-  onSnapshot, deleteDoc, updateDoc, getDoc, getDocs, deleteField,
-  writeBatch, getDocsFromServer, Timestamp, Bytes, GeoPoint, runTransaction
+  doc as fsDoc, setDoc as fsSetDoc, collection as fsCollection, addDoc as fsAddDoc,
+  onSnapshot, deleteDoc, updateDoc as fsUpdateDoc, getDoc, getDocs, deleteField,
+  writeBatch, getDocsFromServer, Timestamp, Bytes, GeoPoint, runTransaction, getCountFromServer
 } from "firebase/firestore";
 import {
   getStorage, ref as storageRef, uploadBytes,
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "654";
+const APP_VERSION = "655";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -202,6 +202,7 @@ function datenbereichAnwenden(m){
   VEREIN = {...vereinsStandard()};   // V509: anderer Verein → neutrale Standardwerte
   setzeTrainingskalender(null);      // V510: Kalender-Standard des Vereins
   setzeBestellartikel(null);         // V511: Artikel-Standard des Vereins
+  VERTRAG = null;                    // V655
 }
 // V509: Ist der aktive Verein der Ursprungsverein (TTC)? Nur dann gelten die fest
 // eingebauten Vorbelegungen (Vereinsdaten, Spiellokale, frühere Aufstellungen).
@@ -241,6 +242,43 @@ function vereinWaehlen(vid){ try{ localStorage.setItem(VEREIN_WAHL_LS, vid); }ca
   window.location.reload(); }
 function doc(d, ...seg){ return d===db ? fsDoc(d, ...DATEN_WURZEL, ...seg) : fsDoc(d, ...seg); }
 function collection(d, ...seg){ return d===db ? fsCollection(d, ...DATEN_WURZEL, ...seg) : fsCollection(d, ...seg); }
+// ─── V655: Vertrag des aktiven Vereins (Paket und Status) ───────────────────
+// Stand aus vereine/<id>/vertrag/status. Ohne Vertrag, bei „Test“ und „Kostenlos“ sind alle
+// Bereiche frei, sonst gilt das Paket. „Nur lesen“/„Beendet“: zusätzlich nichts änderbar. Maßgeblich ist die Datenbank (firestore.rules); die App blendet passend dazu aus.
+let VERTRAG = null;
+function setzeVertrag(d){ VERTRAG = d||null; try{ window.dispatchEvent(new Event("ttc-vertrag")); }catch(e){} }
+function nurLesen(){ return DATEN_MODUS==="verein" && !!VERTRAG && (VERTRAG.status==="nurlesen" || VERTRAG.status==="beendet"); }
+const NUR_AB_VEREIN = new Set(["turniere","urkunden","ehrungen","bestellungen","halleninfo"]);
+function bereichFrei(teil){
+  if(DATEN_MODUS!=="verein" || !VERTRAG || !VERTRAG.status || VERTRAG.status==="test" || VERTRAG.status==="frei") return true;
+  return VERTRAG.paket!=="basis" || !NUR_AB_VEREIN.has(teil);
+}
+const REITER_BEREICH = { turniere:"turniere", urkunden:"urkunden", ehrungen:"ehrungen", bestellungen:"bestellungen", bestelluebersicht:"bestellungen", halleninfo:"halleninfo" };
+const VW_BEREICH = { uebungsurkunden:"urkunden", trainingsurkunden:"urkunden", turnierurkunde:"urkunden", faksimile:"urkunden", halleninfo:"halleninfo",
+  "up:artikelfotos":"bestellungen", "up:bestellartikel":"bestellungen", "up:ehrungen":"ehrungen" };
+// Im Nur-Lesen-Betrieb weist die App Änderungen sofort ab, statt sie kurz anzuzeigen und wieder
+// zurückzunehmen. Ausgenommen wie in firestore.rules: eigenes Profil (Einwilligungen, Kontakt),
+// Push-Abos, Zugänge und Admin-Liste. Der Betreiber ist nicht gesperrt.
+const PROFIL_FELDER = ["avatar","datenschutzAccepted","phone","tshirtSize","anzugSize","kachelAus","fotoApp","fotoOeffentlich","fotoStand","fotoVon"];
+function schreibenErlaubt(ref, daten){
+  if(!nurLesen()) return true;
+  const u=auth.currentUser;
+  if(u && PLATTFORM_ADMIN_EMAILS.includes(String(u.email||"").toLowerCase())) return true;
+  const t=String((ref&&ref.path)||"").split("/");
+  if(t[0]!=="vereine" || t[1]!==AKTIVER_VEREIN_ID) return true;
+  if(t[2]==="pushAbos" || t[2]==="zugang" || (t[2]==="config" && (t[3]==="rollen" || t[3]==="sicherungen"))) return true;
+  if(t[2]==="players") return (!!u && t[3]===u.uid && !!(daten&&daten.verknuepftVon)) || Object.keys(daten||{}).every(k=>PROFIL_FELDER.includes(k));
+  return false;
+}
+function schreibenPruefen(ref, daten){
+  if(schreibenErlaubt(ref,daten)) return;
+  try{ window.dispatchEvent(new Event("ttc-nurlesen")); }catch(e){}
+  throw new Error(T("Die App ist zurzeit nur zum Ansehen freigeschaltet."));
+}
+async function setDoc(ref, daten, ...rest){ schreibenPruefen(ref,daten); return fsSetDoc(ref,daten,...rest); }
+async function updateDoc(ref, daten, ...rest){ schreibenPruefen(ref,daten); return fsUpdateDoc(ref,daten,...rest); }
+async function addDoc(ref, daten){ schreibenPruefen(ref,daten); return fsAddDoc(ref,daten); }
+
 function globalDoc(...seg){ return fsDoc(db, ...seg); }
 function globalCollection(...seg){ return fsCollection(db, ...seg); }
 
@@ -10662,14 +10700,14 @@ const KACHEL_BEREICHE = ["Wettkampf","Training","Mein Bereich und Statistiken","
 function kachelAusSet(profil){ return new Set(Array.isArray(profil?.kachelAus) ? profil.kachelAus : []); }
 function kachelnFiltern(tabs, profil){
   const aus=kachelAusSet(profil);
-  return (tabs||[]).filter(t=>KACHEL_PFLICHT.has(t.key) || !aus.has(t.key));
+  return (tabs||[]).filter(t=>bereichFrei(REITER_BEREICH[t.key]) && (KACHEL_PFLICHT.has(t.key) || !aus.has(t.key)));   // V655: nur gebuchte Bereiche
 }
 // Alle Kachelgruppen der Ansichten zusammengeführt (für die Einstellung durch Admins)
 function kachelGruppenAlle(){
   const quellen=[TR_HOME_GRUPPEN, SP_HOME_GRUPPEN, EW_HOME_GRUPPEN];
   return KACHEL_BEREICHE.map((titel,i)=>{
     const items=[], gesehen=new Set();
-    quellen.forEach(q=>((q[i]&&q[i].items)||[]).forEach(it=>{ if(!gesehen.has(it.key)){ gesehen.add(it.key); items.push(it); } }));
+    quellen.forEach(q=>((q[i]&&q[i].items)||[]).forEach(it=>{ if(!gesehen.has(it.key) && bereichFrei(REITER_BEREICH[it.key])){ gesehen.add(it.key); items.push(it); } }));
     return { titel, items };
   });
 }
@@ -10689,7 +10727,7 @@ function KachelAuswahl({ profil, gruppen, verfuegbar=null, oben=["_naechstesSpie
   const ohneTrenn=(l)=>String(l||"").replace(/([a-zäöüß])-([a-zäöüß])/g,"$1$2");
   const bereiche=[
     { titel:"Startseite oben", items:OBEN_KARTEN.filter(o=>oben.includes(o.key)) },
-    ...KACHEL_BEREICHE.map((titel,i)=>({ titel, items:((gruppen||[])[i]?.items||[]).filter(it=>!verfuegbar || verfuegbar.has(it.key)) })),
+    ...KACHEL_BEREICHE.map((titel,i)=>({ titel, items:((gruppen||[])[i]?.items||[]).filter(it=>(!verfuegbar || verfuegbar.has(it.key)) && bereichFrei(REITER_BEREICH[it.key])) })),
   ].filter(b=>b.items.length>0);
   const zeile={display:"flex",alignItems:"center",gap:10,padding:"8px 4px",minHeight:40,borderBottom:"1px solid var(--border)"};
   return <div>
@@ -11390,7 +11428,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
 
     {/* ── TEILNAHME TAB (Punkt 7: klickbar) ── */}
     {activeTab==="teilnahme"&&<TeilnahmeTab players={visiblePlayers} attendance={attendance} onPlayerClick={p=>setTeilnahmePlayer(p)}
-      sammelUrkunden={isSuperAdmin&&!ttcModus}
+      sammelUrkunden={isSuperAdmin&&!ttcModus&&bereichFrei("urkunden")}
       onUrkundeKlick={(isSuperAdmin&&!ttcModus) ? (id,key)=>{ setVerwaltungJumpId(id); setVerwaltungJumpSection("trainingsurkunde"); setVerwaltungJumpKey(key||null); setActiveTab("verwaltung"); } : null}/>}
 
     {/* ── RANGLISTE TAB ── */}
@@ -14098,7 +14136,7 @@ async function zugangAbgleichen(vid, playersListe, rollen){
 // ─── V652: Vertrag je Verein ────────────────────────────────────────────────
 // vereine/<id>/vertrag/status     { status, paket, testEnde, vertragSeit }   (lesen: Mitglieder)
 // vereine/<id>/vertrag/abrechnung { ansprechpartner, mail, zahlweise, nachlass, nachlassBis, offen }  (lesen: Admins)
-// Ändern dürfen nur Betreiber und Server (firestore.rules). Der Status ist in V652 reine Anzeige.
+// Ändern dürfen nur Betreiber und Server (firestore.rules). V655: Wirkung siehe bereichFrei()/nurLesen().
 const TEST_TAGE=28;
 const PAKETE={ basis:{name:"Basis",monat:29,jahr:290,personen:60}, verein:{name:"Verein",monat:49,jahr:490,personen:150}, plus:{name:"Verein Plus",monat:69,jahr:690,personen:0} };
 const VERTRAG_STATUS=[["test","Test","#3b82f6"],["aktiv","Aktiv","#10b981"],["ueberfaellig","Überfällig","#f59e0b"],["nurlesen","Nur lesen","#ef4444"],["beendet","Beendet","#6b7280"],["frei","Kostenlos","#10b981"]];
@@ -14113,15 +14151,121 @@ function vertragsPreis(st, ab){
   const gilt=n>0 && (!ab.nachlassBis || tageBis(ab.nachlassBis)>=0);
   return { jahr, betrag:Math.round((jahr?p.jahr:p.monat)*(gilt?100-n:100))/100 };
 }
-// Hinweis für die Admins des Vereins während der Testphase
-function TestphasenHinweis(){
-  const [st,setSt]=useState(null);
-  useEffect(()=> DATEN_MODUS==="verein" ? onSnapshot(doc(db,"vertrag","status"),s=>setSt(s.exists()?s.data():null),()=>setSt(null)) : undefined,[]);
-  if(!st || st.status!=="test" || !st.testEnde) return null;
-  const t=tageBis(st.testEnde), mail=PLATTFORM_ADMIN_EMAILS[0];
-  return <div style={{background:"#3b82f614",border:"1px solid #3b82f655",borderRadius:10,padding:"10px 12px",marginBottom:12,fontSize:12,color:"var(--text)",lineHeight:1.5}}>
-    🧪 {t>=0 ? T`Test bis ${isoAnzeige(st.testEnde)} (noch ${t} Tage)` : T`Test am ${isoAnzeige(st.testEnde)} abgelaufen`} · <a href={"mailto:"+mail} style={{color:"#3b82f6"}}>{mail}</a>
+// V655: Was die Pakete enthalten – [Bereich, in Basis?, in Verein?, in Plus?]
+const PAKET_INHALT=[["Spielbetrieb, Training, Push",1,1,1],["Turniere mit Beamer",0,1,1],["Urkunden und Ehrungen",0,1,1],["Bestellungen",0,1,1],["Halleninfos",0,1,1],["Eigene Internetadresse",0,0,1]];
+function betreiberMail(betreff, text){ return "mailto:"+PLATTFORM_ADMIN_EMAILS[0]+"?subject="+encodeURIComponent(betreff+" – "+VEREIN.kurzname)+"&body="+encodeURIComponent(text||""); }
+// Personen mit Zugang (ohne den Betreiber); null = nicht ermittelbar
+function useBelegtePlaetze(){
+  const [n,setN]=useState(null);
+  useEffect(()=>{
+    if(DATEN_MODUS!=="verein") return;
+    let weg=false;
+    (async()=>{
+      try{
+        const [z,b]=await Promise.all([getCountFromServer(collection(db,"zugang")), getDoc(doc(db,"zugang",PLATTFORM_ADMIN_EMAILS[0]))]);
+        if(!weg) setN(Math.max(0,z.data().count-(b.exists()?1:0)));
+      }catch(e){}
+    })();
+    return ()=>{ weg=true; };
+  },[]);
+  return n;
+}
+function plaetzeGrenze(st){ const p=PAKETE[st&&st.paket]; return p && st.status!=="frei" && st.status!=="test" ? p.personen : 0; }
+// Hinweise auf der Startseite der Verwaltung: Testphase, offene Rechnung, Nur-Lesen, Plätze
+function VertragHinweis({onOeffnen}){
+  const belegt=useBelegtePlaetze(), st=VERTRAG;
+  if(DATEN_MODUS!=="verein" || !st) return null;
+  const liste=[], g=plaetzeGrenze(st);
+  if(st.status==="test" && st.testEnde){ const t=tageBis(st.testEnde);
+    liste.push([t>7?"#3b82f6":"#b45309", "🧪 "+(t>=0 ? T`Test bis ${isoAnzeige(st.testEnde)} (noch ${t} Tage)` : T`Test am ${isoAnzeige(st.testEnde)} abgelaufen`)]); }
+  if(st.status==="ueberfaellig") liste.push(["#b45309","💶 "+T("Eine Rechnung ist noch offen. Alles bleibt nutzbar.")]);
+  if(nurLesen()) liste.push(["#ef4444","🔒 "+T("Die App ist zurzeit nur zum Ansehen freigeschaltet.")]);
+  if(g && belegt!==null && belegt>=g*0.9) liste.push(["#b45309", T`⚠️ ${belegt} von ${g} Plätzen belegt`]);
+  return liste.map(([f,t],i)=><div key={i} style={{background:f+"14",border:`1px solid ${f}55`,borderRadius:10,padding:"10px 12px",marginBottom:12,fontSize:12,color:"var(--text)",lineHeight:1.5}}>
+    {t} · <button onClick={onOeffnen} style={{background:"none",border:"none",padding:0,color:"#3b82f6",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>{T("Zum Vertrag")}</button>
+  </div>);
+}
+// Leiste für alle Mitglieder, solange der Verein nur lesen darf; blinkt kurz bei einem Änderungsversuch
+function NurLesenLeiste(){
+  const [,neu]=useState(0); const [betont,setBetont]=useState(false);
+  useEffect(()=>{
+    let t; const a=()=>neu(n=>n+1), b=()=>{ setBetont(true); clearTimeout(t); t=setTimeout(()=>setBetont(false),3500); };
+    window.addEventListener("ttc-vertrag",a); window.addEventListener("ttc-nurlesen",b);
+    return ()=>{ clearTimeout(t); window.removeEventListener("ttc-vertrag",a); window.removeEventListener("ttc-nurlesen",b); };
+  },[]);
+  if(!nurLesen()) return null;
+  return <div role="status" style={{position:"fixed",left:0,right:0,bottom:0,zIndex:betont?10000:850,background:betont?"#b91c1c":"#374151",color:"#fff",
+    fontSize:betont?14:12,fontWeight:700,textAlign:"center",padding:betont?"12px 12px calc(12px + env(safe-area-inset-bottom))":"6px 12px calc(6px + env(safe-area-inset-bottom))",pointerEvents:"none"}}>
+    🔒 {betont?T("Nicht gespeichert – die App ist zurzeit nur zum Ansehen freigeschaltet."):T("Nur Ansicht – Änderungen sind zurzeit nicht möglich")}
   </div>;
+}
+// Verwaltung → Vertrag: Paket, Plätze, Preis und Kontakt zum Betreiber
+function VertragSeite(){
+  const [ab,setAb]=useState(undefined);
+  const belegt=useBelegtePlaetze();
+  useEffect(()=>onSnapshot(doc(db,"vertrag","abrechnung"),s=>setAb(s.exists()?s.data():null),()=>setAb(null)),[]);
+  const st=VERTRAG, mail=PLATTFORM_ADMIN_EMAILS[0];
+  const karte={background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:14,marginBottom:12};
+  const titel={fontSize:14,fontWeight:800,color:"var(--text)",marginBottom:8};
+  const text={fontSize:12,color:"var(--text2)",lineHeight:1.6};
+  const knopf={display:"inline-block",padding:"8px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:12,fontWeight:700,textDecoration:"none"};
+  const kontakt=<div style={karte}>
+    <div style={titel}>✉️ {T("Kontakt")}</div>
+    <div style={{...text,marginBottom:10}}>{T("Änderungen am Vertrag nimmt der Betreiber der App vor. Die Knöpfe öffnen eine vorbereitete E-Mail an:")} <b>{mail}</b></div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <a style={knopf} href={betreiberMail(T("Frage zum Vertrag"))}>{T("Frage stellen")}</a>
+      {st && st.status!=="frei" && <a style={knopf} href={betreiberMail(T("Rechnungsdaten ändern"),T("Neuer Ansprechpartner:\nNeue E-Mail für Rechnungen:\n"))}>{T("Rechnungsdaten ändern")}</a>}
+      {st && (st.status==="aktiv"||st.status==="ueberfaellig") && <a style={knopf} href={betreiberMail(T("Vertrag beenden"),T("Bitte beendet unseren Vertrag zum nächstmöglichen Termin.\n"))}>{T("Vertrag beenden")}</a>}
+    </div>
+  </div>;
+  if(!st) return <><div style={{...karte,...text}}>{T("Für diesen Verein ist kein Vertrag hinterlegt. Alle Bereiche sind frei.")}</div>{kontakt}</>;
+  const s=VERTRAG_STATUS.find(x=>x[0]===st.status), p=PAKETE[st.paket], preis=ab===undefined?null:vertragsPreis(st,ab), frei=st.status==="frei", test=st.status==="test";
+  const t=test&&st.testEnde?tageBis(st.testEnde):null, g=plaetzeGrenze(st);
+  const wirkung={ test:"Im Test sind alle Bereiche frei.", aktiv:"Die Bereiche deines Pakets sind frei.", ueberfaellig:"Eine Rechnung ist noch offen. Alles bleibt nutzbar.",
+    nurlesen:"Die App ist zurzeit nur zum Ansehen freigeschaltet. Ansehen und Sichern geht weiter, Änderungen sind erst nach dem Ausgleich der Rechnung wieder möglich.",
+    beendet:"Der Vertrag ist beendet. Ansehen und Sichern geht noch, Änderungen nicht mehr. Lade unter Darstellung → Datensicherung eine Sicherung herunter.", frei:"Alle Bereiche sind dauerhaft kostenlos frei." }[st.status];
+  const zeile=(l,w)=><div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:12,padding:"6px 0",borderTop:"1px solid var(--border2)"}}><span style={{color:"var(--text2)"}}>{l}</span><span style={{color:"var(--text)",fontWeight:700,textAlign:"end",overflowWrap:"anywhere"}}>{w}</span></div>;
+  const anteil=g&&belegt!==null?belegt/g:0;
+  return <>
+    <div style={karte}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
+        <span style={{fontSize:18,fontWeight:800,color:"var(--text)"}}>{frei||!p?T("Alle Funktionen"):p.name}</span>
+        {s && <span style={{fontSize:11,fontWeight:800,color:"#fff",background:s[2],borderRadius:6,padding:"2px 7px"}}>{T(s[1])}</span>}
+      </div>
+      <div style={{...text,marginBottom:8}}>{T(wirkung||"")}</div>
+      {t!==null && zeile(T("Test endet am"), t>=0?T`${isoAnzeige(st.testEnde)} (noch ${t} Tage)`:T`${isoAnzeige(st.testEnde)} (abgelaufen)`)}
+      {st.vertragSeit && zeile(T("Vertrag seit"), isoAnzeige(st.vertragSeit))}
+      {preis && zeile(test?T("Preis nach dem Test"):T("Preis"), preis.jahr?T`${euroText(preis.betrag)} im Jahr`:T`${euroText(preis.betrag)} im Monat`)}
+      {preis && ab && ab.nachlass>0 && (!ab.nachlassBis||tageBis(ab.nachlassBis)>=0) && zeile(T("Nachlass"), ab.nachlassBis?T`${ab.nachlass} % bis ${isoAnzeige(ab.nachlassBis)}`:ab.nachlass+" %")}
+      {!frei && ab && ab.offen>0 && zeile(T("Offener Betrag"), <span style={{color:"#ef4444"}}>{euroText(ab.offen)}</span>)}
+      {!frei && ab && ab.ansprechpartner && zeile(T("Ansprechpartner"), ab.ansprechpartner)}
+      {!frei && ab && ab.mail && zeile(T("E-Mail für Rechnungen"), ab.mail)}
+    </div>
+    <div style={karte}>
+      <div style={titel}>👥 {T("Personen mit Zugang")}</div>
+      <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{belegt===null?"–":g?T`${belegt} von ${g} Plätzen belegt`:belegt}</div>
+      {g>0 && belegt!==null && <div style={{height:8,background:"var(--bg3)",borderRadius:4,overflow:"hidden",margin:"6px 0"}}><div style={{height:"100%",width:Math.min(100,anteil*100)+"%",background:anteil>1?"#ef4444":anteil>=0.9?"#f59e0b":"#10b981"}}/></div>}
+      {!frei && <div style={{...text,fontSize:11,marginTop:4}}>{T("Es zählt jede E-Mail-Adresse mit Zugang, auch die der Eltern. Ist die Grenze erreicht, wird niemand ausgesperrt.")}</div>}
+    </div>
+    {!frei && <div style={karte}>
+      <div style={titel}>📦 {T("Pakete im Vergleich")}</div>
+      <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:11}}>
+        <thead><tr><th/>{Object.entries(PAKETE).map(([k,x])=><th key={k} style={{padding:"6px 4px",color:"var(--text)",background:k===st.paket?"#10b98122":"transparent",borderRadius:"8px 8px 0 0"}}>{x.name}</th>)}</tr></thead>
+        <tbody>
+          {[[T("Personen mit Zugang"),...Object.values(PAKETE).map(x=>x.personen?T`bis ${x.personen}`:T("unbegrenzt"))],
+            ...PAKET_INHALT.map(([l,...w])=>[T(l),...w.map(x=>x?"✅":"–")]),
+            [T("Preis im Monat"),...Object.values(PAKETE).map(x=>x.monat+" €")],
+            [T("Preis im Jahr"),...Object.values(PAKETE).map(x=>x.jahr+" €")]].map((z,i)=><tr key={i} style={{borderTop:"1px solid var(--border2)"}}>
+            {z.map((w,j)=><td key={j} style={{padding:"6px 4px",textAlign:j?"center":"start",color:j?"var(--text)":"var(--text2)",whiteSpace:j?"nowrap":"normal",background:j&&Object.keys(PAKETE)[j-1]===st.paket?"#10b98122":"transparent"}}>{w}</td>)}
+          </tr>)}
+        </tbody></table></div>
+      <div style={{...text,fontSize:11,margin:"8px 0"}}>{T("Bei einem kleineren Paket werden nicht enthaltene Bereiche ausgeblendet. Ihre Daten bleiben erhalten.")}</div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        {Object.entries(PAKETE).filter(([k])=>test||k!==st.paket).map(([k,x])=><a key={k} style={knopf} href={betreiberMail(T`Paket ${x.name}`,T`Wir möchten das Paket ${x.name} buchen.\nZahlweise (monatlich oder jährlich):\nAnsprechpartner:\nE-Mail für Rechnungen:\n`)}>{T`${x.name} anfragen`}</a>)}
+      </div>
+    </div>}
+    {kontakt}
+  </>;
 }
 function VertragForm({vid, status, abrechnung, user, onFertig}){
   const [f,setF]=useState(()=>({ status:"test", paket:"verein", testEnde:"", vertragSeit:"", ansprechpartner:"", mail:"", zahlweise:"monat", nachlass:"", nachlassBis:"", offen:"", ...(vid==="ttc-niederzeuzheim"&&!status?{status:"frei",paket:"plus"}:{}), ...(status||{}), ...(abrechnung||{}) }));
@@ -14133,6 +14277,8 @@ function VertragForm({vid, status, abrechnung, user, onFertig}){
   const falsch=!(ab.nachlass>=0&&ab.nachlass<=100)||!(ab.offen>=0)||(ab.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ab.mail))||(st.status==="test"&&!st.testEnde);
   const preis=falsch?null:vertragsPreis(st,ab);
   async function speichern(){
+    const sperrt=x=>!!x&&(x.status==="nurlesen"||x.status==="beendet");
+    if(sperrt(st) && !sperrt(status) && !window.confirm(T("Danach kann in diesem Verein niemand mehr etwas ändern. Fortfahren?"))) return;
     setBusy(true); setMsg("");
     try{
       const meta={ stand:Date.now(), von:mailNorm(user&&user.email) }, batch=writeBatch(db);
@@ -14157,7 +14303,7 @@ function VertragForm({vid, status, abrechnung, user, onFertig}){
       {feld(T("E-Mail für Rechnungen"),<input type="email" value={f.mail} onChange={setze("mail")} style={inp}/>)}
     </div>
     {preis && <div style={{fontSize:12,fontWeight:700,color:"var(--text)",marginTop:8}}>{preis.jahr?T`Preis: ${euroText(preis.betrag)} im Jahr`:T`Preis: ${euroText(preis.betrag)} im Monat`}</div>}
-    <div style={{fontSize:11,color:"var(--text3)",margin:"8px 0",lineHeight:1.5}}>{T("Der Status ist bisher nur eine Anzeige und sperrt nichts. Die Angaben sehen auch die Admins des Vereins.")}</div>
+    <div style={{fontSize:11,color:"var(--text3)",margin:"8px 0",lineHeight:1.5}}>{T("Aktiv und Überfällig: Bereiche nach Paket. Nur lesen und Beendet: Im Verein kann niemand mehr etwas ändern. Test und Kostenlos: alles frei, auch nach dem Testende. Die Angaben sehen auch die Admins des Vereins.")}</div>
     <button onClick={speichern} disabled={busy||falsch} style={{width:"100%",padding:"9px 12px",background:busy||falsch?"#9ca3af":"#10b981",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:"pointer"}}>{T("Speichern")}</button>
     {msg && <div style={{fontSize:11,color:"#ef4444",marginTop:6}}>{msg}</div>}
   </div>;
@@ -16103,7 +16249,7 @@ function TtrView({ players, urkundenErlaubt=false }) {
     </div>
 
     {/* V604: Urkunden für die größte QTTR-Verbesserung gegenüber dem Vorquartal */}
-    {urkundenErlaubt && stAktuell && stVorquartal && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:"10px 12px",marginBottom:12}}>
+    {urkundenErlaubt && bereichFrei("urkunden") && stAktuell && stVorquartal && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:"10px 12px",marginBottom:12}}>
       <div onClick={()=>setQUrkOffen(o=>!o)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:13,fontWeight:800,color:"var(--text)"}}>{T("🏅 Urkunden: beste Verbesserung im Quartal")}</div>
         <span style={{fontSize:12,color:"var(--text3)"}}>{qUrkOffen?"▲":"▼"}</span>
@@ -16359,6 +16505,7 @@ const VW_KAPITEL = [
   { key:"kommunikation", icon:"📣", label:"Infos",         sub:"Halleninfos, Termine, Push" },
   { key:"uploads",       icon:"📤", label:"Uploads",       sub:"Dateien, Import & Export" },
   { key:"system",        icon:"🎨", label:"Darstellung",   sub:"Sicherung, Vereinsdaten, Farbschema, Branding" },
+  { key:"vertrag",       icon:"📄", label:"Vertrag",       sub:"Paket, Plätze und Preis" },   // V655
 ];
 
 // ─── Urkunden-Ausgabe ohne Seitenwechsel (V493) ─────────────────────────────
@@ -17661,14 +17808,14 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
 
     {/* ─── Kapitel-Einstieg (Kacheln) ─────────────────────────────────────── */}
-    {!vwKapitel && <TestphasenHinweis/>}
+    {!vwKapitel && <VertragHinweis onOeffnen={()=>{ setVwKapitel("vertrag"); try{window.scrollTo({top:0,behavior:"auto"});}catch(e){} }}/>}
     {!vwKapitel && <div style={{marginBottom:16}}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
         <span style={{fontSize:20}}>⚙️</span>
         <span style={{fontSize:16,fontWeight:800,color:"var(--text)"}}>Verwaltung</span>
       </div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(140px, 1fr))",gap:10}}>
-        {VW_KAPITEL.map(k=>(
+        {VW_KAPITEL.filter(k=>k.key!=="vertrag" || DATEN_MODUS==="verein").map(k=>(
           <button key={k.key} onClick={()=>{ setVwKapitel(k.key); try{window.scrollTo({top:0,behavior:"auto"});}catch(e){} }}
             style={{textAlign:"start",background:"var(--bg2)",border:"1px solid var(--border2)",
               borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,padding:"13px 12px",cursor:"pointer",
@@ -18711,7 +18858,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               </>}
               </>)}
 
-              {!isEOnly && abschnitt("urkUebungen","🏅 Urkunden (Übungen)", "", ()=>{
+              {!isEOnly && bereichFrei("urkunden") && abschnitt("urkUebungen","🏅 Urkunden (Übungen)", "", ()=>{
                 const {beginnerStars,totalStars}=getAward(editPlayer);
                 const allEarned=[...BEGINNER_AWARDS.filter(a=>beginnerStars>=a.stars),...ADVANCED_AWARDS.filter(a=>totalStars>=a.stars)];
                 if(!allEarned.length) return <div style={{fontSize:11,color:"var(--text4)"}}>Noch keine Übungs-Urkunde erreicht.</div>;
@@ -18735,7 +18882,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                 </>;
               }, {id:"urkundendaten-"+editPlayer.id})}
 
-              {!isEOnly && abschnitt("urkTraining","🎖️ Urkunden (Trainingsbeteiligung)", (()=>{ const x=trainingsBeteiligungStats(editPlayer, attendance, trainingRange); const st=trainingsUrkundeStufe(x.present,x.total); return x.total?`${prozentDE(x.exakt)} %${st?" · "+st.stufe:""}`:""; })(), ()=>{
+              {!isEOnly && bereichFrei("urkunden") && abschnitt("urkTraining","🎖️ Urkunden (Trainingsbeteiligung)", (()=>{ const x=trainingsBeteiligungStats(editPlayer, attendance, trainingRange); const st=trainingsUrkundeStufe(x.present,x.total); return x.total?`${prozentDE(x.exakt)} %${st?" · "+st.stufe:""}`:""; })(), ()=>{
                 // V529: fünf Stufen; Quote wie im Reiter „Teilnahme"
                 const stats=trainingsBeteiligungStats(editPlayer, attendance, trainingRange);
                 return <>
@@ -18881,7 +19028,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               })()}
               </>)}
 
-              {(editPlayer.roles?.erwachsene===true||editPlayer.roles?.player===true) && abschnitt("ehrungen","🌟 Ehrungen", ehrungenInfo, ()=>
+              {(editPlayer.roles?.erwachsene===true||editPlayer.roles?.player===true) && bereichFrei("ehrungen") && abschnitt("ehrungen","🌟 Ehrungen", ehrungenInfo, ()=>
                 <EhrungenAdminSection playerId={editPlayer.id} initialEhrungen={editPlayer.ehrungen||[]} showToast={showToast}
                   vorname={(editPlayer.firstName||"").trim()} nachname={(editPlayer.lastName||"").trim()}/>
               , {id:"ehrungen-"+editPlayer.id})}
@@ -19039,7 +19186,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div></ErrorBoundary>}
     </div>],
     /* Unterschriften (Faksimile) — eigener Bereich, standardmäßig zugeklappt */
-    [T("✍️ Unterschriften (Faksimile)"),
+    [T("✍️ Unterschriften (Faksimile)"), bereichFrei("urkunden") &&
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowFaksimile(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>✍️ Unterschriften (Faksimile)</div>
@@ -19066,7 +19213,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </>}
     {vwKapitel==="training" && <>
     {/* Übungs-Urkunden (aus dem Bereich Darstellung hierher verschoben) */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowUebungsUrkunden(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏅 Übungs-Urkunden</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showUebungsUrkunden?"▲":"▼"}</span>
@@ -19074,10 +19221,10 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showUebungsUrkunden&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <UebungsUrkundenEditor showToast={showToast}/>
       </div></ErrorBoundary>}
-    </div>
+    </div>}
 
     {/* V529: Trainingsteilnahme-Urkunden */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowTrainingsUrkunden(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎖️ Trainingsteilnahme-Urkunden</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showTrainingsUrkunden?"▲":"▼"}</span>
@@ -19085,7 +19232,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showTrainingsUrkunden&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <TrainingsUrkundenEditor showToast={showToast}/>
       </div></ErrorBoundary>}
-    </div>
+    </div>}
 
     {/* V514: Gruppenbezeichnungen */}
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
@@ -19141,6 +19288,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     </>}
+    {vwKapitel==="vertrag" && <ErrorBoundary><VertragSeite/></ErrorBoundary>}
     {vwKapitel==="uploads" && <>
     {/* Uploads – je Bereich ein eigener aufklappbarer Abschnitt, alphabetisch sortiert */}
     {(()=>{
@@ -19216,7 +19364,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         {k:"videos",           icon:"🎬", label:"Übungsvideos"},
         {k:"beitritte",        icon:"📥", label:"Vereinsbeitritte"},
         {k:"spielplan",        icon:"📅", label:"Vereinsspielplan"},
-      ].sort((a,b)=>a.label.localeCompare(b.label,"de"));
+      ].filter(a=>bereichFrei(VW_BEREICH["up:"+a.k])).sort((a,b)=>a.label.localeCompare(b.label,"de"));
       return abschnitte.map(a=>(
         <div key={a.k} style={{background:"var(--bg2)",border:"1px solid var(--border2)",
           borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
@@ -19232,7 +19380,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </>}
     {vwKapitel==="kommunikation" && <>
     {/* Halleninfos Abschnitt */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("halleninfo") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowHalleninfo(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📣 Halleninfos</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showHalleninfo?"▲":"▼"}</span>
@@ -19240,7 +19388,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showHalleninfo&&<div style={{padding:"0 14px 14px"}}>
         <HalleninfoVerwaltung showToast={showToast}/>
       </div>}
-    </div>
+    </div>}
 
     </>}
     {vwKapitel==="training" && <>
@@ -19269,7 +19417,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* Turnier-Urkunde: Hintergrundvorlage (aus dem App-Design hierher verschoben) */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
       <div onClick={()=>setShowTurnierUrkunde(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📜 Turnier-Urkunde</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showTurnierUrkunde?"▲":"▼"}</span>
@@ -19277,7 +19425,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showTurnierUrkunde&&<ErrorBoundary><div style={{padding:"0 14px 14px"}}>
         <BrandingEditor showToast={showToast} teil="urkunde"/>
       </div></ErrorBoundary>}
-    </div>
+    </div>}
 
     {/* V581: Spiele manuell eintragen (nur Admins – die Verwaltung ist Admin-Bereich) */}
     <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
@@ -24425,6 +24573,7 @@ const VW_SUCH_ABSCHNITTE = [
   {a:"up:spielerfotos", k:"uploads", t:"🧍 Spielerfotos", w:"Fotos Spieler"},
   {a:"up:videos", k:"uploads", t:"🎬 Übungsvideos", w:"Videos Übungen"},
   {a:"up:beitritte", k:"uploads", t:"📥 Vereinsbeitritte", w:"Beitritt Eintritt"},
+  {a:"vertrag", k:"vertrag", t:"📄 Vertrag", w:"Vertrag Paket Preis Rechnung Kosten Test Plätze kündigen contract plan"},   // V655
   {a:"up:spielplan", k:"uploads", t:"📅 Vereinsspielplan", w:"Spielplan Upload"},
 ];
 // Vergleich unabhängig von Groß-/Kleinschreibung, Umlaut-Schreibweise und Trennstellen
@@ -24460,7 +24609,7 @@ function GlobalSucheButton({ players=[], onNavigate=null, verfuegbar=null }){
         d.termine=(vt.exists()&&vt.data().termine)||[];
       }catch(e){}
       try{
-        const hi=await getDocs(collection(db,"halleninfos"));
+        const hi=bereichFrei("halleninfo")?await getDocs(collection(db,"halleninfos")):{docs:[]};
         d.halleninfos=hi.docs.map(x=>({id:x.id,...x.data()}));
       }catch(e){}
       try{
@@ -24490,6 +24639,7 @@ function GlobalSucheButton({ players=[], onNavigate=null, verfuegbar=null }){
     }
     if(SUCH_BEREICHE_AKTIV.verwaltung){
       for(const a of VW_SUCH_ABSCHNITTE){
+        if(!bereichFrei(VW_BEREICH[a.a]) || (a.k==="vertrag" && DATEN_MODUS!=="verein")) continue;   // V655
         if(passt(a.t, a.w))
           out.push({art:"Verwaltung",icon:"⚙️",ziel:"verwaltung",vwZiel:a,titel:T(a.t),zusatz:T((VW_KAPITEL.find(k=>k.key===a.k)||{}).label||"")});
       }
@@ -31993,7 +32143,7 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
 
   const gruppen = EW_HOME_GRUPPEN.map(g => ({
     ...g,
-    items: g.items.filter(it => (it.key!=="bestelluebersicht" || isMF) && (KACHEL_PFLICHT.has(it.key) || !aus.has(it.key))),   // V569
+    items: g.items.filter(it => (it.key!=="bestelluebersicht" || isMF) && bereichFrei(REITER_BEREICH[it.key]) && (KACHEL_PFLICHT.has(it.key) || !aus.has(it.key))),   // V569
   })).filter(g => g.items.length>0);
 
   // Klick auf Kachel/Link: erst an den Seitenanfang scrollen, dann Reiter öffnen (Punkt 2).
@@ -33093,6 +33243,11 @@ function AppInhalt() {
       setzeSaisons(snap.exists()?snap.data().saisons:null);
       setSaisonStand(n=>n+1);
     }, ()=>{});
+    // V655: Vertrag (Paket, Status). Nicht lesbar → wie ohne Vertrag; die Datenbank prüft selbst.
+    const u5 = DATEN_MODUS!=="verein" ? ()=>{} : onSnapshot(doc(db,"vertrag","status"), snap=>{
+      setzeVertrag(snap.exists()?snap.data():null);
+      setSaisonStand(n=>n+1);
+    }, ()=>{});
     // V511: Bestellartikel & Preise
     const u3=onSnapshot(doc(db,"config","bestellartikel"), snap=>{
       setzeBestellartikel(snap.exists()?snap.data():null);
@@ -33108,7 +33263,7 @@ function AppInhalt() {
       setzeUebungen(snap.exists()?snap.data():null);
       setSaisonStand(n=>n+1);
     }, ()=>{});
-    return ()=>{ u(); u2(); u3(); u4(); };
+    return ()=>{ u(); u2(); u3(); u4(); u5(); };
   },[authUser?.uid]);
   const [rackets,      setRackets]      = useState([]);
   const [loginErr,     setLoginErr]     = useState("");
@@ -33118,7 +33273,7 @@ function AppInhalt() {
   // „Profil jetzt verknüpfen“) automatisch in das verknüpfte Profil überführt.
   const dublettenHeilungRef=useRef(new Set());
   useEffect(()=>{
-    if(!isAdmin || !players || !players.length) return;
+    if(!isAdmin || !players || !players.length || nurLesen()) return;   // V655: im Nur-Lesen-Betrieb nichts zusammenführen
     const paare=abgeloesteProfile(players).filter(x=>!dublettenHeilungRef.current.has(x.alt.id));
     if(!paare.length) return;
     paare.forEach(x=>dublettenHeilungRef.current.add(x.alt.id));
@@ -33529,7 +33684,7 @@ function AppInhalt() {
             // V585: Löschen dürfen laut Firestore-Regeln nur Admins. Für alle anderen
             // bleibt das Altprofil stehen und wird automatisch entfernt, sobald ein Admin
             // die App öffnet (verknuepftVon zeigt auf das Altprofil). Kein Fehler mehr.
-            const alteProfile = isAdmin ? players.filter(p =>
+            const alteProfile = isAdmin && !nurLesen() ? players.filter(p =>
               p.id!==authUser.uid && p.id===id &&
               (p.email||"").toLowerCase() === (authUser.email||"").toLowerCase()) : [];
             for(const alt of alteProfile){
@@ -33614,7 +33769,7 @@ function AppInhalt() {
   const hatEigeneFunktion = ownRoles.admin===true || ownRoles.trainer===true;
   if (meineKinder.length > 0 && !hatEigeneFunktion) {
     const bannerId = myPlayer?.id || meineKinder[0]?.id;
-    return <><PushBanner meId={bannerId}/><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>
+    return <><NurLesenLeiste/><PushBanner meId={bannerId}/><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>
       <ElternView user={authUser} players={players} attendance={attendance} rackets={rackets}
       kinder={meineKinder} ownProfile={myPlayer||null}
       viewsForPerson={viewsForPerson} sharedProps={sharedPropsGlobal}
@@ -33725,7 +33880,7 @@ function AppInhalt() {
   // Die Benachrichtigungen (Nachrichten + Geburtstage) sitzen jetzt im Glocken-Button
   // in der Kopfzeile jeder Ansicht. Zusätzlich blendet der PushBanner oben eine
   // Aufforderung zum Aktivieren der Benachrichtigungen ein, solange kein Abo besteht.
-  const mitPopup = (view) => <><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>{view}</>;   // V634: Weihnachtsgruß
+  const mitPopup = (view) => <><NurLesenLeiste/><PushBanner meId={myPlayer?.id}/><ErrorBoundary><SaisonGruss clubConfig={clubConfig}/></ErrorBoundary><FotofreigabeAbfrage personen={[...(myPlayer?[myPlayer]:[]),...meineKinder]}/>{view}</>;   // V634: Weihnachtsgruß
 
   // Wenn nur eine View verfügbar → direkt rendern ohne Switch
   if (availableViews.length <= 1 && availableViews[0]!=="ttc") {   // V505: TTC immer im Rahmen mit Kopfleiste
