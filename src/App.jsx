@@ -1,4 +1,4 @@
-// === TTC-App · Version 672 · erstellt 01.01.2027 ===
+// === TTC-App · Version 673 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "672";
+const APP_VERSION = "673";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -11552,7 +11552,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
       viewerCanEditAll={true} nurLesen={ttcModus}/>}
     {activeTab==="aufstellung"&&<AufstellungView players={players} nurNachwuchs={!isSuperAdmin && !ttcModus}
       onSpielerKlick={(isSuperAdmin&&!ttcModus) ? (id)=>{ setVerwaltungJumpId(id); setVerwaltungJumpSection("handy"); setVerwaltungJumpKey(null); setActiveTab("verwaltung"); } : null}/>}
-    {activeTab==="ttr"&&<TtrView players={players} urkundenErlaubt={isSuperAdmin&&!ttcModus}/>}
+    {activeTab==="ttr"&&<TtrView players={players} person={ichProfil} urkundenErlaubt={isSuperAdmin&&!ttcModus}/>}
     {activeTab==="historieadmin"&&<HistorieAdminView players={players}
       onEhrungKlick={(isSuperAdmin&&!ttcModus) ? (id,ehrId)=>{ setVerwaltungJumpId(id); setVerwaltungJumpSection("ehrungen"); setVerwaltungJumpKey(ehrId||null); setActiveTab("verwaltung"); } : null}/>}
     {activeTab==="vmhistorie"&&<VereinsmeisterHistorie players={players}/>}
@@ -16237,7 +16237,23 @@ function PushRegelnVerwaltung({showToast}){
 // Sichtbar für alle Funktionen. Daten stammen aus config/ttrListe (per Upload in
 // der Verwaltung befüllt). Gruppe (Erwachsene/Nachwuchs) und Status (aktiv/passiv)
 // werden über Name-Matching aus den Verwaltungs-Personen abgeleitet.
-function TtrView({ players, urkundenErlaubt=false }) {
+// V673: kleine Kurve der QTTR-Werte (alt → neu). werte: Zahlen oder null je Stichtag
+function QttrKurve({werte, breite=64, hoehe=32, farbe="var(--text3)", punkt=TTC_ROT, strich=2}){
+  const p=werte.map((v,i)=>({v,i})).filter(x=>x.v!=null);
+  if(p.length<2) return <span style={{width:breite,flexShrink:0}}/>;
+  const lo=Math.min(...p.map(x=>x.v)), hi=Math.max(...p.map(x=>x.v)), r=strich+2;
+  const X=i=>r+i*(breite-2*r)/Math.max(1,werte.length-1), Y=v=>hi===lo?hoehe/2:hoehe-r-(v-lo)/(hi-lo)*(hoehe-2*r);
+  const letzter=p[p.length-1];
+  return <svg role="img" aria-label={T`Verlauf von ${p[0].v} auf ${letzter.v}`} width={breite} height={hoehe} viewBox={`0 0 ${breite} ${hoehe}`} fill="none" style={{flexShrink:0}}>
+    <path d={p.map((x,k)=>`${k?"L":"M"}${X(x.i).toFixed(1)} ${Y(x.v).toFixed(1)}`).join(" ")} style={{stroke:farbe}} strokeWidth={strich} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx={X(letzter.i)} cy={Y(letzter.v)} r={strich+1.3} style={{fill:punkt}}/>
+  </svg>;
+}
+function TtrView({ players, person=null, urkundenErlaubt=false }) {
+  // V673: „verlauf" (neu, voreingestellt) oder „tabelle"; bleibt je Login auf dem Gerät erhalten
+  const [ansichtRoh,setAnsicht]=usePersistentState(`ttc_qttr_ansicht_${auth.currentUser?.uid||"gast"}`,"verlauf");
+  const ansicht=ansichtRoh==="tabelle"?"tabelle":"verlauf";
+  const [listenSort,setListenSort]=useState("aktuell");   // aktuell | dQ | dJ
   const [daten,setDaten]=useState(null);   // {stichtage, personen} | null
   // V604: Urkunden „Beste QTTR-Verbesserung im Quartal"
   const [qUrkOffen,setQUrkOffen]=useState(false);
@@ -16290,7 +16306,8 @@ function TtrView({ players, urkundenErlaubt=false }) {
     return { gruppe, status };
   }
 
-  const stichtage = daten?.stichtage || [];
+  // V673: Stichtage ohne einen einzigen Wert werden nicht angezeigt
+  const stichtage = (daten?.stichtage||[]).filter(st=>(daten.personen||[]).some(tp=>ttrNum((tp.werte||{})[st])!=null));
   const stAktuell = stichtage[0] || null;
   const stVorquartal = stichtage[1] || null;
   // Vorjahr = 4 Quartale zurück (gleicher Stichtag ein Jahr früher); Fallback: ältester.
@@ -16322,7 +16339,6 @@ function TtrView({ players, urkundenErlaubt=false }) {
   const sorted=[...gefiltert].sort((a,b)=>{
     let av,bv;
     if(sortKey==="name"){ av=a.name.toLowerCase(); bv=b.name.toLowerCase(); }
-    else if(sortKey==="gruppe"){ av=a.gruppe; bv=b.gruppe; }
     else if(sortKey==="status"){ av=a.status; bv=b.status; }
     else if(sortKey==="dQ"){ av=a.dQ??-99999; bv=b.dQ??-99999; }
     else if(sortKey==="dJ"){ av=a.dJ??-99999; bv=b.dJ??-99999; }
@@ -16333,9 +16349,23 @@ function TtrView({ players, urkundenErlaubt=false }) {
     return 0;
   });
 
+  // V673: Reihenfolge der Verlaufsansicht; Personen ohne Wert stehen am Ende
+  const liste=[...gefiltert].sort((a,b)=>{
+    const z=(r,k)=>r[k]==null?-Infinity:r[k], d=k=>{ const x=z(a,k), y=z(b,k); return x===y?0:y-x; };
+    return d(listenSort) || d("aktuell") || a.name.localeCompare(b.name,"de");
+  });
+  const jahrStichtage=stichtage.slice(0,5).reverse();     // ein Jahr, alt → neu
+  const kurve=r=>jahrStichtage.map(st=>ttrNum(r.werte[st]));
+  const eigen=(()=>{
+    if(!person) return null;
+    const n=x=>String(x||"").toLowerCase().replace(/\s+/g,"");
+    const r=rows.find(x=>n(x.vorname)===n(person.firstName)&&n(x.nachname)===n(person.lastName));
+    return r&&r.aktuell!=null?r:null;
+  })();
+
   function toggleSort(k){
     if(sortKey===k) setSortDir(d=>d==="asc"?"desc":"asc");
-    else { setSortKey(k); setSortDir(k==="name"||k==="gruppe"||k==="status"?"asc":"desc"); }
+    else { setSortKey(k); setSortDir(k==="name"||k==="status"?"asc":"desc"); }
   }
   // V604
   const qBeste = { Erwachsene: qttrBesteVerbesserung(rows,"Erwachsene"), Nachwuchs: qttrBesteVerbesserung(rows,"Nachwuchs") };
@@ -16376,29 +16406,12 @@ function TtrView({ players, urkundenErlaubt=false }) {
     if(v<0) return <span style={{color:"#ef4444",fontWeight:700}}>{v}</span>;
     return <span style={{color:"var(--text4)",fontWeight:700}}>0</span>;
   };
+  const deltaText=v=>v==null?"–":v>0?`+${v}`:String(v);
+  const feld={width:"100%",minWidth:0,height:42,boxSizing:"border-box",padding:"0 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:10,color:"var(--text)",fontSize:13};
   // Kurzes Anzeige-Label für einen Stichtag (TT.MM.JJ → TT.MM.JJ).
   const stLabel=st=>st;
 
-  const chip=(active)=>({padding:"7px 12px",borderRadius:20,fontSize:12,fontWeight:700,cursor:"pointer",
-    border:active?`1px solid ${TTC_ROT}`:"1px solid var(--border2)",
-    background:active?TTC_ROT:"transparent",color:active?"#fff":"var(--text2)"});
-  function toggleIn(arr,setArr,val){ setArr(arr.includes(val)?arr.filter(x=>x!==val):[...arr,val]); }
-
   if(laedt) return <div style={{padding:20,textAlign:"center",color:"var(--text3)"}}>Lädt…</div>;
-
-  // Spalte 6 = kommendes Quartal (nächster Stichtag, noch ohne Werte). Wir zeigen
-  // sie nur, wenn ein solcher künftiger Stichtag noch NICHT in den Daten ist.
-  // Anforderung 6: Spalte "11.08.26" ohne Werte, solange nicht verfügbar.
-  const naechsterStichtag=(()=>{
-    if(!stAktuell) return null;
-    const [d,m,y]=stAktuell.split(".").map(Number);
-    // Nächster Q-Stichtag: +3 Monate (11.05→11.08→11.11→11.02…). Zyklus 02/05/08/11.
-    let nm=m+3, ny=2000+y;
-    if(nm>12){ nm-=12; ny+=1; }
-    const pad=n=>String(n).padStart(2,"0");
-    return `${pad(d)}.${pad(nm)}.${String(ny).slice(2)}`;
-  })();
-  const zeigeLeereSpalte = naechsterStichtag && !stichtage.includes(naechsterStichtag);
 
   return <div style={{padding:13,paddingBottom:40}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4,flexWrap:"wrap",gap:8}}>
@@ -16406,7 +16419,7 @@ function TtrView({ players, urkundenErlaubt=false }) {
       {pdfVorhanden && <button onClick={openTtrPdf} style={{padding:"7px 12px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>📄 PDF öffnen</button>}
     </div>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:12}}>
-      Offizielle Q-TTR-Liste{VEREIN.verband?` (${VEREIN.verband})`:""}. Spalten anklicken zum Sortieren.
+      Offizielle Q-TTR-Liste{VEREIN.verband?` (${VEREIN.verband})`:""}.{stAktuell?" "+T`Stand ${stAktuell}`+".":""}{ansicht==="tabelle"?" "+T("Spalten anklicken zum Sortieren."):""}
     </div>
 
     {/* V604: Urkunden für die größte QTTR-Verbesserung gegenüber dem Vorquartal */}
@@ -16457,33 +16470,56 @@ function TtrView({ players, urkundenErlaubt=false }) {
           Noch keine TTR-Liste vorhanden. Ein Admin kann sie in der Verwaltung hochladen.
         </div>
       : <>
+        {eigen&&ansicht==="verlauf"&&<div data-eigen style={{background:TTC_ROT,color:"#fff",borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:12}}>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:13,fontWeight:700}}>{person.id===auth.currentUser?.uid?T("Dein Wert"):T`QTTR-Wert von ${eigen.vorname}`}</div>
+            <div style={{fontSize:30,lineHeight:"34px",fontWeight:800,fontVariantNumeric:"tabular-nums"}}>{eigen.aktuell}</div>
+            <div style={{fontSize:13}}>{T("Quartal")} {deltaText(eigen.dQ)} · {T("Jahr")} {deltaText(eigen.dJ)}</div>
+          </div>
+          <QttrKurve werte={kurve(eigen)} breite={104} hoehe={50} farbe="#fff" punkt="#fff" strich={3}/>
+        </div>}
+        <Umschalter label="Ansicht" punkte={[["verlauf","📈 Verlauf"],["tabelle","📋 Tabelle"]]} wert={ansicht} onChange={setAnsicht}/>
         {/* Filter */}
-        <div style={{marginBottom:10}}>
-          <input value={nameFilter} onChange={e=>setNameFilter(e.target.value)} placeholder="🔍 Name filtern…"
-            style={{width:"100%",padding:"8px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:13,boxSizing:"border-box",marginBottom:8}}/>
-          <div style={{fontSize:10,fontWeight:700,color:"var(--text3)",marginBottom:4}}>Gruppe</div>
-          <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}}>
-            {["Erwachsene","Nachwuchs"].map(g=><span key={g} onClick={()=>toggleIn(gruppeFilter,setGruppeFilter,g)} style={chip(gruppeFilter.includes(g))}>{g}</span>)}
-          </div>
-          <div style={{fontSize:10,fontWeight:700,color:"var(--text3)",marginBottom:4}}>Status</div>
-          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-            {["aktiv","passiv"].map(s=><span key={s} onClick={()=>toggleIn(statusFilter,setStatusFilter,s)} style={chip(statusFilter.includes(s))}>{s}</span>)}
-          </div>
+        <Umschalter label="Gruppe" punkte={[["","Alle"],["Erwachsene",gName("Erwachsene")],["Nachwuchs",gName("Nachwuchs")]]} wert={gruppeFilter[0]||""} onChange={g=>setGruppeFilter(g?[g]:[])}/>
+        {ansicht==="verlauf"&&<select aria-label={T("Sortierung")} value={listenSort} onChange={e=>setListenSort(e.target.value)} style={{...feld,marginBottom:6}}>
+          <option value="aktuell">{T("Nach aktuellem QTTR-Wert")}</option>
+          <option value="dQ">{T("Nach bester Quartals-Verbesserung")}</option>
+          <option value="dJ">{T("Nach bester Jahres-Verbesserung")}</option>
+        </select>}
+        <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",gap:6,marginBottom:10}}>
+          <input value={nameFilter} onChange={e=>setNameFilter(e.target.value)} placeholder="🔍 Name filtern…" aria-label={T("Name")} style={feld}/>
+          <select aria-label={T("Status")} value={statusFilter.length===1?statusFilter[0]:""} onChange={e=>setStatusFilter(e.target.value?[e.target.value]:[])} style={{...feld,width:"auto"}}>
+            <option value="aktiv">{T("Nur Aktive")}</option>
+            <option value="passiv">{T("Nur Passive")}</option>
+            <option value="">{T("Aktive und Passive")}</option>
+          </select>
         </div>
 
         <div style={{fontSize:10,color:"var(--text4)",marginBottom:6}}>{T`${sorted.length} von ${rows.length} Personen`}</div>
 
+        {ansicht==="verlauf" ? <>
+          {stVorquartal&&<div style={{fontSize:12,color:"var(--text3)",marginBottom:8,lineHeight:1.5}}>{T`Quartal: seit ${stVorquartal}`}{stVorjahr?" · "+T`Jahr und Kurve: seit ${stVorjahr}`:""}</div>}
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,290px),1fr))",gap:6}}>
+            {liste.map((r,i)=><div key={r.name+i} data-qttr={r.name} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:"9px 12px",display:"flex",alignItems:"center",gap:10}}>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:15,lineHeight:"19px",fontWeight:700,color:"var(--text)",overflowWrap:"anywhere"}}>{r.vorname} {r.nachname}</div>
+                <div style={{fontSize:12,color:"var(--text2)",marginTop:3,fontVariantNumeric:"tabular-nums"}}>{T("Quartal")} {deltaZelle(r.dQ)} · {T("Jahr")} {deltaZelle(r.dJ)}</div>
+              </div>
+              <QttrKurve werte={kurve(r)}/>
+              <div style={{flex:"0 0 44px",textAlign:"end",fontSize:18,fontWeight:800,color:"var(--text)",fontVariantNumeric:"tabular-nums"}}>{r.aktuell??"–"}</div>
+            </div>)}
+          </div>
+          {!liste.length&&<div style={{padding:20,textAlign:"center",fontSize:13,color:"var(--text3)"}}>Keine Treffer</div>}
+        </> : <>
         {/* Tabelle mit fixiertem Kopf */}
         <div style={{overflow:"auto",maxHeight:"70vh",border:"1px solid var(--border)",borderRadius:10}}>
           <table style={{borderCollapse:"collapse",width:"100%",minWidth:720}}>
             <thead>
               <tr>
                 <th style={{...th,left:0,zIndex:3}} onClick={()=>toggleSort("name")}>{T`Name${arrow("name")}`}</th>
-                <th style={th} onClick={()=>toggleSort("gruppe")}>Erw./NW{arrow("gruppe")}</th>
                 <th style={th} onClick={()=>toggleSort("status")}>{T`Status${arrow("status")}`}</th>
                 <th style={th} onClick={()=>toggleSort("dQ")}>Δ Quartal{arrow("dQ")}</th>
                 <th style={th} onClick={()=>toggleSort("dJ")}>Δ Jahr{arrow("dJ")}</th>
-                {zeigeLeereSpalte && <th style={th}>{stLabel(naechsterStichtag)}</th>}
                 {stichtage.map(st=><th key={st} style={th} onClick={()=>toggleSort(st)}>{stLabel(st)}{arrow(st)}</th>)}
               </tr>
             </thead>
@@ -16491,18 +16527,17 @@ function TtrView({ players, urkundenErlaubt=false }) {
               {sorted.map((r,i)=>(
                 <tr key={i}>
                   <td style={{...td,fontWeight:700,color:"var(--text)",position:"sticky",left:0,background:"var(--bg)",zIndex:1}}>{r.name}</td>
-                  <td style={td}>{gName(r.gruppe)}</td>
                   <td style={{...td,color:r.status==="aktiv"?"#10b981":"var(--text4)",fontWeight:700}}>{r.status}</td>
                   <td style={td}>{deltaZelle(r.dQ)}</td>
                   <td style={td}>{deltaZelle(r.dJ)}</td>
-                  {zeigeLeereSpalte && <td style={{...td,color:"var(--text4)"}}>–</td>}
                   {stichtage.map(st=><td key={st} style={td}>{r.werte[st]&&r.werte[st]!=="-"?r.werte[st]:<span style={{color:"var(--text4)"}}>–</span>}</td>)}
                 </tr>
               ))}
-              {sorted.length===0 && <tr><td colSpan={6+stichtage.length} style={{...td,textAlign:"center",color:"var(--text4)",padding:20,whiteSpace:"normal"}}>Keine Treffer</td></tr>}
+              {sorted.length===0 && <tr><td colSpan={4+stichtage.length} style={{...td,textAlign:"center",color:"var(--text4)",padding:20,whiteSpace:"normal"}}>Keine Treffer</td></tr>}
             </tbody>
           </table>
         </div>
+        </>}
         <div style={{fontSize:10,color:"var(--text4)",marginTop:8,lineHeight:1.5}}>
           Δ Quartal/Jahr: Veränderung des aktuellsten Werts gegenüber Vorquartal bzw. Vorjahr.
           <span style={{color:"#10b981"}}> Grün</span> = Verbesserung,
@@ -22577,7 +22612,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
     {activeTab==="spielbetrieb"&&<SpielbetrieblTab isSuperAdmin={false} scrollToTeam={aufstellungTeam}/>}
     {activeTab==="turniere"&&<TurniereView players={players} isAdmin={false} isTrainer={false} myPlayer={myPlayer}/>}
     {activeTab==="aufstellung"&&<AufstellungView players={players} nurNachwuchs={true} scrollToTeam={aufstellungTeam}/>}
-    {activeTab==="ttr"&&<TtrView players={players}/>}
+    {activeTab==="ttr"&&<TtrView players={players} person={myPlayer}/>}
     {activeTab==="historie"&&<HistorieEigeneView myPlayer={myPlayer}/>}
     {activeTab==="historieverein"&&<HistorieVereinView players={players} modus="spieler"/>}
     {activeTab==="vmhistorie"&&<VereinsmeisterHistorie players={players}/>}
@@ -33128,7 +33163,7 @@ function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,
       roles={isMF?{...((forcePlayer&&forcePlayer.roles)||{}),mannschaftsfuehrer:true}:((forcePlayer&&forcePlayer.roles)||{erwachsene:true})}
       viewerCanEditAll={!!isMF}/>}
     {activeTab==="aufstellung"&&<AufstellungView players={players} nurErwachsene={true} scrollToTeam={aufstellungTeam}/>}
-    {activeTab==="ttr"&&<TtrView players={players}/>}
+    {activeTab==="ttr"&&<TtrView players={players} person={myPlayer}/>}
     {activeTab==="historie"&&<HistorieEigeneView myPlayer={myPlayer}/>}
     {activeTab==="historieverein"&&<HistorieVereinView players={players} modus="erwachsene"/>}
     {activeTab==="vmhistorie"&&<VereinsmeisterHistorie players={players}/>}
