@@ -1,4 +1,4 @@
-// === TTC-App · Version 652 · erstellt 31.12.2026 ===
+// === TTC-App · Version 654 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -19,7 +19,7 @@ import {
 } from "firebase/firestore";
 import {
   getStorage, ref as storageRef, uploadBytes,
-  getDownloadURL, deleteObject
+  getDownloadURL, deleteObject, getMetadata
 } from "firebase/storage";
 import { firebaseConfig } from "./firebaseConfig";
 import { EN_TEXTE } from "./i18n_en";
@@ -154,7 +154,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "652";
+const APP_VERSION = "654";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -2159,6 +2159,8 @@ const UEBUNGEN_SPALTEN=[{t:"Stufe",b:18},{t:"Nr",b:6},{t:"Bezeichnung",b:42},{t:
 function UebungenExcel({showToast}){
   const [meldung,setMeldung]=useState("");
   const [laeuft,setLaeuft]=useState(false);
+  const [hochgeladen,setHochgeladen]=useState(null);   // V654
+  useEffect(()=>onSnapshot(doc(db,"config","uebungen"),snap=>setHochgeladen(snap.exists()?snap.data():null),()=>{}),[]);
   function zeilen(){
     const kopf=UEBUNGEN_SPALTEN.map(x=>x.t);
     const vorhanden=new Map(ALL_EXERCISES.map(e=>[e.id,e]));
@@ -2244,6 +2246,7 @@ function UebungenExcel({showToast}){
         <input type="file" accept=".xlsx,.xls" style={{display:"none"}} onChange={hochladen} disabled={laeuft}/>
       </label>
     </div>
+    {hochgeladen && <UploadZeit am={hochgeladen.aktualisiert} datei={hochgeladen.datei} stil={{marginTop:8}}/>}
     {meldung && <div style={{marginTop:10,fontSize:11,color:/^Fehler/.test(meldung)?"#ef4444":"var(--text2)",lineHeight:1.5}}>{meldung}</div>}
   </div>;
 }
@@ -2313,6 +2316,7 @@ function AktuelleTabellenUpload({showToast}){
     </div>
     {akt && akt.quelle==="Click-TT-PDF" && <div style={{fontSize:11,color:"var(--text2)",marginBottom:8}}>
       {T`Aktueller Stand: ${akt.standDatum||"–"} · Saison ${akt.saison||"–"}`}
+      <UploadZeit am={akt.lastUpdated} datei={akt.datei}/>
     </div>}
     <label style={{display:"block",padding:"10px 12px",background:"var(--bg3)",border:"2px dashed var(--border2)",borderRadius:9,textAlign:"center",
       cursor:laeuft?"wait":"pointer",fontSize:12,color:laeuft?"#6b7280":"var(--text3)"}}>
@@ -4016,6 +4020,28 @@ const selT2={padding:"8px 9px",background:"var(--bg)",border:"1px solid var(--bo
 // ─── HISTORIE SPIELE — Upload und Ansichten ──────────────────────────────────
 
 // Lädt die Ablage config/historie_spiele und hält sie aktuell.
+// ─── V654: Zeitpunkt von Uploads ─────────────────────────────────────────────
+// Uploads mit eigenem Zeitstempel (Aufstellungen, Tabellen, Fotos …) nutzen diesen. Alle
+// anderen (Importe, Urkundenmuster, Unterschriften, Wappen, Artikelfotos) stehen gesammelt in
+// config/uploadStand → { <schlüssel>: { am, datei } }. Bei Bildern wird kein Dateiname gespeichert.
+function useUploadStand(){
+  const [stand,setStand]=useState({});
+  useEffect(()=>onSnapshot(doc(db,"config","uploadStand"),snap=>setStand(snap.exists()?snap.data():{}),()=>{}),[]);
+  return stand;
+}
+async function merkeUpload(schluessel, datei=""){
+  try{ await setDoc(doc(db,"config","uploadStand"),{[schluessel]:{am:Date.now(),datei}},{merge:true}); }
+  catch(e){ /* nur eine Zusatzangabe – der Upload selbst ist gespeichert */ }
+}
+function uploadZeit(ts){
+  return new Date(ts).toLocaleString(SPR_LOC,{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+T(" Uhr");
+}
+function UploadZeit({am, datei, stil}){
+  return <div style={{fontSize:10,color:"var(--text3)",marginTop:3,lineHeight:1.4,overflowWrap:"anywhere",...stil}}>
+    {T("Hochgeladen:")} {am?uploadZeit(am):T("nicht erfasst")}{datei?` · ${datei}`:""}
+  </div>;
+}
+
 function useHistorieStore(){
   const [store,setStore]=useState({dateien:{}});
   const [laedt,setLaedt]=useState(true);
@@ -4381,7 +4407,7 @@ function useTurniererfolgeExtern(){
   const [store,setStore]=useState({personen:{}});
   useEffect(()=>{
     const u=onSnapshot(doc(db,"config","turniererfolge_extern"),
-      snap=>setStore(snap.exists()?{personen:(snap.data().personen||{})}:{personen:{}}), ()=>{});
+      snap=>setStore(snap.exists()?{personen:(snap.data().personen||{}),importAm:snap.data().lastUpdated||null,importDatei:snap.data().datei||""}:{personen:{}}), ()=>{});
     return u;
   },[]);
   return store;
@@ -4840,7 +4866,7 @@ function TurniererfolgeExportImport({ players=[], showToast }){
       try{
         const personen={};
         for(const [key,e] of erg.extern) personen[key]=e;
-        await setDoc(doc(db,"config","turniererfolge_extern"),{personen,lastUpdated:Date.now()});
+        await setDoc(doc(db,"config","turniererfolge_extern"),{personen,datei:file.name,lastUpdated:Date.now()});
       }catch(err){ externFehler=T("Speichern der Personen außerhalb des Spielerstamms fehlgeschlagen: ")+(err?.message||"unbekannt"); }
       setMeldung([
         T`${erg.zeilen} Turniererfolg(e) aus Reiter „${blatt}“ eingelesen.`,
@@ -4884,6 +4910,7 @@ function TurniererfolgeExportImport({ players=[], showToast }){
         <input type="file" disabled={importLaeuft} onChange={importieren} style={{display:"none"}}/>
       </label>
     </div>
+    <UploadZeit am={externStore.importAm} datei={externStore.importDatei} stil={{marginTop:8}}/>
     {meldung && <div style={{fontSize:11,color:"var(--text3)",marginTop:10,whiteSpace:"pre-line",lineHeight:1.6}}>{meldung}</div>}
   </div>;
 }
@@ -5048,6 +5075,7 @@ function HistorieSpieleUpload({ showToast, players=[] }){
       {excelLaeuft?"⏳ Wird gelesen…":"📗 Excel-Datei auswählen"}
       <input type="file" disabled={excelLaeuft} onChange={excelVerarbeiten} style={{display:"none"}}/>
     </label>
+    {manuelle.length>0 && <UploadZeit am={Math.max(0,...manuelle.map(([,e])=>e.stand||0))} datei={manuelle[0][1].dateiname} stil={{marginTop:6}}/>}
     {excelMeldung && <div style={{fontSize:11,color:"var(--text3)",marginTop:10,whiteSpace:"pre-line",lineHeight:1.6}}>{excelMeldung}</div>}
     {manuelle.length>0 && <div style={{marginTop:8,textAlign:"right"}}>
       <button onClick={manuelleLoeschen} style={{background:"#ef444422",border:"1px solid #ef444444",borderRadius:7,
@@ -5105,6 +5133,7 @@ function HistorieSpieleUpload({ showToast, players=[] }){
                   {teamsVon(eintrag).length?" · "+teamsVon(eintrag).join(", "):""}
                   {eintrag?.dateiname?T` · aus „${eintrag.dateiname}“`:""}
                 </div>
+                <UploadZeit am={eintrag?.stand}/>
               </div>
               <button onClick={()=>eintragLoeschen(key)} title="entfernen" style={{background:"#ef444422",
                 border:"1px solid #ef444444",borderRadius:7,color:"#ef4444",fontSize:12,padding:"4px 9px",cursor:"pointer"}}>🗑</button>
@@ -13019,6 +13048,7 @@ function FaksimileEditor({showToast}) {
   const [vereinAktiv,setVereinAktiv] = useState(0);
   const [tlAktiv,setTlAktiv]   = useState(0);
   const [busy,setBusy]         = useState("");
+  const uploadStand=useUploadStand();   // V654
 
   useEffect(()=>{
     (async()=>{
@@ -13038,8 +13068,8 @@ function FaksimileEditor({showToast}) {
   },[]);
 
   async function speichere(feld, wert){
-    try{ await setDoc(doc(db,"config","faksimile"),{[feld]:wert},{merge:true}); }
-    catch(e){ window.alert(T("Fehler beim Speichern:\n")+(e.message||e)); }
+    try{ await setDoc(doc(db,"config","faksimile"),{[feld]:wert},{merge:true}); return true; }
+    catch(e){ window.alert(T("Fehler beim Speichern:\n")+(e.message||e)); return false; }
   }
 
   async function upload(rolle, idx, file){
@@ -13049,10 +13079,11 @@ function FaksimileEditor({showToast}) {
       // Faksimile: schmales, breites Bild – auf Unterschriftsgröße herunterrechnen.
       const dataUrl = await komprimiereBild(file, { maxBreite:600, maxHoehe:220, maxLen:200000 });
       if(rolle==="verein"){
-        const neu=[...verein]; neu[idx]=dataUrl; setVerein(neu); await speichere("faksimileVerein",neu);
+        const neu=[...verein]; neu[idx]=dataUrl; setVerein(neu); if(!await speichere("faksimileVerein",neu)){ setBusy(""); return; }
       } else {
-        const neu=[...tl]; neu[idx]=dataUrl; setTl(neu); await speichere("faksimileTL",neu);
+        const neu=[...tl]; neu[idx]=dataUrl; setTl(neu); if(!await speichere("faksimileTL",neu)){ setBusy(""); return; }
       }
+      await merkeUpload("faksimile_"+key);
       showToast("Faksimile gespeichert ✍️","✍️");
     }catch(err){ window.alert(err&&err.message?err.message:T("Bild konnte nicht verarbeitet werden.")); }
     setBusy("");
@@ -13086,6 +13117,7 @@ function FaksimileEditor({showToast}) {
               {busy===key?"⏳":(bild?"Ersetzen":"Hochladen")}
               <input type="file" accept="image/*" style={{display:"none"}} disabled={busy===key} onChange={e=>upload(rolle,idx,e.target.files?.[0])}/>
             </label>
+            {bild&&<UploadZeit am={uploadStand["faksimile_"+key]?.am} stil={{margin:"0 0 5px",textAlign:"center"}}/>}
             <div style={{display:"flex",gap:4}}>
               <button type="button" onClick={()=>setzeAktiv(rolle,idx)} disabled={!bild} style={{flex:1,padding:"4px",borderRadius:6,fontSize:10,fontWeight:700,cursor:bild?"pointer":"not-allowed",
                 border:`1px solid ${istAktiv?"#10b981":"var(--border2)"}`,background:istAktiv?"#10b981":"transparent",color:istAktiv?"#fff":"var(--text3)"}}>
@@ -13161,12 +13193,14 @@ function UebungsUrkundenEditor({showToast}) {
       const neu = {...muster, [key]:dataUrl};
       setMuster(neu);
       await setDoc(doc(db,"config","clubConfig"),{uebungsUrkunden:neu},{merge:true});
+      await merkeUpload("uebungsUrkunde_"+key);
       URK_CACHE.muster=null; URK_CACHE.jpeg={};   // V496: neues Muster sofort verwenden
       showToast("Muster gespeichert 🏅","🏅");
     }catch(err){ window.alert(err&&err.message?err.message:T("Bild konnte nicht verarbeitet werden.")); }
     setBusy("");
   }
 
+  const uploadStand=useUploadStand();   // V654
   // V512: Layout (Ort/Datum, Logo, Rahmen) mit Vorschau
   const [layout,setLayout]=useState(null);
   const [logo,setLogo]=useState("");
@@ -13230,6 +13264,7 @@ function UebungsUrkundenEditor({showToast}) {
                 {busy===key?"⏳":(bild?"Ersetzen":"Hochladen")}
                 <input type="file" accept="image/*" style={{display:"none"}} disabled={busy===key} onChange={e=>upload(key,e.target.files?.[0])}/>
               </label>
+              {bild&&<UploadZeit am={uploadStand["uebungsUrkunde_"+key]?.am} stil={{margin:"0 0 5px",textAlign:"center"}}/>}
               {bild&&<button type="button" onClick={()=>entferne(key)} style={{width:"100%",padding:"4px",borderRadius:6,fontSize:10,border:"1px solid #ef444466",background:"#ef444422",color:"#ef4444",cursor:"pointer"}}>✕ entfernen</button>}
             </div>;
           })}
@@ -13246,17 +13281,18 @@ function UebungsUrkundenEditor({showToast}) {
 // V529: Muster der Trainingsteilnahme-Urkunden (5 Stufen, ohne Gruppen-Unterscheidung)
 function TrainingsUrkundenEditor({showToast}) {
   const [muster,setMuster]=useState({});
+  const [zeiten,setZeiten]=useState({});   // V654
   const [busy,setBusy]=useState("");
   const [probeStufe,setProbeStufe]=useState("gold");
   const [probe,setProbe]=useState(null);
   useEffect(()=>{
     (async()=>{
-      const neu={};
+      const neu={}, zt={};
       for(const st of TRAININGS_URKUNDEN_STUFEN){
         try{ const snap=await getDoc(doc(db,"config","trainingsUrkunde_"+st.key));
-          if(snap.exists()&&snap.data().bild) neu[st.key]=snap.data().bild; }catch(e){}
+          if(snap.exists()&&snap.data().bild){ neu[st.key]=snap.data().bild; zt[st.key]=snap.data().geaendert; } }catch(e){}
       }
-      setMuster(neu);
+      setMuster(neu); setZeiten(zt);
     })();
   },[]);
   async function upload(key, file){
@@ -13266,7 +13302,7 @@ function TrainingsUrkundenEditor({showToast}) {
       const dataUrl=await komprimiereBild(file, { maxBreite:1240, maxHoehe:1754, maxLen:900000 });
       await setDoc(doc(db,"config","trainingsUrkunde_"+key),{bild:dataUrl, geaendert:Date.now()});
       delete TB_URK_CACHE[key];
-      setMuster(m=>({...m,[key]:dataUrl}));
+      setMuster(m=>({...m,[key]:dataUrl})); setZeiten(z=>({...z,[key]:Date.now()}));
       showToast("Muster gespeichert 🎖️","🎖️");
     }catch(err){ window.alert(err&&err.message?err.message:T("Bild konnte nicht verarbeitet werden.")); }
     setBusy("");
@@ -13313,6 +13349,7 @@ function TrainingsUrkundenEditor({showToast}) {
             {busy===key?"⏳":(bild?"Ersetzen":"Hochladen")}
             <input type="file" accept="image/*" style={{display:"none"}} disabled={busy===key} onChange={e=>upload(key,e.target.files?.[0])}/>
           </label>
+          {bild&&<UploadZeit am={zeiten[key]} stil={{margin:"0 0 5px",textAlign:"center"}}/>}
           {bild&&<button type="button" onClick={()=>entferne(key)} style={{width:"100%",padding:"4px",borderRadius:6,fontSize:10,border:"1px solid #ef444466",background:"#ef444422",color:"#ef4444",cursor:"pointer"}}>✕ entfernen</button>}
         </div>;
       })}
@@ -14471,6 +14508,7 @@ function VereinsbereichPanel({user, players=[]}){
     }catch(e){ setMeldung(T("Fehler: ")+(e&&e.message||e)); }
     setLaeuft(false);
   }
+  const uploadStand=useUploadStand();   // V654
   async function wiederherstellen(e){
     const f=e.target.files&&e.target.files[0]; e.target.value="";
     if(!f || laeuft) return;
@@ -14482,6 +14520,7 @@ function VereinsbereichPanel({user, players=[]}){
       if(wiederZiel!=="verein" && window.prompt(T("Zur Bestätigung bitte WIEDERHERSTELLEN eingeben:"))!=="WIEDERHERSTELLEN") return;
       setLaeuft(true); setMeldung("Lese Datei …");
       const n=await ausSicherungWiederherstellen(daten, zielWurzel, setMeldung);
+      await merkeUpload("sicherungsdatei",f.name);
       setMeldung(T`✅ ${n} Dokumente wiederhergestellt.`);
     }catch(err){ setMeldung(T("Fehler: ")+(err&&err.message||err)); }
     setLaeuft(false);
@@ -14557,6 +14596,7 @@ function VereinsbereichPanel({user, players=[]}){
         <button onClick={()=>dateiRef.current&&dateiRef.current.click()} disabled={laeuft} style={{...btn,background:"#f59e0b",color:"#fff"}}>📂 Sicherungsdatei wählen …</button>
         <input ref={dateiRef} type="file" accept="application/json,.json" onChange={wiederherstellen} style={{display:"none"}}/>
       </div>
+      {uploadStand.sicherungsdatei && <UploadZeit am={uploadStand.sicherungsdatei.am} datei={uploadStand.sicherungsdatei.datei} stil={{marginTop:8}}/>}
     </div>
   </div>;
 }
@@ -14957,6 +14997,7 @@ function BrandingEditor({showToast, teil="alles"}) {
     }).catch(()=>setLoaded(true));
   },[]);
 
+  const uploadStand=useUploadStand();   // V654
   async function saveText() {
     setSaving(true);
     try {
@@ -14975,6 +15016,7 @@ function BrandingEditor({showToast, teil="alles"}) {
       const dataUrl = await komprimiereBild(file, { maxBreite:512, maxHoehe:512, maxLen:400000 });
       setLogo(dataUrl);
       await setDoc(doc(db,"config","clubConfig"),{name:name.trim(),subtitle:subtitle.trim(),loginFooter:loginFooter.trim(),logo:dataUrl,urkunde},{merge:true});
+      await merkeUpload("wappen");
       showToast("Wappen gespeichert 🖼️","🖼️");
     }catch(err){
       window.alert(err && err.message ? err.message : T("Das Wappen konnte nicht verarbeitet werden."));
@@ -14999,6 +15041,7 @@ function BrandingEditor({showToast, teil="alles"}) {
       const dataUrl = await komprimiereBild(file, { maxBreite:1240, maxHoehe:1754, maxLen:900000 });
       setUrkunde(dataUrl);
       await setDoc(doc(db,"config","clubConfig"),{name:name.trim(),subtitle:subtitle.trim(),loginFooter:loginFooter.trim(),logo,urkunde:dataUrl},{merge:true});
+      await merkeUpload("urkundenVorlage");
       showToast("Urkunden-Vorlage gespeichert 📜","📜");
     }catch(err){
       window.alert(err && err.message ? err.message : T("Die Vorlage konnte nicht verarbeitet werden."));
@@ -15062,6 +15105,7 @@ function BrandingEditor({showToast, teil="alles"}) {
       <input type="file" accept="image/*" style={{display:"none"}} disabled={logoSaving}
         onChange={e=>saveLogo(e.target.files?.[0])}/>
     </label>
+    {logo&&<UploadZeit am={uploadStand.wappen?.am} stil={{marginTop:6,textAlign:"center"}}/>}
     {logo&&<button onClick={deleteLogo} style={{marginTop:6,width:"100%",padding:6,
       background:"#ef444422",border:"1px solid #ef444466",borderRadius:6,color:"#ef4444",fontSize:11,cursor:"pointer"}}>
       ✕ Wappen entfernen
@@ -15082,6 +15126,7 @@ function BrandingEditor({showToast, teil="alles"}) {
       <input type="file" accept="image/*" style={{display:"none"}} disabled={urkundeSaving}
         onChange={e=>saveUrkunde(e.target.files?.[0])}/>
     </label>
+    {urkunde&&<UploadZeit am={uploadStand.urkundenVorlage?.am} stil={{marginTop:6,textAlign:"center"}}/>}
     {urkunde&&<button onClick={deleteUrkunde} style={{marginTop:6,width:"100%",padding:6,
       background:"#ef444422",border:"1px solid #ef444466",borderRadius:6,color:"#ef4444",fontSize:11,cursor:"pointer"}}>
       ✕ Urkunden-Vorlage entfernen
@@ -15100,6 +15145,7 @@ function ArtikelFotoVerwaltung({showToast}) {
   const [fotos,setFotos]=useState({});
   const [zoomFoto,setZoomFoto]=useState(null);
   const [offen,setOffen]=useState(false);
+  const uploadStand=useUploadStand();   // V654
 
   useEffect(()=>{
     const u=onSnapshot(doc(db,"config","bestellungKatalog"),snap=>{
@@ -15114,7 +15160,9 @@ function ArtikelFotoVerwaltung({showToast}) {
     const reader=new FileReader();
     reader.onload=async e=>{
       const updated={...fotos,[artikelId]:e.target.result};
-      await setDoc(doc(db,"config","bestellungKatalog"),{fotos:updated},{merge:true}).catch(err=>window.alert(T("Fehler: ")+(err.message||"")));
+      try{ await setDoc(doc(db,"config","bestellungKatalog"),{fotos:updated},{merge:true}); }
+      catch(err){ window.alert(T("Fehler: ")+(err.message||"")); return; }   // V654: kein „gespeichert“ nach Fehler
+      await merkeUpload("artikelfoto_"+artikelId);
       notify("Foto gespeichert 🖼️","🖼️");
     };
     reader.readAsDataURL(file);
@@ -15151,6 +15199,7 @@ function ArtikelFotoVerwaltung({showToast}) {
               </label>
               {fotos[a.id] && <button onClick={()=>deleteFoto(a.id)} style={{fontSize:10,color:"#ef4444",background:"none",border:"none",cursor:"pointer",padding:0}}>entfernen</button>}
             </div>
+            {fotos[a.id] && <UploadZeit am={uploadStand["artikelfoto_"+a.id]?.am}/>}
           </div>
         </div>
       ))}
@@ -15173,6 +15222,7 @@ function EhrungenImport({players, showToast}) {
   const [log,setLog]=useState(null);
   const [offen,setOffen]=useState(false);
   const inputRef=useRef(null);
+  const uploadStand=useUploadStand();   // V654
 
   const istErwachsener=(p)=> (p.group==="Erwachsene") || (p.roles?.erwachsene===true);
 
@@ -15236,6 +15286,7 @@ function EhrungenImport({players, showToast}) {
         }
       }
 
+      await merkeUpload("ehrungen",file.name);
       setLog({
         zeilen:rows.length,
         personenInCsv:byPerson.size,
@@ -15260,6 +15311,7 @@ function EhrungenImport({players, showToast}) {
     </div>
     <input ref={inputRef} type="file" accept=".csv" onChange={handleFile} disabled={importing}
       style={{fontSize:12,color:"var(--text2)"}}/>
+    <UploadZeit am={uploadStand.ehrungen?.am} datei={uploadStand.ehrungen?.datei} stil={{marginTop:8}}/>
     {importing&&<div style={{marginTop:8,fontSize:12,color:"#f59e0b"}}>⏳ Import läuft…</div>}
     {log&&<div style={{marginTop:12,background:"var(--bg3)",borderRadius:9,padding:12}}>
       <div style={{fontSize:14,fontWeight:800,color:"#10b981",marginBottom:8}}>
@@ -16159,10 +16211,6 @@ function TtrUpload({ showToast }){
   const [uploading,setUploading]=useState(false);
   const [info,setInfo]=useState(null); // {stichtage, anzahl, pdfName, lastUpdated}
 
-  function mesz(ts){
-    if(!ts) return "—";
-    return new Date(ts).toLocaleString(SPR_LOC,{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+T(" Uhr");
-  }
   async function reload(){
     try{
       const snap=await getDoc(doc(db,"config","ttrListe"));
@@ -16296,7 +16344,7 @@ function TtrUpload({ showToast }){
     {info && <div style={{marginTop:12,fontSize:11,color:"var(--text3)",lineHeight:1.7}}>
       <div><b style={{color:"var(--text2)"}}>{info.anzahl}</b> Personen · <b style={{color:"var(--text2)"}}>{info.stichtage.length}</b> Quartale</div>
       <div>Stichtage: {info.stichtage.join(" · ")}</div>
-      <div>Datei: {info.pdfName||"—"} · Stand: {mesz(info.lastUpdated)}</div>
+      <UploadZeit am={info.lastUpdated} datei={info.pdfName} stil={{fontSize:11}}/>
       {info.pdfName && <button onClick={openPdf} style={{marginTop:6,padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>📄 Gespeicherte PDF öffnen</button>}
     </div>}
   </div>;
@@ -17042,6 +17090,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     return "";
   }
 
+  const uploadStand=useUploadStand();   // V654
   async function handleJoinImport(e) {
     const file=e.target.files?.[0]; if(!file) return;
     setJoinImporting(true); setJoinNotFound([]);
@@ -17074,6 +17123,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         count++;
       }
       if(notFound.length) setJoinNotFound(notFound);
+      if(count) await merkeUpload("beitritte",file.name);
       showToast(count>0?T`${count} Beitrittsdaten importiert`:"Keine importiert","📅");
     } catch(err){showToast(T("Fehler: ")+err.message,"❌");}
     setJoinImporting(false); e.target.value="";
@@ -17216,6 +17266,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         }
       }
       setPersonImportLog({updated,created,errors,withLogin:createdWithLogin});
+      if(updated||created) await merkeUpload("personen",file.name);
       showToast(T`${updated} aktualisiert, ${created} neu angelegt`,"✅");
     } catch(err){showToast(T("Fehler: ")+err.message,"❌");}
     setPersonImporting(false); e.target.value="";
@@ -19121,6 +19172,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                 onChange={handlePersonImport} disabled={personImporting}/>
             </label>
           </div>
+          <UploadZeit am={uploadStand.personen?.am} datei={uploadStand.personen?.datei} stil={{marginTop:8}}/>
           {personImportLog&&<div style={{marginTop:10,padding:10,background:"var(--bg)",borderRadius:9,fontSize:11,color:"var(--text2)"}}>
             <div style={{color:"#10b981",fontWeight:700}}>✅ {personImportLog.updated} aktualisiert · {personImportLog.created} neu angelegt</div>
             {personImportLog.withLogin>0&&<div style={{marginTop:4,color:"var(--text3)"}}>
@@ -21310,6 +21362,7 @@ function GeburtstageTab({players,showToast}) {
     return "";
   }
 
+  const uploadStand=useUploadStand();   // V654
   async function handleExcelUpload(e) {
     const file=e.target.files?.[0];
     if (!file) return;
@@ -21347,6 +21400,7 @@ function GeburtstageTab({players,showToast}) {
       }
       // Punkt 2: Nicht-importierte anzeigen
       if(notFound.length||failed.length) setNotFoundList([...notFound,...failed]);
+      if(count) await merkeUpload("geburtstage",file.name);
       showToast(count>0?T`${count} Geburtstage importiert`:"Keine importiert","🎂");
     } catch(err){
       showToast(T("Fehler: ")+err.message,"❌");
@@ -21369,6 +21423,7 @@ function GeburtstageTab({players,showToast}) {
         <input type="file" accept=".xlsx,.xls,.csv" style={{display:"none"}} onChange={handleExcelUpload} disabled={uploading}/>
       </label>
     </div>
+    <UploadZeit am={uploadStand.geburtstage?.am} datei={uploadStand.geburtstage?.datei} stil={{margin:"-4px 0 10px",textAlign:"end"}}/>
 
     {/* Punkt 2: Nicht-gefundene anzeigen */}
     {notFoundList.length>0&&<div style={{background:"#ef444422",border:"1px solid #ef444466",borderRadius:10,padding:"10px 14px",marginBottom:12}}>
@@ -23598,12 +23653,6 @@ function AufstellungUpload({showToast}) {
   // Alle möglichen Keys — dynamisch erkennen via Meta-Doc
   const ALL_KEYS=bekannteAufstellungKeys().slice().reverse();   // V501: aus den gepflegten Saisons (älteste zuerst)
 
-  function mesz(ts){
-    if(!ts) return "—";
-    const d=new Date(ts+0);
-    return d.toLocaleString(SPR_LOC,{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+T(" Uhr");
-  }
-
   function reload(){
     Promise.all(ALL_KEYS.map(k=>
       getDoc(doc(db,"config",k))
@@ -23869,9 +23918,7 @@ function AufstellungUpload({showToast}) {
             <button onClick={()=>deleteEntry(a.id,label)}
               style={{fontSize:11,color:"#ef4444",background:"none",border:"none",cursor:"pointer",padding:"0 4px"}}>🗑️</button>
           </div>
-          {a.lastUpdated&&<div style={{fontSize:10,color:"var(--text4)",marginTop:3}}>
-            Hochgeladen: {mesz(a.lastUpdated)}
-          </div>}
+          <UploadZeit am={a.lastUpdated}/>
         </div>;
       })}
     </div>}
@@ -24180,11 +24227,12 @@ function SpielerfotosUpload({ players=[], showToast }){
   const [fotos,setFotos]=useState({});     // {playerId: dataUrl}
   const [busy,setBusy]=useState({});
   const [suche,setSuche]=useState("");
+  const [zeiten,setZeiten]=useState({});   // V654
 
   useEffect(()=>{
     const u=onSnapshot(collection(db,"spielerFotos"),snap=>{
-      const m={}; snap.forEach(d=>{ const v=d.data(); if(v&&v.dataUrl) m[d.id]=v.dataUrl; });
-      setFotos(m);
+      const m={}, zt={}; snap.forEach(d=>{ const v=d.data(); if(v&&v.dataUrl){ m[d.id]=v.dataUrl; zt[d.id]=v.ts; } });
+      setFotos(m); setZeiten(zt);
     },()=>{});
     return u;
   },[]);
@@ -24226,7 +24274,7 @@ function SpielerfotosUpload({ players=[], showToast }){
             display:"flex",alignItems:"center",justifyContent:"center",border:"1px solid var(--border)"}}>
             {foto?<img src={foto} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:15}}>🏓</span>}
           </div>
-          <div style={{flex:1,minWidth:0,fontSize:12,fontWeight:700,color:"var(--text)"}}>{personAnzeigeName(pl)} {pl.fotoApp===false?"🚫":pl.fotoApp===true?"✅":"❔"}</div>
+          <div style={{flex:1,minWidth:0,fontSize:12,fontWeight:700,color:"var(--text)"}}>{personAnzeigeName(pl)} {pl.fotoApp===false?"🚫":pl.fotoApp===true?"✅":"❔"}{foto&&<UploadZeit am={zeiten[pl.id]} stil={{fontWeight:400}}/>}</div>
           <label style={{padding:"6px 10px",background:"var(--bg3)",border:"1px dashed var(--border2)",borderRadius:8,
             cursor:b?"not-allowed":"pointer",fontSize:11,color:b?"#6b7280":"var(--text2)",fontWeight:600}}>
             {b?"⏳":"📎 Upload"}
@@ -26081,6 +26129,7 @@ function SpiellokaleVerwaltung({ showToast }){
     }catch(e){ setExcelMeldung(T("Export fehlgeschlagen: ")+(e?.message||"unbekannt")); }
     setExcelBusy(false);
   }
+  const uploadStand=useUploadStand();   // V654
   async function excelImport(e){
     const file=(e.target.files||[])[0];
     e.target.value="";
@@ -26107,6 +26156,7 @@ function SpiellokaleVerwaltung({ showToast }){
       for(const n of neu) if(!liste.some(v=>gleich(n,v))){ liste.push(n); neuAngelegt++; }
       liste.sort((a,b)=>String(a.verein).localeCompare(String(b.verein),"de"));
       await speichereAlle(liste);
+      await merkeUpload("spiellokale",file.name);
       const mitKoord=neu.reduce((s,v)=>s+v.lokale.filter(l=>l.koordinaten).length,0);
       const lokAnz=neu.reduce((s,v)=>s+v.lokale.length,0);
       setExcelMeldung(T`Übernommen: ${lokAnz} Spiellokal(e) von ${neu.length} Verein(en) – ${geaendert} aktualisiert, ${neuAngelegt} neu, ${mitKoord} mit Koordinaten.`
@@ -26208,6 +26258,7 @@ function SpiellokaleVerwaltung({ showToast }){
           <input type="file" accept=".xlsx,.xls,.csv" onChange={excelImport} disabled={excelBusy} style={{display:"none"}}/>
         </label>
       </div>
+      <UploadZeit am={uploadStand.spiellokale?.am} datei={uploadStand.spiellokale?.datei} stil={{marginTop:6}}/>
       {excelBusy && <div style={{fontSize:11,color:"var(--text3)",marginTop:6}}>⏳ Einen Moment …</div>}
       {excelMeldung && <div style={{fontSize:11,color:/fehlgeschlagen|Nichts übernommen/.test(excelMeldung)?"#ef4444":"var(--text2)",marginTop:6,whiteSpace:"pre-line"}}>{excelMeldung}</div>}
     </div>
@@ -26571,6 +26622,8 @@ function HalleninfoVerwaltung({showToast}) {
       const orig = editId!=="neu" ? infos.find(x=>x.id===editId) : null;
       const ts = datumZuTs(datum, orig?.ts);
       const daten = { titel:titel.trim(), text:text.trim(), fotos, ts, fixiert:!!fixiert };
+      const fotosAm = fotos.some(f=>!(orig?.fotos||[]).includes(f)) ? Date.now() : (orig?.fotosAm||null);   // V654
+      if(fotos.length && fotosAm) daten.fotosAm=fotosAm;
       if(editId==="neu"){
         await addDoc(collection(db,"halleninfos"), daten);
         showToast&&showToast("Halleninfo angelegt","✅");
@@ -26644,6 +26697,7 @@ function HalleninfoVerwaltung({showToast}) {
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{info.titel||"(ohne Titel)"}</div>
               <div style={{fontSize:10,color:"var(--text4)"}}>{fmtDatum(info.ts)}{fotos2.length>0?T` · ${fotos2.length} Foto${fotos2.length>1?"s":""}`:""}</div>
+              {fotos2.length>0&&<UploadZeit am={info.fotosAm}/>}
             </div>
             <button onClick={()=>toggleFixiert(info)} title={info.fixiert?"Fixierung aufheben":"Oben fixieren"} style={{padding:"5px 9px",background:info.fixiert?"#f59e0b22":"var(--bg3)",border:`1px solid ${info.fixiert?"#f59e0b55":"var(--border2)"}`,borderRadius:8,color:info.fixiert?"#b45309":"var(--text3)",fontSize:11,fontWeight:700,cursor:"pointer"}}>📌</button>
             <button onClick={()=>starteBearbeiten(info)} style={{padding:"5px 10px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:600,cursor:"pointer"}}>✏️</button>
@@ -26666,18 +26720,19 @@ const WOCHENTAG_IDX = { "Montag":1,"Dienstag":2,"Mittwoch":3,"Donnerstag":4,"Fre
 function useTrainingszeiten(){
   const [zeiten,setZeiten]=useState([]);
   const [fotos,setFotos]=useState({});   // {trainerId: dataUrl}
+  const [fotoZeiten,setFotoZeiten]=useState({});   // V654
   const [loading,setLoading]=useState(true);
   useEffect(()=>{
     const u1=onSnapshot(doc(db,"config","trainingszeiten"),snap=>{
       setZeiten(snap.exists()?(snap.data().eintraege||[]):[]); setLoading(false);
     },()=>{setZeiten([]);setLoading(false);});
     const u2=onSnapshot(collection(db,"trainerFotos"),snap=>{
-      const m={}; snap.forEach(d=>{const v=d.data(); if(v&&v.dataUrl) m[d.id]=v.dataUrl;});
-      setFotos(m);
+      const m={}, zt={}; snap.forEach(d=>{const v=d.data(); if(v&&v.dataUrl){ m[d.id]=v.dataUrl; zt[d.id]=v.ts; }});
+      setFotos(m); setFotoZeiten(zt);
     },()=>{});
     return ()=>{u1&&u1();u2&&u2();};
   },[]);
-  return { zeiten, fotos, loading };
+  return { zeiten, fotos, fotoZeiten, loading };
 }
 
 // Anzeige-Reiter „Zeiten" für alle Funktionen.
@@ -26736,7 +26791,7 @@ function TrainingszeitenView({ players=[] }){
 
 // Verwaltungs-Abschnitt: Trainingszeiten erfassen + Trainerfotos hochladen.
 function TrainingszeitenVerwaltung({ players=[], showToast }){
-  const { zeiten, fotos } = useTrainingszeiten();
+  const { zeiten, fotos, fotoZeiten } = useTrainingszeiten();
   const [neu,setNeu]=useState({tag:"Montag",zeitVon:"",zeitBis:"",gruppe:"",trainerIds:["","",""]});
   const [busy,setBusy]=useState(false);
   const [editIdx,setEditIdx]=useState(null); // Index des gerade bearbeiteten Eintrags oder null
@@ -26883,7 +26938,7 @@ function TrainingszeitenVerwaltung({ players=[], showToast }){
             <div style={{width:40,height:40,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:"var(--bg3)",display:"flex",alignItems:"center",justifyContent:"center",border:"1px solid var(--border)"}}>
               {foto?<img src={foto} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:16}}>🏓</span>}
             </div>
-            <div style={{flex:1,minWidth:0,fontSize:12,fontWeight:700,color:"var(--text)"}}>{trainerName(tid)}</div>
+            <div style={{flex:1,minWidth:0,fontSize:12,fontWeight:700,color:"var(--text)"}}>{trainerName(tid)}{foto&&<UploadZeit am={fotoZeiten[tid]} stil={{fontWeight:400}}/>}</div>
             <label style={{padding:"6px 10px",background:"var(--bg3)",border:"1px dashed var(--border2)",borderRadius:8,cursor:busyF?"not-allowed":"pointer",fontSize:11,color:busyF?"#6b7280":"var(--text2)",fontWeight:600}}>
               {busyF?"⏳":"📎 Upload"}
               <input type="file" accept="image/*" style={{display:"none"}} disabled={busyF} onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value="";trainerFotoUpload(tid,f);}}/>
@@ -26897,6 +26952,7 @@ function TrainingszeitenVerwaltung({ players=[], showToast }){
 }
 
 function MannschaftsfotosUpload({showToast}) {  const [teamPhotos,setTeamPhotos] = useState({});   // {key: dataUrl} aus der Collection
+  const [fotoZeiten,setFotoZeiten] = useState({});   // V654
   const [legacyPhotos,setLegacyPhotos] = useState({}); // altes Sammeldokument config/teamPhotos
   const [uploading,setUploading] = useState({});
   const [selSeasonKey,setSelSeasonKey] = useState((SEASONS.find(s=>s.current)||SEASONS[0]).key);
@@ -26907,8 +26963,8 @@ function MannschaftsfotosUpload({showToast}) {  const [teamPhotos,setTeamPhotos]
     // Neue Struktur: je Foto ein Dokument in der Collection "teamPhotos" (umgeht die
     // 1-MiB-Grenze eines einzelnen Sammeldokuments).
     const u1 = onSnapshot(collection(db,"teamPhotos"), snap=>{
-      const m={}; snap.forEach(d=>{ const v=d.data(); if(v && v.dataUrl) m[d.id]=v.dataUrl; });
-      setTeamPhotos(m);
+      const m={}, zt={}; snap.forEach(d=>{ const v=d.data(); if(v && v.dataUrl){ m[d.id]=v.dataUrl; zt[d.id]=v.ts; } });
+      setTeamPhotos(m); setFotoZeiten(zt);
     },()=>{});
     // Altbestand aus dem früheren Sammeldokument (nur lesend, als Fallback/Anzeige).
     const u2 = onSnapshot(doc(db,"config","teamPhotos"), snap=>{
@@ -26979,6 +27035,7 @@ function MannschaftsfotosUpload({showToast}) {  const [teamPhotos,setTeamPhotos]
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:12,fontWeight:700,color:"var(--text)"}}>{t.name}</div>
             <div style={{fontSize:10,color:"var(--text4)"}}>{foto?"Foto vorhanden":"kein Foto"}</div>
+            {foto&&<UploadZeit am={fotoZeiten[`${seasonSlug}_${t.id}`]}/>}
           </div>
           <label style={{flexShrink:0,padding:"6px 10px",background:"var(--bg3)",border:"1px dashed var(--border2)",borderRadius:8,cursor:busy?"not-allowed":"pointer",fontSize:11,color:busy?"#6b7280":"var(--text2)",fontWeight:600}}>
             {busy?"⏳":"📎 Upload"}
@@ -27021,8 +27078,11 @@ function MannschaftenVerwaltung({showToast, pokal=false}) {
     const reader = new FileReader();
     reader.onload = async(e)=>{
       const dataUrl = e.target.result;
-      const updated = {...teamFiles, [fileKey]:dataUrl, [`${fileKey}_name`]:file.name};
-      await setDoc(doc(db,"config",DATEI_DOC),updated,{merge:true}).catch(()=>{});
+      const updated = {...teamFiles, [fileKey]:dataUrl, [`${fileKey}_name`]:file.name, [`${fileKey}_am`]:Date.now()};
+      try{ await setDoc(doc(db,"config",DATEI_DOC),updated,{merge:true}); }
+      catch(err){   // V654: ein gescheiterter Upload gilt nicht mehr als hochgeladen
+        showToast(T("Fehler: ")+(err.message||err),"❌"); setUploading(p=>({...p,[fileKey]:false})); return;
+      }
       setTeamFiles(updated);
       // Bei Spielcode-PDFs (Key endet auf "_code"): Spielcodes auslesen und je Mannschaft
       // strukturiert speichern, damit der Vereinsspielplan sie den Spielen zuordnen kann.
@@ -27085,7 +27145,7 @@ function MannschaftenVerwaltung({showToast, pokal=false}) {
 
   async function handleDelete(fileKey) {
     const updated = {...teamFiles};
-    delete updated[fileKey]; delete updated[`${fileKey}_name`];
+    delete updated[fileKey]; delete updated[`${fileKey}_name`]; delete updated[`${fileKey}_am`];
     await setDoc(doc(db,"config",DATEI_DOC),updated).catch(()=>{});
     setTeamFiles(updated);
     showToast("Gelöscht","🗑️");
@@ -27136,6 +27196,7 @@ function MannschaftenVerwaltung({showToast, pokal=false}) {
                   <input type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg" style={{display:"none"}}
                     onChange={e=>handleUpload(pinKey,e.target.files?.[0])} disabled={uploading[pinKey]}/>
                 </label>}
+            {pinFile&&<UploadZeit am={teamFiles[`${pinDelKey}_am`]}/>}
           </div>
           {/* Spielcodes */}
           <div style={{background:"var(--bg3)",borderRadius:8,padding:8}}>
@@ -27150,6 +27211,7 @@ function MannschaftenVerwaltung({showToast, pokal=false}) {
                   <input type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg" style={{display:"none"}}
                     onChange={e=>handleUpload(codeKey,e.target.files?.[0])} disabled={uploading[codeKey]}/>
                 </label>}
+            {codFile&&<UploadZeit am={teamFiles[`${codDelKey}_am`]}/>}
           </div>
         </div>
       </div>;
@@ -30390,17 +30452,78 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
 
 // ─── ÜBUNGSVIDEO UPLOAD (nur Admin) ──────────────────────────────────────────
 // V649: Jeder Verein hat seinen eigenen Ordner (storage.rules: nur dessen Admins). Videos aus
-// dem früheren gemeinsamen Ordner „uebungsvideos/“ laufen über ihre gespeicherte Adresse
-// weiter und werden erst beim Ersetzen oder Löschen dort entfernt.
-const uebungsvideoPfad=(exId)=>`vereine/${AKTIVER_VEREIN_ID}/uebungsvideos/${exId}.mp4`;
-const uebungsvideoLoeschPfad=(exId,url)=> String(url||"").includes("/o/uebungsvideos%2F") ? `uebungsvideos/${exId}.mp4` : uebungsvideoPfad(exId);
+// dem früheren gemeinsamen Ordner „uebungsvideos/“ laufen über ihre gespeicherte Adresse weiter.
+// V653: Papierkorb. Löschen und Ersetzen entfernen nur die Verknüpfung; die Datei bleibt liegen
+// und steht mit Pfad und Datum in config/uebungsvideos.papierkorb. Damit ein neues Video das
+// alte nicht überschreibt, hat jede Datei ihren eigenen Namen (Übungsnummer_Zeitpunkt).
+const VIDEO_PAPIERKORB_TAGE=30;
+const uebungsvideoNeuerPfad=(exId)=>`vereine/${AKTIVER_VEREIN_ID}/uebungsvideos/${exId}_${Date.now()}.mp4`;
+// Pfad der Datei aus der gespeicherten Adresse (…/o/<Pfad>?alt=media&token=…)
+function uebungsvideoPfadAusUrl(url) {
+  const m=/\/o\/([^?#]+)/.exec(String(url||""));
+  try { return m?decodeURIComponent(m[1]):""; } catch { return ""; }
+}
+const videoPapierkorbRest=(e)=>Math.max(0,Math.ceil(((e.am||0)+VIDEO_PAPIERKORB_TAGE*864e5-Date.now())/864e5));
+// Ändert urls und Papierkorb in einem Schritt. Schlägt das Lesen fehl, wird nichts geschrieben.
+function uebungsvideosAendern(fn) {
+  const ref=doc(db,"config","uebungsvideos");
+  return runTransaction(db,async tx=>{
+    const snap=await tx.get(ref), d=snap.exists()?snap.data():{};
+    const urls={...(d.urls||{})}, korb=[...(d.papierkorb||[])];
+    const neu=fn(urls,korb)||korb;
+    tx.set(ref,{...d,urls,papierkorb:neu,lastUpdated:Date.now()});
+  });
+}
+// Legt das aktuelle Video einer Übung in den Papierkorb (ändert urls und korb)
+function videoInPapierkorb(urls,korb,exId) {
+  const pfad=uebungsvideoPfadAusUrl(urls[exId]);
+  if(pfad && !korb.some(e=>e.pfad===pfad)) korb.push({exId:String(exId),pfad,am:Date.now()});
+  delete urls[exId];
+}
+// Löscht Dateien endgültig. Eine Datei, die gerade verwendet wird (z. B. nach einer
+// Rücksicherung), bleibt liegen; nur ihr Eintrag im Papierkorb verschwindet.
+async function videosEndgueltigLoeschen(pfade) {
+  let frei=[];
+  await uebungsvideosAendern((urls,korb)=>{
+    const benutzt=new Set(Object.values(urls).map(uebungsvideoPfadAusUrl));
+    frei=korb.filter(e=>pfade.includes(e.pfad) && !benutzt.has(e.pfad)).map(e=>e.pfad);
+    return korb.filter(e=>!(pfade.includes(e.pfad) && benutzt.has(e.pfad)));
+  });
+  const weg=[]; let fehler=null;
+  for(const pf of frei){
+    try { await deleteObject(storageRef(storage,pf)); weg.push(pf); }
+    catch(e){ if(e?.code==="storage/object-not-found") weg.push(pf); else fehler=e; }
+  }
+  if(weg.length) await uebungsvideosAendern((urls,korb)=>korb.filter(e=>!weg.includes(e.pfad)));
+  if(fehler) throw fehler;
+}
 function UebungsvideoUpload({showToast}) {
   const [videos,setVideos]=useState({});
   const [uploadingId,setUploadingId]=useState(null);
+  const [papierkorb,setPapierkorb]=useState([]);   // V653
+  const [beschaeftigt,setBeschaeftigt]=useState(false);
+  const aufgeraeumt=useRef(false);
+  // V654: Zeitpunkt steht im Dateinamen; bei älteren Videos nennt ihn die Ablage selbst
+  const [videoZeiten,setVideoZeiten]=useState({});
+  const gefragt=useRef(new Set());
+  useEffect(()=>{
+    for(const pf of [...Object.values(videos).map(uebungsvideoPfadAusUrl),...papierkorb.map(e=>e.pfad)]){
+      if(!pf || gefragt.current.has(pf)) continue;
+      gefragt.current.add(pf);
+      const m=/_(\d{13})\.mp4$/.exec(pf);
+      if(m) setVideoZeiten(z=>({...z,[pf]:Number(m[1])}));
+      else getMetadata(storageRef(storage,pf)).then(x=>setVideoZeiten(z=>({...z,[pf]:Date.parse(x.timeCreated)||null}))).catch(()=>{});
+    }
+  },[videos,papierkorb]);
 
   useEffect(()=>{
     const unsub=onSnapshot(doc(db,"config","uebungsvideos"),snap=>{
-      setVideos(snap.exists()?(snap.data().urls||{}):{});
+      const d=snap.exists()?snap.data():{};
+      setVideos(d.urls||{});
+      setPapierkorb(d.papierkorb||[]);
+      // V653: abgelaufene Videos beim Öffnen der Seite endgültig löschen
+      const alt=(d.papierkorb||[]).filter(e=>!videoPapierkorbRest(e)).map(e=>e.pfad);
+      if(alt.length && !aufgeraeumt.current && !snap.metadata?.fromCache){ aufgeraeumt.current=true; videosEndgueltigLoeschen(alt).catch(()=>{}); }
     },()=>{});
     return unsub;
   },[]);
@@ -30411,30 +30534,49 @@ function UebungsvideoUpload({showToast}) {
     if(file.size>50*1024*1024){showToast("Video zu groß (max. 50 MB)","❌");return;}
     setUploadingId(exId);
     try {
-      const sRef=storageRef(storage,uebungsvideoPfad(exId));
+      const sRef=storageRef(storage,uebungsvideoNeuerPfad(exId));
       await uploadBytes(sRef,file);
-      const url=await getDownloadURL(sRef);
-      const snap=await getDoc(doc(db,"config","uebungsvideos")).catch(()=>null);
-      const urls=snap?.exists()?(snap.data().urls||{}):{};
-      const altPfad=urls[exId] ? uebungsvideoLoeschPfad(exId,urls[exId]) : "";
-      urls[exId]=url;
-      await setDoc(doc(db,"config","uebungsvideos"),{urls,lastUpdated:Date.now()});
-      if(altPfad && altPfad!==uebungsvideoPfad(exId)) await deleteObject(storageRef(storage,altPfad)).catch(()=>{});   // V649: altes Video aus dem gemeinsamen Ordner
+      try {
+        const url=await getDownloadURL(sRef);
+        await uebungsvideosAendern((urls,korb)=>{ videoInPapierkorb(urls,korb,exId); urls[exId]=url; });
+      } catch(e){ await deleteObject(sRef).catch(()=>{}); throw e; }
       showToast("Video hochgeladen","🎬");
     } catch(e){showToast(T("Fehler: ")+e.message,"❌");}
     setUploadingId(null);
   }
 
   async function deleteVideo(exId,name) {
-    if(!window.confirm(T`Video für "${name}" löschen?`)) return;
+    if(!window.confirm(T`Video für "${name}" in den Papierkorb legen? Es lässt sich ${VIDEO_PAPIERKORB_TAGE} Tage lang zurückholen.`)) return;
     try {
-      await deleteObject(storageRef(storage,uebungsvideoLoeschPfad(exId,videos[exId]))).catch(()=>{});
-      const snap=await getDoc(doc(db,"config","uebungsvideos")).catch(()=>null);
-      const urls=snap?.exists()?(snap.data().urls||{}):{};
-      delete urls[exId];
-      await setDoc(doc(db,"config","uebungsvideos"),{urls,lastUpdated:Date.now()});
-      showToast("Video gelöscht","🗑️");
+      await uebungsvideosAendern((urls,korb)=>{ videoInPapierkorb(urls,korb,exId); });
+      showToast("Video im Papierkorb","🗑️");
     } catch(e){showToast(T("Fehler: ")+e.message,"❌");}
+  }
+
+  // V653: Video aus dem Papierkorb zurückholen; ein inzwischen neues Video tauscht den Platz
+  async function zurueckholen(eintrag) {
+    setBeschaeftigt(true);
+    try {
+      const url=await getDownloadURL(storageRef(storage,eintrag.pfad));
+      await uebungsvideosAendern((urls,korb)=>{
+        if(!korb.some(e=>e.pfad===eintrag.pfad)) throw new Error(T("Das Video liegt nicht mehr im Papierkorb."));
+        const rest=korb.filter(e=>e.pfad!==eintrag.pfad);
+        videoInPapierkorb(urls,rest,eintrag.exId); urls[eintrag.exId]=url;
+        return rest;
+      });
+      showToast("Video zurückgeholt","🎬");
+    } catch(e){
+      if(e?.code==="storage/object-not-found") showToast("Die Videodatei ist nicht mehr vorhanden.","❌");
+      else showToast(T("Fehler: ")+e.message,"❌");
+    }
+    setBeschaeftigt(false);
+  }
+  async function endgueltig(eintrag,name) {
+    if(!window.confirm(T`Video für "${name}" endgültig löschen? Das lässt sich nicht rückgängig machen.`)) return;
+    setBeschaeftigt(true);
+    try { await videosEndgueltigLoeschen([eintrag.pfad]); showToast("Video gelöscht","🗑️"); }
+    catch(e){showToast(T("Fehler: ")+e.message,"❌");}
+    setBeschaeftigt(false);
   }
 
   const videoCount=Object.keys(videos).length;
@@ -30450,7 +30592,10 @@ function UebungsvideoUpload({showToast}) {
           <span style={{width:22,height:22,borderRadius:6,flexShrink:0,background:ex.id<=10?"#10b98122":"#3b82f622",
             display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,
             color:ex.id<=10?"#10b981":"#3b82f6"}}>{ex.id}</span>
-          <span style={{flex:1,fontSize:11,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ex.name}</span>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:11,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ex.name}</div>
+            {hasVid&&<UploadZeit am={videoZeiten[uebungsvideoPfadAusUrl(videos[ex.id])]} stil={{marginTop:1}}/>}
+          </div>
           {hasVid&&<span style={{fontSize:14}}>🎬</span>}
           <label style={{fontSize:10,color:"#3b82f6",cursor:isUp?"wait":"pointer",padding:"2px 6px",
             background:"#3b82f615",borderRadius:6,whiteSpace:"nowrap"}}>
@@ -30463,6 +30608,25 @@ function UebungsvideoUpload({showToast}) {
         </div>;
       })}
     </div>
+    {papierkorb.length>0&&<div style={{marginTop:14}}>
+      <div style={{fontSize:12,fontWeight:700,color:"var(--text2)",marginBottom:3}}>🗑️ {T("Papierkorb")} ({papierkorb.length})</div>
+      <div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>{T`Gelöschte und ersetzte Videos lassen sich ${VIDEO_PAPIERKORB_TAGE} Tage lang zurückholen.`}</div>
+      <div style={{display:"flex",flexDirection:"column",gap:6}}>
+        {[...papierkorb].sort((a,b)=>(b.am||0)-(a.am||0)).map(e=>{
+          const name=ALL_EXERCISES.find(x=>String(x.id)===String(e.exId))?.name||e.exId;
+          const knopf={fontSize:12,fontWeight:700,padding:"8px 10px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg2)",cursor:beschaeftigt?"wait":"pointer",fontFamily:"inherit"};
+          return <div key={e.pfad} style={{padding:"8px 10px",background:"var(--bg)",borderRadius:8,border:"1px solid var(--border)"}}>
+            <div style={{fontSize:12,fontWeight:600,color:"var(--text)"}}>{e.exId} · {name}</div>
+            <UploadZeit am={videoZeiten[e.pfad]}/>
+            <div style={{fontSize:10,color:"var(--text3)",margin:"2px 0 7px"}}>{T`Gelöscht am ${new Date(e.am||0).toLocaleDateString("de-DE")} · noch ${videoPapierkorbRest(e)} Tage`}</div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+              <button disabled={beschaeftigt} onClick={()=>zurueckholen(e)} style={{...knopf,color:"#3b82f6"}}>↩️ {T("Zurückholen")}</button>
+              <button disabled={beschaeftigt} onClick={()=>endgueltig(e,name)} style={{...knopf,color:"#ef4444"}}>{T("Endgültig löschen")}</button>
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>}
   </div>;
 }
 
@@ -30753,6 +30917,7 @@ function ManuelleSpieleVerwaltung({showToast}){
 }
 
 function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null}) {
+  const uploadStand=useUploadStand();   // V654
   // abschnitt=null -> alles anzeigen; sonst nur der gewuenschte Teilbereich.
   const zeig=(k)=>!abschnitt||abschnitt===k;
   const [uploading,setUploading]=useState(false);
@@ -30761,15 +30926,10 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
   const SPIELPLAN_KEYS=bekannteSpielplanKeys();   // V501
 
   // Lade gespeicherte Spielpläne
-  function mesz(ts){
-    if(!ts) return "—";
-    const d=new Date(ts+0);
-    return d.toLocaleString(SPR_LOC,{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+T(" Uhr");
-  }
   function reloadSpielpläne(){
     Promise.all(SPIELPLAN_KEYS.map(k=>
       getDoc(doc(db,"config",k)).then(s=>s.exists()&&(s.data().spiele||[]).length>0
-        ?{id:k,saison:s.data().saison||k.replace("spielplan_","").replace(/_/g,"/"),count:(s.data().spiele||[]).length,lastUpdated:s.data().lastUpdated||null}
+        ?{id:k,saison:s.data().saison||k.replace("spielplan_","").replace(/_/g,"/"),count:(s.data().spiele||[]).length,lastUpdated:s.data().lastUpdated||null,hochgeladenAm:s.data().hochgeladenAm||null,datei:s.data().datei||""}
         :null).catch(()=>null)
     )).then(r=>setSavedSpielpläne(r.filter(Boolean).sort((a,b)=>b.id.localeCompare(a.id))));
     // Reload the spielplan seasons list in VereinsSpielplan is handled by onSnapshot
@@ -31008,7 +31168,7 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
               const r=manuelleSpieleErhalten((mSnap.exists()&&mSnap.data().spiele)||[], spiele);
               spieleNeu=r.spiele; manuellBehalten=r.anzahl;
             }catch(e){ /* ohne Lesezugriff: nur CSV-Spiele */ }
-            await setDoc(doc(db,"config",key),{spiele:spieleNeu,saison,lastUpdated:ts});
+            await setDoc(doc(db,"config",key),{spiele:spieleNeu,saison,lastUpdated:ts,hochgeladenAm:ts,datei:file.name});
             if(manuellBehalten>0) showToast(T`${manuellBehalten} manuell eingetragene(s) Spiel(e) beibehalten`,"✍️");
             const mitErgebnis=spiele.filter(s=>s.ergebnis&&String(s.ergebnis).trim()!=="").length;
             showToast(T`${saison}: ${spiele.length} Spiele importiert, davon ${mitErgebnis} mit Ergebnis`,"📅");
@@ -31026,7 +31186,7 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
       let spieleData=SPIELPLAN_DATA[key]||INITIAL_SPIELPLAN;
       try{ const mSnap=await getDoc(doc(db,"config",key));   // V581: manuelle Spiele behalten
         spieleData=manuelleSpieleErhalten((mSnap.exists()&&mSnap.data().spiele)||[], spieleData).spiele; }catch(e){}
-      await setDoc(doc(db,"config",key),{spiele:spieleData,saison,lastUpdated:ts});
+      await setDoc(doc(db,"config",key),{spiele:spieleData,saison,lastUpdated:ts,hochgeladenAm:ts,datei:file.name});
       const reader=new FileReader();
       reader.onload=async(ev)=>{
         try { await setDoc(doc(db,"config","pdf_"+key),{pdfUrl:ev.target.result,name:file.name,lastUpdated:ts}); } catch(e){}
@@ -31080,7 +31240,8 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
             <button onClick={()=>openPdf(s.id)} style={{fontSize:10,color:"#3b82f6",background:"none",border:"none",cursor:"pointer",padding:"0 4px"}}>📄 PDF</button>
             <button onClick={()=>deleteSpielpan(s.id)} style={{fontSize:10,color:"#ef4444",background:"none",border:"none",cursor:"pointer",padding:"0 4px"}}>🗑️</button>
           </div>
-          {s.lastUpdated&&<div style={{fontSize:10,color:"var(--text4)",marginTop:3}}>Hochgeladen: {mesz(s.lastUpdated)}</div>}
+          <UploadZeit am={s.hochgeladenAm} datei={s.datei}/>
+          {s.lastUpdated&&s.lastUpdated!==s.hochgeladenAm&&<div style={{fontSize:10,color:"var(--text3)",marginTop:2}}>{T("Zuletzt geändert:")} {uploadZeit(s.lastUpdated)}</div>}
         </div>)}
       </div>}
       <label style={{display:"block",padding:"9px 12px",background:"var(--bg3)",border:"2px dashed var(--border2)",
@@ -31108,6 +31269,7 @@ function SpielplanUpload({showToast, onJoinImport, joinImporting, abschnitt=null
         <input type="file" accept=".xlsx,.xls,.csv" style={{display:"none"}}
           onChange={e=>onJoinImport&&onJoinImport(e)} disabled={joinImporting}/>
       </label>
+      <UploadZeit am={uploadStand.beitritte?.am} datei={uploadStand.beitritte?.datei} stil={{marginTop:6}}/>
     </div>
     </>}
 
