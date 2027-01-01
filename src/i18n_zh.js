@@ -3471,4 +3471,6 @@ export const ZH_TEXTE = {
 "kann {0} nicht betreuen": "{0}无法带队",
 "nicht mehr als Betreuer vorgesehen": "不再设为带队人员",
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "建议会考虑所有设置为“青少年带队 = 是”的人员在其勾选的星期内的安排，并优先安排本赛季带队最少的人。只有点击下方“保存”后才会保存。",
+"Vorjahre": "往年",
+"{0} Termin(e) in späteren Jahren: siehe „Alle“.": "以后年份有 {0} 个活动：请见“全部”。",
 };

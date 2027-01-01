@@ -3469,4 +3469,6 @@ export const PT_TEXTE = {
 "kann {0} nicht betreuen": "não pode acompanhar: {0}",
 "nicht mehr als Betreuer vorgesehen": "já não está previsto como acompanhante",
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "A proposta considera todas as pessoas com «Acompanhante formação = Sim» nos dias assinalados e dá preferência a quem menos acompanhou nesta época. Só é guardado quando tocares em «Guardar» em baixo.",
+"Vorjahre": "Anos anteriores",
+"{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} data(s) em anos seguintes: ver «Todos».",
 };

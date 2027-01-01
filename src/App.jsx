@@ -1,4 +1,4 @@
-// === TTC-App · Version 667 · erstellt 01.01.2027 ===
+// === TTC-App · Version 668 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "667";
+const APP_VERSION = "668";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -30284,6 +30284,13 @@ function TerminVerwaltung({showToast}) {
   const [form,setForm]=useState(leer);
   const [editId,setEditId]=useState(null);
   const formRef=useRef(null);
+  // V668: Liste nach Jahr filtern. Ein Termin über den Jahreswechsel zählt zum aktuellen Jahr.
+  const jahr=new Date().getFullYear();
+  const [jahrFilter,setJahrFilter]=useState("aktuell");   // aktuell | vorjahre | alle
+  const terminZeit=t=>{
+    const von=Number(String(t.datumStart||"").slice(0,4)), bis=Math.max(von,Number(String(t.datumEnde||"").slice(0,4))||0);
+    return !von?"ohne":bis<jahr?"vorjahre":von>jahr?"spaeter":"aktuell";
+  };
   const datumStartRef=useRef(null);
 
   useEffect(()=>{
@@ -30307,6 +30314,8 @@ function TerminVerwaltung({showToast}) {
     next.sort((a,b)=>(a.datumStart+a.uhrzeitStart).localeCompare(b.datumStart+b.uhrzeitStart));
     try{ await setDoc(doc(db,"config","vereinstermine"),{termine:next,lastUpdated:Date.now()});
       showToast(editId?"Termin aktualisiert":"Termin angelegt","📌"); setForm(leer); setEditId(null);
+      // Gespeicherter Termin soll in der Liste zu sehen sein
+      const z=terminZeit(entry); if(jahrFilter!=="alle"&&z!==jahrFilter) setJahrFilter(z==="aktuell"||z==="vorjahre"?z:"alle");
     }catch(e){showToast(T("Fehler: ")+e.message,"❌");}
   }
   function edit(t){ setForm({datumStart:t.datumStart||"",datumEnde:t.datumEnde||"",uhrzeitStart:t.uhrzeitStart||"",uhrzeitEnde:t.uhrzeitEnde||"",rubrik:t.rubrik||"Alle",veranstaltung:t.veranstaltung||"",ort:t.ort||""}); setEditId(t.id);
@@ -30326,6 +30335,8 @@ function TerminVerwaltung({showToast}) {
   const lab={fontSize:11,color:"var(--text2)",display:"block",marginBottom:3};
   const inp={width:"100%",padding:"8px 9px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:12,boxSizing:"border-box"};
 
+  const gezeigt=jahrFilter==="alle"?termine:termine.filter(t=>terminZeit(t)===jahrFilter);
+  const spaeter=termine.filter(t=>terminZeit(t)==="spaeter").length;
   return <div>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:10}}>
       Vereinstermine erfassen — erscheinen im Reiter „Termine" und im Gesamtspielplan.
@@ -30407,9 +30418,16 @@ function TerminVerwaltung({showToast}) {
     </div>
 
     {/* Liste vorhandener Termine */}
-    <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{termine.length} Termin(e)</div>
+    <div role="group" aria-label={T("Zeitraum")} style={{display:"flex",gap:6,marginBottom:8}}>
+      {[["aktuell",String(jahr)],["vorjahre",T("Vorjahre")],["alle",T("Alle")]].map(([k,l])=>{ const an=jahrFilter===k;
+        return <button key={k} onClick={()=>setJahrFilter(k)} aria-pressed={an} style={{flex:"1 1 0",minWidth:0,padding:"9px 4px",borderRadius:9,fontSize:12,fontWeight:700,cursor:"pointer",
+          background:an?TTC_ROT:"var(--bg3)",color:an?"#fff":"var(--text2)",border:`1px solid ${an?TTC_ROT:"var(--border2)"}`}}>
+          {l} ({k==="alle"?termine.length:termine.filter(t=>terminZeit(t)===k).length})</button>; })}
+    </div>
+    <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{gezeigt.length} Termin(e)</div>
+    {jahrFilter==="aktuell"&&spaeter>0&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{T`${spaeter} Termin(e) in späteren Jahren: siehe „Alle“.`}</div>}
     <div style={{display:"flex",flexDirection:"column",gap:6}}>
-      {termine.map(t=><div key={t.id} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 10px",background:"var(--bg)",borderRadius:8,border:"1px solid var(--border)"}}>
+      {gezeigt.map(t=><div key={t.id} data-termin={t.id} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 10px",background:"var(--bg)",borderRadius:8,border:"1px solid var(--border)"}}>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:12,fontWeight:700,color:"var(--text)"}}>{t.veranstaltung}</div>
           <div style={{fontSize:10,color:"var(--text3)"}}>
@@ -30423,6 +30441,7 @@ function TerminVerwaltung({showToast}) {
         <button onClick={()=>del(t.id)} style={{fontSize:12,background:"none",border:"none",cursor:"pointer",color:"#ef4444"}}>🗑️</button>
       </div>)}
       {termine.length===0&&<div style={{fontSize:11,color:"var(--text4)",padding:"8px 0"}}>Noch keine Termine erfasst.</div>}
+      {termine.length>0&&gezeigt.length===0&&<div style={{fontSize:11,color:"var(--text4)",padding:"8px 0"}}>Keine Termine gefunden.</div>}
     </div>
   </div>;
 }

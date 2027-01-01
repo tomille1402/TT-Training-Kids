@@ -3469,4 +3469,6 @@ export const AR_TEXTE = {
 "kann {0} nicht betreuen": "غير متاح يوم {0}",
 "nicht mehr als Betreuer vorgesehen": "لم يعد محددًا كمرافق",
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "يراعي الاقتراح جميع الأشخاص الذين لديهم «مرافق الناشئين = نعم» في الأيام المحددة ويفضّل من رافق أقل هذا الموسم. لا يتم الحفظ إلا عند الضغط على «حفظ» في الأسفل.",
+"Vorjahre": "السنوات السابقة",
+"{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} موعد في سنوات لاحقة: انظر «الكل».",
 };

@@ -3471,4 +3471,6 @@ export const FR_TEXTE = {
 "kann {0} nicht betreuen": "indisponible le {0}",
 "nicht mehr als Betreuer vorgesehen": "n’est plus prévu comme accompagnateur",
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "La proposition tient compte de toutes les personnes avec « Accompagnateur jeunes = Oui » aux jours cochés et privilégie celles qui ont le moins accompagné cette saison. Rien n’est enregistré avant d’appuyer sur « Enregistrer » en bas.",
+"Vorjahre": "Années passées",
+"{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} date(s) dans les années suivantes : voir « Tous ».",
 };

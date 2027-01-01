@@ -3471,4 +3471,6 @@ export const LA_TEXTE = {
 "kann {0} nicht betreuen": "die {0} curare non potest",
 "nicht mehr als Betreuer vorgesehen": "non iam curator destinatus",
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "Propositum omnes personas cum „Curator iuventutis = Ita“ diebus notatis respicit et eos praefert qui hoc anno minime curaverunt. Nihil servatur nisi infra „Servare“ tangis.",
+"Vorjahre": "Anni priores",
+"{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} dies in annis posterioribus: vide „Omnes“.",
 };
