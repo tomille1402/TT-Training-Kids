@@ -1,4 +1,4 @@
-// === TTC-App · Version 663 · erstellt 01.01.2027 ===
+// === TTC-App · Version 665 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "663";
+const APP_VERSION = "665";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -10897,7 +10897,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
     const team=teamZuSpielTR(s);
     const spielplanUrl = team?teamLinks(team,(SEASONS.find(x=>x.current)||SEASONS[0]).code).spielplan:"";
     const e=einsaetze[spielKeyFromSpiel(s)]||{};
-    const betreuerText=[e._betreuer1,e._betreuer2,e._betreuer3].filter(Boolean).join(", ");
+    const betreuerText=betreuerAnzeige(e,s);   // V665: mit Status
     const fahrerText=(!betreuungWieHeim(s)?fahrerTextVon(e):"");   // V579/V583
     const labelFarbe = rot?"var(--club-hell, #ffd7dd)":"var(--text3)";
     const titelFarbe = rot?"#fff":"var(--text)";
@@ -10945,6 +10945,7 @@ function TrainerHome({ user, players, onOpen, verfuegbar, alleVereinsspiele=fals
 
   // V483: Seite endet direkt unter der letzten Kachelgruppe – kein Leerraum darunter.
   return <div style={{padding:"12px 12px 12px", maxWidth:APP_MAX_BREITE, margin:"0 auto"}}>
+    {!alleVereinsspiele && <MeineBetreuungen person={(players||[]).find(p=>p.id===auth.currentUser?.uid)||(players||[]).find(p=>mailNorm(p.email)&&mailNorm(p.email)===mailNorm(auth.currentUser?.email)&&istBetreuerVorgesehen(p))} players={players} alleSpiele={alleSpiele} einsaetze={einsaetze}/>}
     {/* Nächstes Nachwuchsspiel – für Trainer/Admins wie für Betreuer angezeigt */}
     {!aus.has("_naechstesSpiel") && nachwuchsSpiele.length>0 && nachwuchsKarte(nachwuchsSpiele[0], true)}
 
@@ -11747,7 +11748,7 @@ function abrechnungBetreut(player, spiel, einsaetzeData){
   if(!eigen) return false;
   const ei=einsaetzeData[spielKeyFromSpiel(spiel)]||{};
   const namen=[ei._betreuer1, ...(betreuungWieHeim(spiel) ? [ei._betreuer2, ei._betreuer3] : [])];   // V579: auch vereinsintern
-  return namen.some(n=>n && normName(n)===eigen);
+  return namen.some(n=>n && normName(n)===eigen && betreuerZusage(ei,n)!=="nein");   // V665
 }
 function spielLeistungText(sp){
   const heim=/^heim/i.test(String(sp?.ort||""));
@@ -15927,6 +15928,7 @@ function pushRegelnDefault(){
       // Empfänger als Mehrfachauswahl; Voreinstellung: Stammspieler inkl. Zusager.
       nachwuchs: { aktiv:true, tage:[3,0], empfaenger:["stammPlusZusage"] },   // 3 Tage vorher + am Spieltag
       erwachsene:{ aktiv:true, tage:[3,0], empfaenger:["stammPlusZusage"] },
+      betreuer:  { aktiv:false, tage:[7,2], empfaenger:["betreuer"] },   // V665: Erinnerung an die eingeteilten Betreuer
     },
     // Vereinstermine je Rubrik. Empfänger als Funktions-Liste (Mehrfachauswahl).
     vereinstermine: {
@@ -16058,12 +16060,12 @@ function PushRegelnVerwaltung({showToast}){
           <th style={th}>Turnus</th><th style={th}>Zeitpunkt (Tage vorher)</th><th style={th}>aktiv</th>
         </tr></thead>
         <tbody>
-          {[["nachwuchs","Spiel Nachwuchs"],["erwachsene","Spiel Erwachsene"]].map(([k,label])=>{
+          {[["nachwuchs","Spiel Nachwuchs"],["betreuer","Betreuer Nachwuchs"],["erwachsene","Spiel Erwachsene"]].map(([k,label])=>{
             const r=regeln.spiele[k];
             const empf=r.empfaenger||["stammPlusZusage"];
             return <tr key={k}>
               <td style={{...td,fontWeight:700}}>{label}</td>
-              <td style={td}><div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+              <td style={td}>{k==="betreuer"?<span style={{color:"var(--text3)"}}>Eingeteilte Betreuer, mit Bitte um Zusage</span>:<div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
                 {PUSH_SPIEL_EMPFAENGER.filter(f=>!f.nurNachwuchs || k==="nachwuchs").map(f=>{
                   const an=empf.includes(f.key);
                   return <button key={f.key} onClick={()=>aendern(x=>{
@@ -16074,7 +16076,7 @@ function PushRegelnVerwaltung({showToast}){
                     background:an?"#3b82f622":"transparent",color:an?"#3b82f6":"var(--text3)"}}>
                     {f.label}{an?" ✓":""}</button>;
                 })}
-              </div></td>
+              </div>}</td>
               <td style={td}>
                 <select value={(r.tage||[]).length||1} onChange={e=>aendern(x=>{
                   const n=parseInt(e.target.value,10);
@@ -16640,6 +16642,7 @@ const VW_KAPITEL = [
   { key:"personen",      icon:"👥", label:"Personen",      sub:"Admins, Profile, Logins, Ehrungen" },
   { key:"training",      icon:"🏓", label:"Training",      sub:"Zeitraum & Trainingszeiten" },
   { key:"wettkampf",     icon:"🏟️", label:"Wettkampf",     sub:"Saisons, Mannschaften, Spiellokale" },
+  { key:"betreuer",      icon:"🧑‍🏫", label:"Betreuer",      sub:"Nachwuchsspiele einteilen" },   // V665
   { key:"kommunikation", icon:"📣", label:"Infos",         sub:"Halleninfos, Termine, Push" },
   { key:"uploads",       icon:"📤", label:"Uploads",       sub:"Dateien, Import & Export" },
   { key:"system",        icon:"🎨", label:"Darstellung",   sub:"Sicherung, Vereinsdaten, Farbschema, Branding" },
@@ -19414,6 +19417,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
     </>}
     {vwKapitel==="vertrag" && <ErrorBoundary><VertragSeite/></ErrorBoundary>}
+    {vwKapitel==="betreuer" && <ErrorBoundary><BetreuerPlanung players={players} showToast={showToast}/></ErrorBoundary>}
     {/* V660: aus „Darstellung" hierher (V518 Vereine, V507 Vereinsbereich) – nur Betreiber */}
     {vwKapitel==="vereine" && PLATTFORM_ADMIN_EMAILS.includes(mailNorm(user&&user.email)) && DATEN_MODUS==="verein" &&
       <ErrorBoundary><VereineVerwaltungPanel user={user}/></ErrorBoundary>}
@@ -21954,7 +21958,7 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
     const pin  = feldVonSpiel(sp, spielpins, "pin");
     // Betreuer/Fahrer aus den Einsätzen (Fahrer nur bei Auswärtsspielen).
     const einsatz = einsaetze[spielKeyFromSpiel(sp)]||{};
-    const betreuerText = [einsatz._betreuer1, einsatz._betreuer2, einsatz._betreuer3].filter(Boolean).join(", ");
+    const betreuerText = betreuerAnzeige(einsatz, sp);   // V665: mit Status
     const fahrerText = (!betreuungWieHeim(sp) ? fahrerTextVon(einsatz) : "");   // V579/V583
     const berichtUrl = code ? `https://ttde-apps.liga.nu/nuliga/nuscore-tt/meetings-list?gamecode=${encodeURIComponent(code)}` : "";
     const team = teamZuSpiel(sp);
@@ -21995,6 +21999,7 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
     .filter(g => g.items.length>0);
 
   return <div style={{padding:"12px 12px 12px", maxWidth:APP_MAX_BREITE, margin:"0 auto"}}>{/* V568: unten 12 statt 40 px (wie TrainerHome) */}
+    <MeineBetreuungen person={myPlayer} players={players} alleSpiele={alleSpiele} einsaetze={einsaetze}/>
     {/* Hero: nächstes eigenes Spiel. Steht keines an, beginnt die Seite direkt mit den Kacheln. */}
     {!aus.has("_naechstesSpiel") && naechstes && spielerKarte(naechstes, true)}
 
@@ -23817,7 +23822,7 @@ function BirthdayBtn({players, attendance, meId, istAdmin=false}) {
     if(n?.kategorie) {
       // Serverseitig gesetzte Kategorie hat Vorrang.
       const k=String(n.kategorie);
-      if(["turniere","mannschaft","verein","geburtstag","nachwuchs_spiele","nachwuchs_einsaetze","einsaetze","trainingsabsagen"].includes(k)) return k;
+      if(["turniere","mannschaft","verein","geburtstag","nachwuchs_spiele","nachwuchs_einsaetze","einsaetze","trainingsabsagen","betreuung"].includes(k)) return k;
     }
     // Rückwirkende Erkennung für bestehende Nachrichten ohne Kategorie-Feld:
     // Nachwuchs-Mannschaftsnamen (Mädchen/Jungen/Jugend + Zahl) in Titel oder Text.
@@ -23834,6 +23839,7 @@ function BirthdayBtn({players, attendance, meId, istAdmin=false}) {
     return "sonstiges";
   }
   const KAT_META=[
+    ["betreuung","🧑‍🏫 Betreuung"],   // V665
     ["nachwuchs_spiele","🏓 Nachwuchs-Spiele"],
     ["nachwuchs_einsaetze","⚠️ Nachwuchs-Einsätze"],
     ["turniere","🏓 Turniere"],
@@ -24747,6 +24753,7 @@ function useSuchKachelnMelden(tabs, gruppen){
 }
 // Abschnitte der Verwaltung: a = Abschnitt-Schlüssel, k = Kapitel, t = Überschrift, w = Stichworte
 const VW_SUCH_ABSCHNITTE = [
+  {a:"betreuer", k:"betreuer", t:"🧑‍🏫 Betreuer", w:"Betreuer einteilen Nachwuchs Zuordnung Vorschlag Plan Zusage carer supervisor"},   // V665
   {a:"rollen", k:"personen", t:"🔐 Admins & Rechte", w:"Rollen Rechte Admin Superadmin Berechtigung roles rights"},
   {a:"dupletten", k:"personen", t:"⚠️ Doppelte Profile", w:"Doppelprofile Duplikate doppelt duplicate"},
   {a:"alarmlog", k:"personen", t:"⚠️ Einsatz-Benachrichtigungen", w:"Alarm Protokoll Benachrichtigung Einsatz notification log"},
@@ -27911,7 +27918,86 @@ function personIstBetreuer(player, spiel, einsaetzeData){
   const eigen=normName(personAnzeigeName(player));
   if(!eigen) return false;
   const ei=einsaetzeData[spielKeyFromSpiel(spiel)]||{};
+  if(betreuerZusage(ei,eigen)==="nein") return false;   // V665: hat abgelehnt
   return normName(ei._betreuer1||"")===eigen || normName(ei._betreuer2||"")===eigen || normName(ei._betreuer3||"")===eigen;   // V560: Betreuer 3
+}
+
+// ─── V665: ZUSAGE DER BETREUER ──────────────────────────────────────────────
+// einsaetze/<Saison>.data[Spiel]._zusagen[Personen-ID] = {status:"ja"|"nein"|"", zeit, name, angefragt}.
+// Die Zuordnung zum eingetragenen Betreuer läuft über den Namen, weil _betreuer1–3 Namen enthalten.
+const BETREUER_FELDER=["_betreuer1","_betreuer2","_betreuer3"];
+function betreuerZusageEintrag(ei, name){
+  const n=normName(name); if(!n||!ei) return null;
+  return Object.values(ei._zusagen||{}).find(z=>z&&normName(z.name)===n)||null;
+}
+function betreuerZusage(ei, name){ return (betreuerZusageEintrag(ei,name)||{}).status||""; }
+function betreuerNamen(ei){ return BETREUER_FELDER.map(f=>ei&&ei[f]).filter(Boolean); }
+function betreuerAktive(ei){ return betreuerNamen(ei).filter(n=>betreuerZusage(ei,n)!=="nein"); }
+// Anzeige mit Status: ✅ zugesagt, ❌ abgelehnt, ⏳ noch offen (nur bei kommenden Spielen)
+function betreuerAnzeige(ei, spiel){
+  const kommt=!!spiel && spiel.datum>=new Date().toLocaleDateString("sv");
+  return betreuerNamen(ei).map(n=>{ const st=betreuerZusage(ei,n);
+    return (!kommt&&st==="nein") ? "" : n+(st==="ja"?" ✅":st==="nein"?" ❌":kommt?" ⏳":""); }).filter(Boolean).join(", ");
+}
+function istNachwuchsSpiel(s){ const m=String((s&&s.mannschaft)||""); return istNachwuchsMannschaft(SPIELPLAN_TO_AUFSTELLUNG[m]||m) || istNachwuchsTeamName(m); }
+// Vereinsinterne Spiele stehen doppelt im Spielplan (je Mannschaft einmal) – nur das erste behalten.
+function ohneGegenstuecke(spiele){
+  const gesehen=new Set();
+  return (spiele||[]).filter(s=>{ if(istVereinsinternesSpiel(s) && gesehen.has(partnerSpielKey(s))) return false; gesehen.add(spielKeyFromSpiel(s)); return true; });
+}
+function gegenstueckKey(s, alleSpiele){
+  if(!istVereinsinternesSpiel(s)) return "";
+  const k=partnerSpielKey(s); return k!==spielKeyFromSpiel(s) && (alleSpiele||[]).some(x=>spielKeyFromSpiel(x)===k) ? k : "";
+}
+// Eigenes Trainer- bzw. Mannschaftsführer-Profil dieses Logins (Vermerk „als", siehe firestore.rules)
+function leitungsProfilId(players){
+  const mail=mailNorm(auth.currentUser?.email), uid=auth.currentUser?.uid;
+  const t=(players||[]).filter(p=>mail && mailNorm(p.email)===mail && (p.roles?.trainer===true || p.roles?.mannschaftsfuehrer===true));
+  return (t.find(p=>p.id===uid)||t[0]||{}).id||"";
+}
+// Zwei Spiele kollidieren zeitlich, wenn sie am selben Tag stattfinden und das
+// spätere beginnt, bevor das frühere voraussichtlich vorbei ist. V557: Mindestabstand
+// der Anfangszeiten richtet sich nach dem zuerst beginnenden Spiel – Nachwuchs
+// 2 Stunden, Erwachsene 4 Stunden. Gleiche Anfangszeit = immer Kollision. Fehlt bei
+// einem der beiden die Uhrzeit, wird vorsichtshalber von einer Kollision ausgegangen.
+function spieleKollidieren(a, b){
+  if(!a || !b || a.datum!==b.datum) return false;
+  const min=(u)=>{ const m=/^(\d{1,2}):(\d{2})/.exec(String(u||"")); return m ? (+m[1]*60 + +m[2]) : null; };
+  const ma=min(a.uhrzeit), mb=min(b.uhrzeit);
+  if(ma==null || mb==null) return true;
+  const nw=(sp)=>{ const m=String(sp?.mannschaft||""); return istNachwuchsTeamName(m) || /^jugend/i.test(m.trim()); };
+  const frueher = ma<=mb ? a : b;
+  const abstand = nw(frueher) ? 120 : 240;
+  return Math.abs(ma-mb) < abstand;
+}
+// Datensparsames Spiegelobjekt für Kalender-Abo und Zählung. V665: ohne Betreuer, die abgelehnt haben.
+function buildBetreuerFahrerSpiegel(quelle){
+  const bf={};
+  for(const k in quelle){
+    const e=quelle[k]||{};
+    const ok=n=>n&&betreuerZusage(e,n)!=="nein"?n:"";
+    const b1=ok(e._betreuer1), b2=ok(e._betreuer2), b3=ok(e._betreuer3), f=e._fahrer||"", f2=e._fahrer2||"";
+    // V560: b3 nur mitschreiben, wenn belegt (bestehende Spiegel bleiben unverändert)
+    if(b1||b2||b3||f||f2) bf[k]={b1,b2,...(b3?{b3}:{}),f,f2};
+  }
+  return bf;
+}
+async function betreuerSpiegelSchreiben(saison, einsaetze){
+  await setDoc(doc(db,"config",`betreuerFahrer_${saison}`),{data:buildBetreuerFahrerSpiegel(einsaetze),lastUpdated:Date.now()});
+}
+// Antwort eines Betreuers speichern (eigene Zusage bzw. Absage). Bei einer Absage erhalten die
+// Admins sofort eine Nachricht.
+async function betreuungAntworten({spiel, person, status, saison, einsaetze, alleSpiele, players}){
+  const sk=spielKeyFromSpiel(spiel), sk2=gegenstueckKey(spiel,alleSpiele);
+  const z={status, zeit:Date.now(), name:personAnzeigeName(person)};
+  const data={[sk]:{_zusagen:{[person.id]:z}}, ...(sk2?{[sk2]:{_zusagen:{[person.id]:z}}}:{})};
+  await setDoc(doc(db,"einsaetze",saison),{ data, lastUpdated:Date.now(),
+    aenderung:{spiel:sk, spiel2:sk2, person:person.id, als:leitungsProfilId(players)} },{merge:true});
+  const neu={...einsaetze};
+  for(const k of [sk,sk2].filter(Boolean)) neu[k]={...(neu[k]||{}), _zusagen:{...((neu[k]||{})._zusagen||{}), [person.id]:z}};
+  try{ await betreuerSpiegelSchreiben(saison, neu); }catch(e){}
+  for(const k of [sk,sk2].filter(Boolean)) serverAufruf("nachrichtaktualisieren",{spielKey:k}).catch(()=>{});
+  if(status==="nein") serverAufruf("betreuerinfo",{aktion:"absage", spielKey:sk, person:person.id}).catch(()=>{});
 }
 
 // Wochentag-Kurzform (2 Buchstaben) aus ISO-Datum
@@ -28067,6 +28153,252 @@ function betreuerKandidaten(selTeam, players, aufSpieler){
   return [...map.values()].sort((a,b)=>a.vn.localeCompare(b.vn,"de")).map(x=>x.label);
 }
 
+// ─── V665: BETREUER EINTEILEN (Verwaltung → Betreuer) ───────────────────────
+function BetreuerStatus({ei, name, spiel, neu=false}){
+  const z=betreuerZusageEintrag(ei,name)||{}, st=z.status||"";
+  const [icon,text,farbe]= neu ? ["✏️",T("noch nicht gespeichert"),"#b45309"]
+    : st==="ja" ? ["✅",T("zugesagt"),"#059669"] : st==="nein" ? ["❌",T("abgelehnt"),"#dc2626"]
+    : (spiel && spiel.datum<new Date().toLocaleDateString("sv")) ? ["","",""]
+    : ["⏳",z.angefragt?T`offen, angefragt am ${new Date(z.angefragt).toLocaleDateString(SPR_LOC,{day:"2-digit",month:"2-digit"})}`:T("offen"),"var(--text3)"];
+  return text?<div style={{fontSize:11,fontWeight:700,color:farbe,marginTop:3}}>{icon} {text}</div>:null;
+}
+const betreuerDatum=s=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s.datum||""); return m?`${T(wochentagKurz(s.datum)+".")} ${m[3]}.${m[2]}.${m[1]}`:(s.datum||""); };
+function betreuerOrt(s){ return austragungsortVon(s)?T("Neutraler Ort"):betreuungWieHeim(s)?T("Heimspiel"):T("Auswärtsspiel"); }
+// Vorschlag: Spiele nach Datum; je freien Platz bekommt die Person mit den bisher wenigsten Betreuungen
+// den Zuschlag (bei Gleichstand, wer am längsten nicht dran war). konflikt(p,s) liefert einen Grund oder "".
+function betreuerVorschlag({spiele, kandidaten, belegt, zaehler, zuletzt, konflikt, plaetze}){
+  const n={...zaehler}, letzte={...zuletzt}, erg={};
+  const vergeben=[];   // [{spiel,name}] – bereits eingeteilte und neu vorgeschlagene, für Terminüberschneidungen
+  for(const [s,namen] of belegt) for(const x of namen) vergeben.push({spiel:s,name:normName(x)});
+  for(const {spiel,sk,namen} of spiele){
+    const liste=[...namen];
+    while(liste.length<plaetze(spiel)){
+      const frei=kandidaten.filter(p=>{ const k=normName(personAnzeigeName(p));
+        return !liste.some(x=>normName(x)===k) && !konflikt(p,spiel) &&
+          !vergeben.some(v=>v.name===k && spielKeyFromSpiel(v.spiel)!==sk && spieleKollidieren(v.spiel,spiel)); });
+      if(!frei.length) break;
+      frei.sort((a,b)=>{ const x=normName(personAnzeigeName(a)), y=normName(personAnzeigeName(b));
+        return (n[x]||0)-(n[y]||0) || (letzte[x]||"").localeCompare(letzte[y]||"") || personAnzeigeName(a).localeCompare(personAnzeigeName(b),"de"); });
+      const name=personAnzeigeName(frei[0]), k=normName(name);
+      liste.push(name); n[k]=(n[k]||0)+1; if((letzte[k]||"")<spiel.datum) letzte[k]=spiel.datum; vergeben.push({spiel,name:k});
+    }
+    erg[sk]=liste;
+  }
+  return erg;
+}
+function BetreuerPlanung({players=[], showToast}){
+  const notify=typeof showToast==="function"?showToast:(()=>{});
+  const saison=aktSpielplanKey(), aufKey=aktAufstellungKey();
+  const ENTWURF_SS=`ttc_betreuer_entwurf_${AKTIVER_VEREIN_ID}_${saison}`;
+  const [alle,setAlle]=useState(null);
+  const [einsaetze,setEinsaetze]=useState(null);
+  const [aufSpieler,setAufSpieler]=useState([]);
+  const [entwurf,setEntwurf]=useState(()=>{ try{ return JSON.parse(sessionStorage.getItem(ENTWURF_SS)||"{}")||{}; }catch(e){ return {}; } });
+  const [team,setTeam]=useState(""); const [zeitraum,setZeitraum]=useState("saison"); /* saison | V | R | Anzahl Wochen */ const [nurOffen,setNurOffen]=useState(false);
+  const [jeHeim,setJeHeim]=usePersistentState("ttc_betreuer_je_heim",2);
+  const [busy,setBusy]=useState(""); const [ergebnis,setErgebnis]=useState(null); const [uebersicht,setUebersicht]=useState(false);
+  const { statusVon }=useVerlegungen();
+  useEffect(()=>{
+    const u=[onSnapshot(doc(db,"config",saison),x=>setAlle((x.exists()&&x.data().spiele)||[]),()=>setAlle([])),
+      onSnapshot(doc(db,"einsaetze",saison),x=>setEinsaetze((x.exists()&&x.data().data)||{}),()=>setEinsaetze({})),
+      onSnapshot(doc(db,"config",aufKey),x=>setAufSpieler((x.exists()&&x.data().spieler)||[]),()=>setAufSpieler([]))];
+    return ()=>u.forEach(f=>f());
+  },[saison,aufKey]);
+  useEffect(()=>{ try{ Object.keys(entwurf).length?sessionStorage.setItem(ENTWURF_SS,JSON.stringify(entwurf)):sessionStorage.removeItem(ENTWURF_SS); }catch(e){} },[entwurf]);
+  if(alle===null||einsaetze===null) return <div style={{padding:16,color:"var(--text3)",fontSize:12}}>Lädt…</div>;
+
+  const heute=new Date().toLocaleDateString("sv");
+  const nw=ohneGegenstuecke(alle.filter(s=>s&&s.datum&&istNachwuchsSpiel(s)&&statusVon(s)!=="abgesagt").sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||""))));
+  const kandidaten=[...new Map(players.filter(istBetreuerVorgesehen).map(p=>[normName(personAnzeigeName(p)),p])).values()]
+    .sort((a,b)=>personAnzeigeName(a).localeCompare(personAnzeigeName(b),"de"));
+  const ei=sk=>einsaetze[sk]||{};
+  const istSpaeter=sk=>entwurf[sk]?!!entwurf[sk].spaeter:!!ei(sk)._spaeter;
+  const namenVon=sk=>entwurf[sk]?entwurf[sk].namen:betreuerNamen(ei(sk));
+  const plaetze=s=>betreuungWieHeim(s)?Number(jeHeim)||2:1;
+  const aktiv=(sk,n)=>betreuerZusage(ei(sk),n)!=="nein" || !betreuerNamen(ei(sk)).some(x=>normName(x)===normName(n));
+  // Bisherige Betreuungen dieser Saison (vergangene und schon eingeteilte), Entwurf eingerechnet
+  const zaehler={}, vorbei={}, zuletzt={};
+  for(const s of nw){ const sk=spielKeyFromSpiel(s); for(const n of namenVon(sk).filter(x=>x&&aktiv(sk,x))){ const k=normName(n); zaehler[k]=(zaehler[k]||0)+1; if(s.datum<heute) vorbei[k]=(vorbei[k]||0)+1; if((zuletzt[k]||"")<s.datum) zuletzt[k]=s.datum; } }
+  const eigeneSpiele=new Map(kandidaten.map(p=>{ const auf=stammMannschaftVorauswahl(p,aufSpieler), pl=AUFSTELLUNG_TO_SPIELPLAN[normAufName(auf)]||auf||"";
+    return [p.id, alle.filter(x=>x.datum>=heute && statusVon(x)!=="abgesagt" && ((pl&&x.mannschaft===pl) || (((ei(spielKeyFromSpiel(x))||{})._nominiert)||[]).includes(p.id)))]; }));
+  const konflikt=(p,s)=>{
+    const sk=spielKeyFromSpiel(s), auf=SPIELPLAN_TO_AUFSTELLUNG[s.mannschaft]||s.mannschaft;
+    if(teamsOfPlayer(p,aufSpieler).includes(auf)) return T("spielt selbst in der Mannschaft");
+    if(betreuerNamen(ei(sk)).some(n=>normName(n)===normName(personAnzeigeName(p))) && betreuerZusage(ei(sk),personAnzeigeName(p))==="nein") return T("hat abgelehnt");
+    if((eigeneSpiele.get(p.id)||[]).some(x=>spieleKollidieren(x,s))) return T("hat selbst ein Spiel");
+    return "";
+  };
+  const betreutSchon=(p,s)=>{ const k=normName(personAnzeigeName(p)), sk=spielKeyFromSpiel(s);
+    return nw.some(x=>{ const xk=spielKeyFromSpiel(x); return xk!==sk && spieleKollidieren(x,s) && namenVon(xk).some(n=>normName(n)===k&&aktiv(xk,n)); }); };
+  const kommend=nw.filter(s=>s.datum>=heute);
+  // Halbserien wie bei den Einsätzen: Rückrunde ab 1. Januar des zweiten Saisonjahres
+  const jahre=saisonJahre(SEASONS.find(x=>x.current)||SEASONS[0]), rueckAb=jahre?`${jahre.y2}-01-01`:"9999-01-01";
+  const inZeitraum=(s,z)=>{
+    if(z==="V") return s.datum<rueckAb;
+    if(z==="R") return s.datum>=rueckAb;
+    if(Number(z)){ const d=new Date(); d.setDate(d.getDate()+Number(z)*7); return s.datum<=d.toLocaleDateString("sv"); }
+    return true;
+  };
+  const zahlIn=z=>kommend.filter(s=>(!team||s.mannschaft===team)&&inZeitraum(s,z)).length;
+  const vollstaendig=s=>{ const sk=spielKeyFromSpiel(s); return namenVon(sk).filter(n=>n&&aktiv(sk,n)).length>=plaetze(s); };
+  const sichtbar=kommend.filter(s=>(!team||s.mannschaft===team) && inZeitraum(s,zeitraum) && (!nurOffen || (!vollstaendig(s)&&!istSpaeter(spielKeyFromSpiel(s)))));
+  const gleich=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  const geaendert=sk=>!!entwurf[sk] && (!gleich(entwurf[sk].namen.filter(Boolean),betreuerNamen(ei(sk))) || !!entwurf[sk].spaeter!==!!ei(sk)._spaeter);
+  const aenderungen=kommend.filter(s=>geaendert(spielKeyFromSpiel(s)));
+  const setze=(sk,w)=>{ setErgebnis(null); setEntwurf(e=>({...e,[sk]:{namen:namenVon(sk),spaeter:istSpaeter(sk),...w}})); };
+
+  function vorschlagen(){
+    const ziel=sichtbar.filter(s=>!istSpaeter(spielKeyFromSpiel(s))).map(s=>{ const sk=spielKeyFromSpiel(s); return {spiel:s,sk,namen:namenVon(sk).filter(n=>n&&aktiv(sk,n))}; });
+    const erg=betreuerVorschlag({ spiele:ziel, kandidaten, zaehler, zuletzt, konflikt, plaetze,
+      belegt:nw.map(s=>{ const sk=spielKeyFromSpiel(s); return [s,namenVon(sk).filter(n=>n&&aktiv(sk,n))]; }) });
+    const fehlt=ziel.filter(z=>erg[z.sk].length<plaetze(z.spiel)).length;
+    setEntwurf(e=>{ const neu={...e}; for(const z of ziel) neu[z.sk]={namen:erg[z.sk],spaeter:false}; return neu; });
+    setErgebnis({art:"vorschlag",fehlt});
+  }
+  async function speichern(){
+    setBusy("speichern");
+    try{
+      const data={}, neu={...einsaetze}, nachziehen=[];
+      for(const s of aenderungen){
+        const sk=spielKeyFromSpiel(s), e=entwurf[sk], namen=e.namen.filter(Boolean), vorher=betreuerNamen(ei(sk)).map(normName), zus={};
+        for(const n of namen) if(!vorher.includes(normName(n)) || betreuerZusage(ei(sk),n)==="nein"){ const p=players.find(x=>x.status!=="passiv"&&normName(personAnzeigeName(x))===normName(n)); if(p) zus[p.id]={status:"",zeit:Date.now(),name:personAnzeigeName(p),angefragt:0}; }
+        const w={_betreuer1:namen[0]||"",_betreuer2:namen[1]||"",_betreuer3:namen[2]||"",_spaeter:!!e.spaeter,...(Object.keys(zus).length?{_zusagen:zus}:{})};
+        for(const k of [sk,gegenstueckKey(s,alle)].filter(Boolean)){ data[k]=w; neu[k]={...(neu[k]||{}),...w,_zusagen:{...((neu[k]||{})._zusagen||{}),...zus}}; if((new Date(s.datum)-new Date(heute))/86400000<=14) nachziehen.push(k); }
+      }
+      await setDoc(doc(db,"einsaetze",saison),{data,lastUpdated:Date.now(),aenderung:{spiel:"",spiel2:"",person:"",als:leitungsProfilId(players)}},{merge:true});
+      await betreuerSpiegelSchreiben(saison,neu);
+      for(const k of nachziehen) serverAufruf("nachrichtaktualisieren",{spielKey:k}).catch(()=>{});
+      setEinsaetze(neu); setEntwurf({}); setErgebnis({art:"gespeichert",zahl:aenderungen.length}); notify(T("Betreuer gespeichert"),"💾");
+    }catch(e){ setErgebnis({art:"fehler",text:T("Konnte nicht gespeichert werden: ")+((e&&e.message)||"")}); }
+    setBusy("");
+  }
+  // Gespeicherte Einteilungen ohne Antwort: noch nie angefragt bzw. bereits angefragt
+  const offen={neu:[],alt:[]};
+  for(const s of kommend){ const sk=spielKeyFromSpiel(s); for(const n of betreuerNamen(ei(sk))){ if(betreuerZusage(ei(sk),n)) continue; const p=players.find(x=>x.status!=="passiv"&&normName(personAnzeigeName(x))===normName(n)); if(!p) continue;
+    ((betreuerZusageEintrag(ei(sk),n)||{}).angefragt?offen.alt:offen.neu).push({spielKey:sk,person:p.id,name:personAnzeigeName(p),spiel:s}); } }
+  const koepfe=l=>new Set(l.map(x=>x.person)).size;
+  async function anfragen(liste){
+    if(!window.confirm(T`${koepfe(liste)} Betreuer jetzt benachrichtigen? Jeder erhält eine Nachricht mit seinen Spielen und kann in der App zusagen oder ablehnen.`)) return;
+    setBusy("push");
+    try{
+      const a=await serverAufruf("betreuerinfo",{aktion:"anfrage",paare:liste.map(({spielKey,person})=>({spielKey,person}))});
+      const j=a?await a.json().catch(()=>null):null;
+      if(!a||!a.ok||!j||!j.ok) throw new Error((j&&j.fehler)||T("Der Server antwortet nicht."));
+      const data={}, zeit=Date.now();
+      for(const p of j.personen) for(const sk of p.spiele){ const s=kommend.find(x=>spielKeyFromSpiel(x)===sk); for(const k of [sk,s?gegenstueckKey(s,alle):""].filter(Boolean)){ data[k]=data[k]||{_zusagen:{}}; data[k]._zusagen[p.id]={name:p.name,angefragt:zeit}; } }
+      if(Object.keys(data).length) await setDoc(doc(db,"einsaetze",saison),{data,lastUpdated:zeit,aenderung:{spiel:"",spiel2:"",person:"",als:leitungsProfilId(players)}},{merge:true});
+      setErgebnis({art:"push",mit:j.personen.filter(p=>p.push).map(p=>p.name),ohne:j.personen.filter(p=>!p.push).map(p=>p.name)});
+    }catch(e){ setErgebnis({art:"fehler",text:T("Benachrichtigung fehlgeschlagen: ")+((e&&e.message)||"")}); }
+    setBusy("");
+  }
+  const feld={padding:"7px 8px",borderRadius:8,fontSize:13,background:"var(--bg2)",border:"1px solid var(--border2)",color:"var(--text)",minWidth:0};
+  const knopf=(farbe,an=true)=>({padding:"10px 12px",borderRadius:9,border:"none",background:an?farbe:"var(--bg3)",color:an?"#fff":"var(--text3)",fontSize:13,fontWeight:800,cursor:an&&!busy?"pointer":"default",opacity:busy?0.7:1});
+  const teams=[...new Set(kommend.map(s=>s.mannschaft))].sort((a,b)=>a.localeCompare(b,"de"));
+  return <div>
+    <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:10}}>Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.</div>
+    {kandidaten.length===0&&<div style={{fontSize:12,color:"#b45309",fontWeight:700,marginBottom:10}}>Noch niemand ist als Betreuer vorgesehen. Bitte unter Personen › Personenverwaltung bei der Person „Betreuer Nachwuchs“ auf „Ja“ stellen.</div>}
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:8,marginBottom:8}}>
+      <select aria-label={T("Mannschaft")} value={team} onChange={e=>setTeam(e.target.value)} style={feld}><option value="">{T("Alle Mannschaften")}</option>{teams.map(t=><option key={t} value={t}>{t}</option>)}</select>
+      <select aria-label={T("Zeitraum")} value={zeitraum} onChange={e=>setZeitraum(e.target.value)} style={feld}>{[["saison","Ganze Saison"],["V","Vorrunde"],["R","Rückrunde"]].map(([z,t])=><option key={z} value={z}>{T(t)} ({zahlIn(z)})</option>)}{["2","4","8"].map(w=><option key={w} value={w}>{T`Nächste ${w} Wochen`} ({zahlIn(w)})</option>)}</select>
+      <select aria-label={T("Betreuer je Heimspiel")} value={jeHeim} onChange={e=>setJeHeim(Number(e.target.value))} style={feld}>{[1,2,3].map(n=><option key={n} value={n}>{T`${n} je Heimspiel`}</option>)}</select>
+      <label style={{...feld,display:"flex",alignItems:"center",gap:6,cursor:"pointer"}}><input type="checkbox" checked={nurOffen} onChange={e=>setNurOffen(e.target.checked)}/><span>Nur offene Spiele</span></label>
+    </div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10}}>
+      <button disabled={!!busy||!sichtbar.length||!kandidaten.length} onClick={vorschlagen} style={{...knopf("var(--club)",sichtbar.length>0&&kandidaten.length>0),flex:"2 1 170px"}}>🪄 Vorschlag erzeugen</button>
+      {Object.keys(entwurf).length>0&&<button disabled={!!busy} onClick={()=>{ if(!aenderungen.length||window.confirm(T("Alle nicht gespeicherten Änderungen verwerfen?"))){ setEntwurf({}); setErgebnis(null); } }} style={{...knopf("#6b7280"),flex:"1 1 110px"}}>Verwerfen</button>}
+    </div>
+    {ergebnis&&<div role="status" style={{fontSize:12,lineHeight:1.6,borderRadius:9,padding:"9px 11px",marginBottom:10,border:"1px solid var(--border2)",background:"var(--bg2)",color:ergebnis.art==="fehler"?"#dc2626":"var(--text)"}}>
+      {ergebnis.art==="vorschlag"&&<>{T("🪄 Vorschlag erstellt. Du kannst jede Einteilung noch ändern.")}{ergebnis.fehlt>0&&<div style={{color:"#b45309",fontWeight:700}}>{T`Bei ${ergebnis.fehlt} Spielen ist niemand mehr frei.`}</div>}</>}
+      {ergebnis.art==="gespeichert"&&<b style={{color:"#059669"}}>{T`✅ ${ergebnis.zahl} Spiele gespeichert.`}</b>}
+      {ergebnis.art==="push"&&<><b style={{color:"#059669"}}>{T`✅ ${ergebnis.mit.length+ergebnis.ohne.length} Betreuer benachrichtigt.`}</b>{ergebnis.ohne.length>0&&<div>{T("Keine Push-Nachricht möglich, nur hinter der Glocke in der App:")} {ergebnis.ohne.join(", ")}</div>}</>}
+      {ergebnis.art==="fehler"&&<b>❌ {ergebnis.text}</b>}
+    </div>}
+    {(offen.neu.length>0||offen.alt.length>0)&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
+      {offen.neu.length>0&&<button disabled={!!busy||aenderungen.length>0} onClick={()=>anfragen(offen.neu)} style={{...knopf("#2563eb",!aenderungen.length),flex:"1 1 150px"}}>{T`🔔 Betreuer benachrichtigen (${koepfe(offen.neu)})`}</button>}
+      {offen.alt.length>0&&<button disabled={!!busy||aenderungen.length>0} onClick={()=>anfragen(offen.alt)} style={{...knopf("#64748b",!aenderungen.length),flex:"1 1 150px"}}>{T`🔔 Offene erneut erinnern (${koepfe(offen.alt)})`}</button>}
+      {aenderungen.length>0&&<div style={{fontSize:11,color:"var(--text3)",flexBasis:"100%"}}>Zum Benachrichtigen bitte zuerst speichern.</div>}
+    </div>}
+    <button onClick={()=>setUebersicht(o=>!o)} style={{width:"100%",textAlign:"start",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:10,padding:"9px 11px",fontSize:12,fontWeight:700,color:"var(--text)",cursor:"pointer",marginBottom:uebersicht?0:12}}>{uebersicht?"▲":"▼"} {T`Betreuungen je Person (${kandidaten.length})`}</button>
+    {uebersicht&&<div style={{border:"1px solid var(--border2)",borderTop:"none",borderRadius:"0 0 10px 10px",padding:"6px 11px",marginBottom:12}}>
+      {[...kandidaten].sort((a,b)=>(zaehler[normName(personAnzeigeName(a))]||0)-(zaehler[normName(personAnzeigeName(b))]||0)).map(p=>{ const k=normName(personAnzeigeName(p)), v=vorbei[k]||0, g=zaehler[k]||0;
+        return <div key={p.id} style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:12,padding:"4px 0",borderBottom:"1px solid var(--border)",color:"var(--text2)"}}><span>{personAnzeigeName(p)}</span><span style={{whiteSpace:"nowrap"}}>{T`${v} gewesen, ${g-v} geplant`}</span></div>; })}
+    </div>}
+    {sichtbar.length===0&&<div style={{padding:20,textAlign:"center",fontSize:13,color:"var(--text3)"}}>Keine passenden Spiele.</div>}
+    {sichtbar.map(s=>{
+      const sk=spielKeyFromSpiel(s), heim=betreuungWieHeim(s), spaeter=istSpaeter(sk), namen=namenVon(sk), neu=geaendert(sk);
+      const felder=heim?Math.max(Number(jeHeim)||2,namen.length):Math.max(1,namen.length);
+      const rand=neu?"#f59e0b":spaeter?"#94a3b8":vollstaendig(s)?"#10b981":"#ef4444";
+      return <div key={sk} data-spiel={sk} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`4px solid ${rand}`,borderRadius:11,padding:"10px 12px",marginBottom:9}}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"flex-start"}}>
+          <div style={{minWidth:0}}>
+            <div style={{fontSize:12,color:"var(--text3)",fontWeight:700}}>{betreuerDatum(s)}{s.uhrzeit?T` ${s.uhrzeit} Uhr`:""}</div>
+            <div style={{fontSize:14,fontWeight:800,color:"var(--text)",overflowWrap:"anywhere"}}>{T`${s.mannschaft||T("Mannschaft")} gegen ${s.gegner||T("Gegner")}`}</div>
+          </div>
+          <span style={{flexShrink:0,fontSize:11,fontWeight:800,borderRadius:7,padding:"3px 8px",background:heim?"#10b98122":"#3b82f622",color:heim?"#059669":"#2563eb"}}>{heim?"🏠":"🚗"} {betreuerOrt(s)}</span>
+        </div>
+        {statusVon(s)==="geplant"&&<div style={{fontSize:11,fontWeight:700,color:"#b45309",marginTop:3}}>⚠️ Verlegung geplant</div>}
+        {spaeter?<div style={{fontSize:12,color:"var(--text3)",marginTop:8}}>⏸ Wird später zugeordnet.</div>:
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:8,marginTop:8}}>
+          {Array.from({length:felder},(_,i)=>{ const w=namen[i]||"";
+            const p=w?kandidaten.find(x=>normName(personAnzeigeName(x))===normName(w)):null;
+            const grund=p?(konflikt(p,s)||(betreutSchon(p,s)?T("betreut schon ein anderes Spiel"):"")):"";
+            const gespeichert=betreuerNamen(ei(sk)).some(n=>normName(n)===normName(w));
+            return <div key={i} style={{minWidth:0}}>
+              <select aria-label={T`Betreuer ${i+1}`} value={w} onChange={e=>{ const l=Array.from({length:felder},(_,j)=>namen[j]||""); l[i]=e.target.value; setze(sk,{namen:l.filter(Boolean)}); }} style={{...feld,width:"100%",background:"var(--bg)"}}>
+                <option value="">{T`Betreuer ${i+1} …`}</option>
+                {w&&!p&&<option value={w}>{w}</option>}
+                {[...kandidaten].sort((a,b)=>(zaehler[normName(personAnzeigeName(a))]||0)-(zaehler[normName(personAnzeigeName(b))]||0)).filter(x=>{ const n=normName(personAnzeigeName(x)); return n===normName(w)||!namen.some(y=>normName(y)===n); }).map(x=>{ const g=konflikt(x,s)||(betreutSchon(x,s)?T("betreut schon ein anderes Spiel"):"");
+                  return <option key={x.id} value={personAnzeigeName(x)}>{personAnzeigeName(x)} ({zaehler[normName(personAnzeigeName(x))]||0}){g?" – "+g:""}</option>; })}
+              </select>
+              {w&&<BetreuerStatus ei={ei(sk)} name={w} spiel={s} neu={!gespeichert}/>}
+              {grund&&grund!==T("hat abgelehnt")&&<div style={{fontSize:11,color:"#b45309",fontWeight:700,marginTop:2}}>⚠️ {grund}</div>}
+            </div>; })}
+        </div>}
+        <button onClick={()=>setze(sk,spaeter?{spaeter:false}:{spaeter:true,namen:[]})} style={{marginTop:8,padding:"5px 10px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg3)",color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>{spaeter?T("▶ Jetzt zuordnen"):T("⏸ Später zuordnen")}</button>
+      </div>; })}
+    {aenderungen.length>0&&<div style={{position:"sticky",bottom:8,zIndex:5,marginTop:10}}>
+      <button disabled={!!busy} onClick={speichern} style={{...knopf("#10b981"),width:"100%",padding:"13px 12px",fontSize:14,boxShadow:"0 4px 18px rgba(0,0,0,.25)"}}>{busy==="speichern"?T("⏳ Wird gespeichert …"):T`💾 Zuordnungen speichern (${aenderungen.length})`}</button>
+    </div>}
+  </div>;
+}
+// Startseite: eigene Betreuungen mit „Zusagen" und „Ablehnen". Offene Anfragen stehen immer sichtbar
+// da, beantwortete sind eingeklappt und lassen sich ändern.
+function MeineBetreuungen({person, players, alleSpiele, einsaetze}){
+  const [offen,setOffen]=useState(false); const [busy,setBusy]=useState(""); const [fehler,setFehler]=useState("");
+  const { statusVon }=useVerlegungen();
+  if(!person||!einsaetze) return null;
+  const heute=new Date().toLocaleDateString("sv"), ich=normName(personAnzeigeName(person)), darf=gehoertZuLogin(person);
+  const liste=ohneGegenstuecke((alleSpiele||[]).filter(s=>s&&s.datum>=heute&&istNachwuchsSpiel(s)&&statusVon(s)!=="abgesagt"&&betreuerNamen(einsaetze[spielKeyFromSpiel(s)]).some(n=>normName(n)===ich))
+    .sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||""))));
+  if(!liste.length) return null;
+  const status=s=>betreuerZusage(einsaetze[spielKeyFromSpiel(s)],ich);
+  const fragen=liste.filter(s=>!status(s)), fertig=liste.filter(s=>status(s));
+  async function antworte(s,st){
+    const sk=spielKeyFromSpiel(s); setBusy(sk); setFehler("");
+    try{ await betreuungAntworten({spiel:s,person,status:st,saison:aktSpielplanKey(),einsaetze,alleSpiele,players}); }
+    catch(e){ setFehler(T("Konnte nicht gespeichert werden: ")+((e&&e.message)||"")); }
+    setBusy("");
+  }
+  const zeile=s=>{ const sk=spielKeyFromSpiel(s), st=status(s);
+    return <div key={sk} data-betreuung={sk} style={{borderTop:"1px solid var(--border)",padding:"10px 0"}}>
+      <div style={{fontSize:12,color:"var(--text3)",fontWeight:700}}>{betreuerDatum(s)}{s.uhrzeit?T` ${s.uhrzeit} Uhr`:""} · {betreuerOrt(s)}</div>
+      <div style={{fontSize:14,fontWeight:700,color:"var(--text)",overflowWrap:"anywhere"}}>{T`${s.mannschaft||T("Mannschaft")} gegen ${s.gegner||T("Gegner")}`}</div>
+      {st&&<BetreuerStatus ei={einsaetze[sk]} name={ich} spiel={s}/>}
+      {darf&&<div style={{display:"flex",gap:8,marginTop:8}}>
+        {st!=="ja"&&<button disabled={!!busy} onClick={()=>antworte(s,"ja")} style={{flex:1,padding:"9px 6px",borderRadius:9,border:"none",background:"#10b981",color:"#fff",fontSize:13,fontWeight:800,cursor:"pointer",opacity:busy===sk?0.6:1}}>✅ Zusagen</button>}
+        {st!=="nein"&&<button disabled={!!busy} onClick={()=>{ if(window.confirm(T("Betreuung ablehnen? Die Admins werden sofort informiert."))) antworte(s,"nein"); }} style={{flex:1,padding:"9px 6px",borderRadius:9,border:"1px solid #ef4444",background:"transparent",color:"#dc2626",fontSize:13,fontWeight:800,cursor:"pointer",opacity:busy===sk?0.6:1}}>❌ Ablehnen</button>}
+      </div>}
+    </div>; };
+  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`4px solid ${fragen.length?"#f59e0b":"#10b981"}`,borderRadius:13,padding:"11px 13px",marginBottom:14}}>
+    <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>{fragen.length?T`🧑‍🏫 Du bist als Betreuer eingeteilt (${fragen.length} offen)`:T("🧑‍🏫 Deine Betreuungen")}</div>
+    {fragen.length>0&&<div style={{fontSize:12,color:"var(--text2)",margin:"3px 0 6px",lineHeight:1.5}}>Bitte sag zu oder lehne ab, damit der Verein planen kann.</div>}
+    {fragen.map(zeile)}
+    {fehler&&<div role="alert" style={{fontSize:12,fontWeight:700,color:"#dc2626",marginTop:4}}>❌ {fehler}</div>}
+    {fertig.length>0&&<button onClick={()=>setOffen(o=>!o)} style={{marginTop:6,padding:0,border:"none",background:"none",color:"var(--text3)",fontSize:12,fontWeight:700,cursor:"pointer"}}>{offen?"▲":"▼"} {T`Beantwortet: ${fertig.filter(s=>status(s)==="ja").length} zugesagt, ${fertig.filter(s=>status(s)==="nein").length} abgelehnt`}</button>}
+    {offen&&fertig.map(zeile)}
+  </div>;
+}
+
 function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nurLesen=false }) {
   const [spielplaene,setSpielplaene] = useState({});
   const [aufstellungen,setAufstellungen] = useState({});
@@ -28119,18 +28451,6 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     },()=>setEinsaetze({}));
     return unsub;
   },[selSeasonId]);
-
-  // Aus einer Einsätze-Map das datensparsame Betreuer/Fahrer-Spiegelobjekt bauen.
-  function buildBetreuerFahrerSpiegel(quelle){
-    const bf={};
-    for(const k in quelle){
-      const e=quelle[k]||{};
-      const b1=e._betreuer1||"", b2=e._betreuer2||"", b3=e._betreuer3||"", f=e._fahrer||"", f2=e._fahrer2||"";
-      // V560: b3 nur mitschreiben, wenn belegt (bestehende Spiegel bleiben unverändert)
-      if(b1||b2||b3||f||f2) bf[k]={b1,b2,...(b3?{b3}:{}),f,f2};
-    }
-    return bf;
-  }
 
   // Einmaliger Abgleich: sorgt dafür, dass bereits erfasste Betreuer/Fahrer im
   // öffentlichen Spiegeldokument landen, auch wenn sie vor diesem Update oder ohne
@@ -28272,6 +28592,27 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     return myPlayer && targetPlayerId===myPlayer.id;
   }
 
+  // V664: Es wird nur noch die eine geänderte Angabe gespeichert, nicht mehr die ganze Saison.
+  // Der Vermerk „aenderung" nennt Spiel und Person; die Firestore-Regel prüft damit, dass nichts
+  // anderes geändert wurde. „als" ist das eigene Trainer- bzw. Mannschaftsführer-Profil (wichtig,
+  // wenn sich mehrere Personen eine Login-Adresse teilen). Immer alle vier Felder mitschicken.
+  const leitungsProfil = leitungsProfilId(players);
+  const fehlerGemeldet=useRef(0);
+  async function einsatzSpeichern(data, hinweis){
+    try{
+      await setDoc(doc(db,"einsaetze",selSeasonId),{ data, lastUpdated:Date.now(),
+        aenderung:{ spiel:"", spiel2:"", person:"", als:leitungsProfil, ...hinweis } },{merge:true});
+      return true;
+    }catch(e){
+      if(Date.now()-fehlerGemeldet.current>4000 && typeof window!=="undefined"){   // beim Tippen nicht je Zeichen melden
+        fehlerGemeldet.current=Date.now();
+        window.alert(String((e&&(e.code||e.message))||"").toLowerCase().includes("permission")
+          ? T("Nicht gespeichert: Ändern dürfen nur die Person selbst, ihre Eltern, Mannschaftsführer, Trainer und Admins. Ist das hier der Fall, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.")
+          : T("Konnte nicht gespeichert werden: ")+((e&&e.message)||""));
+      }
+      return false;
+    }
+  }
   async function setStatus(spiel, targetPlayerId, statusKey){
     if(nurLesen) return;
     const sk=spielKey(spiel);
@@ -28282,9 +28623,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       ? {...prevEntry, status:""}
       : {...prevEntry, status:statusKey};
     const nachherStatus = newEntry.status||"";
-    const updated = {...einsaetze, [sk]:{...cur, [targetPlayerId]:newEntry}};
-    setEinsaetze(updated);
-    try { await setDoc(doc(db,"einsaetze",selSeasonId),{data:updated,lastUpdated:Date.now()},{merge:true}); } catch(e){}
+    setEinsaetze({...einsaetze, [sk]:{...cur, [targetPlayerId]:newEntry}});
+    if(!await einsatzSpeichern({[sk]:{[targetPlayerId]:{status:nachherStatus}}},{spiel:sk, person:targetPlayerId})) return;
 
     // Sofort-Benachrichtigung an MF + Admin, wenn ein Spieler von "verfügbar" (ja)
     // auf einen anderen Status wechselt. Bewusst NUR in diesem Fall (nicht beim
@@ -28315,9 +28655,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     const sk=spielKey(spiel);
     const cur = einsaetze[sk]||{};
     const prevEntry = cur[targetPlayerId]||{};
-    const updated = {...einsaetze, [sk]:{...cur, [targetPlayerId]:{...prevEntry,note}}};
-    setEinsaetze(updated);
-    try { await setDoc(doc(db,"einsaetze",selSeasonId),{data:updated,lastUpdated:Date.now()},{merge:true}); } catch(e){}
+    setEinsaetze({...einsaetze, [sk]:{...cur, [targetPlayerId]:{...prevEntry,note}}});
+    await einsatzSpeichern({[sk]:{[targetPlayerId]:{note}}},{spiel:sk, person:targetPlayerId});
   }
   // Betreuer/Fahrer sind spiel-global (nicht pro Spieler). Gespeichert unter
   // einsaetze[sk] mit den Schlüsseln _betreuer1/_betreuer2/_betreuer3 (V560, nur Heim)/_fahrer/_fahrer2. Sofort speichern.
@@ -28331,7 +28670,14 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     const partnerSk = (/^_betreuer/.test(feld) && istVereinsinternesSpiel(spiel)) ? partnerSpielKey(spiel) : null;
     if(partnerSk && partnerSk!==sk) updated[partnerSk]={...(einsaetze[partnerSk]||{}), [feld]:wert};
     setEinsaetze(updated);
-    try { await setDoc(doc(db,"einsaetze",selSeasonId),{data:updated,lastUpdated:Date.now()},{merge:true}); } catch(e){}
+    const doppelt = !!partnerSk && partnerSk!==sk;
+    // V665: Wer sich selbst einträgt, hat damit zugesagt. Trägt die Leitung jemanden erneut ein, der
+    // abgelehnt hatte, beginnt die Anfrage von vorn.
+    const neuP = /^_betreuer/.test(feld)&&wert ? (players||[]).find(p=>p.status!=="passiv"&&normName(personAnzeigeName(p))===normName(wert)) : null;
+    const selbst = !!neuP && gehoertZuLogin(neuP);
+    const zus = neuP && (selbst || (viewerCanEditAll && betreuerZusage(cur,wert)==="nein")) ? {_zusagen:{[neuP.id]:{status:selbst?"ja":"", zeit:Date.now(), name:personAnzeigeName(neuP)}}} : {};
+    if(zus._zusagen) for(const k of [sk,doppelt?partnerSk:""].filter(Boolean)) updated[k]={...updated[k], _zusagen:{...(updated[k]._zusagen||{}), ...zus._zusagen}};
+    if(!await einsatzSpeichern({[sk]:{[feld]:wert,...zus}, ...(doppelt?{[partnerSk]:{[feld]:wert,...zus}}:{})},{spiel:sk, spiel2:doppelt?partnerSk:"", person:selbst?neuP.id:""})) return;
     // Zusätzlich das datensparsame Spiegeldokument pflegen, aus dem der Kalender-Abo-Feed
     // (Netlify-Function) liest. V644: nicht mehr öffentlich lesbar.
     // Doc: config/betreuerFahrer_{saison}. Ein Fehler hier wird gemeldet, damit ein
@@ -28381,9 +28727,8 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     const bisher = Array.isArray(cur._nominiert)?cur._nominiert:[];
     const drin = bisher.includes(targetPlayerId);
     const neu = drin ? bisher.filter(x=>x!==targetPlayerId) : [...bisher, targetPlayerId];
-    const updated = {...einsaetze, [sk]:{...cur, _nominiert:neu}};
-    setEinsaetze(updated);
-    try { await setDoc(doc(db,"einsaetze",selSeasonId),{data:updated,lastUpdated:Date.now()},{merge:true}); } catch(e){}
+    setEinsaetze({...einsaetze, [sk]:{...cur, _nominiert:neu}});
+    if(!await einsatzSpeichern({[sk]:{_nominiert:neu}},{spiel:sk})) return;
     // V552: Aufstellung steht im Text der Nachwuchs-Erinnerung → bereits abgelegte
     // Glocken-Nachrichten nachziehen (kein erneuter Push).
     try{
@@ -28434,22 +28779,6 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     </div>;
   }
 
-  // Zwei Spiele kollidieren zeitlich, wenn sie am selben Tag stattfinden und das
-  // spätere beginnt, bevor das frühere voraussichtlich vorbei ist. V557: Mindestabstand
-  // der Anfangszeiten richtet sich nach dem zuerst beginnenden Spiel – Nachwuchs
-  // 2 Stunden, Erwachsene 4 Stunden. Gleiche Anfangszeit = immer Kollision. Fehlt bei
-  // einem der beiden die Uhrzeit, wird vorsichtshalber von einer Kollision ausgegangen.
-  function zeitlichKollidiert(a, b){
-    if(!a || !b || a.datum!==b.datum) return false;
-    const min=(u)=>{ const m=/^(\d{1,2}):(\d{2})/.exec(String(u||"")); return m ? (+m[1]*60 + +m[2]) : null; };
-    const ma=min(a.uhrzeit), mb=min(b.uhrzeit);
-    if(ma==null || mb==null) return true;
-    const nw=(sp)=>{ const m=String(sp?.mannschaft||""); return istNachwuchsTeamName(m) || /^jugend/i.test(m.trim()); };
-    const frueher = ma<=mb ? a : b;
-    const abstand = nw(frueher) ? 120 : 240;
-    return Math.abs(ma-mb) < abstand;
-  }
-
   // Abschnitt „Verfügbare Spieler": alle, die für dieses Spiel den gruenen Haken
   // gesetzt haben. Ausgenommen sind Spieler, die zur gleichen Zeit bereits bei einem
   // anderen Spiel final aufgestellt sind — die stehen dort nicht mehr zur Verfuegung.
@@ -28466,7 +28795,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
     // Wer ist zur gleichen Zeit anderweitig fest aufgestellt?
     const gebunden=new Map();   // Spieler-ID → Mannschaft des anderen Spiels
     for(const s of (spiele||[])){
-      if(spielKey(s)===sk || !zeitlichKollidiert(s, spiel)) continue;
+      if(spielKey(s)===sk || !spieleKollidieren(s, spiel)) continue;
       const ids=(einsaetze[spielKey(s)]||{})._nominiert;
       for(const id of (Array.isArray(ids)?ids:[])){
         if(!gebunden.has(id)) gebunden.set(id, s.mannschaft);
@@ -28519,6 +28848,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
           {wert&&!liste.includes(wert)&&<option value={wert}>{wert}</option>}
           {liste.map(n=><option key={n} value={n}>{n}</option>)}
         </select>
+        {/^_betreuer/.test(feldKey)&&wert&&<BetreuerStatus ei={cur} name={wert} spiel={spiel}/>}
       </div>
     );
     return <div style={{marginTop:8,paddingTop:8,borderTop:"1px dashed var(--border2)"}}>
@@ -28616,7 +28946,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
       const nominierteAnzahl=(entries._nominiert||[]).filter(id=>spielberechtigt.some(p=>p.id===id)).length;
       // Eingetragene Betreuer/Fahrer (für die kompakte Kopfanzeige, auch eingeklappt).
       const eiKopf=einsaetze[sk]||{};
-      const betreuerKopf=[eiKopf._betreuer1,eiKopf._betreuer2,eiKopf._betreuer3].filter(Boolean);
+      const betreuerKopf=[betreuerAnzeige(eiKopf,spiel)].filter(Boolean);   // V665: mit Status
       const fahrerKopf=!betreuungWieHeim(spiel)?fahrerTextVon(eiKopf):"";   // V579
       const tag=wochentagKurz(spiel.datum);
       // Welche Spieler-Zeilen werden gezeigt?
@@ -29238,12 +29568,12 @@ function buildICS(options){
     //  Heim:     "Betreuer 1: …" dann "Betreuer 2: …"
     const bfZeilen=[];
     if(pufferHeim){   // V579: vereinsintern wie Heim; V583: neutraler Ort wie auswärts
-      if(ei._betreuer1) bfZeilen.push(`Betreuer 1: ${ei._betreuer1}`);
-      if(ei._betreuer2) bfZeilen.push(`Betreuer 2: ${ei._betreuer2}`);
-      if(ei._betreuer3) bfZeilen.push(`Betreuer 3: ${ei._betreuer3}`);   // V560
+      if(ei._betreuer1&&betreuerZusage(ei,ei._betreuer1)!=="nein") bfZeilen.push(`Betreuer 1: ${ei._betreuer1}`);
+      if(ei._betreuer2&&betreuerZusage(ei,ei._betreuer2)!=="nein") bfZeilen.push(`Betreuer 2: ${ei._betreuer2}`);
+      if(ei._betreuer3&&betreuerZusage(ei,ei._betreuer3)!=="nein") bfZeilen.push(`Betreuer 3: ${ei._betreuer3}`);   // V560
     } else {
       if(fahrerTextVon(ei)) bfZeilen.push(`Fahrer: ${fahrerTextVon(ei)}`);
-      if(ei._betreuer1) bfZeilen.push(`Betreuer: ${ei._betreuer1}`);
+      if(ei._betreuer1&&betreuerZusage(ei,ei._betreuer1)!=="nein") bfZeilen.push(`Betreuer: ${ei._betreuer1}`);
     }
     // Haupttext mit " · " verbinden; Betreuer/Fahrer danach je auf eigener Zeile.
     let descText = descParts.join(" · ");
@@ -30359,7 +30689,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
   const betreuerVon=(s)=>{
     if(!istNachwuchsTeam(s.mannschaft)) return "";
     const ei=einsaetzeData[spielKeyVon(s)]||{};
-    return [ei._betreuer1,ei._betreuer2,ei._betreuer3].filter(Boolean).join(", ");
+    return betreuerAktive(ei).join(", ");   // V665: ohne Ablehnungen
   };
   // Fahrer-Text eines Spiels (nur Nachwuchs-Auswärtsspiele sinnvoll); leerer String, wenn keiner.
   const fahrerVon=(s)=>{
@@ -30737,7 +31067,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
                 const aktiv = {padding:"5px 6px",fontSize:10,color:"var(--text2)"};
                 const betreuerAus = !istNachwuchs;           // bei Herren ausgegraut
                 const fahrerAus    = !istNachwuchs || istHeim; // bei Herren ODER Heimspiel ausgegraut
-                const betreuer = betreuerVon(s);
+                const betreuer = istNachwuchsTeam(s.mannschaft) ? betreuerAnzeige(einsaetzeData[spielKeyVon(s)], s) : "";   // V665: mit Status
                 const fahrer = fahrerVon(s);
                 return <>
                   <td style={betreuerAus?grau:aktiv}>{betreuerAus?"—":(betreuer||<span style={{color:"var(--text4)"}}>—</span>)}</td>
@@ -32424,7 +32754,7 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
       : {background:"var(--bg2)", color:"var(--text)", border:"1px solid var(--border2)"};
     // Betreuer/Fahrer (bei Nachwuchsspielen) und die final nominierte Aufstellung.
     const einsatz = s ? (einsaetze[spielKeyFromSpiel(s)]||{}) : {};
-    const betreuerText = [einsatz._betreuer1, einsatz._betreuer2, einsatz._betreuer3].filter(Boolean).join(", ");
+    const betreuerText = s ? betreuerAnzeige(einsatz, s) : "";   // V665: mit Status
     const fahrerText = (!betreuungWieHeim(s) ? fahrerTextVon(einsatz) : "");   // V579/V583
 
     return <div style={{background:bg, border:rahmen, borderRadius:14, padding:"16px 16px", marginBottom:12, boxShadow:schatten}}>
@@ -32465,6 +32795,7 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
   };
 
   return <div style={{padding:"12px 12px 40px", maxWidth:APP_MAX_BREITE, margin:"0 auto"}}>
+    <MeineBetreuungen person={myPlayer} players={players} alleSpiele={alleSpiele} einsaetze={einsaetze}/>
     {/* Kachel 1: eigenes nächstes Spiel (rot) */}
     {aus.has("_naechstesSpiel") ? null : naechstes
       ? spielKarte(naechstes, { titelText: meinSpielplanName ? "Dein nächstes Spiel" : "Nächstes Spiel", variante:"rot" })
