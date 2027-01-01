@@ -3473,4 +3473,10 @@ export const ZH_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "建议会考虑所有设置为“青少年带队 = 是”的人员在其勾选的星期内的安排，并优先安排本赛季带队最少的人。只有点击下方“保存”后才会保存。",
 "Vorjahre": "往年",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "以后年份有 {0} 个活动：请见“全部”。",
+"Kommende": "即将到来",
+"Für alle": "面向所有人",
+"Ohne Datum": "无日期",
+"Rubriken": "类别",
+"ab {0} Uhr": "{0} 起",
+"{0} Uhr": "{0}",
 };

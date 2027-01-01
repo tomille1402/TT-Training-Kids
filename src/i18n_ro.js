@@ -3471,4 +3471,10 @@ export const RO_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "Propunerea ia în calcul toate persoanele cu „Însoțitor juniori = Da” în zilele bifate și le preferă pe cele care au însoțit cel mai puțin în acest sezon. Se salvează abia când apeși „Salvează” mai jos.",
 "Vorjahre": "Anii trecuți",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} termen(e) în anii următori: vezi „Toți”.",
+"Kommende": "Viitoare",
+"Für alle": "Pentru toți",
+"Ohne Datum": "Fără dată",
+"Rubriken": "Categorii",
+"ab {0} Uhr": "de la {0}",
+"{0} Uhr": "ora {0}",
 };

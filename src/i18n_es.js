@@ -3471,4 +3471,10 @@ export const ES_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "La propuesta tiene en cuenta a todas las personas con «Acompañante cantera = Sí» en sus días marcados y da preferencia a quienes menos han acompañado esta temporada. No se guarda nada hasta que pulses «Guardar» abajo.",
 "Vorjahre": "Años anteriores",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} cita(s) en años posteriores: ver «Todos».",
+"Kommende": "Próximas",
+"Für alle": "Para todos",
+"Ohne Datum": "Sin fecha",
+"Rubriken": "Categorías",
+"ab {0} Uhr": "desde las {0}",
+"{0} Uhr": "{0} h",
 };

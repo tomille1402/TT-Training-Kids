@@ -1,4 +1,4 @@
-// === TTC-App · Version 668 · erstellt 01.01.2027 ===
+// === TTC-App · Version 670 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "668";
+const APP_VERSION = "670";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -28456,7 +28456,7 @@ function MeineBetreuungen({person, players, alleSpiele, einsaetze}){
         {st!=="nein"&&<button disabled={!!busy} onClick={()=>{ if(window.confirm(T("Betreuung ablehnen? Die Admins werden sofort informiert."))) antworte(s,"nein"); }} style={{flex:1,padding:"9px 6px",borderRadius:9,border:"1px solid #ef4444",background:"transparent",color:"#dc2626",fontSize:13,fontWeight:800,cursor:"pointer",opacity:busy===sk?0.6:1}}>❌ Ablehnen</button>}
       </div>}
     </div>; };
-  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`4px solid ${fragen.length?"#f59e0b":"#10b981"}`,borderRadius:13,padding:"11px 13px",marginBottom:14}}>
+  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,padding:"11px 13px",marginBottom:14}}>
     <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>{fragen.length?T`🧑‍🏫 Du bist als Betreuer eingeteilt (${fragen.length} offen)`:T("🧑‍🏫 Deine Betreuungen")}</div>
     {fragen.length>0&&<div style={{fontSize:12,color:"var(--text2)",margin:"3px 0 6px",lineHeight:1.5}}>Bitte sag zu oder lehne ab, damit der Verein planen kann.</div>}
     {fragen.map(zeile)}
@@ -30446,25 +30446,27 @@ function TerminVerwaltung({showToast}) {
   </div>;
 }
 
-// TermineView — Reiter „Termine" (filterbare, sortierbare Liste für alle)
-const TERMIN_COLS=[
-  {key:"datumStart",   label:"Datum (Start)", w:"92px"},
-  {key:"tagStart",     label:"Tag",           w:"40px"},
-  {key:"datumEnde",    label:"Datum (Ende)",  w:"92px"},
-  {key:"tagEnde",      label:"Tag",           w:"40px"},
-  {key:"uhrzeitStart", label:"Start",         w:"56px"},
-  {key:"uhrzeitEnde",  label:"Ende",          w:"56px"},
-  {key:"rubrik",       label:"Rubrik",        w:"100px"},
-  {key:"veranstaltung",label:"Veranstaltung", w:"auto"},
-  {key:"ort",          label:"Ort",           w:"140px"},
-];
+// TermineView — Reiter „Termine" (V670: nach Monaten gegliedert, nur nach unten zu scrollen)
+const TERMIN_FILTER_LEER={zeit:"neu",rubriken:[],ort:""};
+// Zeile unter der Veranstaltung: Uhrzeit bzw. bei mehrtägigen Terminen das Ende
+function terminZeitText(t){
+  const uhr=u=>u&&u!=="00:00"&&u!=="23:59"?u:"";
+  if(t.datumEnde && t.datumEnde>(t.datumStart||"")){
+    const von=uhr(t.uhrzeitStart), bis=uhr(t.uhrzeitEnde);
+    const ende=`${T(terminTag(t.datumEnde))} ${t.datumEnde.split("-").reverse().join(".")}`;
+    return [von?T`ab ${von} Uhr`:"", T`bis ${ende}`+(bis?", "+T`${bis} Uhr`:"")].filter(Boolean).join(" · ");
+  }
+  if(t.uhrzeitStart&&t.uhrzeitEnde) return T`${t.uhrzeitStart+" – "+t.uhrzeitEnde} Uhr`;
+  return t.uhrzeitStart?T`${t.uhrzeitStart} Uhr`:"";
+}
 function TermineView() {
   const [termine,setTermine]=useState([]);
-  const [sortKey,setSortKey]=useState("datumStart");
-  const [sortAsc,setSortAsc]=useState(true);
-  const [fVeranst,setFVeranst]=useState("");
-  const [fOrt,setFOrt]=useState("");
-  const [fZeitraum,setFZeitraum]=useState("neu"); // alle / alt / neu — Default: neu
+  const [suche,setSuche]=useState("");
+  // Letzte Filterung je Login auf diesem Gerät (wie beim Spielplan); die Suche wird bewusst nicht gemerkt.
+  const [gespeichert,setGespeichert]=usePersistentState(`ttc_termine_filter_${auth.currentUser?.uid||"gast"}`,TERMIN_FILTER_LEER);
+  const f={...TERMIN_FILTER_LEER,...(gespeichert&&typeof gespeichert==="object"?gespeichert:{})};
+  const rubriken=Array.isArray(f.rubriken)?f.rubriken:[];
+  const setze=x=>setGespeichert({zeit:f.zeit,rubriken,ort:f.ort,...x});
 
   useEffect(()=>{
     const unsub=onSnapshot(doc(db,"config","vereinstermine"),snap=>{
@@ -30473,86 +30475,79 @@ function TermineView() {
     return unsub;
   },[]);
 
-  function toggleSort(k){ if(sortKey===k) setSortAsc(a=>!a); else {setSortKey(k);setSortAsc(true);} }
-
-  const enriched=termine.map(t=>({...t, tagStart:terminTag(t.datumStart), tagEnde:terminTag(t.datumEnde)}));
-  const orte=[...new Set(termine.map(t=>t.ort).filter(Boolean))];
-  // Zeitraum: "alle" = alles, "alt" = vor heute (Vergangenheit), "neu" = ab heute.
-  const heuteISO_T = new Date().toLocaleDateString("sv");
-  const imZeitraumT = (iso)=>{
-    if(fZeitraum==="alle") return true;
-    const d=String(iso||"");
-    if(!d) return fZeitraum!=="alt";
-    if(fZeitraum==="alt") return d < heuteISO_T;
-    return d >= heuteISO_T;
+  const heute=new Date().toLocaleDateString("sv");
+  // "neu" = ab heute, "alt" = Vergangenheit; mehrtägige Termine zählen bis zu ihrem Ende (V537)
+  const imZeitraum=t=>{
+    if(f.zeit==="alle") return true;
+    const d=terminBezugsDatum(t);
+    return f.zeit==="alt" ? !!d&&d<heute : !d||d>=heute;
   };
-  const filtered=enriched.filter(t=>{
-    if(!imZeitraumT(terminBezugsDatum(t))) return false;   // V537
-    if(fVeranst&&!String(t.veranstaltung||"").toLowerCase().includes(fVeranst.toLowerCase())) return false;
-    if(fOrt&&t.ort!==fOrt) return false;
-    return true;
-  });
-  const sorted=[...filtered].sort((a,b)=>{
-    const va=String(a[sortKey]||""), vb=String(b[sortKey]||"");
-    return sortAsc?va.localeCompare(vb):vb.localeCompare(va);
-  });
+  const sucht=suche.trim().toLowerCase();
+  const ohneRubrik=termine.filter(t=>imZeitraum(t) && (!f.ort||t.ort===f.ort) && (!sucht||String(t.veranstaltung||"").toLowerCase().includes(sucht)));
+  const liste=ohneRubrik.filter(t=>!rubriken.length||rubrikGewaehlt(rubriken,terminRubrikVon(t)))
+    .sort((a,b)=>{ const x=(t)=>(t.datumStart||"9999")+(t.uhrzeitStart||""); return x(a).localeCompare(x(b))*(f.zeit==="alt"?-1:1); });
+  // Auswahlboxen: nur Rubriken, zu denen es Termine gibt (und bereits gewählte)
+  const boxen=alleTerminRubriken(termine).filter(r=>rubrikGewaehlt(rubriken,r)||termine.some(t=>terminRubrikVon(t)===r));
+  for(const r of rubriken) if(!rubrikGewaehlt(boxen,r)) boxen.push(r);
+  const orte=[...new Set([...termine.map(t=>t.ort),f.ort].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  const rubrikName=r=>r==="Alle"?T("Für alle"):T(r);
+  const monate=[];
+  for(const t of liste){
+    const k=String(t.datumStart||"").slice(0,7); let m=monate[monate.length-1];
+    if(!m||m.k!==k){ m={k,termine:[]}; monate.push(m); }
+    m.termine.push(t);
+  }
+  const monatName=k=>k?new Date(k+"-15T12:00:00").toLocaleDateString(SPR_LOC,{month:"long",year:"numeric"}):T("Ohne Datum");
+  const gefiltert=f.zeit!=="neu"||rubriken.length>0||!!f.ort||!!sucht;
+  const feld={minWidth:0,width:"100%",height:42,boxSizing:"border-box",padding:"0 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:10,color:"var(--text)",fontSize:13};
 
-  return <div style={{padding:13,paddingBottom:40}}>
-    <div style={{fontSize:17,fontWeight:800,marginBottom:8}}>📌 Termine</div>
-    {/* Filter */}
-    <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
-      <input placeholder="Veranstaltung suchen" value={fVeranst} onChange={e=>setFVeranst(e.target.value)}
-        style={{flex:"0 0 auto",width:170,padding:"5px 8px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11,outline:"none"}}/>
-      <select value={fZeitraum} onChange={e=>setFZeitraum(e.target.value)}
-        style={{flex:"0 0 auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
-        <option value="alle">Zeitraum: alle</option>
-        <option value="alt">alt (Vergangenheit)</option>
-        <option value="neu">neu (ab heute)</option>
-      </select>
-      <select value={fOrt} onChange={e=>setFOrt(e.target.value)}
-        style={{flex:"0 0 auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+  return <div style={{padding:13,paddingBottom:40,maxWidth:760,margin:"0 auto"}}>
+    <div style={{fontSize:17,fontWeight:800,marginBottom:10}}>📌 Termine</div>
+    <div role="group" aria-label={T("Zeitraum")} style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:4,padding:4,background:"var(--bg3)",borderRadius:12,marginBottom:8}}>
+      {[["neu","Kommende"],["alt","Vergangene"],["alle","Alle"]].map(([k,l])=>{ const an=f.zeit===k;
+        return <button key={k} onClick={()=>setze({zeit:k})} aria-pressed={an} style={{minHeight:40,padding:"0 2px",border:"none",borderRadius:9,fontSize:13,fontWeight:700,cursor:"pointer",
+          background:an?TTC_ROT:"transparent",color:an?"#fff":"var(--text2)"}}>{T(l)}</button>; })}
+    </div>
+    {boxen.length>1&&<div role="group" aria-label={T("Rubriken")} style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(132px,1fr))",gap:6,marginBottom:8}}>
+      {boxen.map(r=>{ const an=rubrikGewaehlt(rubriken,r);
+        return <label key={r} data-rubrik={r} style={{display:"flex",alignItems:"center",gap:8,minHeight:40,boxSizing:"border-box",padding:"4px 10px",borderRadius:10,cursor:"pointer",
+          background:"var(--bg2)",border:`1px solid ${an?TTC_ROT:"var(--border2)"}`,fontSize:13,fontWeight:700,color:"var(--text)"}}>
+          <input type="checkbox" checked={an} onChange={()=>setze({rubriken:an?rubriken.filter(x=>!rubrikGewaehlt([x],r)):[...rubriken,r]})} style={{width:18,height:18,margin:0,flexShrink:0,accentColor:TTC_ROT}}/>
+          <span style={{flex:1,minWidth:0,overflowWrap:"anywhere"}}>{rubrikName(r)}</span>
+          <span style={{fontSize:12,fontWeight:600,color:"var(--text3)"}}>{ohneRubrik.filter(t=>rubrikGewaehlt([r],terminRubrikVon(t))).length}</span>
+        </label>; })}
+    </div>}
+    <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6,marginBottom:8}}>
+      <input aria-label={T("Veranstaltung suchen")} placeholder={T("Veranstaltung suchen")} value={suche} onChange={e=>setSuche(e.target.value)} style={feld}/>
+      <select aria-label={T("Ort")} value={f.ort} onChange={e=>setze({ort:e.target.value})} style={feld}>
         <option value="">Alle Orte</option>
         {orte.map(o=><option key={o} value={o}>{o}</option>)}
       </select>
-      {(fVeranst||fOrt||fZeitraum!=="neu")&&<button onClick={()=>{setFVeranst("");setFOrt("");setFZeitraum("neu");}} style={{flex:"0 0 auto",padding:"5px 8px",background:"#ef444422",border:"none",borderRadius:7,color:"#ef4444",fontSize:10,cursor:"pointer"}}>✕</button>}
     </div>
-    <div style={{fontSize:10,color:"var(--text4)",marginBottom:6}}>{sorted.length} Termin(e)</div>
-    {/* Tabelle */}
-    <div style={{maxHeight:"calc(100vh - var(--rsw-height, 88px) - 90px)",overflowY:"auto",overflowX:"auto",borderRadius:12,border:"1px solid var(--border)"}}>
-      <table style={{width:"100%",borderCollapse:"collapse",fontSize:11,minWidth:560}}>
-        <thead>
-          <tr style={{background:"var(--bg2)"}}>
-            {TERMIN_COLS.map((col,ci)=>(
-              <th key={col.key} onClick={()=>toggleSort(col.key)}
-                style={{padding:"6px 6px",textAlign:"start",cursor:"pointer",fontWeight:700,
-                  color:sortKey===col.key?"#10b981":"var(--text2)",whiteSpace:"nowrap",
-                  borderBottom:"2px solid var(--border2)",width:col.w,userSelect:"none",
-                  background:"var(--bg2)",position:"sticky",top:0,
-                  ...(ci===0?{left:0,zIndex:6,borderRight:"1px solid var(--border2)"}:{zIndex:4})}}>
-                {col.label}{sortKey===col.key?(sortAsc?" ▲":" ▼"):""}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((t,i)=>(
-            <tr key={t.id||i} style={{background:i%2===0?"var(--bg2)":"var(--bg)",borderBottom:"1px solid var(--border)"}}>
-              <td style={{padding:"5px 6px",whiteSpace:"nowrap",fontSize:10,position:"sticky",left:0,zIndex:2,
-                background:i%2===0?"var(--bg2)":"var(--bg)",borderRight:"1px solid var(--border2)"}}>{t.datumStart?t.datumStart.split("-").reverse().join("."):""}</td>
-              <td style={{padding:"5px 6px",color:"var(--text4)",fontSize:10}}>{t.tagStart}</td>
-              <td style={{padding:"5px 6px",whiteSpace:"nowrap",fontSize:10}}>{(t.datumEnde&&t.datumEnde!==t.datumStart)?t.datumEnde.split("-").reverse().join("."):""}</td>
-              <td style={{padding:"5px 6px",color:"var(--text4)",fontSize:10}}>{(t.datumEnde&&t.datumEnde!==t.datumStart)?t.tagEnde:""}</td>
-              <td style={{padding:"5px 6px",whiteSpace:"nowrap",fontWeight:600,fontSize:11}}>{t.uhrzeitStart}</td>
-              <td style={{padding:"5px 6px",whiteSpace:"nowrap",fontSize:11}}>{t.uhrzeitEnde}</td>
-              <td style={{padding:"5px 6px",fontSize:11}}>{t.rubrik&&t.rubrik!=="Alle"?<span style={{background:"var(--bg3)",borderRadius:4,padding:"1px 6px",fontSize:10,color:"var(--text2)"}}>{t.rubrik}</span>:<span style={{color:"var(--text4)",fontSize:10}}>{t.rubrik||""}</span>}</td>
-              <td style={{padding:"5px 6px",fontSize:11,fontWeight:600}}>{t.veranstaltung}</td>
-              <td style={{padding:"5px 6px",fontSize:11}}>{t.ort}</td>
-            </tr>
-          ))}
-          {sorted.length===0&&<tr><td colSpan={9} style={{padding:20,textAlign:"center",color:"var(--text3)"}}>Keine Termine gefunden.</td></tr>}
-        </tbody>
-      </table>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,minHeight:28,fontSize:12,color:"var(--text3)"}}>
+      <span>{liste.length} Termin(e)</span>
+      {gefiltert&&<button onClick={()=>{ setSuche(""); setGespeichert(TERMIN_FILTER_LEER); }} style={{padding:"5px 0",border:"none",background:"none",color:TTC_ROT,fontSize:12,fontWeight:700,cursor:"pointer"}}>✕ {T("Filter zurücksetzen")}</button>}
     </div>
+    {monate.map(m=><section key={m.k||"ohne"} data-monat={m.k} style={{marginTop:10}}>
+      <div style={{fontSize:14,fontWeight:800,color:"var(--text2)",margin:"0 2px 6px"}}>{monatName(m.k)}</div>
+      <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,overflow:"hidden"}}>
+        {m.termine.map((t,i)=>{ const r=terminRubrikVon(t), zeit=terminZeitText(t);
+          return <div key={t.id||i} data-termin={t.id} style={{display:"flex",gap:12,padding:12,borderTop:i?"1px solid var(--border)":"none"}}>
+            <div style={{flex:"0 0 40px",textAlign:"center"}}>
+              <div style={{fontSize:23,lineHeight:"26px",fontWeight:800,color:TTC_ROT}}>{t.datumStart?t.datumStart.slice(8,10):"–"}</div>
+              <div style={{fontSize:12,fontWeight:700,color:"var(--text3)"}}>{T(terminTag(t.datumStart))}</div>
+            </div>
+            <div style={{flex:1,minWidth:0,overflowWrap:"anywhere"}}>
+              <div style={{fontSize:15,lineHeight:"19px",fontWeight:700,color:"var(--text)"}}>{t.veranstaltung}</div>
+              {zeit&&<div style={{fontSize:13,lineHeight:"18px",color:"var(--text2)",marginTop:3}}>{zeit}</div>}
+              {t.ort&&<div style={{fontSize:13,lineHeight:"18px",color:"var(--text2)"}}>{t.ort}</div>}
+              {r!=="Alle"&&<span style={{display:"inline-block",marginTop:6,padding:"2px 9px",borderRadius:10,fontSize:12,fontWeight:700,color:"var(--text2)",
+                background:r==="Halle zu"?"#f59e0b33":"var(--bg3)"}}>{rubrikName(r)}</span>}
+            </div>
+          </div>; })}
+      </div>
+    </section>)}
+    {!liste.length&&<div style={{padding:20,textAlign:"center",fontSize:13,color:"var(--text3)"}}>Keine Termine gefunden.</div>}
   </div>;
 }
 

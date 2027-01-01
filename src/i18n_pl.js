@@ -3473,4 +3473,10 @@ export const PL_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "Propozycja uwzględnia wszystkie osoby z ustawieniem „Opiekun młodzieży = Tak” w zaznaczone dni tygodnia i preferuje tych, którzy w tym sezonie opiekowali się najrzadziej. Zapis następuje dopiero po naciśnięciu „Zapisz” na dole.",
 "Vorjahre": "Poprzednie lata",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "Terminy w późniejszych latach: {0}, zobacz „Wszyscy”.",
+"Kommende": "Nadchodzące",
+"Für alle": "Dla wszystkich",
+"Ohne Datum": "Bez daty",
+"Rubriken": "Kategorie",
+"ab {0} Uhr": "od {0}",
+"{0} Uhr": "godz. {0}",
 };

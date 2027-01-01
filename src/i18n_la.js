@@ -3473,4 +3473,10 @@ export const LA_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "Propositum omnes personas cum „Curator iuventutis = Ita“ diebus notatis respicit et eos praefert qui hoc anno minime curaverunt. Nihil servatur nisi infra „Servare“ tangis.",
 "Vorjahre": "Anni priores",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} dies in annis posterioribus: vide „Omnes“.",
+"Kommende": "Futurae",
+"Für alle": "Pro omnibus",
+"Ohne Datum": "Sine die",
+"Rubriken": "Genera",
+"ab {0} Uhr": "ab hora {0}",
+"{0} Uhr": "hora {0}",
 };

@@ -3473,4 +3473,10 @@ export const EN_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "The suggestion considers everyone with “Youth team manager = Yes” on their ticked weekdays and prefers those who have been team manager least this season. Nothing is saved until you tap “Save” below.",
 "Vorjahre": "Past years",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} event(s) in later years: see “All”.",
+"Kommende": "Upcoming",
+"Für alle": "For everyone",
+"Ohne Datum": "No date",
+"Rubriken": "Categories",
+"ab {0} Uhr": "from {0}",
+"{0} Uhr": "{0}",
 };

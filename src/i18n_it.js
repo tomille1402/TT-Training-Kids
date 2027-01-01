@@ -3473,4 +3473,10 @@ export const IT_TEXTE = {
 "Der Vorschlag berücksichtigt alle Personen mit „Betreuer Nachwuchs = Ja“ an ihren angekreuzten Wochentagen und bevorzugt, wer in dieser Saison am wenigsten betreut hat. Gespeichert wird erst, wenn du unten auf „Speichern“ tippst.": "La proposta considera tutte le persone con «Accompagnatore giovanili = Sì» nei giorni selezionati e preferisce chi ha accompagnato di meno in questa stagione. Si salva solo toccando «Salva» in basso.",
 "Vorjahre": "Anni precedenti",
 "{0} Termin(e) in späteren Jahren: siehe „Alle“.": "{0} appuntamento/i negli anni successivi: vedi «Tutti».",
+"Kommende": "Prossime",
+"Für alle": "Per tutti",
+"Ohne Datum": "Senza data",
+"Rubriken": "Categorie",
+"ab {0} Uhr": "dalle {0}",
+"{0} Uhr": "ore {0}",
 };
