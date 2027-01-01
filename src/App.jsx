@@ -1,4 +1,4 @@
-// === TTC-App · Version 656 · erstellt 01.01.2027 ===
+// === TTC-App · Version 658 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "656";
+const APP_VERSION = "658";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1198,8 +1198,8 @@ function AwardBadge({award,small}) {
   if (!award) return null;
   return <span style={{display:"inline-flex",alignItems:"center",gap:4,background:award.color+"22",
     border:`1px solid ${award.color}88`,borderRadius:20,padding:small?"2px 8px":"4px 12px",
-    fontSize:small?11:13,fontWeight:700,color:award.color,whiteSpace:"nowrap"}}>
-    {award.emoji} {award.label}{award.note&&<span style={{fontSize:10,opacity:.8,marginInlineStart:2}}>{award.note}</span>}
+    fontSize:small?11:13,fontWeight:700,color:award.color,flexWrap:"wrap",maxWidth:"100%",boxSizing:"border-box"}}>
+    {award.emoji} {award.label}{award.note&&<span style={{fontSize:10,opacity:.8,marginInlineStart:2,whiteSpace:"nowrap"}}>{award.note}</span>}
   </span>;
 }
 function ProgressBar({value,max,color}) {
@@ -11216,15 +11216,15 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
     {/* Standalone header + chips - only when NOT inside RSW */}
     {!hideHeader&&<div ref={kopfRef} style={{position:"fixed",top:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:APP_MAX_BREITE,zIndex:97,background:MENU_GRUND(),paddingTop:"var(--sat, 0px)"}}>
       <div style={{background:`${MENU_TOENUNG}, linear-gradient(135deg,var(--bg2),var(--bg))`,borderBottom:"1px solid var(--club-22)",padding:"14px 14px 6px"}}>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
-          <div style={{display:"flex",alignItems:"center",gap:10}}>
-            <div style={{width:38,height:38,background:"linear-gradient(135deg,#10b981,#3b82f6)",borderRadius:9,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🏓</div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:"8px 10px",marginBottom:8}}>{/* V657: Knöpfe rücken bei Platzmangel in eine zweite Zeile */}
+          <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}>
+            <div style={{flexShrink:0,width:38,height:38,background:"linear-gradient(135deg,#10b981,#3b82f6)",borderRadius:9,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🏓</div>
             <div>
               <div style={{fontSize:15,fontWeight:800}}>{clubConfig.name||VEREIN.kurzname}</div>
               <div style={{fontSize:11,color:"#10b981",fontWeight:600}}>🛡️ Trainer-Bereich</div>
             </div>
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <KopfKnoepfe>
             <BirthdayBtn players={players} attendance={attendance}
               meId={players.find(p=>p.email?.toLowerCase()===user?.email?.toLowerCase())?.id}
               istAdmin={isSuperAdmin}/>
@@ -11234,7 +11234,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
             <GlobalSucheButton players={players} onNavigate={(k,id)=>{ try{ window.dispatchEvent(new CustomEvent("ttc-navigate",{detail:{ziel:k,id}})); }catch(e){} }}/>
             <SprachMenue/>
         <button onClick={onSignOut} title="Abmelden" style={{padding:"6px 9px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:16,cursor:"pointer",lineHeight:1}}>⏻</button>
-          </div>
+          </KopfKnoepfe>
         </div>
       </div>
       <div style={{background:"var(--bg2)",borderBottom:"1px solid var(--border)",padding:"8px 14px 6px"}}>
@@ -11344,10 +11344,10 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
         <div style={{background:"linear-gradient(135deg,var(--bg2),var(--bg))",border:`1px solid ${curPlayer.color}44`,borderRadius:14,padding:14,marginBottom:13}}>
           <div style={{display:"flex",alignItems:"flex-start",gap:12,marginBottom:10}}>
             <Avatar avatar={curPlayer.avatar} color={curPlayer.color} size={50}/>
-            <div style={{flex:1}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
-                <div>
-                  <div style={{fontSize:17,fontWeight:800,color:curPlayer.color}}>{curPlayer.firstName} {curPlayer.lastName}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",alignItems:"flex-start",gap:"6px 8px"}}>
+                <div style={{minWidth:0}}>
+                  <div style={{fontSize:17,fontWeight:800,color:curPlayer.color,overflowWrap:"anywhere"}}>{curPlayer.firstName} {curPlayer.lastName}</div>
                   <div style={{fontSize:11,color:"var(--text3)",marginTop:1}}>{gName(curPlayer.group||"Anfänger")} · {totalStars} Sterne</div>
                 </div>
                 {currentAward?<AwardBadge award={currentAward} small/>:<span style={{fontSize:11,color:"var(--text3)"}}>Noch keine Urkunde</span>}
@@ -13021,7 +13021,7 @@ function SaisonGrussEditor({showToast}){
     <label style={{display:"flex",alignItems:"center",gap:8,fontSize:14,fontWeight:700,color:"var(--text)",cursor:"pointer"}}>
       <input type="checkbox" checked={!!g.aktiv} onChange={e=>set("aktiv",e.target.checked)}/> {T("Weihnachtsgruß beim Öffnen der App anzeigen")}
     </label>
-    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,145px),1fr))",gap:10}}>
       <div><div style={lb}>{T("Anzeigen ab")}</div><input type="date" value={g.von||""} onChange={e=>set("von",e.target.value)} style={inp}/></div>
       <div><div style={lb}>{T("Anzeigen bis")}</div><input type="date" value={g.bis||""} onChange={e=>set("bis",e.target.value)} style={inp}/></div>
     </div>
@@ -14546,12 +14546,30 @@ function DomainEinstellungen({liste}){
   </div>;
 }
 // V518: kleiner Vereinswechsler für die Kopfleiste (nur bei mehreren Vereinen)
+// V658: nur noch ein Symbol. Die unsichtbare Auswahl liegt darüber und öffnet beim Antippen die
+// gewohnte Liste mit allen Vereinen; der aktive ist darin markiert.
 function VereinsWechsler(){
   if(!MEINE_VEREINE || MEINE_VEREINE.length<2) return null;
-  return <select value={AKTIVER_VEREIN_ID} title="Verein wechseln" onChange={e=>{ if(e.target.value!==AKTIVER_VEREIN_ID) vereinWaehlen(e.target.value); }}
-    style={{maxWidth:130,padding:"5px 6px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,flexShrink:0}}>
-    {MEINE_VEREINE.map(v=><option key={v.id} value={v.id}>🏢 {v.name||v.id}</option>)}
-  </select>;
+  const aktiv=(MEINE_VEREINE.find(v=>v.id===AKTIVER_VEREIN_ID)||{}).name||AKTIVER_VEREIN_ID;
+  return <label title={T("Verein wechseln")+": "+aktiv} style={{position:"relative",flexShrink:0,display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"6px 9px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,fontSize:16,lineHeight:1,cursor:"pointer"}}>
+    🏢
+    <select value={AKTIVER_VEREIN_ID} aria-label={T("Verein wechseln")} onChange={e=>{ if(e.target.value!==AKTIVER_VEREIN_ID) vereinWaehlen(e.target.value); }}
+      style={{position:"absolute",inset:0,width:"100%",height:"100%",minWidth:0,margin:0,padding:0,border:"none",opacity:0,fontSize:16,cursor:"pointer",appearance:"none",WebkitAppearance:"none"}}>
+      {MEINE_VEREINE.map(v=><option key={v.id} value={v.id}>{v.name||v.id}</option>)}
+    </select>
+  </label>;
+}
+// V658: Knopfreihe der Kopfzeile (Glocke, Verein, Hell/Dunkel, Suche, Sprache, Abmelden, Version).
+// Auf dem Handy teilen sich alle Knöpfe die verfügbare Breite. Ihre Größe hängt dort nicht mehr
+// von Schrift oder Symbolen ab – so kann auch auf schmalen Geräten keiner aus dem Bild rutschen.
+const KOPFKNOEPFE_CSS=`.ttc-kopfknoepfe{display:flex;align-items:center;flex:0 1 auto;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%;margin-inline-start:auto}
+@media (max-width:430px){.ttc-kopfknoepfe{gap:4px}
+.ttc-kopfknoepfe>button,.ttc-kopfknoepfe>label,.ttc-kopfknoepfe>span{flex:0 1 40px!important;width:40px;min-width:0!important;height:34px;box-sizing:border-box;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap}
+.ttc-kopfknoepfe>span{font-size:10px!important}
+.ttc-rollenknoepfe{gap:3px!important}
+.ttc-rollenknoepfe>button{flex:1 1 auto!important;min-width:0;max-width:72px;box-sizing:border-box;justify-content:center;padding:5px 2px!important;gap:2px!important;font-size:11px!important;white-space:nowrap}}`;
+function KopfKnoepfe({children}){
+  return <><style dangerouslySetInnerHTML={{__html:KOPFKNOEPFE_CSS}}/><div className="ttc-kopfknoepfe">{children}</div></>;
 }
 async function inVereinsbereichKopieren(vid, user, meldung){
   const bericht={};
@@ -18805,7 +18823,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               {/* Individueller Trainingszeitraum */}
               <div style={{background:"var(--bg)",borderRadius:9,padding:"10px 12px",marginBottom:10}}>
                 <div style={{fontSize:12,color:"var(--text2)",marginBottom:8,fontWeight:600}}>📅 Individueller Trainingszeitraum</div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,145px),1fr))",gap:8}}>
                   <div>
                     <label style={{fontSize:11,color:"var(--text3)",display:"block",marginBottom:3}}>Start Training</label>
                     <div style={{display:"flex",gap:4}}>
@@ -19357,7 +19375,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div>
       {showTrainingZR&&<div style={{padding:"0 14px 14px"}}>
       <div style={{height:0}}/>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:12}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,145px),1fr))",gap:10,marginBottom:12}}>
         <div>
           <label style={{fontSize:12,color:"var(--text2)",display:"block",marginBottom:4}}>Start Training</label>
           <input type="date" value={trainingRange.start||""} min="2026-01-01"
@@ -22101,7 +22119,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
     {/* Header — ausgeblendet wenn RoleSwitchWrapper aktiv. V567: eine Menüzeile wie in der
         Admin-Sicht (Glocke, Hell/Dunkel, Suche, Sprache, Abmelden, Version), ohne Name/Stats. */}
     {!hideHeader&&<RSWHeader switchBarContent={
-      <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"nowrap",flex:"0 0 auto",marginInlineStart:"auto"}}>
+      <KopfKnoepfe>
         <BirthdayBtn players={players} attendance={attendance} meId={myPlayer?.id} istAdmin={myPlayer?.roles?.admin===true}/>
         <VereinsWechsler/>
         <ThemeToggle isDark={isDark} onSetUserTheme={onSetUserTheme}/>
@@ -22110,7 +22128,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
         <button onClick={onSignOut} title="Abmelden" style={{padding:"6px 9px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:16,cursor:"pointer",lineHeight:1,flexShrink:0}}>⏻</button>
         <span title={T`Version ${APP_VERSION}`} style={{flexShrink:0,padding:"5px 7px",borderRadius:20,border:"1px solid var(--border2)",
           background:"var(--bg3)",color:"var(--text3)",fontSize:11,fontWeight:700,whiteSpace:"nowrap",lineHeight:1}}>V{APP_VERSION}</span>
-      </div>}/>}
+      </KopfKnoepfe>}/>}
 
     {/* Tabs */}
     <div ref={reiterRef} style={{display:"flex",borderBottom:"1px solid var(--club-33, #c8102e33)",background:REITER_GRUND(),
@@ -32718,8 +32736,9 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
     {/* Header-Container — misst seine eigene Höhe */}
     <RSWHeader parentBarContent={parentBar} switchBarContent={
       <>
-        {/* Bereich 1: alle Funktions-Schaltflächen nebeneinander (bei Bedarf seitlich scrollbar) */}
-        <div style={{display:"flex",alignItems:"center",gap:5,flexWrap:"nowrap",overflowX:"auto",
+        {/* Bereich 1: alle Funktions-Schaltflächen nebeneinander (bei Bedarf seitlich scrollbar).
+            V658: Mit den Kurznamen (Admin) teilen sie sich auf dem Handy die Zeile und passen immer. */}
+        <div className={hasAdminRole?"ttc-rollenknoepfe":undefined} style={{display:"flex",alignItems:"center",gap:5,flexWrap:"nowrap",overflowX:"auto",
           flex:"1 1 240px",minWidth:0}}>
         {availableViews.map(v=>{
           const cfg=VIEW_CONFIG[v]; const isActive=activeView===v;
@@ -32737,8 +32756,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
         {/* Bereich 2: Benachrichtigungen, Ansicht, Suche, Abmelden und Version.
             marginInlineStart:auto haelt ihn rechtsbuendig — ob er nun neben Bereich 1
             steht oder allein in der naechsten Zeile. */}
-        <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"nowrap",
-          flex:"0 0 auto",marginInlineStart:"auto"}}>
+        <KopfKnoepfe>
         {/* V505: In der TTC-Ansicht keine Geburtstage und keine Personensuche (keine Namen) */}
         {activeView!=="ttc"&&<BirthdayBtn players={players} attendance={attendance} meId={myPlayer?.id} istAdmin={hasAdminRole}/>}
         <VereinsWechsler/>
@@ -32753,7 +32771,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
           flexShrink:0,padding:"5px 7px",borderRadius:20,border:"1px solid var(--border2)",
           background:"var(--bg3)",color:"var(--text3)",fontSize:11,fontWeight:700,whiteSpace:"nowrap",lineHeight:1,
         }}>V{APP_VERSION}</span>
-        </div>
+        </KopfKnoepfe>
       </>
     } chipsContent={showChips ? (
       <>
