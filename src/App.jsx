@@ -1,4 +1,4 @@
-// === TTC-App · Version 670 · erstellt 01.01.2027 ===
+// === TTC-App · Version 672 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "670";
+const APP_VERSION = "672";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1194,11 +1194,31 @@ function StarRating({stars,onRate,readonly=false}) {
         userSelect:"none",display:"inline-block"}}>★</span>
   ))}</div>;
 }
+// V672: schmaler Bildschirm (Handy)? Reagiert auch auf Drehen und Fenstergröße.
+function useSchmal(grenze=700){
+  const frage=`(max-width:${grenze-1}px)`;
+  const [schmal,setSchmal]=useState(()=>typeof window!=="undefined"&&!!window.matchMedia&&window.matchMedia(frage).matches);
+  useEffect(()=>{
+    if(!window.matchMedia) return;
+    const m=window.matchMedia(frage), h=()=>setSchmal(m.matches); h();
+    if(m.addEventListener){ m.addEventListener("change",h); return ()=>m.removeEventListener("change",h); }
+    m.addListener(h); return ()=>m.removeListener(h);
+  },[frage]);
+  return schmal;
+}
+// V671: gemeinsamer Umschalter (Zeitraum u. Ä.) für alle Seiten. punkte=[[wert,text],…]
+function Umschalter({punkte, wert, onChange, label="Zeitraum", style}){
+  return <div role="group" aria-label={T(label)} style={{display:"grid",gridTemplateColumns:`repeat(${punkte.length},minmax(0,1fr))`,gap:4,padding:4,background:"var(--bg3)",borderRadius:12,marginBottom:8,...style}}>
+    {punkte.map(([k,l])=>{ const an=wert===k;
+      return <button key={k} onClick={()=>onChange(k)} aria-pressed={an} style={{minHeight:40,padding:"0 2px",border:"none",borderRadius:9,fontSize:13,fontWeight:700,cursor:"pointer",
+        background:an?TTC_ROT:"transparent",color:an?"#fff":"var(--text2)"}}>{T(l)}</button>; })}
+  </div>;
+}
 function AwardBadge({award,small}) {
   if (!award) return null;
   return <span style={{display:"inline-flex",alignItems:"center",gap:4,background:award.color+"22",
-    border:`1px solid ${award.color}88`,borderRadius:20,padding:small?"2px 8px":"4px 12px",
-    fontSize:small?11:13,fontWeight:700,color:award.color,flexWrap:"wrap",maxWidth:"100%",boxSizing:"border-box"}}>
+    border:`1px solid ${award.color}88`,padding:small?"2px 8px":"4px 12px",
+    fontSize:small?11:13,fontWeight:700,color:award.color,flexWrap:"wrap",overflowWrap:"anywhere",borderRadius:12,maxWidth:"100%",boxSizing:"border-box"}}>
     {award.emoji} {award.label}{award.note&&<span style={{fontSize:10,opacity:.8,marginInlineStart:2,whiteSpace:"nowrap"}}>{award.note}</span>}
   </span>;
 }
@@ -1295,7 +1315,7 @@ function LoginScreen({onLogin,error,loading,successMessage,clubConfig={}}) {
         <div style={{fontSize:13,color:"var(--text3)",marginTop:4}}>{clubSubtitle}</div>
       </div>
       {!resetMode ? (
-        <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:16,padding:24}}>
+        <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:24}}>
           <div style={{fontSize:15,fontWeight:700,color:"var(--text)",marginBottom:18}}>Anmelden</div>
           {successMessage&&<div style={{background:"#10b98122",border:"1px solid #10b98166",borderRadius:8,padding:"8px 12px",fontSize:13,color:"#10b981",marginBottom:14}}>✅ {successMessage}</div>}
           {error&&<div style={{background:"#ef444422",border:"1px solid #ef444466",borderRadius:8,padding:"8px 12px",fontSize:13,color:"#fca5a5",marginBottom:14}}>{error}</div>}
@@ -1314,7 +1334,7 @@ function LoginScreen({onLogin,error,loading,successMessage,clubConfig={}}) {
           <button onClick={()=>{setResetMode(true);setResetEmail(email);}} style={{width:"100%",marginTop:12,padding:8,background:"transparent",border:"none",color:"var(--text3)",fontSize:13,cursor:"pointer",textDecoration:"underline"}}>🔑 Passwort vergessen?</button>
         </div>
       ) : (
-        <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:16,padding:24}}>
+        <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:24}}>
           {!resetSent ? <>
             <div style={{fontSize:15,fontWeight:700,color:"var(--text)",marginBottom:8}}>🔑 Passwort zurücksetzen</div>
             <div style={{fontSize:13,color:"var(--text3)",marginBottom:16,lineHeight:1.5}}>Gib deine E-Mail ein. Du bekommst einen Reset-Link.</div>
@@ -1328,7 +1348,7 @@ function LoginScreen({onLogin,error,loading,successMessage,clubConfig={}}) {
               <div style={{fontSize:48,marginBottom:14}}>📬</div>
               <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:8}}>E-Mail gesendet!</div>
               <div style={{fontSize:13,color:"var(--text2)",marginBottom:20,lineHeight:1.6}}>Bitte prüfe dein Postfach und klicke auf den Link.</div>
-              <button onClick={()=>{setResetMode(false);setResetSent(false);}} style={{width:"100%",padding:12,background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:"#fff",fontSize:14,fontWeight:700,cursor:"pointer"}}>← Zur Anmeldung</button>
+              <button onClick={()=>{setResetMode(false);setResetSent(false);}} style={{width:"100%",padding:12,background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:14,fontWeight:700,cursor:"pointer"}}>← Zur Anmeldung</button>
             </div>
           )}
         </div>
@@ -1407,7 +1427,7 @@ function SprachEinstellung({eingebettet=false}={}){
     </div>
   </>;
   if(eingebettet) return <div>{inhalt}</div>;
-  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
     <div onClick={()=>setOffen(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,cursor:"pointer"}}>
       <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🌐 Sprache / Language / Langue / Język / Limbă / Idioma / Lingua / اللغة / 语言</div>
       <span style={{fontSize:12,color:TTC_ROT,fontWeight:800,flexShrink:0}}>{offen?"▲":"▼"}</span>
@@ -1530,9 +1550,9 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
   }
   const arrow=k=> sortKey===k ? (sortDir==="asc"?" ▲":" ▼") : "";
   function toggleIn(arr,setArr,val){ setArr(arr.includes(val)?arr.filter(x=>x!==val):[...arr,val]); }
-  const chip=(active)=>({padding:"5px 11px",borderRadius:20,fontSize:11,fontWeight:600,cursor:"pointer",
-    border:active?"1px solid #3b82f6":"1px solid var(--border2)",
-    background:active?"#3b82f6":"transparent",color:active?"#fff":"var(--text2)"});
+  const chip=(active)=>({padding:"7px 12px",borderRadius:20,fontSize:12,fontWeight:700,cursor:"pointer",
+    border:active?`1px solid ${TTC_ROT}`:"1px solid var(--border2)",
+    background:active?TTC_ROT:"transparent",color:active?"#fff":"var(--text2)"});
 
   const th={padding:"7px 6px",textAlign:"start",fontSize:11,fontWeight:800,color:"var(--text)",cursor:"pointer",whiteSpace:"nowrap",borderBottom:"2px solid var(--border2)",background:"var(--bg3)",position:"sticky",top:0,zIndex:2};
   const td={padding:"5px 6px",fontSize:11,color:"var(--text2)",borderBottom:"1px solid var(--border)",whiteSpace:"nowrap"};
@@ -2279,8 +2299,8 @@ function UebungenExcel({showToast}){
       Die Excel-Datei ist die Grundlage für alle Änderungen an den Übungen: herunterladen, bearbeiten bzw. Profi-Übungen (Nr. 41–80) ergänzen und wieder hochladen. Gespeichert werden nur Bezeichnung, Beschreibung und die Werte für 1–5 Sterne je Nummer – bereits erreichte Sterne der Spieler bleiben unverändert. Übungen, die in der Datei fehlen, bleiben wie sie sind.
     </div>
     <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-      <button onClick={herunterladen} disabled={laeuft} style={{...knopf,background:"#3b82f6",color:"#fff"}}>⬇️ Übungen als Excel herunterladen</button>
-      <label style={{...knopf,background:"#10b981",color:"#fff",display:"inline-block"}}>
+      <button onClick={herunterladen} disabled={laeuft} style={{...knopf,background:TTC_ROT,color:"#fff"}}>⬇️ Übungen als Excel herunterladen</button>
+      <label style={{...knopf,background:TTC_ROT,color:"#fff",display:"inline-block"}}>
         ⬆️ Excel hochladen
         <input type="file" accept=".xlsx,.xls" style={{display:"none"}} onChange={hochladen} disabled={laeuft}/>
       </label>
@@ -3504,8 +3524,8 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
       <div style={{fontSize:17,fontWeight:800}}>🏆 Turniere</div>
       {darfAnlegen && <button onClick={()=>{setEditTurnier(null);setFormOffen(true);}}
-        style={{padding:"8px 13px",background:"linear-gradient(135deg,#8b5cf6,#7c3aed)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
-        + Neues Turnier
+        style={{padding:"8px 13px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
+        + Neu
       </button>}
     </div>
     {!darfAnlegen && <div style={{fontSize:11,color:"var(--text3)",marginBottom:12}}>
@@ -3515,7 +3535,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
       ? <div style={{padding:24,textAlign:"center",color:"var(--text3)",fontSize:13,background:"var(--bg2)",borderRadius:12}}>
           {turniere.length>0 && !darfAlleErgebnisse
             ? "Aktuell sind keine Turniere für dich freigegeben."
-            : <>Noch keine Turniere angelegt.{darfAnlegen?" Lege mit „+ Neues Turnier“ das erste an.":""}</>}
+            : <>Noch keine Turniere angelegt.{darfAnlegen?" Lege mit „+ Neu“ das erste an.":""}</>}
         </div>
       : <div style={{display:"flex",flexDirection:"column",gap:10}}>
           {TURNIER_STATUS.map(st=>{
@@ -3531,7 +3551,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
                 <div style={{flex:1,height:1,background:"var(--border)"}}/>
               </div>
               {gruppe.map(t=>(
-            <div key={t.id} style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:14}}>
+            <div key={t.id} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,padding:14}}>
               <div style={{display:"flex",flexDirection:"column",gap:10}}>
                 <div onClick={()=>setSelId(t.id)} style={{cursor:"pointer"}}>
                   <div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
@@ -3554,9 +3574,9 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
                   </div>}
                 </div>
                 <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-                  <button onClick={()=>setSelId(t.id)} style={miniBtn("#3b82f6")}>öffnen</button>
-                  {darfAnlegen && <button onClick={()=>duplizieren(t)} style={miniBtn("#8b5cf6")}>duplizieren</button>}
-                  {darfAnlegen && <button onClick={()=>loeschen(t.id)} style={miniBtn("#ef4444")}>löschen</button>}
+                  <button onClick={()=>setSelId(t.id)} style={{...miniBtn("#fff"),background:TTC_ROT,border:"none",color:"#fff"}}>Öffnen</button>
+                  {darfAnlegen && <button onClick={()=>duplizieren(t)} style={{...miniBtn("#fff"),background:"var(--bg3)",border:"1px solid var(--border2)",color:"var(--text2)"}}>Duplizieren</button>}
+                  {darfAnlegen && <button onClick={()=>loeschen(t.id)} style={miniBtn("#ef4444")}>Löschen</button>}
                 </div>
               </div>
             </div>
@@ -3642,7 +3662,7 @@ function PhasenEditor({ k, updKonk, gestartet=false, festeErstePhase=false }){
         </div>}
       </div>;
     })}
-    <button type="button" onClick={dazu} style={{marginTop:8,padding:"6px 10px",background:"#8b5cf6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>+ Phase hinzufügen</button>
+    <button type="button" onClick={dazu} style={{marginTop:8,padding:"6px 10px",background:TTC_ROT,border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>+ Phase hinzufügen</button>
   </div>;
 }
 
@@ -3819,7 +3839,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
           const an=schiriSort===key;
           return <button onClick={()=>setSchiriSort(key)} style={{
             padding:"4px 10px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",borderRadius:6,
-            background:an?"#8b5cf6":"var(--bg2)",color:an?"#fff":"var(--text3)",
+            background:an?TTC_ROT:"var(--bg2)",color:an?"#fff":"var(--text3)",
           }}>{label}</button>;
         };
         return <Feld label="Schiedsrichter (turnierweit)">
@@ -3897,7 +3917,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
           <select value={neueKonk} onChange={e=>setNeueKonk(e.target.value)} style={{...selT2,flex:1}}>
             {KONKURRENZEN.map(k=><option key={k} value={k}>{k}</option>)}
           </select>
-          <button onClick={addKonkurrenz} style={{padding:"8px 12px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",flexShrink:0}}>+ hinzufügen</button>
+          <button onClick={addKonkurrenz} style={{padding:"8px 12px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",flexShrink:0}}>+ hinzufügen</button>
         </div>
 
         {t.konkurrenzen.length===0
@@ -4039,7 +4059,7 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
       </div>
 
       <button disabled={!kannSpeichern()} onClick={()=>onSpeichern(t)}
-        style={{padding:"11px",background:kannSpeichern()?"linear-gradient(135deg,#10b981,#059669)":"var(--bg3)",
+        style={{padding:"11px",background:kannSpeichern()?TTC_ROT:"var(--bg3)",
           border:"none",borderRadius:9,color:"#fff",fontSize:14,fontWeight:700,cursor:kannSpeichern()?"pointer":"default",marginTop:6}}>
         💾 Turnier speichern
       </button>
@@ -5449,7 +5469,7 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
                 </span>;
               })}
               {darfBestaetigen && fertig && !s.fixiert && <button onClick={()=>toggleFix(idx,true)} style={{border:"none",
-                background:"#10b981",color:"#fff",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>
+                background:TTC_ROT,color:"#fff",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>
                 ✓ Ergebnis speichern</button>}
               {!darfBestaetigen && darf && fertig && !s.fixiert && <span style={{fontSize:9,color:"var(--text4)",fontStyle:"italic"}}>{T("wartet auf Bestätigung durch Admin")}</span>}
               {!darfBestaetigen && s.fixiert && <span style={{fontSize:10,color:"#10b981",fontWeight:700}}>{T("✓ gespeichert")}</span>}
@@ -6591,12 +6611,12 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
     const regelText = konk.art==="Gruppen"
       ? T`je Gruppe die besten ${Math.max(1,Number(regel.proGruppe)||2)}`+(Number(regel.zusatz)>0?" + "+T`zusätzlich die ${Number(regel.zusatz)} besten Gruppen-${Math.max(1,Number(regel.proGruppe)||2)+1}.`:"")
       : T`die besten ${Math.max(2,Number(regel.anzahl)||4)}`;
-    return <div style={{marginBottom:14,background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:11,padding:"10px 13px"}}>
+    return <div style={{marginBottom:14,background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:"10px 13px"}}>
       <div style={{fontSize:13,fontWeight:800,color:"var(--text)",marginBottom:4}}>{T`Weiter in die ${i+2}. Phase: ${ph.art}`}</div>
       <div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>{T`Aufsteiger: ${regelText}`}</div>
       {folge ? <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
           <span style={{fontSize:12,color:"#10b981",fontWeight:700}}>{T`✓ ${i+2}. Phase angelegt`}</span>
-          <button onClick={()=>setAktiveKonk(folge.key)} style={{padding:"6px 11px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>{T("zur nächsten Phase")}</button>
+          <button onClick={()=>setAktiveKonk(folge.key)} style={{padding:"6px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>{T("zur nächsten Phase")}</button>
           <button onClick={folgePhasenVerwerfen} style={{padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>{T("Folgephasen verwerfen")}</button>
         </div>
       : !bereit ? <div style={{padding:"8px 10px",background:"#f59e0b18",border:"1px solid #f59e0b55",borderRadius:9,fontSize:12,color:"var(--text2)"}}>
@@ -6613,7 +6633,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
             <b>{T`Aufsteiger (${z.reihe.length}):`}</b> {z.reihe.map((id,ix)=>`${ix+1}. ${nameVon(id)}`).join(" · ")}
             {z.zusatz.length>0 && <div style={{color:"#b45309"}}>{T`davon als beste Gruppen-${z.zusatzPlatz}.:`} {z.zusatz.map(nameVon).join(", ")}</div>}
           </div>
-          <button onClick={naechstePhaseStarten} style={{padding:"8px 14px",background:"#8b5cf6",border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>
+          <button onClick={naechstePhaseStarten} style={{padding:"8px 14px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>
             {T`▶ ${i+2}. Phase starten`}
           </button>
         </>}
@@ -8182,7 +8202,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                   <div key={x.gkey} style={{display:"flex",alignItems:"center",gap:8,fontSize:11,color:"var(--text2)",background:"var(--bg)",borderRadius:7,padding:"5px 9px"}}>
                     {nameZeile(x)}
                     {isAdmin && <button onClick={()=>togglePause(x.gkey)} title="wieder aufnehmen"
-                      style={{flexShrink:0,border:"none",background:"#10b981",color:"#fff",borderRadius:6,fontSize:10,fontWeight:700,padding:"3px 9px",cursor:"pointer"}}>▶ fortsetzen</button>}
+                      style={{flexShrink:0,border:"none",background:TTC_ROT,color:"#fff",borderRadius:6,fontSize:10,fontWeight:700,padding:"3px 9px",cursor:"pointer"}}>▶ fortsetzen</button>}
                   </div>
                 ))}
               </div>
@@ -8240,7 +8260,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
           display:"inline-flex",flexDirection:"column",alignItems:"center",lineHeight:1.15,
           padding:"6px 12px",borderRadius:16,fontSize:12,fontWeight:700,cursor:"pointer",
           border:aktiv?"1px solid #8b5cf6":"1px solid var(--border2)",
-          background:aktiv?"#8b5cf6":"transparent",color:aktiv?"#fff":"var(--text2)",
+          background:aktiv?TTC_ROT:"transparent",color:aktiv?"#fff":"var(--text2)",
         }}>
           <span>{k.gestartet?"▶ ":""}{k.name}</span>
           <span style={{fontSize:9,fontWeight:600,opacity:.85}}>({modus})</span>
@@ -8287,7 +8307,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
           {spielbar ? T`„${konk.name}“ ist noch nicht gestartet.` : T`„${konk.name}“ hat noch keine Spiele – erst Gruppen/Tableau anlegen.`}
         </span>
         <button onClick={()=>updKonk({gestartet:true})} disabled={!spielbar}
-          style={{flexShrink:0,padding:"7px 14px",background:spielbar?"#10b981":"var(--bg3)",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:spielbar?"pointer":"default"}}>
+          style={{flexShrink:0,padding:"7px 14px",background:spielbar?TTC_ROT:"var(--bg3)",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:spielbar?"pointer":"default"}}>
           ▶ Konkurrenz starten
         </button>
       </div>;
@@ -8305,11 +8325,11 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
           <span style={{fontSize:11,color:"var(--text3)",fontWeight:700}}>Sortierung:</span>
           <div style={{display:"flex",gap:0,borderRadius:8,overflow:"hidden",border:"1px solid var(--border2)"}}>
             <button onClick={()=>setTeilnSort("name")} style={{padding:"4px 10px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",
-              background:teilnSort==="name"?"#8b5cf6":"var(--bg2)",color:teilnSort==="name"?"#fff":"var(--text3)"}}>A–Z</button>
+              background:teilnSort==="name"?TTC_ROT:"var(--bg2)",color:teilnSort==="name"?"#fff":"var(--text3)"}}>A–Z</button>
             <button onClick={()=>setTeilnSort("qttr")} style={{padding:"4px 10px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",
-              background:teilnSort==="qttr"?"#8b5cf6":"var(--bg2)",color:teilnSort==="qttr"?"#fff":"var(--text3)"}}>TTR ▼</button>
+              background:teilnSort==="qttr"?TTC_ROT:"var(--bg2)",color:teilnSort==="qttr"?"#fff":"var(--text3)"}}>TTR ▼</button>
             <button onClick={()=>setTeilnSort("alter")} style={{padding:"4px 10px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",
-              background:teilnSort==="alter"?"#8b5cf6":"var(--bg2)",color:teilnSort==="alter"?"#fff":"var(--text3)"}}>Alter ▲</button>
+              background:teilnSort==="alter"?TTC_ROT:"var(--bg2)",color:teilnSort==="alter"?"#fff":"var(--text3)"}}>Alter ▲</button>
           </div>
         </div>
         <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:10}}>
@@ -8406,13 +8426,13 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
           </div>;
         }
         const bereit=konkAbschliessbar(konk);
-        return <div style={{marginBottom:14,display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:11,padding:"10px 13px"}}>
+        return <div style={{marginBottom:14,display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:"10px 13px"}}>
           <span style={{fontSize:12,fontWeight:700,color:bereit?"#10b981":"var(--text3)"}}>
             {bereit?"Alle Spiele fertig – bereit zum Abschluss.":"Konkurrenz abschließen möglich, sobald alle Spiele gespielt und gespeichert sind."}
           </span>
           <button onClick={konkurrenzAbschliessen} disabled={!bereit} style={{
             marginInlineStart:"auto",padding:"7px 13px",borderRadius:8,fontSize:12,fontWeight:800,cursor:bereit?"pointer":"default",
-            border:"none",background:bereit?"#10b981":"var(--bg3)",color:bereit?"#fff":"var(--text4)"}}>
+            border:"none",background:bereit?TTC_ROT:"var(--bg3)",color:bereit?"#fff":"var(--text4)"}}>
             🏁 Konkurrenz abschließen
           </button>
         </div>;
@@ -8429,7 +8449,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
             Modus, da sonst keine Möglichkeit zur Doppel-Zusammenstellung bestünde. */}
         {istDoppelKonk(konk) && <DoppelTeamVerwaltung konk={konk} players={players} qttrVon={qttrVon} darfAlle={darfAlle && !nurErgTD} updKonk={updKonk}/>}
         {(!konk.gruppen || konk.gruppen.length===0)
-          ? <button onClick={initGruppen} disabled={!isAdmin} style={{padding:"9px 14px",background:isAdmin?"#8b5cf6":"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default",marginBottom:12}}>
+          ? <button onClick={initGruppen} disabled={!isAdmin} style={{padding:"9px 14px",background:isAdmin?TTC_ROT:"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default",marginBottom:12}}>
               {konk.anzahlGruppen} Gruppen anlegen
             </button>
           : <>
@@ -8459,7 +8479,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                     onChange={e=>setGesetztEingabe(e.target.value===""?"":Number(e.target.value))}
                     style={{width:52,padding:"4px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:6,color:"var(--text)",fontSize:12}}/>
                 </label>
-                <button onClick={()=>gruppenAuslosen(Number(gesetzt)||0)} style={{marginInlineStart:"auto",padding:"6px 12px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>
+                <button onClick={()=>gruppenAuslosen(Number(gesetzt)||0)} style={{marginInlineStart:"auto",padding:"6px 12px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>
                   {T("Auslosen")}
                 </button>
                 <div style={{flexBasis:"100%",fontSize:10,color:"var(--text4)"}}>
@@ -8489,7 +8509,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                 {/* V589: Sortierung der noch zu verteilenden Personen */}
                 <div style={{display:"flex",gap:0,borderRadius:8,overflow:"hidden",border:"1px solid var(--border2)"}}>
                   {[["name","A–Z"],["qttr","TTR ▼"],["alter","Alter ▲"]].map(([k,l])=><button key={k} onClick={()=>setPoolSort(k)} style={{padding:"4px 10px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",
-                    background:poolSort===k?"#8b5cf6":"var(--bg2)",color:poolSort===k?"#fff":"var(--text3)"}}>{l}</button>)}
+                    background:poolSort===k?TTC_ROT:"var(--bg2)",color:poolSort===k?"#fff":"var(--text3)"}}>{l}</button>)}
                 </div>
               </div>
               <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
@@ -8498,7 +8518,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                   const aktiv=dragId===id;
                   return <span key={id} draggable onDragStart={()=>setDragId(id)} onClick={()=>tippePerson(id)} style={{
                     padding:"6px 10px",borderRadius:8,fontSize:11,fontWeight:600,cursor:"pointer",
-                    background:aktiv?"#8b5cf6":"var(--bg3)",border:aktiv?"1px solid #8b5cf6":"1px solid var(--border2)",
+                    background:aktiv?TTC_ROT:"var(--bg3)",border:aktiv?`1px solid ${TTC_ROT}`:"1px solid var(--border2)",
                     color:aktiv?"#fff":"var(--text2)",boxShadow:aktiv?"0 0 0 2px #8b5cf655":"none",
                   }}>{nameVon(id)}{q!=null?` · ${q}`:""}</span>;
                 })}
@@ -8627,7 +8647,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                         {/* Speichern/Ändern nur durch den Admin – nicht durch Spieler */}
                         {isAdmin && !fixiert && abgeschlossen &&
                           <button onClick={()=>toggleFixSpiel(sp._idx,true)}
-                            style={{border:"none",background:"#10b981",color:"#fff",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>✓ Ergebnis speichern</button>}
+                            style={{border:"none",background:TTC_ROT,color:"#fff",borderRadius:6,fontSize:11,fontWeight:700,padding:"4px 10px",cursor:"pointer"}}>✓ Ergebnis speichern</button>}
                         {!isAdmin && !fixiert && abgeschlossen &&
                           <span style={{fontSize:9,color:"var(--text4)",fontStyle:"italic"}}>wartet auf Bestätigung durch Admin</span>}
                         {isAdmin && fixiert &&
@@ -8676,7 +8696,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                       ))}
                     </div>
                     {isAdmin && <button onClick={koPhaseStarten}
-                      style={{padding:"9px 16px",background:"#8b5cf6",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
+                      style={{padding:"9px 16px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
                       🏆 KO-Phase starten
                     </button>}
                   </>}
@@ -8699,7 +8719,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         {isAdmin && konk.art==="Gruppen" && !konk.phaseVon && !konk.abgeschlossen && (konk.gruppen||[]).length>0 && (()=>{
           if(!istPhasenKonk(konk)){
             return <div style={{marginTop:18,paddingTop:14,borderTop:"2px solid var(--border)"}}>
-              <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:11,padding:"10px 13px"}}>
+              <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:"10px 13px"}}>
                 <div style={{fontSize:13,fontWeight:800,color:"var(--text)",marginBottom:4}}>{T("🔗 Weitere Phase anschließen")}</div>
                 <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.5}}>{T("Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.")}</div>
                 <button onClick={()=>{
@@ -8708,7 +8728,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
                       {art:"Gruppen", anzahlGruppen:ag, gewinnsaetze:gs, aufstieg:{proGruppe:2, zusatz:0, anzahl:8}},
                       {art:"einfaches KO-System", gewinnsaetze:gs, aufstieg:{proGruppe:1, zusatz:0, anzahl:4}},
                     ]});
-                  }} style={{padding:"7px 12px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>{T("In kombiniertes Turnier umwandeln")}</button>
+                  }} style={{padding:"7px 12px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>{T("In kombiniertes Turnier umwandeln")}</button>
               </div>
             </div>;
           }
@@ -8863,8 +8883,8 @@ function DoppelTeamVerwaltung({ konk, players, qttrVon, darfAlle, updKonk, koSlo
       Mixed-Regel: Jedes Team besteht aus einer Frau und einem Mann. Die Auswahl/Auslosung berücksichtigt das Geschlecht aus der Verwaltung.
     </div>}
     {darfAlle && (konk.teilnehmer||[]).length>=2 && <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
-      <button onClick={auslosungQttr} style={{padding:"7px 11px",background:"#0ea5e9",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Auslosung QTTR</button>
-      <button onClick={auslosungZufall} style={{padding:"7px 11px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Zufällige Auslosung</button>
+      <button onClick={auslosungQttr} style={{padding:"7px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Auslosung QTTR</button>
+      <button onClick={auslosungZufall} style={{padding:"7px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Zufällige Auslosung</button>
     </div>}
     {darfAlle && teamKandidaten.length>=2 && <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
       <select value={teamS1} onChange={e=>setTeamS1(e.target.value)} style={{padding:"7px 8px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:12,maxWidth:150}}>
@@ -8876,7 +8896,7 @@ function DoppelTeamVerwaltung({ konk, players, qttrVon, darfAlle, updKonk, koSlo
         <option value="">Spieler 2…</option>
         {teamKandidaten.filter(id=>id!==teamS1).filter(id=>!mixed||!teamS1||gemischtesPaar(teamS1,id)).map(id=><option key={id} value={id}>{spielerName(id)}{mixed?(istMann(id)?" ♂":istFrau(id)?" ♀":""):""}</option>)}
       </select>
-      <button onClick={teamAnlegen} disabled={!teamS1||!teamS2} style={{padding:"7px 12px",background:(teamS1&&teamS2)?"#10b981":"var(--bg3)",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:(teamS1&&teamS2)?"pointer":"default"}}>koppeln</button>
+      <button onClick={teamAnlegen} disabled={!teamS1||!teamS2} style={{padding:"7px 12px",background:(teamS1&&teamS2)?TTC_ROT:"var(--bg3)",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:(teamS1&&teamS2)?"pointer":"default"}}>koppeln</button>
     </div>}
     {darfAlle && teamKandidaten.length===1 && <div style={{fontSize:11,color:"#f59e0b",marginTop:4}}>Ein Teilnehmer ist noch ohne Partner ({spielerName(teamKandidaten[0])}).</div>}
     {darfAlle && teamKandidaten.length===0 && doppelTeams.length>0 && <div style={{fontSize:11,color:"var(--text4)",marginTop:4}}>Alle Teilnehmer sind einem Team zugeordnet.</div>}
@@ -9810,8 +9830,8 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
         );})}
       </div>}
       {isAdmin && (konk.teilnehmer||[]).length>=2 && <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
-        <button onClick={auslosungQttr} style={{padding:"7px 11px",background:"#0ea5e9",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Auslosung QTTR</button>
-        <button onClick={auslosungZufall} style={{padding:"7px 11px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Zufällige Auslosung</button>
+        <button onClick={auslosungQttr} style={{padding:"7px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Auslosung QTTR</button>
+        <button onClick={auslosungZufall} style={{padding:"7px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Zufällige Auslosung</button>
       </div>}
       {isAdmin && teamKandidaten.length>=2 && <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
         <select value={teamS1} onChange={e=>setTeamS1(e.target.value)} style={{padding:"7px 8px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:12,maxWidth:150}}>
@@ -9823,7 +9843,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
           <option value="">Spieler 2…</option>
           {teamKandidaten.filter(id=>id!==teamS1).map(id=><option key={id} value={id}>{spielerName(id)}</option>)}
         </select>
-        <button onClick={teamAnlegen} disabled={!teamS1||!teamS2} style={{padding:"7px 12px",background:(teamS1&&teamS2)?"#10b981":"var(--bg3)",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:(teamS1&&teamS2)?"pointer":"default"}}>koppeln</button>
+        <button onClick={teamAnlegen} disabled={!teamS1||!teamS2} style={{padding:"7px 12px",background:(teamS1&&teamS2)?TTC_ROT:"var(--bg3)",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:(teamS1&&teamS2)?"pointer":"default"}}>koppeln</button>
       </div>}
       {isAdmin && teamKandidaten.length===1 && <div style={{fontSize:11,color:"#f59e0b",marginTop:4}}>Ein Teilnehmer ist noch ohne Partner ({spielerName(teamKandidaten[0])}).</div>}
       {isAdmin && teamKandidaten.length===0 && doppelTeams.length>0 && <div style={{fontSize:11,color:"var(--text4)",marginTop:4}}>Alle Teilnehmer sind einem Team zugeordnet.</div>}
@@ -9844,7 +9864,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
             {teilnehmerSortiert.length} {einheitLabel} · Tableau-Größe {ko_naechstePotenz(teilnehmerSortiert.length)}
           </div>
           <button onClick={tableauAnlegen} disabled={!isAdmin}
-            style={{padding:"9px 14px",background:isAdmin?"#8b5cf6":"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
+            style={{padding:"9px 14px",background:isAdmin?TTC_ROT:"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
             {istDoppel ? "KO-Tableau erstellen" : "KO-Tableau nach QTTR erstellen"}
           </button>
         </> : <div style={{fontSize:12,color:"var(--text3)"}}>
@@ -9868,7 +9888,7 @@ function KoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer, updKo
     <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap"}}>
       {isAdmin && !istDoppel && <button onClick={tableauNeuSetzen} style={{padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>↻ neu setzen nach QTTR</button>}
       {isAdmin && istDoppel && <button onClick={tableauNeuSetzen} style={{padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>↻ Tableau neu aufbauen</button>}
-      {isAdmin && fehlende.length>0 && <button onClick={fehlendeEinfuegen} style={{padding:"6px 11px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>
+      {isAdmin && fehlende.length>0 && <button onClick={fehlendeEinfuegen} style={{padding:"6px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>
         + {fehlende.length} {istDoppel?"neue Teams":`neue${fehlende.length===1?"n":""} Teilnehmer`} einfügen
       </button>}
       {isAdmin && tippSlot!=null && <span style={{fontSize:11,color:"#8b5cf6",fontWeight:700,alignSelf:"center"}}>Zielposition antippen zum Tauschen…</span>}
@@ -10040,7 +10060,7 @@ function KoSpielBox({ sp, ri, si, istErstrunde, nameVon, qttrVon, spielerVon, fi
       {/* Speichern/Ändern nur durch den Admin – nicht durch Spieler für ihr eigenes Spiel */}
       {isAdmin && !fixiert && abgeschlossen &&
         <button onClick={()=>toggleFix(sp.key,true)} title="Ergebnis speichern"
-          style={{marginTop:4,border:"none",background:"#10b981",color:"#fff",borderRadius:4,fontSize:10,fontWeight:700,padding:"3px 10px",cursor:"pointer"}}>✓ Ergebnis speichern</button>}
+          style={{marginTop:4,border:"none",background:TTC_ROT,color:"#fff",borderRadius:4,fontSize:10,fontWeight:700,padding:"3px 10px",cursor:"pointer"}}>✓ Ergebnis speichern</button>}
       {!isAdmin && !fixiert && abgeschlossen &&
         <div style={{marginTop:4,fontSize:9,color:"var(--text4)",fontStyle:"italic"}}>wartet auf Bestätigung durch Admin</div>}
       {isAdmin && fixiert &&
@@ -10181,7 +10201,7 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
         {teilnehmerSortiert.length} {istDoppel?"Doppel":"Teilnehmer"} · Tableau-Größe {ko_naechstePotenz(teilnehmerSortiert.length)} · doppeltes KO
       </div>
       <button onClick={tableauAnlegen} disabled={!isAdmin}
-        style={{padding:"9px 14px",background:isAdmin?"#8b5cf6":"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
+        style={{padding:"9px 14px",background:isAdmin?TTC_ROT:"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
         Doppel-KO-Tableau nach QTTR erstellen
       </button>
     </div>;
@@ -10368,7 +10388,7 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
   return <div>
     <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap"}}>
       {isAdmin && <button onClick={tableauNeuSetzen} style={{padding:"6px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>↻ neu setzen nach QTTR</button>}
-      {isAdmin && fehlende.length>0 && <button onClick={fehlendeEinfuegen} style={{padding:"6px 11px",background:"#8b5cf6",border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>{fehlende.length===1?T`+ ${fehlende.length} neuen Teilnehmer einfügen`:T`+ ${fehlende.length} neue Teilnehmer einfügen`}</button>}
+      {isAdmin && fehlende.length>0 && <button onClick={fehlendeEinfuegen} style={{padding:"6px 11px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>{fehlende.length===1?T`+ ${fehlende.length} neuen Teilnehmer einfügen`:T`+ ${fehlende.length} neue Teilnehmer einfügen`}</button>}
       {isAdmin && tippSlot!=null && <span style={{fontSize:11,color:"#8b5cf6",fontWeight:700,alignSelf:"center"}}>Zielposition antippen zum Tauschen…</span>}
     </div>
     {isAdmin && <div style={{fontSize:10,color:"var(--text4)",marginBottom:10}}>
@@ -10548,9 +10568,9 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
       placeholder="…" style={{width:"100%",boxSizing:"border-box",padding:"3px 4px",fontSize:10,background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:5,color:"var(--text)",outline:"none"}}/>
   </th>;
 
-  return <div>
+  return <div style={{padding:"13px 8px 40px"}}>
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,flexWrap:"wrap"}}>
-      <div style={{fontSize:13,fontWeight:800,color:"var(--text)"}}>📜 Urkunden ({gefiltert.length})</div>
+      <div style={{flexBasis:"100%",fontSize:17,fontWeight:800,color:"var(--text)"}}>📜 Urkunden ({gefiltert.length})</div>
       <label style={{display:"flex",alignItems:"center",gap:7,cursor:"pointer",fontSize:12,fontWeight:700,
         background:nurFaellig?"#10b98122":"var(--bg2)",border:`1px solid ${nurFaellig?"#10b981":"var(--border2)"}`,borderRadius:9,padding:"6px 11px",color:nurFaellig?"#10b981":"var(--text2)"}}>
         <input type="checkbox" checked={nurFaellig} onChange={e=>setNurFaellig(e.target.checked)} style={{width:15,height:15,cursor:"pointer"}}/>
@@ -11389,7 +11409,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
             const stars=curPlayer.stars?.[ex.id]||0;
             const isExp=expandedEx===ex.id;
             const isBeg=ex.id<=10;
-            return <div key={ex.id} style={{background:"var(--bg2)",border:`1px solid ${stars>0?"#2d3748":"var(--border)"}`,borderRadius:11,overflow:"hidden"}}>
+            return <div key={ex.id} style={{background:"var(--bg2)",border:`1px solid ${stars>0?"#2d3748":"var(--border)"}`,borderRadius:12,overflow:"hidden"}}>
               <div onClick={()=>setExpandedEx(isExp?null:ex.id)} style={{padding:"11px 13px",display:"flex",alignItems:"flex-start",gap:10,cursor:"pointer"}}>
                 <div style={{width:28,height:28,borderRadius:7,flexShrink:0,marginTop:2,background:isBeg?"#10b98122":"#3b82f622",border:`1px solid ${isBeg?"#10b98144":"#3b82f644"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:800,color:isBeg?"#10b981":"#3b82f6"}}>{ex.id}</div>
                 <div style={{flex:1}}>
@@ -11444,14 +11464,13 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
         const {currentAward,beginnerStars,advancedStars,totalStars}=getAward(player);
         const nexts=nextAwards(player);
         const rankEmoji=idx===0?"🥇":idx===1?"🥈":idx===2?"🥉":`#${idx+1}`;
-        return <div key={player.id} style={{background:"var(--bg2)",border:`1px solid ${idx===0?"#f59e0b55":"var(--border)"}`,borderRadius:14,padding:14,marginBottom:9,position:"relative",overflow:"hidden"}}>
+        return <div key={player.id} style={{background:"var(--bg2)",border:`1px solid ${idx===0?"#f59e0b55":"var(--border)"}`,borderRadius:12,padding:14,marginBottom:9,position:"relative",overflow:"hidden"}}>
           {idx===0&&<div style={{position:"absolute",top:0,left:0,right:0,height:2,background:"linear-gradient(90deg,#f59e0b,#fbbf24)"}}/>}
           <div style={{display:"flex",alignItems:"flex-start",gap:10,marginBottom:12}}>
             <span style={{fontSize:18,minWidth:28,marginTop:4}}>{rankEmoji}</span>
             <Avatar avatar={player.avatar} color={player.color} size={38}/>
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontSize:14,fontWeight:800,color:"var(--text)",marginBottom:2}}>{player.firstName} {player.lastName}</div>
-              {currentAward&&<div style={{marginBottom:2}}><AwardBadge award={currentAward} small/></div>}
               <div style={{fontSize:11,color:"var(--text3)"}}>{gName(player.group||"Anfänger")}</div>
             </div>
             <div style={{flexShrink:0,textAlign:"center",background:"linear-gradient(135deg,var(--bg3),var(--bg2))",border:`2px solid ${player.color}66`,borderRadius:12,padding:"8px 12px",minWidth:54}}>
@@ -11459,6 +11478,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
               <div style={{fontSize:9,color:"var(--text3)",marginTop:1}}>★ Sterne</div>
             </div>
           </div>
+          {currentAward&&<div style={{marginBottom:9}}><AwardBadge award={currentAward} small/></div>}
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:nexts.length?9:0}}>
             <div style={{background:"var(--bg)",borderRadius:8,padding:"7px 9px"}}>
               <div style={{fontSize:10,color:"var(--text3)",marginBottom:3}}>Anfänger (1–10)</div>
@@ -11760,7 +11780,7 @@ function AbrechnungAusgabeDialog({ ausgabe, empfaenger, onClose }){
   const [hinweis,setHinweis]=useState("");
   if(!ausgabe) return null;
   if(ausgabe.laeuft) return <div style={{position:"fixed",inset:0,background:"#0008",zIndex:5000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:18,width:"100%",maxWidth:420,textAlign:"center"}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:18,width:"100%",maxWidth:420,textAlign:"center"}}>
       <style>{"@keyframes abrDreh{to{transform:rotate(360deg)}}"}</style>
       <div style={{width:34,height:34,margin:"4px auto 12px",border:"4px solid var(--border2)",borderTopColor:"var(--club, #c8102e)",borderRadius:"50%",animation:"abrDreh .8s linear infinite"}}/>
       <div style={{fontSize:15,fontWeight:800,color:"var(--text)"}}>Abrechnung wird erstellt …</div>
@@ -11795,7 +11815,7 @@ function AbrechnungAusgabeDialog({ ausgabe, empfaenger, onClose }){
   }
   const btn={flex:"1 1 120px",padding:"11px 12px",borderRadius:10,fontSize:13,fontWeight:800,cursor:"pointer",border:"none"};
   return <div onClick={onClose} style={{position:"fixed",inset:0,background:"#0008",zIndex:5000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
-    <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:16,width:"100%",maxWidth:440}}>
+    <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:16,width:"100%",maxWidth:440}}>
       <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:4}}>{ausgabe.ueberschrift||"📄 Abrechnung erstellt"}</div>
       <div style={{fontSize:12,color:"var(--text3)",marginBottom:12,wordBreak:"break-word"}}>{dateiname}</div>
       <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
@@ -12112,7 +12132,7 @@ function TrainerAbrechnungView({ players, attendance, user, isSuperAdmin, showTo
         <div style={{display:"flex",justifyContent:"space-between",fontSize:14,fontWeight:800,marginTop:4,borderTop:"1px solid var(--border2)",paddingTop:5}}>
           <span>{sStd ? T`Gesamt · ${stundenDE(sStd)} Std.` : T("Gesamt")}</span><span style={{color:"var(--club, #c8102e)"}}>{euroDE(sEur)}</span></div>
       </div>
-      <button onClick={pdfErstellen} disabled={!!ausgabe?.laeuft} style={{marginTop:12,width:"100%",padding:12,background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:10,color:"#fff",fontSize:14,fontWeight:800,cursor:"pointer"}}>📄 Abrechnung als PDF erstellen</button>
+      <button onClick={pdfErstellen} disabled={!!ausgabe?.laeuft} style={{marginTop:12,width:"100%",padding:12,background:TTC_ROT,border:"none",borderRadius:10,color:"#fff",fontSize:14,fontWeight:800,cursor:"pointer"}}>📄 Abrechnung als PDF erstellen</button>
       <div style={{fontSize:10,color:"var(--text4)",marginTop:6}}>Danach: per E-Mail versenden, teilen/drucken oder speichern. Trainings und Spiele werden als abgerechnet vermerkt.</div>
     </div>
 
@@ -12225,7 +12245,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
     <div style={{fontSize:17,fontWeight:800,marginBottom:14}}>📅 Training erfassen</div>
 
     {/* Date selector */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:14,padding:14,marginBottom:14}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:14,marginBottom:14}}>
       <label style={{fontSize:12,color:"var(--text2)",display:"block",marginBottom:6}}>Trainingstag auswählen</label>
       <select value={selDate} onChange={e=>setSelDate(e.target.value)}>
         {allDays.map(d=>{
@@ -12252,7 +12272,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
 
     {sessionData&&<>
       {/* Training stattgefunden? */}
-      <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:14,padding:14,marginBottom:14}}>
+      <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:14,marginBottom:14}}>
         <div style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:12}}>Training stattgefunden?</div>
         <div style={{display:"flex",gap:8,marginBottom:sessionData.took_place?0:12}}>
           {[{v:true,l:"✅ Ja"},{v:false,l:"❌ Nein"}].map(opt=>(
@@ -12274,7 +12294,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
       </div>
 
       {/* Anwesenheit */}
-      {sessionData.took_place&&<div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:14,padding:14,marginBottom:14}}>
+      {sessionData.took_place&&<div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:14,marginBottom:14}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
           <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>Anwesenheit</div>
           <button onClick={()=>setAll("a")} style={{padding:"4px 10px",borderRadius:7,background:"#10b98122",border:"1px solid #10b98144",color:"#10b981",fontSize:11,fontWeight:600,cursor:"pointer"}}>Alle ✓ anwesend</button>
@@ -12816,10 +12836,11 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
       return a.localeCompare(b,"de");
     });
 
-  return <div>
+  return <div style={{padding:"13px 8px 40px"}}>
+    <div style={{fontSize:17,fontWeight:800,marginBottom:10}}>📋 Aufstellung</div>
     {/* P3: Halbrunden-Dropdown mit PDF-Link */}
     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12,flexWrap:"wrap"}}>
-      <label style={{fontSize:11,color:"var(--text3)",flexShrink:0}}>📋 Halbrunde:</label>
+      <label style={{fontSize:11,color:"var(--text3)",flexShrink:0}}>Halbrunde:</label>
       <select value={selId} onChange={e=>setSelId(e.target.value)}
         style={{padding:"5px 8px",borderRadius:7,fontSize:12,background:"var(--bg)",border:"1px solid var(--border2)",color:"var(--text)"}}>
         {aufstellungen.map(a=><option key={a.id} value={a.id}>
@@ -12848,8 +12869,8 @@ function AufstellungView({players=[], nurNachwuchs=false, nurErwachsene=false, s
           a.click();
           document.body.removeChild(a);
           setTimeout(()=>URL.revokeObjectURL(blobUrl),5000);
-        }} style={{padding:"4px 10px",borderRadius:7,fontSize:11,background:"#3b82f622",color:"#3b82f6",
-            border:"1px solid #3b82f644",cursor:"pointer",whiteSpace:"nowrap"}}>
+        }} style={{padding:"8px 12px",borderRadius:10,fontSize:12,fontWeight:700,background:"var(--bg3)",color:"var(--text2)",
+            border:"1px solid var(--border2)",cursor:"pointer",whiteSpace:"nowrap"}}>
           📄 PDF öffnen
         </button>}
     </div>
@@ -13627,7 +13648,7 @@ function SaisonsEditor({showToast, onGespeichert}){
       „Saisons & Mannschaften speichern“ tippen.
     </div>}
     <div style={{display:"flex",gap:8,marginBottom:10,flexWrap:"wrap"}}>
-      <button onClick={neueSaison} style={{...knopf,background:"#10b98122",border:"1px solid #10b98155",color:"#10b981"}}>+ Neue Saison (Mannschaften übernehmen)</button>
+      <button onClick={neueSaison} style={{...knopf,background:TTC_ROT,border:"none",color:"#fff"}}>+ Neue Saison (Mannschaften übernehmen)</button>
     </div>
     {liste.map(x=>{
       const auf=offen===x.key;
@@ -13842,7 +13863,7 @@ function RollenEditor({players=[], showToast, user, isSuperAdmin=false}){
       <div style={{fontWeight:700,marginBottom:4}}>Funktion „Admin“ im Profil, aber keine Schreibrechte:</div>
       {ohneRechte.map(p=><div key={p.id} style={{display:"flex",alignItems:"center",gap:8,marginTop:4}}>
         <span style={{flex:1}}>{p.firstName} {p.lastName} <span style={{color:"var(--text3)"}}>({mailNorm(p.email)})</span></span>
-        {isSuperAdmin && <button onClick={()=>hinzufuegen(p.email)} style={{padding:"3px 9px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>Übernehmen</button>}
+        {isSuperAdmin && <button onClick={()=>hinzufuegen(p.email)} style={{padding:"3px 9px",background:TTC_ROT,border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>Übernehmen</button>}
       </div>)}
     </div>}
     {isSuperAdmin && <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12}}>
@@ -13854,7 +13875,7 @@ function RollenEditor({players=[], showToast, user, isSuperAdmin=false}){
         onKeyDown={e=>{ if(e.key==="Enter") hinzufuegen(neu); }}/>
       <button onClick={()=>hinzufuegen(neu)} style={{padding:"8px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:12,fontWeight:700,cursor:"pointer"}}>Hinzufügen</button>
     </div>}
-    <button onClick={speichern} disabled={!kann} style={{width:"100%",padding:"10px 12px",background:kann?"#10b981":"#9ca3af",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:kann?"pointer":"default"}}>
+    <button onClick={speichern} disabled={!kann} style={{width:"100%",padding:"10px 12px",background:kann?TTC_ROT:"#9ca3af",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:kann?"pointer":"default"}}>
       {busy?"⏳ Speichern …":(isSuperAdmin?"Admins & Rechte speichern":"Nur Super-Admins können ändern")}
     </button>
   </div>;
@@ -16205,7 +16226,7 @@ function PushRegelnVerwaltung({showToast}){
     <button disabled={speichern||!dirty} onClick={speichereRegeln} style={{
       padding:"10px 18px",borderRadius:9,border:"none",fontSize:13,fontWeight:700,
       cursor:speichern||!dirty?"default":"pointer",
-      background:dirty?"linear-gradient(135deg,#3b82f6,#2563eb)":"var(--bg3)",
+      background:dirty?TTC_ROT:"var(--bg3)",
       color:dirty?"#fff":"var(--text4)"}}>
       {speichern?"⏳ Speichern…":dirty?"💾 Regeln speichern":"✓ Gespeichert"}
     </button>
@@ -16358,9 +16379,9 @@ function TtrView({ players, urkundenErlaubt=false }) {
   // Kurzes Anzeige-Label für einen Stichtag (TT.MM.JJ → TT.MM.JJ).
   const stLabel=st=>st;
 
-  const chip=(active)=>({padding:"5px 11px",borderRadius:20,fontSize:11,fontWeight:600,cursor:"pointer",
-    border:active?"1px solid #3b82f6":"1px solid var(--border2)",
-    background:active?"#3b82f6":"transparent",color:active?"#fff":"var(--text2)"});
+  const chip=(active)=>({padding:"7px 12px",borderRadius:20,fontSize:12,fontWeight:700,cursor:"pointer",
+    border:active?`1px solid ${TTC_ROT}`:"1px solid var(--border2)",
+    background:active?TTC_ROT:"transparent",color:active?"#fff":"var(--text2)"});
   function toggleIn(arr,setArr,val){ setArr(arr.includes(val)?arr.filter(x=>x!==val):[...arr,val]); }
 
   if(laedt) return <div style={{padding:20,textAlign:"center",color:"var(--text3)"}}>Lädt…</div>;
@@ -16382,7 +16403,7 @@ function TtrView({ players, urkundenErlaubt=false }) {
   return <div style={{padding:13,paddingBottom:40}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4,flexWrap:"wrap",gap:8}}>
       <div style={{fontSize:17,fontWeight:800}}>📊 QTTR-Werte</div>
-      {pdfVorhanden && <button onClick={openTtrPdf} style={{padding:"7px 12px",background:"#3b82f6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>📄 PDF öffnen</button>}
+      {pdfVorhanden && <button onClick={openTtrPdf} style={{padding:"7px 12px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>📄 PDF öffnen</button>}
     </div>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:12}}>
       Offizielle Q-TTR-Liste{VEREIN.verband?` (${VEREIN.verband})`:""}. Spalten anklicken zum Sortieren.
@@ -16968,7 +16989,7 @@ function UrkundenAusgabeDialog({ ausgabe, onClose }){
   if(ausgabe.laeuft){
     // V496: sofort sichtbar, solange die Urkunde erstellt wird
     return <div style={{position:"fixed",inset:0,background:"#0008",zIndex:5000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
-      <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:18,width:"100%",maxWidth:420,boxShadow:"0 10px 30px #0006",textAlign:"center"}}>
+      <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:18,width:"100%",maxWidth:420,boxShadow:"0 10px 30px #0006",textAlign:"center"}}>
         <style>{"@keyframes urkDreh{to{transform:rotate(360deg)}}"}</style>
         <div style={{width:34,height:34,margin:"4px auto 12px",border:"4px solid var(--border2)",borderTopColor:"var(--club, #c8102e)",borderRadius:"50%",animation:"urkDreh .8s linear infinite"}}/>
         <div style={{fontSize:15,fontWeight:800,color:"var(--text)"}}>Urkunde wird erstellt …</div>
@@ -17010,7 +17031,7 @@ function UrkundenAusgabeDialog({ ausgabe, onClose }){
   }
   const btn={flex:"1 1 140px",padding:"11px 12px",borderRadius:10,fontSize:13,fontWeight:800,cursor:"pointer",border:"none"};
   return <div onClick={onClose} style={{position:"fixed",inset:0,background:"#0008",zIndex:5000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
-    <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:16,width:"100%",maxWidth:420,boxShadow:"0 10px 30px #0006"}}>
+    <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:16,width:"100%",maxWidth:420,boxShadow:"0 10px 30px #0006"}}>
       <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:4}}>{ausgabe.ueberschrift||"📄 Urkunde erstellt"}</div>
       <div style={{fontSize:12,color:"var(--text3)",marginBottom:ausgabe.info?4:12,wordBreak:"break-word"}}>{dateiname}</div>
       {ausgabe.info && <div style={{fontSize:11,color:"var(--text2)",marginBottom:12,lineHeight:1.45}}>{ausgabe.info}</div>}
@@ -17908,7 +17929,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
         <div style={{flex:1,fontSize:12,color:"#93c5fd"}}>
           <b>{p.firstName} {p.lastName}</b> hat Gruppe „Trainer" aber noch keine Funktionen gesetzt. Bitte Funktionen zuweisen damit die Person in der richtigen Ansicht erscheint.
         </div>
-        <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>
+        <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr: p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:TTC_ROT,border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>
           ✏️ Bearbeiten
         </button>
       </div>
@@ -17995,14 +18016,14 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
           borderRadius:9,color:"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>
         ← Übersicht
       </button>
-      <span style={{fontSize:16,fontWeight:800,color:"var(--text)"}}>
+      <span style={{fontSize:17,fontWeight:800,color:"var(--text)"}}>
         {(VW_KAPITEL.find(k=>k.key===vwKapitel)||{}).icon} {(VW_KAPITEL.find(k=>k.key===vwKapitel)||{}).label}
       </span>
     </div>}
 
     {vwKapitel==="personen" && <>
     {/* V504: Admins & Rechte (statt fest im Code) */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowRollen(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🔐 Admins & Rechte</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showRollen?"▲":"▼"}</span>
@@ -18012,7 +18033,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div></ErrorBoundary>}
     </div>
     {/* V646: Fotofreigabe je Person */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowFotofreigabe(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📷 Fotofreigabe</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showFotofreigabe?"▲":"▼"}</span>
@@ -18022,7 +18043,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       </div></ErrorBoundary>}
     </div>
     {/* V645: Welche Login-Adressen sind bestätigt? */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowMailstatus(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📧 E-Mail-Bestätigung</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showMailstatus?"▲":"▼"}</span>
@@ -18067,7 +18088,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
             }).catch(e=>showToast(T("Fehler: ")+e.message,"❌"));
             showToast("Profil angelegt! Seite neu laden.","✅");
             setTimeout(()=>window.location.reload(),1500);
-          }} style={{padding:"7px 14px",background:"#f59e0b",border:"none",borderRadius:8,color:"#000",fontSize:12,fontWeight:700,cursor:"pointer"}}>
+          }} style={{padding:"7px 14px",background:TTC_ROT,border:"none",borderRadius:8,color:"#000",fontSize:12,fontWeight:700,cursor:"pointer"}}>
             ✅ Neues Profil anlegen
           </button>
           {trainerEntry&&<button onClick={async()=>{
@@ -18077,7 +18098,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
             }).catch(e=>showToast(T("Fehler: ")+e.message,"❌"));
             showToast("E-Mail verknüpft! Seite neu laden.","✅");
             setTimeout(()=>window.location.reload(),1500);
-          }} style={{padding:"7px 14px",background:"#3b82f6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>
+          }} style={{padding:"7px 14px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>
             🔗 Mit {trainerEntry.firstName} {trainerEntry.lastName} verknüpfen
           </button>}
         </div>
@@ -18089,7 +18110,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       <div key={p.id} style={{background:"#3b82f622",border:"2px solid #3b82f6",borderRadius:10,padding:"10px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}}>
         <span style={{fontSize:16}}>ℹ️</span>
         <div style={{flex:1,fontSize:12,color:"#93c5fd"}}><b>{p.firstName} {p.lastName}</b> — Gruppe „Trainer" aber keine Funktionen gesetzt.</div>
-        <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr:p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:"#3b82f6",border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>✏️ Bearbeiten</button>
+        <button onClick={()=>setEditPlayer({...p, _betreuerVorher:{betreuerNachwuchs:p.betreuerNachwuchs,betreuerTage:p.betreuerTage}, _originalRacketNr:p.racketType==="TTC"?String(p.racketNr||""):""})} style={{padding:"5px 10px",background:TTC_ROT,border:"none",borderRadius:7,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>✏️ Bearbeiten</button>
       </div>
     ))}
 
@@ -18112,7 +18133,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       if(dupletten.length===0) return null;
       const gesamtDubletten=dupletten.reduce((s,[,arr])=>s+arr.length,0);
 
-      return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12,overflow:"hidden"}}>
+      return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12,overflow:"hidden"}}>
         <div onClick={()=>setShowDupletten(s=>!s)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
           <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>⚠️ Doppelte Profile · {dupletten.length}</div>
           <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showDupletten?"▲":"▼"}</span>
@@ -18186,7 +18207,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     {/* Einsatz-Benachrichtigungen: Protokoll der Sofort-Alarme, wenn ein Spieler
         seine Verfügbarkeit von "verfügbar" auf einen anderen Status geändert hat.
         Zeigt je Empfänger (MF/Admin), ob die Push-Nachricht zugestellt werden konnte. */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12,overflow:"hidden"}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12,overflow:"hidden"}}>
       <div onClick={()=>setShowAlarmLog(s=>!s)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>⚠️ Einsatz-Benachrichtigungen</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showAlarmLog?"▲":"▼"}</span>
@@ -18231,7 +18252,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
 
 
     {/* Login & Passwort */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowP(p=>({...p,login:!p.login}))} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🔑 Login & Passwort</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showP.login?"▲":"▼"}</span>
@@ -18338,7 +18359,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* Personenverwaltung (V527, vorher „Personenliste") */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowP(p=>({...p,liste:!p.liste}))} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>👥 Personenverwaltung</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showP.liste?"▲":"▼"}</span>
@@ -18346,13 +18367,13 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       {showP.liste&&<div style={{padding:"0 14px 14px"}}>
     {/* V527: Anlegen-Schaltfläche ganz oben in der Personenverwaltung */}
     <div style={{display:"flex",justifyContent:"flex-start",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:12}}>
-      <button onClick={()=>setShowAdd(!showAdd)} style={{padding:"7px 14px",background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>
+      <button onClick={()=>setShowAdd(!showAdd)} style={{padding:"7px 14px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>
         {showAdd?"✕ Abbrechen":"+ Person neu anlegen"}
       </button>
       <HandyVereinheitlichen players={players} showToast={showToast}/>{/* V565 */}
     </div>
     {/* Add form */}
-    {showAdd&&<div style={{background:"var(--bg2)",border:"1px solid #10b98144",borderRadius:14,padding:16,marginBottom:16}}>
+    {showAdd&&<div style={{background:"var(--bg2)",border:"1px solid #10b98144",borderRadius:12,padding:16,marginBottom:16}}>
       <div style={{fontSize:14,fontWeight:700,color:"#10b981",marginBottom:14}}>Neue Person anlegen</div>
       <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:14}}>
         <div style={{width:52,height:52,borderRadius:"50%",background:"#10b98122",border:"2px solid #10b98166",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}}>{newData.avatar}</div>
@@ -18535,7 +18556,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
             <button onClick={()=>setEditPlayer(null)} style={{padding:"7px 11px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,fontWeight:700,cursor:"pointer",flexShrink:0}}>← Zurück</button>
             <div style={{flex:1,minWidth:0,fontSize:14,fontWeight:800,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
               {editPlayer.firstName} {editPlayer.lastName}</div>
-            <button onClick={saveEdit} disabled={saving} style={{padding:"7px 12px",background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:saving?"wait":"pointer",flexShrink:0}}>{saving?"Speichert…":"💾 Speichern"}</button>
+            <button onClick={saveEdit} disabled={saving} style={{padding:"7px 12px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:saving?"wait":"pointer",flexShrink:0}}>{saving?"Speichert…":"💾 Speichern"}</button>
           </div>
           <div style={{padding:12}}>
             <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:14,marginBottom:8}}>
@@ -19194,7 +19215,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
                   vorname={(editPlayer.firstName||"").trim()} nachname={(editPlayer.lastName||"").trim()}/>
               , {id:"ehrungen-"+editPlayer.id})}
               <div style={{display:"flex",gap:8}}>
-                <button onClick={saveEdit} disabled={saving} style={{flex:1,padding:10,background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{saving?"Speichert…":"💾 Speichern"}</button>
+                <button onClick={saveEdit} disabled={saving} style={{flex:1,padding:10,background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{saving?"Speichert…":"💾 Speichern"}</button>
                 <button onClick={()=>setEditPlayer(null)} style={{flex:1,padding:10,background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,fontWeight:600,cursor:"pointer"}}>Abbrechen</button>
               </div>
             </div>
@@ -19204,7 +19225,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     })()}
 
     {/* Personenübersicht */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowP(p=>({...p,uebersicht:!p.uebersicht}))} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📋 Personenübersicht <span style={{fontSize:11,fontWeight:600,color:"var(--text3)"}}>({players.length})</span></div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showP.uebersicht?"▲":"▼"}</span>
@@ -19233,7 +19254,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     {[
     /* V506: Datensicherung (vor der Umstellung auf getrennte Vereinsbereiche) */
     [T("💾 Datensicherung"),
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowSicherung(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>💾 Datensicherung</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showSicherung?"▲":"▼"}</span>
@@ -19247,7 +19268,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     <SprachEinstellung/>],
     /* App-Design — P4 ausblendbar */
     [T("🎨 App-Design"),
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowAppDesign(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎨 App-Design</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showAppDesign?"▲":"▼"}</span>
@@ -19291,7 +19312,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>],
     /* Farbschema (Whitelabel) */
     [T("🎨 Farbschema"),
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowFarbschema(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎨 Farbschema</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showFarbschema?"▲":"▼"}</span>
@@ -19302,7 +19323,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>],
     /* V497: Vereinsdaten */
     [T("🏢 Vereinsdaten"),
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowVereinsdaten(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏢 Vereinsdaten</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showVereinsdaten?"▲":"▼"}</span>
@@ -19313,7 +19334,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>],
     /* Vereins-Branding als eigener Abschnitt */
     [T("🏛️ Vereins-Branding"),
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowBranding(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏛️ Vereins-Branding</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showBranding?"▲":"▼"}</span>
@@ -19324,7 +19345,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>],
     /* Unterschriften (Faksimile) — eigener Bereich, standardmäßig zugeklappt */
     [T("✍️ Unterschriften (Faksimile)"), bereichFrei("urkunden") &&
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowFaksimile(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>✍️ Unterschriften (Faksimile)</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showFaksimile?"▲":"▼"}</span>
@@ -19335,7 +19356,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>],
     /* V634: Weihnachtsgruß – eigener Bereich, standardmäßig zugeklappt */
     [T("Weihnachtsgruß"),
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowSaisonGruss(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎄 {T("Weihnachtsgruß")}</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showSaisonGruss?"▲":"▼"}</span>
@@ -19350,7 +19371,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </>}
     {vwKapitel==="training" && <>
     {/* Übungs-Urkunden (aus dem Bereich Darstellung hierher verschoben) */}
-    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowUebungsUrkunden(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏅 Übungs-Urkunden</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showUebungsUrkunden?"▲":"▼"}</span>
@@ -19361,7 +19382,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>}
 
     {/* V529: Trainingsteilnahme-Urkunden */}
-    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowTrainingsUrkunden(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🎖️ Trainingsteilnahme-Urkunden</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showTrainingsUrkunden?"▲":"▼"}</span>
@@ -19372,7 +19393,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>}
 
     {/* V514: Gruppenbezeichnungen */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowGruppenNamen(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏷️ Gruppenbezeichnungen</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showGruppenNamen?"▲":"▼"}</span>
@@ -19383,7 +19404,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* V510: Ferien, Feiertage & Sondertrainings */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowKalender(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🗓️ Ferien, Feiertage & Sondertrainings</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showKalender?"▲":"▼"}</span>
@@ -19394,7 +19415,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* Trainingszeitraum — P4 ausblendbar */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowTrainingZR(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📅 Trainingszeitraum</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showTrainingZR?"▲":"▼"}</span>
@@ -19523,7 +19544,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </>}
     {vwKapitel==="kommunikation" && <>
     {/* Halleninfos Abschnitt */}
-    {bereichFrei("halleninfo") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("halleninfo") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowHalleninfo(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📣 Halleninfos</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showHalleninfo?"▲":"▼"}</span>
@@ -19536,7 +19557,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </>}
     {vwKapitel==="training" && <>
     {/* Trainingszeiten Abschnitt */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowTrainingszeiten(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🕒 Trainingszeiten</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showTrainingszeiten?"▲":"▼"}</span>
@@ -19549,7 +19570,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </>}
     {vwKapitel==="wettkampf" && <>
     {/* V500: Saisons & Mannschaften */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowSaisons(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📆 Saisons & Mannschaften</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showSaisons?"▲":"▼"}</span>
@@ -19560,7 +19581,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* Turnier-Urkunde: Hintergrundvorlage (aus dem App-Design hierher verschoben) */}
-    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {bereichFrei("urkunden") && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowTurnierUrkunde(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📜 Turnier-Urkunde</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showTurnierUrkunde?"▲":"▼"}</span>
@@ -19571,7 +19592,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>}
 
     {/* V581: Spiele manuell eintragen (nur Admins – die Verwaltung ist Admin-Bereich) */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowManuelleSpiele(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>✍️ Spiele manuell eintragen</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showManuelleSpiele?"▲":"▼"}</span>
@@ -19582,7 +19603,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* V582: Neutraler Austragungsort */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowAustragungsort(p=>!p)} style={{padding:"13px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>📍 Neutraler Austragungsort</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showAustragungsort?"▲":"▼"}</span>
@@ -19593,7 +19614,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
     </div>
 
     {/* Spiellokale Abschnitt */}
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <div onClick={()=>setShowSpiellokale(p=>!p)} style={{padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>🏟️ Spiellokale</div>
         <span style={{fontSize:12,color:TTC_ROT,fontWeight:800}}>{showSpiellokale?"▲":"▼"}</span>
@@ -19902,7 +19923,7 @@ function SchlaegerTab({rackets,players,showToast}) {
                   </select>
                 </td>
                 <td style={{padding:"4px",whiteSpace:"nowrap"}}>
-                  <button onClick={saveRow} disabled={saving} style={{padding:"3px 8px",background:"#10b981",border:"none",borderRadius:4,color:"#fff",fontSize:11,cursor:"pointer",marginRight:3}}>💾</button>
+                  <button onClick={saveRow} disabled={saving} style={{padding:"3px 8px",background:TTC_ROT,border:"none",borderRadius:4,color:"#fff",fontSize:11,cursor:"pointer",marginRight:3}}>💾</button>
                   <button onClick={()=>setEditId(null)} style={{padding:"3px 8px",background:"var(--border2)",border:"none",borderRadius:4,color:"var(--text2)",fontSize:11,cursor:"pointer",marginRight:3}}>✕</button>
                   <button onClick={async(e)=>{
                     e.stopPropagation();
@@ -20605,7 +20626,7 @@ function BestellungenUebersicht({me, players, isAdmin=false, isMF=false, showToa
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:4}}>
       <div style={{fontSize:17,fontWeight:800}}>📦 Bestellungen Übersicht</div>
       {isAdmin && <button onClick={exportExcel} disabled={exporting} style={{
-        padding:"7px 14px",background:exporting?"var(--border)":"linear-gradient(135deg,#059669,#047857)",
+        padding:"7px 14px",background:exporting?"var(--border)":TTC_ROT,
         border:"none",borderRadius:8,color:exporting?"#6b7280":"#fff",fontSize:12,fontWeight:700,cursor:exporting?"wait":"pointer"}}>
         {exporting?"⏳ Export…":"📊 Als Excel herunterladen"}</button>}
     </div>
@@ -20627,7 +20648,7 @@ function BestellungenUebersicht({me, players, isAdmin=false, isMF=false, showToa
               {bearbeitbarePersonen.map(p=><option key={p.id} value={p.id}>{p.firstName} {p.lastName}{p.mannschaftsfuehrerTeam?` · ${p.mannschaftsfuehrerTeam}`:""}</option>)}
             </select>
             <button onClick={()=>{const v=document.getElementById("best-person-sel").value; if(v) setEditPlayerId(v);}}
-              style={{padding:"8px 14px",background:"#3b82f6",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>Öffnen</button>
+              style={{padding:"8px 14px",background:TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>Öffnen</button>
           </div>
         : <div style={{fontSize:12,color:"var(--text3)",lineHeight:1.5}}>
             {!meineMannschaft
@@ -21031,7 +21052,7 @@ function FotofreigabeKarte({person, fest=false, onEntwurf=null}){
   const zu=!fest && !fotoOffen(person) && !aendern && !laeuft && !fehler;
   const jn=w=>w===true?T("Ja"):w===false?T("Nein"):T("offen");
   const rand=zu?"#10b981":fest?"var(--border2)":"#f59e0b";
-  return <div data-foto={person.id} style={{border:`1px solid ${rand}`,borderInlineStart:`4px solid ${rand}`,borderRadius:11,padding:"11px 12px",marginBottom:10,background:"var(--bg2)"}}>
+  return <div data-foto={person.id} style={{border:`1px solid ${rand}`,borderInlineStart:`4px solid ${rand}`,borderRadius:12,padding:"11px 12px",marginBottom:10,background:"var(--bg2)"}}>
     <div style={{fontSize:15,fontWeight:800,color:"var(--text)",marginBottom:zu||fest?4:10,overflowWrap:"anywhere"}}>{person.avatar||"👤"} {name}</div>
     {(zu||fest)?<>
       {FOTO_FRAGEN.map(([f,titel])=><div key={f} style={{fontSize:13,color:"var(--text2)",lineHeight:1.7}}><span>{titel}</span>: <b style={{color:person[f]===true?"#10b981":person[f]===false?"#ef4444":"var(--text3)"}}>{jn(person[f])}</b></div>)}
@@ -21614,7 +21635,7 @@ function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:14,lineHeight:1.5}}>
       Deine beim Verein hinterlegten Daten und persönlichen Einstellungen. Für Änderungen an den persönlichen Daten wende dich bitte an den Admin.
     </div>
-    {abschnitte.map(a=><div key={a.k} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:14,marginBottom:12}}>
+    {abschnitte.map(a=><div key={a.k} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:12}}>
       <button onClick={()=>setOffen(o=>({...o,[a.k]:!o[a.k]}))} aria-expanded={!!offen[a.k]} style={{width:"100%",padding:"13px 14px",display:"flex",alignItems:"center",gap:8,background:"transparent",border:"none",cursor:"pointer",textAlign:"start",color:"var(--text)"}}>
         <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:800}}>{a.icon} {a.label}</span>
         {a.info?<span style={{fontSize:11,color:"var(--text3)",maxWidth:"45%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.info}</span>:null}
@@ -21776,7 +21797,7 @@ function GeburtstageTab({players,showToast}) {
   }
 
   const SH=({col,label,align})=><div onClick={()=>toggleSort(col)} style={{
-    padding:"8px 8px",fontSize:11,fontWeight:700,color:sortCol===col?"#10b981":"var(--text2)",
+    padding:"8px 8px",fontSize:11,fontWeight:700,color:sortCol===col?TTC_ROT:"var(--text2)",
     cursor:"pointer",userSelect:"none",textAlign:align||"left",whiteSpace:"nowrap",
     background:"var(--bg3)",borderBottom:"2px solid var(--border2)",
   }}>{label}{sortCol===col?(sortAsc?" ▲":" ▼"):""}</div>;
@@ -22365,7 +22386,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
       <div style={{fontSize:17,fontWeight:800,marginBottom:14}}>📅 Meine Trainingstage</div>
 
       {/* Summary - fixiert beim Scrollen */}
-      <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:14,padding:14,marginBottom:14,position:"sticky",top:0,zIndex:5}}>
+      <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:14,marginBottom:14,position:"sticky",top:0,zIndex:5}}>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,textAlign:"center"}}>
           {[{l:"Beteiligung",v:`${pct}%`,c:tbFarbe(present,total)},{l:"Anwesend",v:present,c:"#10b981"},{l:"Gesamt",v:total,c:"#6b7280"}].map(s=>(
             <div key={s.l} style={{background:"var(--bg)",borderRadius:10,padding:"8px 6px"}}>
@@ -22377,7 +22398,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
       </div>
 
       {/* V547: Nächste Trainings mit Absage-Möglichkeit (zählen nicht in die Beteiligung) */}
-      {myTrainingStart&&<div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:14,padding:12,marginBottom:14}}>
+      {myTrainingStart&&<div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:12,marginBottom:14}}>
         <div style={{fontSize:13,fontWeight:800,marginBottom:4}}>🗓️ Nächste Trainings</div>
         {darfAbsagen&&<div style={{fontSize:10.5,color:"var(--text3)",marginBottom:8,lineHeight:1.45}}>Absagen ist bis zum Ende des Trainingstags möglich. Danach und sobald der Trainer die Anwesenheit erfasst hat, gilt dessen Eintrag.</div>}
         {kommendeTage.length===0&&<div style={{fontSize:12,color:"var(--text3)"}}>Keine weiteren Trainingstage geplant.</div>}
@@ -22423,7 +22444,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
       </div>}
 
       {/* Training days table — nur Vergangenheit, neuestes oben */}
-      <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:14,overflow:"hidden"}}>
+      <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,overflow:"hidden"}}>
         <div style={{display:"grid",gridTemplateColumns:"90px 36px 1fr",background:"var(--bg3)",padding:"8px 12px",gap:8}}>
           <div style={{fontSize:11,fontWeight:700,color:"var(--text2)"}}>Datum</div>
           <div style={{fontSize:11,fontWeight:700,color:"var(--text2)"}}>Tag</div>
@@ -22690,7 +22711,7 @@ function ErfolgeTab({player, hideTraining=false}) {
     const line1=[t.name,year].filter(Boolean).join(" ");
     const line2=[t.altersklasse,t.konkurrenz,t.partner?`mit ${t.partner}`:""].filter(Boolean).join(" – ");
     const line3=t.date?turnierDatumDE(t.date):"";
-    return <div style={{background:"var(--bg2)",border:`1px solid ${color}44`,borderRadius:11,padding:"10px 13px",marginBottom:7,display:"flex",alignItems:"center",gap:10}}>
+    return <div style={{background:"var(--bg2)",border:`1px solid ${color}44`,borderRadius:12,padding:"10px 13px",marginBottom:7,display:"flex",alignItems:"center",gap:10}}>
       <div style={{width:40,height:40,borderRadius:"50%",flexShrink:0,background:`${color}22`,border:`2px solid ${color}66`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>{placeEmoji(t.place||"?")}</div>
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{line1||"Turnier"}</div>
@@ -22841,10 +22862,10 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
         </div>
         <button onClick={()=>setShowForm(v=>!v)} style={{
           padding:"7px 14px",borderRadius:9,fontSize:12,fontWeight:700,cursor:"pointer",
-          background:showForm?"transparent":"linear-gradient(135deg,#3b82f6,#1d4ed8)",
+          background:showForm?"transparent":TTC_ROT,
           border:showForm?"2px solid var(--border2)":"none",
           color:showForm?"var(--text3)":"#fff",
-        }}>{showForm?"✕ Abbrechen":"+ Neue Beobachtung"}</button>
+        }}>{showForm?"✕ Abbrechen":"+ Neu"}</button>
       </div>
 
       {/* Eingabe-Formular */}
@@ -22882,7 +22903,7 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
             placeholder="Ein konkreter Fokuspunkt für das nächste Training"
             rows={1} style={{width:"100%",padding:"8px 10px",borderRadius:8,border:"1px solid #3b82f644",background:"var(--bg)",color:"var(--text)",fontSize:13,resize:"vertical",outline:"none"}}/>
         </div>
-        <button onClick={saveObs} style={{width:"100%",padding:"10px",background:"linear-gradient(135deg,#3b82f6,#1d4ed8)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
+        <button onClick={saveObs} style={{width:"100%",padding:"10px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
           💾 Beobachtung speichern
         </button>
       </div>}
@@ -22892,12 +22913,12 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
       {!loading&&ladeFehler&&<div style={{textAlign:"center",color:"#f59e0b",padding:"20px 14px",fontSize:13,lineHeight:1.5}}>Einträge konnten nicht geladen werden. Bitte später erneut versuchen oder an die Administration wenden.</div>}
       {!loading&&!ladeFehler&&observations.length===0&&!showForm&&<div style={{textAlign:"center",color:"var(--text3)",padding:30,fontSize:13}}>
         Noch keine Analyse-Einträge für {selPlayer.firstName}.<br/>
-        <span style={{fontSize:11}}>Klicke auf „+ Neue Beobachtung" um zu starten.</span>
+        <span style={{fontSize:11}}>Klicke auf „+ Neu" um zu starten.</span>
       </div>}
       {observations.map(obs=>{
         const isExp=expandedId===obs.id;
         const ctxColor=CONTEXT_COLORS[obs.context]||"#6b7280";
-        return <div key={obs.id} style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,marginBottom:8,overflow:"hidden"}}>
+        return <div key={obs.id} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,borderRadius:12,marginBottom:8,overflow:"hidden"}}>
           {/* Header */}
           <div onClick={()=>setExpandedId(isExp?null:obs.id)}
             style={{padding:"10px 14px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
@@ -22960,7 +22981,7 @@ function BeobachtungenAdminTab({players,selectedPlayer,user,showToast}) {
                 <textarea value={editForm.focus||""} onChange={e=>setEditForm(p=>({...p,focus:e.target.value}))} rows={1}
                   style={{width:"100%",padding:"6px 8px",borderRadius:6,border:"1px solid #3b82f644",background:"var(--bg)",color:"var(--text)",fontSize:12,resize:"vertical",outline:"none"}}/>
               </div>
-              <button onClick={()=>updateObs(obs.id)} style={{width:"100%",padding:"8px",background:"linear-gradient(135deg,#3b82f6,#1d4ed8)",border:"none",borderRadius:7,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>
+              <button onClick={()=>updateObs(obs.id)} style={{width:"100%",padding:"8px",background:TTC_ROT,border:"none",borderRadius:7,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>
                 💾 Änderungen speichern
               </button>
             </div>}
@@ -23022,7 +23043,7 @@ function BeobachtungenPlayerTab({player}) {
       return <div key={obs.id} style={{
         background:"var(--bg2)",
         border:`1px solid ${isNewest?"var(--border2)":"var(--border)"}`,
-        borderInlineStart:`3px solid ${ctxColor}`,
+        borderInlineStart:`3px solid ${TTC_ROT}`,
         borderRadius:12,marginBottom:8,overflow:"hidden",
         opacity:i>0?0.9:1,
       }}>
@@ -23315,13 +23336,13 @@ function EinheitenTab({user, players}) {
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
       <div style={{fontSize:17,fontWeight:800}}>📝 Trainingseinheiten</div>
       <button onClick={()=>{setForm(newForm());setEditId(null);setShowForm(true);setActiveAbschnitt("begruessung");}} style={{
-        padding:"7px 14px",background:"linear-gradient(135deg,#10b981,#059669)",
+        padding:"7px 14px",background:TTC_ROT,
         border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",
-      }}>+ Neue Einheit</button>
+      }}>+ Neu</button>
     </div>
 
     {/* Formular */}
-    {showForm&&form&&<div style={{background:"var(--bg2)",border:"1px solid #10b98144",borderRadius:14,padding:16,marginBottom:20}}>
+    {showForm&&form&&<div style={{background:"var(--bg2)",border:"1px solid #10b98144",borderRadius:12,padding:16,marginBottom:20}}>
       <div style={{fontSize:14,fontWeight:700,color:"#10b981",marginBottom:12}}>
         {editId?"✏️ Einheit bearbeiten":"🆕 Neue Einheit"}
       </div>
@@ -23414,8 +23435,8 @@ function EinheitenTab({user, players}) {
                   <div style={{fontSize:10,color:"var(--text3)"}}>{sp.dauer} · {sp.material}</div>
                 </div>
                 <button onClick={e=>{e.stopPropagation();!disabled&&setForm(p=>({...p,aufwaermen:toggleSel(p.aufwaermen,sp.id,2)}))} } style={{
-                  flexShrink:0,padding:"4px 8px",borderRadius:7,border:`1px solid ${sel?"#f59e0b":"var(--border2)"}`,
-                  background:sel?"#f59e0b":"var(--bg2)",color:sel?"#fff":"var(--text3)",fontSize:11,cursor:"pointer",
+                  flexShrink:0,padding:"4px 8px",borderRadius:7,border:`1px solid ${sel?TTC_ROT:"var(--border2)"}`,
+                  background:sel?TTC_ROT:"var(--bg2)",color:sel?"#fff":"var(--text3)",fontSize:11,cursor:"pointer",
                 }}>{sel?"✓ Gewählt":"+ Wählen"}</button>
                 <span style={{color:"var(--text4)",fontSize:10}}>{isExpAW?"▲":"▼"}</span>
               </div>
@@ -23564,7 +23585,7 @@ function EinheitenTab({user, players}) {
 
       {/* Save/Cancel */}
       <div style={{display:"flex",gap:8,marginTop:14}}>
-        <button onClick={saveEinheit} style={{flex:1,padding:10,background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
+        <button onClick={saveEinheit} style={{flex:1,padding:10,background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
           💾 Einheit speichern
         </button>
         <button onClick={()=>{setShowForm(false);setEditId(null);setForm(null);}} style={{padding:"10px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,cursor:"pointer"}}>
@@ -23575,16 +23596,7 @@ function EinheitenTab({user, players}) {
 
     {/* P4: Filter Einheiten + Gruppe */}
     <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center"}}>
-      <div style={{display:"flex",gap:3}}>
-        {[["kuenftig","Künftige"],["vergangen","Vergangene"],["alle","Alle"]].map(([v,l])=>(
-          <button key={v} onClick={()=>setFilterZeit(v)} style={{
-            padding:"5px 10px",borderRadius:7,fontSize:11,fontWeight:600,cursor:"pointer",
-            background:filterZeit===v?"#10b981":"var(--bg3)",
-            color:filterZeit===v?"#fff":"var(--text3)",
-            border:`1px solid ${filterZeit===v?"#10b981":"var(--border2)"}`,
-          }}>{l}</button>
-        ))}
-      </div>
+      <Umschalter punkte={[["kuenftig","Künftige"],["vergangen","Vergangene"],["alle","Alle"]]} wert={filterZeit} onChange={setFilterZeit} style={{flex:"1 1 260px",marginBottom:0}}/>
       <select value={filterGruppe} onChange={ev=>setFilterGruppe(ev.target.value)} style={{
         padding:"5px 8px",borderRadius:7,fontSize:11,background:"var(--bg3)",
         border:"1px solid var(--border2)",color:"var(--text)",outline:"none",
@@ -23614,11 +23626,11 @@ function EinheitenTab({user, players}) {
         const wkSelNames=e.wettkampf?.map(id=>WETTKAMPF_SPIELE.find(x=>x.id===id)).filter(Boolean)||[];
         const hasNachbereitung=e.nachbereitung?.gutGelaufen||e.nachbereitung?.wenigerGut||e.nachbereitung?.naechstesMal;
 
-        return <div key={e.id} style={{background:"var(--bg2)",borderRadius:13,border:"1px solid var(--border)",borderInlineStart:`4px solid ${gc}`,overflow:"hidden"}}>
+        return <div key={e.id} style={{background:"var(--bg2)",borderRadius:12,border:"1px solid var(--border2)",borderInlineStart:`3px solid ${TTC_ROT}`,overflow:"hidden"}}>
           {/* Header */}
           <div onClick={()=>setExpandedId(isExp?null:e.id)} style={{padding:"11px 13px",cursor:"pointer",display:"flex",alignItems:"center",gap:10}}>
             <div style={{flex:1}}>
-              <div style={{fontSize:13,fontWeight:800,color:gc}}>{e.titel||T`Training ${gName(e.gruppe)}`}</div>
+              <div style={{fontSize:14,fontWeight:800,color:"var(--text)"}}>{e.titel||T`Training ${gName(e.gruppe)}`}</div>
               <div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>📅 {datum} · 👥 {gName(e.gruppe)}</div>
               {(e.trainer1||e.trainer2)&&<div style={{fontSize:11,color:"var(--text3)",marginTop:1}}>
                 👤 {[e.trainer1,e.trainer2].filter(Boolean).map(id=>{
@@ -23703,8 +23715,8 @@ function EinheitenTab({user, players}) {
             </div>}
 
             <div style={{display:"flex",gap:8,marginTop:12}}>
-              <button onClick={()=>{setForm({...e});setEditId(e.id);setShowForm(true);setActiveAbschnitt("begruessung");}} style={{flex:1,padding:"7px",background:"#3b82f622",border:"1px solid #3b82f644",borderRadius:8,color:"#3b82f6",fontSize:12,fontWeight:700,cursor:"pointer"}}>✏️ Bearbeiten</button>
-              <button onClick={()=>{setForm(dupForm(e));setEditId(null);setShowForm(true);setActiveAbschnitt("begruessung");}} style={{flex:1,padding:"7px",background:"#10b98122",border:"1px solid #10b98144",borderRadius:8,color:"#10b981",fontSize:12,fontWeight:700,cursor:"pointer"}}>📋 Duplizieren</button>
+              <button onClick={()=>{setForm({...e});setEditId(e.id);setShowForm(true);setActiveAbschnitt("begruessung");}} style={{flex:1,padding:"7px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:10,color:"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer"}}>✏️ Bearbeiten</button>
+              <button onClick={()=>{setForm(dupForm(e));setEditId(null);setShowForm(true);setActiveAbschnitt("begruessung");}} style={{flex:1,padding:"7px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:10,color:"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer"}}>📋 Duplizieren</button>
               <button onClick={()=>deleteEinheit(e.id)} style={{padding:"7px 12px",background:"#ef444422",border:"1px solid #ef444466",borderRadius:8,color:"#ef4444",fontSize:12,cursor:"pointer"}}>🗑️</button>
             </div>
           </div>}
@@ -26331,8 +26343,7 @@ function SpiellokaleView({ ziel=null }){
 
   return <div style={{padding:"12px 12px 40px",maxWidth:APP_MAX_BREITE,margin:"0 auto"}}>
     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-      <span style={{fontSize:20}}>🏟️</span>
-      <span style={{fontSize:16,fontWeight:700,color:"var(--text)"}}>Spiellokale</span>
+      <div style={{fontSize:17,fontWeight:800,color:"var(--text)"}}>🏟️ Spiellokale</div>
     </div>
     <input value={suche} onChange={e=>setSuche(e.target.value)} placeholder="Verein, Halle oder Ort suchen …"
       style={{width:"100%",boxSizing:"border-box",padding:"8px 10px",borderRadius:9,border:"1px solid var(--border2)",
@@ -26685,7 +26696,7 @@ function SpiellokaleVerwaltung({ showToast }){
             <button onClick={abbrechen} style={{padding:"9px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:12,fontWeight:600,cursor:"pointer"}}>Abbrechen</button>
           </div>
         </div>
-      : <button onClick={starteNeu} style={{padding:"9px 12px",background:"#10b98122",border:"1px solid #10b98155",borderRadius:9,color:"#10b981",fontSize:12,fontWeight:700,cursor:"pointer",marginBottom:12}}>+ Neuer Verein</button>}
+      : <button onClick={starteNeu} style={{padding:"9px 12px",background:TTC_ROT,border:"none",borderRadius:10,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",marginBottom:12}}>+ Neuer Verein</button>}
 
     <input value={suche} onChange={e=>setSuche(e.target.value)} placeholder="Verein suchen …"
       style={{width:"100%",boxSizing:"border-box",padding:"7px 9px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg)",color:"var(--text)",fontSize:12,marginBottom:8}}/>
@@ -26887,8 +26898,7 @@ function HalleninfoView() {
 
   return <div style={{padding:"12px 12px 40px",maxWidth:APP_MAX_BREITE,margin:"0 auto"}}>
     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-      <span style={{fontSize:20}}>📣</span>
-      <span style={{fontSize:16,fontWeight:700,color:"var(--text)"}}>Halleninfo</span>
+      <div style={{fontSize:17,fontWeight:800,color:"var(--text)"}}>📣 Halleninfo</div>
     </div>
     {infos.length===0
       ? <div style={{padding:"30px 16px",textAlign:"center",color:"var(--text3)",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12}}>
@@ -26900,7 +26910,7 @@ function HalleninfoView() {
             const istNeu = !gelesen.includes(info.id);
             const istOffen = !!offen[info.id];
             return <div key={info.id} ref={el=>{ if(el) kartenRefs.current[info.id]=el; }}
-              style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,overflow:"hidden",borderInlineStart:`3px solid ${info.fixiert?"#d97706":TTC_ROT}`,scrollMarginTop:110}}>
+              style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,overflow:"hidden",borderInlineStart:`3px solid ${TTC_ROT}`,scrollMarginTop:110}}>
               {/* Kopfzeile: nur Überschrift (+ Datum), aufklappbar */}
               <div onClick={()=>toggleOffen(info.id)} style={{padding:"12px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:8}}>
                 <div style={{flex:1,minWidth:0}}>
@@ -27036,7 +27046,7 @@ function HalleninfoVerwaltung({showToast}) {
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.6}}>{T`Infos für die Aktiven (z. B. Hinweise in der Halle). Titel und Detailtext verfassen und optional Fotos hochladen. Fotos werden automatisch verkleinert (max. ${FOTO_MAX_KANTE} px). Das Datum ist mit dem heutigen Tag vorbelegt und kann geändert werden. Mit 📌 lassen sich Infos oben fixieren; alle übrigen erscheinen nach Datum sortiert (neueste zuerst).`}</div>
 
     {editId===null
-      ? <button onClick={starteNeu} style={{padding:"9px 12px",background:"#10b98122",border:"1px solid #10b98155",borderRadius:9,color:"#10b981",fontSize:12,fontWeight:700,cursor:"pointer",marginBottom:12}}>+ Neue Halleninfo</button>
+      ? <button onClick={starteNeu} style={{padding:"9px 12px",background:TTC_ROT,border:"none",borderRadius:10,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",marginBottom:12}}>+ Neue Halleninfo</button>
       : <div style={{background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:12,padding:12,marginBottom:12}}>
           <input value={titel} onChange={e=>setTitel(e.target.value)} placeholder="Überschrift des Themas"
             style={{width:"100%",boxSizing:"border-box",padding:"9px 10px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg2)",color:"var(--text)",fontSize:13,fontWeight:600,marginBottom:8}}/>
@@ -27134,8 +27144,7 @@ function TrainingszeitenView({ players=[] }){
 
   return <div style={{padding:"12px 12px 40px",maxWidth:APP_MAX_BREITE,margin:"0 auto"}}>
     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-      <span style={{fontSize:20}}>🕒</span>
-      <span style={{fontSize:16,fontWeight:700,color:"var(--text)"}}>Trainingszeiten</span>
+      <div style={{fontSize:17,fontWeight:800,color:"var(--text)"}}>🕒 Trainingszeiten</div>
     </div>
     {sortiert.length===0
       ? <div style={{padding:"30px 16px",textAlign:"center",color:"var(--text3)",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12}}>
@@ -27279,7 +27288,7 @@ function TrainingszeitenVerwaltung({ players=[], showToast }){
             {trainerListe.map(p=><option key={p.id} value={p.id}>{personAnzeigeName(p)}</option>)}
           </select>
         ))}
-        <button onClick={speichernEintrag} disabled={busy} style={{padding:"7px 12px",background:busy?"#9ca3af":(editIdx!==null?"#3b82f6":"#10b981"),border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:busy?"not-allowed":"pointer"}}>{editIdx!==null?"✓ Aktualisieren":"+ Hinzufügen"}</button>
+        <button onClick={speichernEintrag} disabled={busy} style={{padding:"7px 12px",background:busy?"#9ca3af":(editIdx!==null?TTC_ROT:TTC_ROT),border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:700,cursor:busy?"not-allowed":"pointer"}}>{editIdx!==null?"✓ Aktualisieren":"+ Hinzufügen"}</button>
         {editIdx!==null&&<button onClick={abbrechenEdit} style={{padding:"7px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text2)",fontSize:12,fontWeight:600,cursor:"pointer"}}>Abbrechen</button>}
       </div>
     </div>
@@ -27532,7 +27541,7 @@ function MannschaftenVerwaltung({showToast, pokal=false}) {
     showToast("Gelöscht","🗑️");
   }
 
-  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,padding:14,marginBottom:16}}>
+  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:14,marginBottom:16}}>
     <div style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:12}}>📋 Mannschaften — Spiel-PINs & Spielcodes {pokal?"für Pokalspiele":"für Runden-Spiele"}</div>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:12,lineHeight:1.5}}>
       {pokal
@@ -28381,7 +28390,7 @@ function BetreuerPlanung({players=[], showToast}){
       {ergebnis.art==="fehler"&&<b>❌ {ergebnis.text}</b>}
     </div>}
     {(offen.neu.length>0||offen.alt.length>0)&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
-      {offen.neu.length>0&&<button disabled={!!busy||aenderungen.length>0} onClick={()=>anfragen(offen.neu)} style={{...knopf("#2563eb",!aenderungen.length),flex:"1 1 150px"}}>{T`🔔 Betreuer benachrichtigen (${koepfe(offen.neu)})`}</button>}
+      {offen.neu.length>0&&<button disabled={!!busy||aenderungen.length>0} onClick={()=>anfragen(offen.neu)} style={{...knopf(TTC_ROT,!aenderungen.length),flex:"1 1 150px"}}>{T`🔔 Betreuer benachrichtigen (${koepfe(offen.neu)})`}</button>}
       {offen.alt.length>0&&<button disabled={!!busy||aenderungen.length>0} onClick={()=>anfragen(offen.alt)} style={{...knopf("#64748b",!aenderungen.length),flex:"1 1 150px"}}>{T`🔔 Offene erneut erinnern (${koepfe(offen.alt)})`}</button>}
       {aenderungen.length>0&&<div style={{fontSize:11,color:"var(--text3)",flexBasis:"100%"}}>Zum Benachrichtigen bitte zuerst speichern.</div>}
     </div>}
@@ -28395,7 +28404,7 @@ function BetreuerPlanung({players=[], showToast}){
       const sk=spielKeyFromSpiel(s), heim=betreuungWieHeim(s), spaeter=istSpaeter(sk), namen=namenVon(sk), neu=geaendert(sk);
       const felder=heim?Math.max(Number(jeHeim)||2,namen.length):Math.max(1,namen.length);
       const rand=neu?"#f59e0b":spaeter?"#94a3b8":vollstaendig(s)?"#10b981":"#ef4444";
-      return <div key={sk} data-spiel={sk} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`4px solid ${rand}`,borderRadius:11,padding:"10px 12px",marginBottom:9}}>
+      return <div key={sk} data-spiel={sk} style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderInlineStart:`4px solid ${rand}`,borderRadius:12,padding:"10px 12px",marginBottom:9}}>
         <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"flex-start"}}>
           <div style={{minWidth:0}}>
             <div style={{fontSize:12,color:"var(--text3)",fontWeight:700}}>{betreuerDatum(s)}{s.uhrzeit?T` ${s.uhrzeit} Uhr`:""}</div>
@@ -28424,7 +28433,7 @@ function BetreuerPlanung({players=[], showToast}){
         <button onClick={()=>setze(sk,spaeter?{spaeter:false}:{spaeter:true,namen:[]})} style={{marginTop:8,padding:"5px 10px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg3)",color:"var(--text2)",fontSize:11,fontWeight:700,cursor:"pointer"}}>{spaeter?T("▶ Jetzt zuordnen"):T("⏸ Später zuordnen")}</button>
       </div>; })}
     {aenderungen.length>0&&<div style={{position:"sticky",bottom:8,zIndex:5,marginTop:10}}>
-      <button disabled={!!busy} onClick={speichern} style={{...knopf("#10b981"),width:"100%",padding:"13px 12px",fontSize:14,boxShadow:"0 4px 18px rgba(0,0,0,.25)"}}>{busy==="speichern"?T("⏳ Wird gespeichert …"):T`💾 Zuordnungen speichern (${aenderungen.length})`}</button>
+      <button disabled={!!busy} onClick={speichern} style={{...knopf(TTC_ROT),width:"100%",padding:"13px 12px",fontSize:14,boxShadow:"0 4px 18px rgba(0,0,0,.25)"}}>{busy==="speichern"?T("⏳ Wird gespeichert …"):T`💾 Zuordnungen speichern (${aenderungen.length})`}</button>
     </div>}
   </div>;
 }
@@ -28959,14 +28968,7 @@ function EinsaetzeView({ players, myPlayer, isAdmin, roles, viewerCanEditAll, nu
         {allowed.map(t=><option key={t} value={t}>{t}</option>)}
       </select>
       {/* Zeitraum: künftige Spiele (Voreinstellung) oder alle */}
-      <div style={{display:"flex",borderRadius:8,overflow:"hidden",border:"1px solid var(--border2)"}}>
-        {[["kuenftig","künftige Spiele"],["alle","alle Spiele"]].map(([wert,text])=>{
-          const aktiv=(wert==="kuenftig")===nurKuenftige;
-          return <button key={wert} onClick={()=>setNurKuenftige(wert==="kuenftig")}
-            style={{padding:"7px 11px",border:"none",fontSize:12,fontWeight:700,cursor:"pointer",
-              background:aktiv?TTC_ROT:"var(--bg2)",color:aktiv?"#fff":"var(--text3)"}}>{text}</button>;
-        })}
-      </div>
+      <Umschalter punkte={[["kuenftig","künftige Spiele"],["alle","alle Spiele"]]} wert={nurKuenftige?"kuenftig":"alle"} onChange={w=>setNurKuenftige(w==="kuenftig")} style={{flex:"1 1 260px",marginBottom:0}}/>
     </div>
 
     {allowed.length===0&&<div style={{padding:24,textAlign:"center",color:"var(--text3)",fontSize:13}}>
@@ -29288,8 +29290,8 @@ function SpielbetrieblTab({isSuperAdmin, scrollToTeam=""}) {
         const showLinks = season.showLinks && t.gruppe;
         return <div key={t.id} ref={el=>{ if(el) teamRefs.current[t.name]=el; }} style={{
           background:"var(--bg2)",borderRadius:14,overflow:"hidden",
-          border:`1px solid var(--border)`,
-          borderInlineStart:`4px solid ${t.color}`,
+          border:`1px solid var(--border2)`,
+          borderInlineStart:`3px solid ${TTC_ROT}`,
           scrollMarginTop:100,
         }}>
           {/* Team header */}
@@ -30156,7 +30158,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
                 1. ICSx⁵ im Play Store öffnen
               </a>
               <a href={webcalUrl}
-                style={{display:"block",textAlign:"center",padding:"10px",background:"linear-gradient(135deg,#3b82f6,#2563eb)",
+                style={{display:"block",textAlign:"center",padding:"10px",background:TTC_ROT,
                   color:"#fff",borderRadius:8,fontSize:13,fontWeight:700,textDecoration:"none"}}>
                 2. Kalender in ICSx⁵ abonnieren
               </a>
@@ -30179,7 +30181,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
               </a>
             </div>
           </>
-        : <a href={webcalUrl} style={{display:"block",textAlign:"center",padding:"10px",background:"linear-gradient(135deg,#3b82f6,#2563eb)",
+        : <a href={webcalUrl} style={{display:"block",textAlign:"center",padding:"10px",background:TTC_ROT,
             color:"#fff",borderRadius:9,fontSize:13,fontWeight:700,textDecoration:"none",marginBottom:8}}>
             + In Kalender abonnieren
           </a>}
@@ -30201,7 +30203,7 @@ function KalenderExport({players=[], vorauswahlPlayer=null, istErwachseneView=fa
       <div style={{fontSize:11,color:"var(--text3)",marginBottom:10}}>
         Sofort nutzbar, ohne Einrichtung. Aktualisiert sich nicht automatisch.
       </div>
-      <button onClick={download} style={{width:"100%",padding:"10px",background:"linear-gradient(135deg,#10b981,#059669)",
+      <button onClick={download} style={{width:"100%",padding:"10px",background:TTC_ROT,
         border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
         ⬇️ .ics-Datei herunterladen
       </button>
@@ -30410,7 +30412,7 @@ function TerminVerwaltung({showToast}) {
         </div>
       </div>
       <div style={{display:"flex",gap:8}}>
-        <button onClick={save} style={{flex:1,padding:"9px 12px",background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
+        <button onClick={save} style={{flex:1,padding:"9px 12px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
           {editId?"✓ Aktualisieren":"+ Termin anlegen"}
         </button>
         {editId&&<button onClick={()=>{setForm(leer);setEditId(null);}} style={{padding:"9px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,cursor:"pointer"}}>Abbrechen</button>}
@@ -30418,12 +30420,8 @@ function TerminVerwaltung({showToast}) {
     </div>
 
     {/* Liste vorhandener Termine */}
-    <div role="group" aria-label={T("Zeitraum")} style={{display:"flex",gap:6,marginBottom:8}}>
-      {[["aktuell",String(jahr)],["vorjahre",T("Vorjahre")],["alle",T("Alle")]].map(([k,l])=>{ const an=jahrFilter===k;
-        return <button key={k} onClick={()=>setJahrFilter(k)} aria-pressed={an} style={{flex:"1 1 0",minWidth:0,padding:"9px 4px",borderRadius:9,fontSize:12,fontWeight:700,cursor:"pointer",
-          background:an?TTC_ROT:"var(--bg3)",color:an?"#fff":"var(--text2)",border:`1px solid ${an?TTC_ROT:"var(--border2)"}`}}>
-          {l} ({k==="alle"?termine.length:termine.filter(t=>terminZeit(t)===k).length})</button>; })}
-    </div>
+    <Umschalter wert={jahrFilter} onChange={setJahrFilter} punkte={[["aktuell",String(jahr)],["vorjahre",T("Vorjahre")],["alle",T("Alle")]]
+      .map(([k,l])=>[k,`${l} (${k==="alle"?termine.length:termine.filter(t=>terminZeit(t)===k).length})`])}/>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{gezeigt.length} Termin(e)</div>
     {jahrFilter==="aktuell"&&spaeter>0&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{T`${spaeter} Termin(e) in späteren Jahren: siehe „Alle“.`}</div>}
     <div style={{display:"flex",flexDirection:"column",gap:6}}>
@@ -30503,11 +30501,7 @@ function TermineView() {
 
   return <div style={{padding:13,paddingBottom:40,maxWidth:760,margin:"0 auto"}}>
     <div style={{fontSize:17,fontWeight:800,marginBottom:10}}>📌 Termine</div>
-    <div role="group" aria-label={T("Zeitraum")} style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:4,padding:4,background:"var(--bg3)",borderRadius:12,marginBottom:8}}>
-      {[["neu","Kommende"],["alt","Vergangene"],["alle","Alle"]].map(([k,l])=>{ const an=f.zeit===k;
-        return <button key={k} onClick={()=>setze({zeit:k})} aria-pressed={an} style={{minHeight:40,padding:"0 2px",border:"none",borderRadius:9,fontSize:13,fontWeight:700,cursor:"pointer",
-          background:an?TTC_ROT:"transparent",color:an?"#fff":"var(--text2)"}}>{T(l)}</button>; })}
-    </div>
+    <Umschalter punkte={[["neu","Kommende"],["alt","Vergangene"],["alle","Alle"]]} wert={f.zeit} onChange={k=>setze({zeit:k})}/>
     {boxen.length>1&&<div role="group" aria-label={T("Rubriken")} style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(132px,1fr))",gap:6,marginBottom:8}}>
       {boxen.map(r=>{ const an=rubrikGewaehlt(rubriken,r);
         return <label key={r} data-rubrik={r} style={{display:"flex",alignItems:"center",gap:8,minHeight:40,boxSizing:"border-box",padding:"4px 10px",borderRadius:10,cursor:"pointer",
@@ -30530,7 +30524,7 @@ function TermineView() {
     </div>
     {monate.map(m=><section key={m.k||"ohne"} data-monat={m.k} style={{marginTop:10}}>
       <div style={{fontSize:14,fontWeight:800,color:"var(--text2)",margin:"0 2px 6px"}}>{monatName(m.k)}</div>
-      <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:14,overflow:"hidden"}}>
+      <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,overflow:"hidden"}}>
         {m.termine.map((t,i)=>{ const r=terminRubrikVon(t), zeit=terminZeitText(t);
           return <div key={t.id||i} data-termin={t.id} style={{display:"flex",gap:12,padding:12,borderTop:i?"1px solid var(--border)":"none"}}>
             <div style={{flex:"0 0 40px",textAlign:"center"}}>
@@ -30560,6 +30554,9 @@ const SENTINEL_LEER="__leer__";
 
 function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=false, myPlayer=null, onOpenLokal=null}) {
   const spiellokaleListe = useSpiellokale();
+  const schmal = useSchmal();                              // V672: Handy → Liste statt Tabelle
+  const [mehrFilter,setMehrFilter]=useState(false);
+  const [detail,setDetail]=useState({});                   // aufgeklappte Spiele der Liste
   const [spiele,setSpiele]=useState([]);
   const [vereinstermine,setVereinstermine]=useState([]);
   const [einsaetzeData,setEinsaetzeData]=useState({}); // {spielKey: {_betreuer1,_betreuer2,_fahrer,...}}
@@ -30936,12 +30933,155 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
     else{setSortKey(key);setSortAsc(true);}
   }
 
+  // Bausteine für Tabelle (Computer) und Liste (Handy). gross = gut antippbare Form der Liste
+  const verlegungFeld=(s,gross=false)=>{
+      const st=verlegStatus(s);
+      const farbe = st==="geplant" ? "#d97706" : (st==="erfolgt" ? "#059669" : (st==="abgesagt" ? "#dc2626" : "var(--text4)"));   // V586
+      if(darfVerlegen(s)){
+        return <select value={st} onChange={e=>setzeVerlegung(s,e.target.value)}
+          onClick={e=>e.stopPropagation()}
+          style={{...(gross?{fontSize:13,padding:"9px 8px",borderRadius:9}:{fontSize:10,padding:"2px 4px",borderRadius:5}),border:"1px solid var(--border2)",
+            background:"var(--bg)",color:farbe,fontWeight:700,cursor:"pointer"}}>
+          <option value="-">-</option>
+          <option value="geplant">geplant</option>
+          <option value="erfolgt">erfolgt</option>
+          <option value="abgesagt">abgesagt</option>
+        </select>;
+      }
+      return st==="-" ? <span style={{color:"var(--text4)",fontSize:10}}>–</span>
+        : <span style={{fontSize:9,fontWeight:800,color:"#fff",background:farbe,borderRadius:5,padding:"2px 6px"}}>{st}</span>;
+  };
+  const halleFeld=(s,gross=false)=>{
+    // V582: Neutraler Austragungsort → 📍 mit Link zur Karte
+    const neutral=austragungsortVon(s);
+    if(neutral) return <a href={googleMapsUrl(neutral)} target="_blank" rel="noopener noreferrer" title={austragungsortText(neutral)}
+      style={{background:"#f59e0b22",color:"#b45309",borderRadius:5,padding:gross?"7px 12px":"2px 8px",fontSize:gross?13:10,fontWeight:800,textDecoration:"none"}}>📍 {neutral.ort||neutral.name}</a>;
+    // Spiellokal-Nummer: verlinkt auf den Eintrag in der Rubrik "Spiellokale".
+    const nr=String(s.halleNr||"").trim();
+    if(!nr) return <span style={{color:"var(--text4)"}}>–</span>;
+    const verein=s.heimVerein||"";
+    const lok=findeSpiellokal(spiellokaleListe,verein,nr);
+    const titel=lok?`${lok.name||"Spiellokal"} · ${lokalAdresse(lok)}`:"Spiellokal";
+    if(!onOpenLokal) return <span title={titel}>{gross?T`🏟️ Spiellokal ${nr}`:nr}</span>;
+    return <button title={titel} onClick={()=>onOpenLokal(verein,nr)}
+      style={{background:"var(--club-18, #c8102e18)",color:TTC_ROT,border:"none",borderRadius:5,
+        padding:gross?"7px 12px":"2px 8px",fontSize:gross?13:10,fontWeight:800,cursor:"pointer"}}>{gross?T`🏟️ Spiellokal ${nr}`:nr}</button>;
+  };
+  const ergebnisText=(s)=>{
+    const e=String(s.ergebnis||"").trim(); if(!e) return "";
+    // Auswärts aus Sicht des eigenen Vereins: "1:9" → "9:1"
+    const parts=e.split(":");
+    return s.ort==="Auswärts"&&parts.length===2?`${parts[1]}:${parts[0]}`:e;
+  };
+  const berichtFeld=(s)=>{
+      // Digitaler Spielbericht (nuScore) — nur bei Heimspielen. Der Spielcode
+      // stammt aus den hochgeladenen Spielcode-PDFs (per Mannschaft+Datum).
+      if(s.ort!=="Heim") return <span style={{color:"var(--text4)"}}>—</span>;
+      const code=spielcodeVon(s);
+      // Echtes nuScore-Ziel: lädt den Spielbericht direkt über gamecode.
+      const url = code
+        ? `https://ttde-apps.liga.nu/nuliga/nuscore-tt/meetings-list?gamecode=${encodeURIComponent(code)}`
+        : `https://ttde-apps.liga.nu/nuliga/nuscore-tt/welcome`;
+      return <a href={url} target="_blank" rel="noopener noreferrer"
+        title={code?T`Digitalen Spielbericht öffnen (Spielcode ${code})`:"Digitalen Spielbericht öffnen (kein Spielcode hinterlegt)"}
+        style={{display:"inline-flex",alignItems:"center",gap:3,color:code?"#10b981":"var(--text4)",fontWeight:700,textDecoration:code?"underline":"none",fontVariantNumeric:"tabular-nums"}}>
+        📝 {code || "Bericht"}
+      </a>;
+  };
+  const pinFeld=(s)=>{
+      // Spiel-PIN aus den hochgeladenen PIN-PDFs (per Mannschaft+Datum),
+      // gilt für Heim- und Auswärtsspiele.
+      const pin=spielpinVon(s);
+      return pin
+        ? <span style={{color:"#0ea5e9"}}>🔑 {pin}</span>
+        : <span style={{color:"var(--text4)"}}>—</span>;
+  };
+  // ── Liste für das Handy, nach Monaten ──
+  function spielListe(){
+    const richtung=zeitraum==="alt"?-1:1;
+    const zeilen=[...sorted].sort((a,b)=>{ const x=datumZeitSort(a), y=datumZeitSort(b); return (x<y?-1:x>y?1:0)*richtung; });
+    const monate=[];
+    for(const s of zeilen){
+      const k=String(s.datum||"").slice(0,7); let m=monate[monate.length-1];
+      if(!m||m.k!==k){ m={k,zeilen:[]}; monate.push(m); }
+      m.zeilen.push(s);
+    }
+    const klein={fontSize:13,lineHeight:"18px",color:"var(--text2)"};
+    return <div>
+      {monate.map(m=><section key={m.k||"ohne"} data-monat={m.k} style={{marginTop:10}}>
+        <div style={{fontSize:14,fontWeight:800,color:"var(--text2)",margin:"0 2px 6px"}}>{m.k?new Date(m.k+"-15T12:00:00").toLocaleDateString(SPR_LOC,{month:"long",year:"numeric"}):T("Ohne Datum")}</div>
+        <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,overflow:"hidden"}}>
+          {m.zeilen.map((s,i)=>{
+            const key=s._istTermin?`t_${s.datum}_${s.gegner}_${i}`:`${spielKeyVon(s)}_${i}`;
+            const rand={borderTop:i?"1px solid var(--border)":"none"};
+            const tag=<div style={{flex:"0 0 40px",textAlign:"center"}}>
+              <div style={{fontSize:23,lineHeight:"26px",fontWeight:800,color:TTC_ROT}}>{s.datum?s.datum.slice(8,10):"–"}</div>
+              <div style={{fontSize:12,fontWeight:700,color:"var(--text3)"}}>{T(s.tag||terminTag(s.datum))}</div>
+            </div>;
+            if(s._istTermin) return <div key={key} data-termin={s.gegner} style={{display:"flex",gap:12,padding:12,...rand}}>
+              {tag}
+              <div style={{flex:1,minWidth:0,overflowWrap:"anywhere"}}>
+                <div style={{fontSize:15,lineHeight:"19px",fontWeight:700,color:"var(--text)"}}>📌 {s.gegner}</div>
+                <div style={{...klein,marginTop:3}}>{[terminZeitText({datumStart:s.datum,datumEnde:s._datumEnde,uhrzeitStart:s.uhrzeit,uhrzeitEnde:s._uhrzeitEnde}),s.ort].filter(Boolean).join(" · ")}</div>
+              </div>
+            </div>;
+            const vSt=verlegStatus(s), erg=ergebnisText(s), nachw=istNachwuchsTeam(s.mannschaft), neutral=austragungsortVon(s);
+            const betreuer=nachw?betreuerAnzeige(einsaetzeData[spielKeyVon(s)],s):"", fahrer=fahrerVon(s), kommt=s.datum>=heuteISO_SP;
+            const auf=detail[key]!==undefined?detail[key]:s.datum===heuteISO_SP;   // am Spieltag gleich offen
+            const aend=String(s.aenderung||"").trim(), code=s.ort==="Heim", pinDa=!!spielpinVon(s), halle=neutral||String(s.halleNr||"").trim();
+            return <div key={key} data-spielzeile={spielKeyVon(s)} style={{...rand,background:vSt==="geplant"?"#f59e0b1f":vSt==="abgesagt"?"#ef44441a":"transparent"}}>
+              <button onClick={()=>setDetail(d=>({...d,[key]:!auf}))} aria-expanded={auf} style={{width:"100%",display:"flex",gap:12,padding:12,border:"none",background:"none",textAlign:"start",color:"var(--text)",fontFamily:"inherit",cursor:"pointer"}}>
+                {tag}
+                <div style={{flex:1,minWidth:0,overflowWrap:"anywhere"}}>
+                  <div style={{display:"flex",gap:8,alignItems:"baseline"}}>
+                    <span style={{flex:1,minWidth:0,fontSize:15,lineHeight:"19px",fontWeight:700}}>{s.mannschaft}</span>
+                    {erg&&<span style={{fontSize:16,fontWeight:800,fontVariantNumeric:"tabular-nums"}}>{erg}</span>}
+                    <span style={{fontSize:11,color:TTC_ROT,fontWeight:800}}>{auf?"▲":"▼"}</span>
+                  </div>
+                  <div style={{fontSize:14,lineHeight:"19px",fontWeight:500}}>{s.ort==="Auswärts"&&!neutral?T`bei ${s.gegner||"?"}`:T`gegen ${s.gegner||"?"}`}</div>
+                  <div style={{...klein,marginTop:2}}>{[s.uhrzeit?T`${s.uhrzeit} Uhr`:"",neutral?T("Neutraler Ort"):T(s.ort||""),s.art&&s.art!=="Runde"?T(s.art):""].filter(Boolean).join(" · ")}</div>
+                  {nachw&&(betreuer||kommt)&&<div style={klein}>{T("Betreuer")}: {betreuer||T("noch offen")}</div>}
+                  {fahrer&&<div style={klein}>{T("Fahrer")}: {fahrer}</div>}
+                  {(vSt!=="-"||aend)&&<div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:6}}>
+                    {vSt!=="-"&&<span style={{padding:"2px 9px",borderRadius:10,fontSize:12,fontWeight:700,color:"#fff",background:vSt==="geplant"?"#b45309":vSt==="erfolgt"?"#047857":"#dc2626"}}>{T("Verlegung")}: {T(vSt)}</span>}
+                    {aend&&<span style={{padding:"2px 9px",borderRadius:10,fontSize:12,fontWeight:700,color:"var(--text2)",background:"#f59e0b33"}}>{aend==="T"?T("Terminänderung"):aend==="V"?T("Verlegung"):aend}</span>}
+                  </div>}
+                </div>
+              </button>
+              {auf&&<div data-detail style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",padding:"0 12px 12px 64px",fontSize:13,color:"var(--text2)"}}>
+                {halle&&halleFeld(s,true)}
+                {code&&<span style={{display:"inline-flex",minHeight:34,alignItems:"center"}}>{berichtFeld(s)}</span>}
+                {pinDa&&<span style={{fontWeight:700}}>{pinFeld(s)}</span>}
+                {darfVerlegen(s)&&<label style={{flexBasis:"100%",display:"flex",alignItems:"center",gap:8}}>{T("Verlegung")} {verlegungFeld(s,true)}</label>}
+                {!halle&&!code&&!pinDa&&!darfVerlegen(s)&&<span style={{color:"var(--text3)"}}>{T("Keine weiteren Angaben.")}</span>}
+              </div>}
+            </div>;
+          })}
+        </div>
+      </section>)}
+      {!zeilen.length&&<div style={{padding:20,textAlign:"center",fontSize:13,color:"var(--text3)"}}>Keine Spiele gefunden.</div>}
+    </div>;
+  }
+
   const MANN_COLORS={"Herren 1":"#3b82f6","Herren 2":"#6366f1","Herren 3":"#8b5cf6","Herren 4":"#ec4899","Herren 5":"#f59e0b","Mädchen 13":"#10b981","Mädchen 15":"#14b8a6"};
 
   if(loading) return <div style={{padding:30,textAlign:"center",color:"var(--text3)"}}>Lädt...</div>;
 
-  return <div style={{padding:"10px 8px 20px"}}>
-    {/* Alle Dropdowns + PDF in einer Zeile */}
+  return <div style={{padding:"13px 8px 20px"}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:10}}>
+      <div style={{fontSize:17,fontWeight:800}}>📅 Spielplan</div>
+      {pdfUrl&&<button onClick={()=>{
+          const b64=pdfUrl.split(",")[1];
+          const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+          const blobUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+          const a=document.createElement("a");
+          a.href=blobUrl; a.download="Spielplan_"+selSeason+".pdf";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(()=>URL.revokeObjectURL(blobUrl),5000);
+        }} style={{padding:"8px 12px",borderRadius:10,fontSize:12,fontWeight:700,background:"var(--bg3)",color:"var(--text2)",border:"1px solid var(--border2)",cursor:"pointer",whiteSpace:"nowrap"}}>📄 PDF</button>}
+    </div>
+    <Umschalter punkte={[["neu","Kommende"],["alt","Vergangene"],["alle","Alle"]]} wert={zeitraum} onChange={k=>setFilters(p=>({...p,_userSet:true,zeitraum:k}))} style={{maxWidth:460}}/>
     {(()=>{
       const MANNS=[...new Set(spiele.map(s=>s.mannschaft).filter(Boolean))].sort();
       const selManns=filters.mannschaften||[];
@@ -30950,32 +31090,38 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
         const b=betreuerVon(s); return b?b.split(", "):[];
       }).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
       const fahrerNamen=[...new Set(spiele.map(s=>fahrerVon(s)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
-      return <div style={{display:"flex",gap:5,marginBottom:8,alignItems:"center",flexWrap:"wrap"}}>
-        {/* Saison */}
-        <select value={selSeason} onChange={e=>setSelSeason(e.target.value)}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",borderRadius:7,fontSize:11,background:"var(--bg)",border:"1px solid var(--border2)",color:"var(--text)"}}>
-          {seasons.map(s=><option key={s.id} value={s.id}>{s.saison}</option>)}
-        </select>
-        {/* Zeitraum: alle / alt (Vergangenheit) / neu (ab heute) — Default "neu" */}
-        <select value={filters.zeitraum||"neu"} onChange={e=>setFilters(p=>({...p,_userSet:true,zeitraum:e.target.value}))}
-          title="Zeitraum filtern"
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",borderRadius:7,fontSize:11,background:"var(--bg)",border:"1px solid var(--border2)",color:"var(--text)"}}>
-          <option value="alle">Zeitraum: alle</option>
-          <option value="alt">alt (Vergangenheit)</option>
-          <option value="neu">neu (ab heute)</option>
-        </select>
+      const fs=schmal
+        ? {width:"100%",minWidth:0,height:42,boxSizing:"border-box",padding:"0 8px",borderRadius:10,fontSize:13,background:"var(--bg2)",border:"1px solid var(--border2)",color:"var(--text)"}
+        : {flex:"0 0 auto",width:"auto",padding:"5px 6px",borderRadius:7,fontSize:11,background:"var(--bg)",border:"1px solid var(--border2)",color:"var(--text)"};
+      const aktiv=[(filters.rubriken||[]).length,filters.ort,filters.betreuer,filters.fahrer,filters.verlegung,filters.gegner,filters.tag,filters.art,seasons.length>0&&selSeason!==(seasons.find(x=>x.id===aktSpielplanKey())||seasons[0]).id].filter(Boolean).length;
+      const gefiltert=(selManns.length>0||filters.ort||filters.gegner||filters.tag||filters.art||filters.betreuer||filters.fahrer||filters.verlegung||(filters.zeitraum&&filters.zeitraum!=="neu")||(filters.rubriken&&filters.rubriken.length>0));
+      const mannschaftFeld=<>
         {/* Mannschaft Multi-Select als natives Dropdown */}
         <select value="" onChange={e=>{
             const m=e.target.value; if(!m) return;
             setFilters(p=>{const sel=p.mannschaften||[];return {...p,_userSet:true,mannschaften:sel.includes(m)?sel.filter(x=>x!==m):[...sel,m]};});
           }}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Mannschaft{selManns.length>0?` (${selManns.length})`:""}</option>
           <option value={SENTINEL_NACHWUCHS}>{selManns.includes(SENTINEL_NACHWUCHS)?"☑ ":"☐ "}▸ alle Nachwuchsmannschaften</option>
           <option value={SENTINEL_HERREN}>{selManns.includes(SENTINEL_HERREN)?"☑ ":"☐ "}▸ alle Herrenmannschaften</option>
           {MANNS.map(m=><option key={m} value={m}>{selManns.includes(m)?"☑ ":"☐ "}{m}</option>)}
           {vorauswahlPlayer&&<option value={SENTINEL_BETREUT}>{selManns.includes(SENTINEL_BETREUT)?"☑ ":"☐ "}betreute Spiele</option>}
         </select>
+      </>;
+      const zuruecksetzen=gefiltert&&<button onClick={()=>setFilters({zeitraum:"neu",_userSet:true})} style={{padding:"6px 0",background:"none",border:"none",color:TTC_ROT,fontSize:12,fontWeight:700,cursor:"pointer"}}>✕ {T("Filter zurücksetzen")}</button>;
+      return <>
+      {schmal&&<div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",gap:6,marginBottom:8}}>
+        {mannschaftFeld}
+        <button onClick={()=>setMehrFilter(o=>!o)} aria-expanded={mehrFilter} style={{...fs,width:"auto",padding:"0 12px",fontWeight:700,cursor:"pointer",color:aktiv?TTC_ROT:"var(--text2)"}}>{T("Weitere Filter")}{aktiv?` (${aktiv})`:""} {mehrFilter?"▲":"▼"}</button>
+      </div>}
+      {(!schmal||mehrFilter)&&<div style={schmal?{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6,marginBottom:8}:{display:"flex",gap:5,marginBottom:8,alignItems:"center",flexWrap:"wrap"}}>
+        {/* Saison */}
+        <select value={selSeason} onChange={e=>setSelSeason(e.target.value)}
+          style={fs}>
+          {seasons.map(s=><option key={s.id} value={s.id}>{s.saison}</option>)}
+        </select>
+        {!schmal&&mannschaftFeld}
         {/* Vereinstermin-Rubriken Multi-Select (Alle/Nachwuchs/Erwachsene/Grenzau-Spiele) */}
         {(()=>{
           // V537: alle Rubriken (inkl. „Vorstand" und eigener Rubriken aus der Termin-Verwaltung)
@@ -30985,35 +31131,35 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
               const r=e.target.value; if(!r) return;
               setFilters(p=>{const cur=Array.isArray(p.rubriken)?p.rubriken:[];return {...p,_userSet:true,rubriken:cur.includes(r)?cur.filter(x=>x!==r):[...cur,r]};});
             }}
-            style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+            style={fs}>
             <option value="">Termine{selR.length>0?` (${selR.length})`:""}</option>
             {RUBRIKEN.map(r=><option key={r} value={r}>{selR.includes(r)?"☑ ":"☐ "}{r}</option>)}
           </select>;
         })()}
         {/* Ort */}
         <select value={filters.ort||""} onChange={e=>setFilters(p=>({...p,_userSet:true,ort:e.target.value}))}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Ort</option>
           <option value="Heim">Heim</option>
           <option value="Auswärts">Auswärts</option>
         </select>
         {/* Betreuer */}
         <select value={filters.betreuer||""} onChange={e=>setFilters(p=>({...p,_userSet:true,betreuer:e.target.value}))}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Betreuer</option>
           <option value={SENTINEL_LEER}>(leer)</option>
           {betreuerNamen.map(n=><option key={n} value={n}>{n}</option>)}
         </select>
         {/* Fahrer */}
         <select value={filters.fahrer||""} onChange={e=>setFilters(p=>({...p,_userSet:true,fahrer:e.target.value}))}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Fahrer</option>
           <option value={SENTINEL_LEER}>(leer)</option>
           {fahrerNamen.map(n=><option key={n} value={n}>{n}</option>)}
         </select>
         {/* Verlegung */}
         <select value={filters.verlegung||""} onChange={e=>setFilters(p=>({...p,_userSet:true,verlegung:e.target.value}))}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Verlegung</option>
           <option value="geplant">geplant</option>
           <option value="erfolgt">erfolgt</option>
@@ -31022,37 +31168,24 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
         </select>
         {/* Gegner */}
         <input placeholder="Gegner" value={filters.gegner||""} onChange={e=>setFilters(p=>({...p,_userSet:true,gegner:e.target.value}))}
-          style={{flex:"0 0 auto",width:80,padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11,outline:"none"}}/>
+          style={{...fs,...(schmal?{}:{width:80}),outline:"none"}}/>
         {/* Tag (Wochentag) */}
         <select value={filters.tag||""} onChange={e=>setFilters(p=>({...p,_userSet:true,tag:e.target.value}))}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Tag</option>
           {["Mo","Di","Mi","Do","Fr","Sa","So"].filter(tg=>spiele.some(s=>s.tag===tg)).map(tg=>
             <option key={tg} value={tg}>{tg}</option>)}
         </select>
         {/* Art (Runde/Pokal) */}
         <select value={filters.art||""} onChange={e=>setFilters(p=>({...p,_userSet:true,art:e.target.value}))}
-          style={{flex:"0 0 auto",width:"auto",padding:"5px 6px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:7,color:"var(--text)",fontSize:11}}>
+          style={fs}>
           <option value="">Art</option>
           {[...new Set(spiele.map(s=>s.art||"Runde"))].sort().map(a=>
             <option key={a} value={a}>{a}</option>)}
         </select>
-        {/* PDF */}
-        {pdfUrl&&<button onClick={()=>{
-          const b64=pdfUrl.split(",")[1];
-          const bin=atob(b64);const bytes=new Uint8Array(bin.length);
-          for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-          const blobUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
-          const a=document.createElement("a");
-          a.href=blobUrl; a.download="Spielplan_"+selSeason+".pdf";
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(()=>URL.revokeObjectURL(blobUrl),5000);
-        }} style={{flex:"0 0 auto",padding:"5px 8px",borderRadius:7,fontSize:11,background:"#3b82f622",
-          color:"#3b82f6",border:"1px solid #3b82f644",cursor:"pointer",whiteSpace:"nowrap"}}>📄 PDF</button>}
-        {/* Reset */}
-        {(selManns.length>0||filters.ort||filters.gegner||filters.tag||filters.art||filters.betreuer||filters.fahrer||filters.verlegung||(filters.zeitraum&&filters.zeitraum!=="neu")||(filters.rubriken&&filters.rubriken.length>0))&&
-          <button onClick={()=>setFilters({zeitraum:"neu",_userSet:true})} style={{flex:"0 0 auto",padding:"5px 8px",background:"#ef444422",border:"none",borderRadius:7,color:"#ef4444",fontSize:10,cursor:"pointer"}}>✕</button>}
-      </div>;
+      </div>}
+      {zuruecksetzen&&<div style={{textAlign:"end",marginTop:-4}}>{zuruecksetzen}</div>}
+      </>;
     })()}
     {/* V537: Hinweis, wenn Vereinstermine durch den Termin-Filter ausgeblendet sind */}
     {termineRubrikAusgeblendet.length>0 && <div style={{fontSize:11,color:"var(--text3)",background:"var(--bg2)",border:"1px dashed var(--border2)",borderRadius:8,padding:"5px 9px",marginBottom:6,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
@@ -31067,22 +31200,22 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
                     : m===SENTINEL_BETREUT    ? "betreute Spiele"
                     : m;
         return <span key={m} onClick={()=>setFilters(p=>({...p,_userSet:true,mannschaften:(p.mannschaften||[]).filter(x=>x!==m)}))}
-          style={{background:"#10b98122",color:"#10b981",borderRadius:5,padding:"2px 7px",fontSize:10,cursor:"pointer",fontWeight:600}}>
+          style={{background:"var(--club-12, #c8102e1f)",color:"var(--club, #c8102e)",borderRadius:10,padding:"4px 10px",fontSize:12,cursor:"pointer",fontWeight:700}}>
           {label} ✕
         </span>;
       })}
     </div>}
-    <div style={{fontSize:10,color:"var(--text4)",marginBottom:6}}>{sorted.length} Spiele{nurNachwuchs?" (Nachwuchs)":""} · T=Terminänderung, V=Verlegung</div>
+    <div style={{fontSize:schmal?12:10,color:"var(--text3)",marginBottom:6}}>{sorted.length} Spiele{nurNachwuchs?" (Nachwuchs)":""}{schmal?"":" · T=Terminänderung, V=Verlegung"}</div>
     {/* Table */}
     {/* Sticky header wie Schlägerverwaltung: Container mit maxHeight+overflowY:auto, th mit top:0 */}
-    <div style={{maxHeight:"calc(100vh - var(--rsw-height, 88px) - 90px)",overflowY:"auto",overflowX:"auto",borderRadius:12,border:"1px solid var(--border)"}}>
+    {schmal?spielListe():<div style={{maxHeight:"calc(100vh - var(--rsw-height, 88px) - 90px)",overflowY:"auto",overflowX:"auto",borderRadius:12,border:"1px solid var(--border)"}}>
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:11,minWidth:480}}>
         <thead>
           <tr style={{background:"var(--bg2)"}}>
             {SPIELPLAN_COLS.map(col=>(
               <th key={col.key} onClick={()=>toggleSort(col.key)}
                 style={{padding:"6px 6px",textAlign:"start",cursor:"pointer",fontWeight:700,
-                  color:sortKey===col.key?"#10b981":"var(--text2)",whiteSpace:"nowrap",
+                  color:sortKey===col.key?TTC_ROT:"var(--text2)",whiteSpace:"nowrap",
                   borderBottom:"2px solid var(--border2)",width:col.w,userSelect:"none",
                   background:"var(--bg2)",
                   position:"sticky",top:0,zIndex:4}}>
@@ -31118,23 +31251,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
               <td style={{padding:"5px 6px",color:"var(--text4)",fontSize:10}}>{s.tag}</td>
               <td style={{padding:"5px 6px",whiteSpace:"nowrap",fontWeight:600,fontSize:11}}>{s.uhrzeit}</td>
               <td style={{padding:"5px 6px",whiteSpace:"nowrap"}}>
-                {(()=>{
-                  const st=verlegStatus(s);
-                  const farbe = st==="geplant" ? "#d97706" : (st==="erfolgt" ? "#059669" : (st==="abgesagt" ? "#dc2626" : "var(--text4)"));   // V586
-                  if(darfVerlegen(s)){
-                    return <select value={st} onChange={e=>setzeVerlegung(s,e.target.value)}
-                      onClick={e=>e.stopPropagation()}
-                      style={{fontSize:10,padding:"2px 4px",borderRadius:5,border:"1px solid var(--border2)",
-                        background:"var(--bg)",color:farbe,fontWeight:700,cursor:"pointer"}}>
-                      <option value="-">-</option>
-                      <option value="geplant">geplant</option>
-                      <option value="erfolgt">erfolgt</option>
-                      <option value="abgesagt">abgesagt</option>
-                    </select>;
-                  }
-                  return st==="-" ? <span style={{color:"var(--text4)",fontSize:10}}>–</span>
-                    : <span style={{fontSize:9,fontWeight:800,color:"#fff",background:farbe,borderRadius:5,padding:"2px 6px"}}>{st}</span>;
-                })()}
+                {verlegungFeld(s)}
               </td>
               <td style={{padding:"5px 6px"}}>
                 <span style={{background:mc+"22",color:mc,borderRadius:4,padding:"2px 5px",fontSize:10,fontWeight:700,whiteSpace:"nowrap"}}>{s.mannschaft}</span>
@@ -31164,65 +31281,23 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
                 {austragungsortVon(s) && <span style={{color:"#f59e0b",fontWeight:600,fontSize:10}}>{T(" · neutral")}</span>}
               </td>
               <td style={{padding:"5px 6px",fontSize:11}}>{s.gegner}</td>
-              <td style={{padding:"5px 6px",fontSize:11,whiteSpace:"nowrap"}}>{(()=>{
-                // V582: Neutraler Austragungsort → 📍 mit Link zur Karte
-                const neutral=austragungsortVon(s);
-                if(neutral) return <a href={googleMapsUrl(neutral)} target="_blank" rel="noopener noreferrer" title={austragungsortText(neutral)}
-                  style={{background:"#f59e0b22",color:"#b45309",borderRadius:5,padding:"2px 8px",fontSize:10,fontWeight:800,textDecoration:"none"}}>📍 {neutral.ort||neutral.name}</a>;
-                // Spiellokal-Nummer: verlinkt auf den Eintrag in der Rubrik "Spiellokale".
-                const nr=String(s.halleNr||"").trim();
-                if(!nr) return <span style={{color:"var(--text4)"}}>–</span>;
-                const verein=s.heimVerein||"";
-                const lok=findeSpiellokal(spiellokaleListe,verein,nr);
-                const titel=lok?`${lok.name||"Spiellokal"} · ${lokalAdresse(lok)}`:"Spiellokal";
-                if(!onOpenLokal) return <span title={titel}>{nr}</span>;
-                return <button title={titel} onClick={()=>onOpenLokal(verein,nr)}
-                  style={{background:"var(--club-18, #c8102e18)",color:TTC_ROT,border:"none",borderRadius:5,
-                    padding:"2px 8px",fontSize:10,fontWeight:800,cursor:"pointer"}}>{nr}</button>;
-              })()}</td>
-              <td style={{padding:"5px 6px",fontWeight:700,fontSize:11,color:hasResult?"var(--text)":"var(--text4)"}}>{(()=>{
-                if(!hasResult) return "—";
-                if(s.ort!=="Auswärts") return s.ergebnis;
-                // Flip score for away games: "1:9" → "9:1"
-                const parts=s.ergebnis.split(":");
-                return parts.length===2?`${parts[1]}:${parts[0]}`:s.ergebnis;
-              })()}</td>
+              <td style={{padding:"5px 6px",fontSize:11,whiteSpace:"nowrap"}}>{halleFeld(s)}</td>
+              <td style={{padding:"5px 6px",fontWeight:700,fontSize:11,color:hasResult?"var(--text)":"var(--text4)"}}>{hasResult?ergebnisText(s):"—"}</td>
               <td style={{padding:"5px 6px"}}>
                 {isChange&&<span style={{background:"#f59e0b22",color:"#f59e0b",borderRadius:4,padding:"2px 4px",fontSize:9,fontWeight:700}}>{s.aenderung}</span>}
               </td>
               <td style={{padding:"5px 6px",fontSize:10,whiteSpace:"nowrap"}}>
-                {(()=>{
-                  // Digitaler Spielbericht (nuScore) — nur bei Heimspielen. Der Spielcode
-                  // stammt aus den hochgeladenen Spielcode-PDFs (per Mannschaft+Datum).
-                  if(s.ort!=="Heim") return <span style={{color:"var(--text4)"}}>—</span>;
-                  const code=spielcodeVon(s);
-                  // Echtes nuScore-Ziel: lädt den Spielbericht direkt über gamecode.
-                  const url = code
-                    ? `https://ttde-apps.liga.nu/nuliga/nuscore-tt/meetings-list?gamecode=${encodeURIComponent(code)}`
-                    : `https://ttde-apps.liga.nu/nuliga/nuscore-tt/welcome`;
-                  return <a href={url} target="_blank" rel="noopener noreferrer"
-                    title={code?T`Digitalen Spielbericht öffnen (Spielcode ${code})`:"Digitalen Spielbericht öffnen (kein Spielcode hinterlegt)"}
-                    style={{display:"inline-flex",alignItems:"center",gap:3,color:code?"#10b981":"var(--text4)",fontWeight:700,textDecoration:code?"underline":"none",fontVariantNumeric:"tabular-nums"}}>
-                    📝 {code || "Bericht"}
-                  </a>;
-                })()}
+                {berichtFeld(s)}
               </td>
               <td style={{padding:"5px 6px",fontSize:11,fontWeight:700,whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>
-                {(()=>{
-                  // Spiel-PIN aus den hochgeladenen PIN-PDFs (per Mannschaft+Datum),
-                  // gilt für Heim- und Auswärtsspiele.
-                  const pin=spielpinVon(s);
-                  return pin
-                    ? <span style={{color:"#0ea5e9"}}>🔑 {pin}</span>
-                    : <span style={{color:"var(--text4)"}}>—</span>;
-                })()}
+                {pinFeld(s)}
               </td>
             </tr>;
           })}
           {sorted.length===0&&<tr><td colSpan={15} style={{padding:20,textAlign:"center",color:"var(--text3)"}}>Keine Spiele gefunden.</td></tr>}
         </tbody>
       </table>
-    </div>
+    </div>}
   </div>;
 }
 
@@ -32475,7 +32550,7 @@ function EhrungenAdminSection({playerId, initialEhrungen, showToast, vorname="",
   return <div>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
       <div style={{fontSize:11,fontWeight:700,color:"#f59e0b"}}>Eingetragene Ehrungen</div>
-      <button onClick={()=>setShowAdd(p=>!p)} style={{padding:"3px 8px",background:"#f59e0b22",border:"1px solid #f59e0b44",borderRadius:6,color:"#f59e0b",fontSize:11,cursor:"pointer"}}>{showAdd?"✕":"+ Ehrung"}</button>
+      <button onClick={()=>setShowAdd(p=>!p)} style={{padding:"6px 10px",background:TTC_ROT,border:"none",borderRadius:10,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}}>{showAdd?"✕":"+ Ehrung"}</button>
     </div>
     {showAdd&&<div style={{background:"var(--bg3)",borderRadius:8,padding:10,marginBottom:8}}>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
@@ -32497,7 +32572,7 @@ function EhrungenAdminSection({playerId, initialEhrungen, showToast, vorname="",
           <option key={a.id} value={a.id}>{a.icon} {a.label}</option>
         ))}
       </select>
-      <button onClick={addEhrung} style={{width:"100%",padding:"6px",background:"#f59e0b",border:"none",borderRadius:7,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>💾 Speichern</button>
+      <button onClick={addEhrung} style={{width:"100%",padding:"6px",background:TTC_ROT,border:"none",borderRadius:7,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>💾 Speichern</button>
     </div>}
     {ehrungen.length===0&&<div style={{fontSize:11,color:"var(--text4)"}}>Noch keine Ehrungen.</div>}
     {[...ehrungenNeuesteZuerst(ehrungen).filter(ehrungAusstehend), ...ehrungenNeuesteZuerst(ehrungen).filter(e=>!ehrungAusstehend(e))].map(e=>{
@@ -32523,7 +32598,7 @@ function EhrungenAdminSection({playerId, initialEhrungen, showToast, vorname="",
           ))}
         </select>
         <div style={{display:"flex",gap:6}}>
-          <button onClick={saveEditEhrung} style={{flex:1,padding:"5px",background:"#10b981",border:"none",borderRadius:6,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>💾 Speichern</button>
+          <button onClick={saveEditEhrung} style={{flex:1,padding:"5px",background:TTC_ROT,border:"none",borderRadius:6,color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>💾 Speichern</button>
           <button onClick={()=>setEditingEhr(null)} style={{padding:"5px 8px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:6,color:"var(--text3)",fontSize:11,cursor:"pointer"}}>✕</button>
         </div>
       </div>;
@@ -33655,7 +33730,7 @@ function ElternView({user, players, attendance, rackets, kinder, ownProfile, vie
       const eigen=ownProfile&&p.id===ownProfile.id;
       return <button key={p.id} onClick={()=>setSelId(p.id)} style={{
         flexShrink:0,display:"flex",alignItems:"center",gap:5,
-        background:aktiv?"linear-gradient(135deg,#3b82f6,#2563eb)":"var(--bg3)",
+        background:aktiv?TTC_ROT:"var(--bg3)",
         border:aktiv?"none":"1px solid var(--border2)",borderRadius:20,
         color:aktiv?"#fff":"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer",padding:"6px 12px"}}>
         <span style={{fontSize:14}}>{p.avatar||(eigen?"🧑":"🏓")}</span>
@@ -33749,7 +33824,7 @@ export default function App() {
   if(bereich.modus==="verein" && authU && vereinsListe && vereinsListe.length>0 && vereinAusHost() &&
      !vereinsListe.some(v=>v.id===bereich.gewaehlt) && !PLATTFORM_ADMIN_EMAILS.includes(mailNorm(authU.email))){
     return <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
-      <div style={{maxWidth:420,width:"100%",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:16,padding:22,textAlign:"center"}}>
+      <div style={{maxWidth:420,width:"100%",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:22,textAlign:"center"}}>
         <div style={{fontSize:32,marginBottom:8}}>🏢</div>
         <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:6}}>Anderer Verein</div>
         <div style={{fontSize:12,color:"var(--text3)",marginBottom:16,lineHeight:1.55}}>Dein Konto ({authU.email}) gehört nicht zu diesem Verein. Bitte die Adresse deines Vereins öffnen:</div>
@@ -33763,7 +33838,7 @@ export default function App() {
   if(bereich.modus==="verein" && authU && vereinsListe && vereinsListe.length>1 &&
      !vereinsListe.some(v=>v.id===gespeicherteVereinswahl()) && !vereinAusUrl() && !vereinAusHost()){
     return <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
-      <div style={{maxWidth:420,width:"100%",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:16,padding:22}}>
+      <div style={{maxWidth:420,width:"100%",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:22}}>
         <div style={{fontSize:32,textAlign:"center",marginBottom:8}}>🏢</div>
         <div style={{fontSize:16,fontWeight:800,color:"var(--text)",textAlign:"center",marginBottom:4}}>Verein wählen</div>
         <div style={{fontSize:12,color:"var(--text3)",textAlign:"center",marginBottom:16}}>Du bist in mehreren Vereinen. Die Wahl wird auf diesem Gerät gemerkt und kann oben jederzeit gewechselt werden.</div>
@@ -34461,7 +34536,7 @@ function AppInhalt() {
   if (!myPlayer && !isAdmin && datenNichtGeladen) return (
     <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div style={{maxWidth:420,width:"100%"}}>
-        <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:16,padding:24,textAlign:"center"}}>
+        <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:24,textAlign:"center"}}>
           <div style={{fontSize:40,marginBottom:12}}>📡</div>
           <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:8}}>Keine Verbindung zur Datenbank</div>
           <div style={{fontSize:13,color:"var(--text3)",marginBottom:12,lineHeight:1.6}}>
@@ -34488,7 +34563,7 @@ function AppInhalt() {
   if (!myPlayer && !isAdmin) return (
     <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div style={{maxWidth:400,width:"100%"}}>
-        <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:16,padding:24,textAlign:"center"}}>
+        <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:24,textAlign:"center"}}>
           <div style={{fontSize:40,marginBottom:12}}>🔑</div>
           <div style={{fontSize:16,fontWeight:800,color:"var(--text)",marginBottom:8}}>Noch kein Profil verknüpft</div>
           <div style={{fontSize:13,color:"var(--text3)",marginBottom:20,lineHeight:1.6}}>
