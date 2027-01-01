@@ -1,4 +1,4 @@
-// === TTC-App · Version 658 · erstellt 01.01.2027 ===
+// === TTC-App · Version 659 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "658";
+const APP_VERSION = "659";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -11125,6 +11125,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
   const [toast,setToast]=useState(null);
   const [saving,setSaving]=useState(false);
   const [groupFilters,setGroupFilters]=useState({Profis:true,Fortgeschrittene:true,Anfänger:true});
+  const [leistenZu,leistenUmschalten]=useLeistenZu();   // V659
   // Wenn RSW adminGroupFilters gesetzt, diese verwenden
   const effectiveGroupFilters = groupFiltersExt && Object.keys(groupFiltersExt).some(Boolean)
     ? {Profis:groupFiltersExt["Profis"]||false, Fortgeschrittene:groupFiltersExt["Fortgeschrittene"]||false,
@@ -11229,6 +11230,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
               meId={players.find(p=>p.email?.toLowerCase()===user?.email?.toLowerCase())?.id}
               istAdmin={isSuperAdmin}/>
             {saving&&<span style={{fontSize:11,color:"#f59e0b"}}>💾</span>}
+            <LeistenKnopf zu={leistenZu} onClick={leistenUmschalten}/>
             <VereinsWechsler/>
             <ThemeToggle isDark={isDark} onSetUserTheme={onSetUserTheme}/>
             <GlobalSucheButton players={players} onNavigate={(k,id)=>{ try{ window.dispatchEvent(new CustomEvent("ttc-navigate",{detail:{ziel:k,id}})); }catch(e){} }}/>
@@ -11237,13 +11239,13 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
           </KopfKnoepfe>
         </div>
       </div>
-      <div style={{background:"var(--bg2)",borderBottom:"1px solid var(--border)",padding:"8px 14px 6px"}}>
-        <div style={{display:"flex",gap:5,marginBottom:6,flexWrap:"wrap",alignItems:"center"}}>
+      {!leistenZu&&<div style={{background:"var(--bg2)",borderBottom:"1px solid var(--border)",padding:"8px 14px 6px"}}>
+        <div style={{display:"flex",gap:5,marginBottom:4,paddingBottom:4,flexWrap:"nowrap",overflowX:"auto",alignItems:"center"}}>
           {["Profis","Fortgeschrittene","Anfänger","Trainer","Erwachsene",...(isSuperAdmin?["Gast"]:[])].map(g=>{
             const colors={Profis:"#f59e0b",Fortgeschrittene:"#3b82f6",Anfänger:"#10b981",Gast:"#64748b",Trainer:"#8b5cf6",Erwachsene:"#ec4899"};
             const c=colors[g]; const on=groupFilters[g];
             return <button key={g} onClick={()=>toggleGroupFilter(g)} style={{
-              padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:700,cursor:"pointer",
+              flexShrink:0,padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:700,cursor:"pointer",
               border:`2px solid ${on?c:c+"44"}`,background:on?c+"22":"transparent",color:on?c:c+"66",transition:"all .15s",
             }}>{gName(g)}</button>;
           })}
@@ -11299,7 +11301,7 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
           ))}
           {visiblePlayers.length===0&&<span style={{fontSize:11,color:"var(--text4)",padding:"4px 0"}}>Keine Spieler sichtbar</span>}
         </div>
-      </div>
+      </div>}
     </div>}
 
     {/* Tabs — immer fixiert: unter RSWHeader (hideHeader) oder standalone (62px) */}
@@ -14568,6 +14570,21 @@ const KOPFKNOEPFE_CSS=`.ttc-kopfknoepfe{display:flex;align-items:center;flex:0 1
 .ttc-kopfknoepfe>span{font-size:10px!important}
 .ttc-rollenknoepfe{gap:3px!important}
 .ttc-rollenknoepfe>button{flex:1 1 auto!important;min-width:0;max-width:72px;box-sizing:border-box;justify-content:center;padding:5px 2px!important;gap:2px!important;font-size:11px!important;white-space:nowrap}}`;
+// V659: Gruppen- und Personenzeile ein-/ausblenden. Gemerkt wird es auf dem Gerät; Filter und
+// gewählte Person bleiben beim Ausblenden unverändert.
+const LEISTEN_ZU_LS="ttc_leisten_zu";
+function useLeistenZu(){
+  const [zu,setZu]=useState(()=>{ try{ return localStorage.getItem(LEISTEN_ZU_LS)==="1"; }catch(e){ return false; } });
+  const umschalten=()=>setZu(z=>{ const n=!z; try{ n?localStorage.setItem(LEISTEN_ZU_LS,"1"):localStorage.removeItem(LEISTEN_ZU_LS); }catch(e){} return n; });
+  return [zu,umschalten];
+}
+function LeistenKnopf({zu,onClick}){
+  const text=zu?T("Gruppen und Personen einblenden"):T("Gruppen und Personen ausblenden");
+  return <button onClick={onClick} title={text} aria-label={text} aria-expanded={!zu} style={{
+    flexShrink:0,padding:"6px 9px",borderRadius:8,fontSize:16,lineHeight:1,cursor:"pointer",color:"var(--text2)",
+    background:zu?"transparent":"var(--bg3)",border:zu?"1px dashed var(--text3)":"1px solid var(--border2)",
+  }}><span style={zu?{opacity:.45,filter:"grayscale(1)"}:undefined}>👥</span></button>;
+}
 function KopfKnoepfe({children}){
   return <><style dangerouslySetInnerHTML={{__html:KOPFKNOEPFE_CSS}}/><div className="ttc-kopfknoepfe">{children}</div></>;
 }
@@ -32637,6 +32654,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
   // Person, falls myPlayer beim ersten Render noch nicht geladen war).
   useEffect(()=>{ if(myPlayer?.id && viewAsPlayer==null) setViewAsPlayer(myPlayer.id); },[myPlayer?.id]);
   const [groupFilter,setGroupFilter] = useState("all");
+  const [leistenZu,leistenUmschalten] = useLeistenZu();   // V659
   // Admin-/Trainer-Ansicht: Profis, Fortgeschrittene und Anfänger sind standardmäßig
   // vorausgewählt (die übrigen Gruppen wie Gast/Trainer/Erwachsene bleiben zunächst aus).
   const [adminGroupFilters,setAdminGroupFilters] = useState({Profis:true,Fortgeschrittene:true,Anfänger:true});
@@ -32739,7 +32757,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
         {/* Bereich 1: alle Funktions-Schaltflächen nebeneinander (bei Bedarf seitlich scrollbar).
             V658: Mit den Kurznamen (Admin) teilen sie sich auf dem Handy die Zeile und passen immer. */}
         <div className={hasAdminRole?"ttc-rollenknoepfe":undefined} style={{display:"flex",alignItems:"center",gap:5,flexWrap:"nowrap",overflowX:"auto",
-          flex:"1 1 240px",minWidth:0}}>
+          flex:hasAdminRole?"1 1 auto":"1 1 240px",minWidth:0}}>
         {availableViews.map(v=>{
           const cfg=VIEW_CONFIG[v]; const isActive=activeView===v;
           // Punkt 4: Für Admins die Rollen-Buttons abkürzen, damit auf dem Handy in der
@@ -32759,6 +32777,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
         <KopfKnoepfe>
         {/* V505: In der TTC-Ansicht keine Geburtstage und keine Personensuche (keine Namen) */}
         {activeView!=="ttc"&&<BirthdayBtn players={players} attendance={attendance} meId={myPlayer?.id} istAdmin={hasAdminRole}/>}
+        {showChips&&<LeistenKnopf zu={leistenZu} onClick={leistenUmschalten}/>}
         <VereinsWechsler/>
         <ThemeToggle isDark={isDark} onSetUserTheme={onSetUserTheme}/>
         {activeView!=="ttc"&&<GlobalSucheButton players={players} onNavigate={(k,id)=>{ try{ window.dispatchEvent(new CustomEvent("ttc-navigate",{detail:{ziel:k,id}})); }catch(e){} }}/>}
@@ -32773,7 +32792,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
         }}>V{APP_VERSION}</span>
         </KopfKnoepfe>
       </>
-    } chipsContent={showChips ? (
+    } chipsContent={showChips&&!leistenZu ? (
       <>
         {/* Menü 2: Gruppenfilter — einzeilig, scrollbar */}
         <div style={{display:"flex",gap:5,overflowX:"auto",paddingBottom:4,marginBottom:4,flexWrap:"nowrap"}}>
