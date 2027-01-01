@@ -1,4 +1,4 @@
-// === TTC-App · Version 660 · erstellt 01.01.2027 ===
+// === TTC-App · Version 662 · erstellt 01.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "660";
+const APP_VERSION = "662";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -3365,6 +3365,7 @@ function TurniereView({ players, isAdmin=false, isTrainer=false, myPlayer=null, 
     // PDF entladen; danach soll wieder dasselbe Turnier offen sein.
     try{ return sessionStorage.getItem("ttc_selTurnier")||null; }catch(e){ return null; }
   });
+  useObenBeginnen(selId);   // V662: Turnier öffnen und zurück zur Liste
   useEffect(()=>{ try{ if(selId) sessionStorage.setItem("ttc_selTurnier",selId); else sessionStorage.removeItem("ttc_selTurnier"); }catch(e){} },[selId]);
   const [formOffen,setFormOffen]=useState(false);
   const [editTurnier,setEditTurnier]=useState(null); // Turnier im Formular (neu/bearbeiten)
@@ -11058,12 +11059,14 @@ function AdminPanel({user,players,attendance,rackets,isSuperAdmin,isDark,onSetUs
     return "home";
   });
   useSuchNavigation(TABS.map(t=>t.key), setActiveTab);
+  useObenBeginnen(activeTab);   // V662
   useSuchKachelnMelden(TABS, TR_HOME_GRUPPEN);   // V538
   useAnzahlSpieleEhrungenSync(players, isSuperAdmin && !ttcModus);   // V525
   useEffect(()=>{ try{ sessionStorage.setItem("ttc_activeTab", activeTab); }catch(e){} },[activeTab]);
   // V505: gemerkter Reiter aus einer anderen Ansicht (z. B. Verwaltung) ist hier evtl. nicht verfügbar
   useEffect(()=>{ if(!TABS.some(t=>t.key===activeTab)) setActiveTab("home"); },[activeTab, TABS.length]);
   const [lokalZiel,setLokalZiel]=useState(null); // {verein,nr} für Sprung in die Spiellokale
+  useEffect(()=>{ if(activeTab!=="spiellokale") setLokalZiel(null); },[activeTab]);   // V662: Sprungziel gilt nur einmal
   // Sprung aus dem Eltern-Reiter direkt zur Spieler-Bearbeitung in der Verwaltung:
   // hält die Ziel-Spieler-ID, die VerwaltungTab dann automatisch zum Bearbeiten öffnet.
   const [verwaltungJumpId,setVerwaltungJumpId]=useState(null);
@@ -12129,6 +12132,13 @@ function TrainerAbrechnungView({ players, attendance, user, isSuperAdmin, showTo
 }
 
 // ─── ADMIN TRAINING TAB ───────────────────────────────────────────────────────
+// V661: Anwesenheit dürfen laut Firestore-Regel nur Trainer und Admins ändern. Scheitert es daran,
+// sagt die Meldung, woran es liegt: Die Trainer-Funktion muss am Profil hängen, das zum Login gehört.
+function anwesenheitFehler(e){
+  return String((e&&(e.code||e.message))||"").toLowerCase().includes("permission")
+    ? T("Nicht gespeichert: Anwesenheit dürfen nur Trainer und Admins ändern. Bist du Trainer, prüft bitte ein Admin, ob dein Login mit deinem Profil verknüpft ist.")
+    : T("Fehler: ")+((e&&e.message)||"");
+}
 function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
   const allDays = [...new Set([...alleVereinsTrainingstage(),...ALLE_SONDER_TAGE,...ALLE_ZUSATZ_TAGE])].sort();   // V573: + Zusatztrainings
   const nearest = getNearestTrainingDay(allDays);
@@ -12160,7 +12170,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
       trainerSpieler.forEach(p=>{ if(!trA[p.id]) trA[p.id]="a"; });
       await setDoc(doc(db,"attendance",selDate),{...sessionData,trainerAttendances:trA,date:selDate,updatedAt:Date.now()});
       showToast("Gespeichert","💾");
-    } catch(e){showToast(T("Fehler: ")+e.message,"❌");}
+    } catch(e){showToast(anwesenheitFehler(e),"❌");}
     setLoading(false);
   }
 
@@ -19636,7 +19646,7 @@ function PlayerTrainingDetail({player,attendance,showToast}) {
         attendances:{...(existing.attendances||{}), [player.id]:val},
       });
       showToast("Gespeichert","💾");
-    } catch(e){showToast("Fehler","❌");}
+    } catch(e){showToast(anwesenheitFehler(e),"❌");}
     setSaving(false);
   }
 
@@ -20176,6 +20186,7 @@ function BestellungenUebersicht({me, players, isAdmin=false, isMF=false, showToa
   const [alle,setAlle]=useState([]); // Array von Bestell-Dokumenten
   const [exporting,setExporting]=useState(false);
   const [editPlayerId,setEditPlayerId]=useState(null); // Spieler, dessen Bestellung bearbeitet wird
+  useObenBeginnen(editPlayerId);   // V662
   // WICHTIG: Alle useState/useEffect müssen VOR jedem vorzeitigen return stehen.
   // Weiter unten wird bei gewählter Person früh ausgestiegen (Bestellung bearbeiten);
   // stünden Hooks danach, käme es beim Öffnen zum Absturz der Ansicht.
@@ -22035,6 +22046,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
   const [absageBusy,setAbsageBusy]=useState(false);
   const [aufstellungTeam,setAufstellungTeam]=useState(""); // Zielmannschaft für Aufstellung-Sprung
   const [lokalZiel,setLokalZiel]=useState(null); // {verein,nr} für Sprung in die Spiellokale
+  useEffect(()=>{ if(activeTab!=="spiellokale") setLokalZiel(null); },[activeTab]);   // V662: Sprungziel gilt nur einmal
   const [meineUebFilter,setMeineUebFilter]=useState("all");   // V598
   const [expandedEx,setExpandedEx]=useState(null);
   const [showAvatarPicker,setShowAvatarPicker]=useState(false);
@@ -22107,6 +22119,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
   const TABS = kachelnFiltern(TABS_ALLE, myPlayer);   // V569: persönliche Kachelansicht
   useSuchKachelnMelden(TABS, SP_HOME_GRUPPEN);   // V538
   useSuchNavigation(TABS.map(t=>t.key), setActiveTab);
+  useObenBeginnen(activeTab+"|"+(myPlayer?.id||""));   // V662
 
   // Wenn der aktive Reiter für diese Gruppe ausgeblendet ist, auf "stats" zurück.
   // Dependency umfasst activeTab und die verfügbaren Tab-Keys, damit der Reset NUR
@@ -22213,7 +22226,7 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
         // Vereinsfarbe aus dem Farbschema; getoenter Grund fuer den aktiven Reiter.
         const aktiv = activeTab===t.key;
         const istHome = t.key==="home";
-        return <button key={t.key} onClick={()=>setActiveTab(t.key)} title={t._abschnitt||undefined} style={{flexShrink:0,padding:"8px 10px",background:istHome?REITER_HOME_GRUND(aktiv):reiterHintergrund(t, aktiv),border:"none",...(t._abschnittStart?{borderInlineStart:"2px solid var(--club-55)"}:{}),...(istHome?{position:"sticky",left:0,zIndex:2,boxShadow:"2px 0 4px -2px rgba(0,0,0,0.25)"}:{}),borderBottom:`2px solid ${aktiv?TTC_ROT:"transparent"}`,color:aktiv?TTC_ROT:"var(--text3)",fontSize:11,fontWeight:600,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,lineHeight:1.1,whiteSpace:"nowrap"}}>
+        return <button key={t.key} onClick={()=>{ setAufstellungTeam(""); setActiveTab(t.key); }} title={t._abschnitt||undefined} style={{flexShrink:0,padding:"8px 10px",background:istHome?REITER_HOME_GRUND(aktiv):reiterHintergrund(t, aktiv),border:"none",...(t._abschnittStart?{borderInlineStart:"2px solid var(--club-55)"}:{}),...(istHome?{position:"sticky",left:0,zIndex:2,boxShadow:"2px 0 4px -2px rgba(0,0,0,0.25)"}:{}),borderBottom:`2px solid ${aktiv?TTC_ROT:"transparent"}`,color:aktiv?TTC_ROT:"var(--text3)",fontSize:11,fontWeight:600,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,lineHeight:1.1,whiteSpace:"nowrap"}}>
           <span style={{fontSize:15}}>{t.icon}</span>
           <span style={SPRACHE==="zh"?{wordBreak:"keep-all"}:undefined}>{t.label}</span>
         </button>;
@@ -24623,6 +24636,14 @@ function SpielerfotosUpload({ players=[], showToast }){
 }
 
 
+
+// V662: Jede Seite beginnt oben – beim Öffnen einer Ansicht und bei jedem Wechsel (Reiter, Person,
+// Turnier). Gewollte Sprünge (Suche, eigene Mannschaft, Spiellokal, Urkunde) laufen zeitversetzt
+// danach und bleiben erhalten.
+try{ if("scrollRestoration" in window.history) window.history.scrollRestoration="manual"; }catch(e){}
+function useObenBeginnen(seite){
+  useLayoutEffect(()=>{ try{ window.scrollTo({top:0,left:0,behavior:"auto"}); }catch(e){} },[seite]);
+}
 
 // Reagiert auf Treffer-Klicks in der globalen Suche: wechselt in den passenden
 // Reiter, sofern es ihn in dieser Ansicht gibt, und springt an den Seitenanfang.
@@ -32482,6 +32503,7 @@ function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,
   // Zielmannschaft für die Aufstellung-Ansicht (gesetzt beim Klick auf die Home-Kachel).
   const [aufstellungTeam,setAufstellungTeam]=useState("");
   const [lokalZiel,setLokalZiel]=useState(null); // {verein,nr} für Sprung in die Spiellokale
+  useEffect(()=>{ if(activeTab!=="spiellokale") setLokalZiel(null); },[activeTab]);   // V662: Sprungziel gilt nur einmal
   // Maßgeblich ist IMMER die eingeloggte Person. forcePlayer (Funktionswechsel/Admin-
   // Betrachtung) hat Vorrang; sonst die Login-Person case-insensitiv auflösen.
   // (Früher wurde hier p.email===user.email case-SENSITIV verglichen – das konnte bei
@@ -32522,6 +32544,7 @@ function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,
   useEffect(()=>{ if(!TABS.some(t=>t.key===activeTab)) setActiveTab("home"); },[TABS.map(t=>t.key).join(","), activeTab]);
   useSuchKachelnMelden(TABS, EW_HOME_GRUPPEN);   // V538
   useSuchNavigation(TABS.map(t=>t.key), setActiveTab);
+  useObenBeginnen(activeTab+"|"+(myPlayer?.id||""));   // V662
   // top offset: if inside RoleSwitchWrapper (hideHeader) the switch bar is 44px + chip bar ~80px
   const topOffset = 88;
   return <div style={{minHeight:"100vh",background:"var(--bg)",paddingBottom:40,maxWidth:APP_MAX_BREITE,margin:"0 auto"}}>
@@ -32541,7 +32564,7 @@ function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,
             // Vereinsfarbe aus dem Farbschema; getoenter Grund fuer den aktiven Reiter.
             const aktiv = activeTab===t.key;
             const istHome = t.key==="home";
-            return <button key={t.key} onClick={()=>setActiveTab(t.key)} title={t._abschnitt||undefined} style={{
+            return <button key={t.key} onClick={()=>{ setAufstellungTeam(""); setActiveTab(t.key); }} title={t._abschnitt||undefined} style={{
             flexShrink:0,padding:"7px 8px",
             background: istHome
               ? REITER_HOME_GRUND(aktiv, "var(--bg2)")
