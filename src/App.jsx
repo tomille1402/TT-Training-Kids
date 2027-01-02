@@ -1,4 +1,4 @@
-// === TTC-App · Version 678 · erstellt 02.01.2027 ===
+// === TTC-App · Version 679 · erstellt 02.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "678";
+const APP_VERSION = "679";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -26921,8 +26921,8 @@ function SpiellokaleVerwaltung({ showToast }){
         werden beim Hochladen ignoriert.
       </div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        <button onClick={excelExport} disabled={excelBusy} style={{padding:"8px 12px",background:"#2E75B622",border:"1px solid #2E75B655",borderRadius:9,color:"#2E75B6",fontSize:12,fontWeight:700,cursor:excelBusy?"wait":"pointer"}}>⬇️ Excel herunterladen</button>
-        <label style={{padding:"8px 12px",background:"#10b98122",border:"1px solid #10b98155",borderRadius:9,color:"#10b981",fontSize:12,fontWeight:700,cursor:excelBusy?"wait":"pointer"}}>
+        <button onClick={excelExport} disabled={excelBusy} style={{padding:"8px 12px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:700,cursor:excelBusy?"wait":"pointer"}}>⬇️ Excel herunterladen</button>
+        <label style={{padding:"8px 12px",background:TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:700,cursor:excelBusy?"wait":"pointer"}}>
           ⬆️ Excel hochladen
           <input type="file" accept=".xlsx,.xls,.csv" onChange={excelImport} disabled={excelBusy} style={{display:"none"}}/>
         </label>
