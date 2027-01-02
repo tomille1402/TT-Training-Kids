@@ -1,4 +1,4 @@
-// === TTC-App · Version 677 · erstellt 02.01.2027 ===
+// === TTC-App · Version 678 · erstellt 02.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "677";
+const APP_VERSION = "678";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1343,7 +1343,7 @@ function LoginScreen({onLogin,error,loading,successMessage,clubConfig={}}) {
             </div>
           ))}
           <button onClick={()=>onLogin(email,pass)} disabled={loading||!email||!pass} style={{
-            width:"100%",padding:12,background:(!email||!pass||loading)?"var(--border)":"linear-gradient(135deg,#10b981,#059669)",
+            width:"100%",padding:12,background:(!email||!pass||loading)?"var(--border)":TTC_ROT,
             border:"none",borderRadius:9,color:(!email||!pass||loading)?"#6b7280":"#fff",
             fontSize:15,fontWeight:700,cursor:(!email||!pass||loading)?"not-allowed":"pointer"}}>{loading?"Anmelden…":"Anmelden"}</button>
           <button onClick={()=>{setResetMode(true);setResetEmail(email);}} style={{width:"100%",marginTop:12,padding:8,background:"transparent",border:"none",color:"var(--text3)",fontSize:13,cursor:"pointer",textDecoration:"underline"}}>🔑 Passwort vergessen?</button>
@@ -1356,7 +1356,7 @@ function LoginScreen({onLogin,error,loading,successMessage,clubConfig={}}) {
             {resetErr&&<div style={{background:"#ef444422",border:"1px solid #ef444466",borderRadius:8,padding:"8px 12px",fontSize:13,color:"#fca5a5",marginBottom:12}}>{resetErr}</div>}
             <input type="email" value={resetEmail} onChange={e=>setResetEmail(e.target.value)} placeholder="deine@email.de"
               style={{width:"100%",padding:"11px 13px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text)",fontSize:16,outline:"none",boxSizing:"border-box",marginBottom:12}}/>
-            <button onClick={doReset} disabled={resetLoad||!resetEmail.trim()} style={{width:"100%",padding:12,background:(resetLoad||!resetEmail.trim())?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",border:"none",borderRadius:9,color:(resetLoad||!resetEmail.trim())?"#6b7280":"#fff",fontSize:15,fontWeight:700,cursor:(resetLoad||!resetEmail.trim())?"not-allowed":"pointer",marginBottom:10}}>{resetLoad?"Wird gesendet…":"Reset-E-Mail senden"}</button>
+            <button onClick={doReset} disabled={resetLoad||!resetEmail.trim()} style={{width:"100%",padding:12,background:(resetLoad||!resetEmail.trim())?"var(--border)":TTC_ROT,border:"none",borderRadius:9,color:(resetLoad||!resetEmail.trim())?"#6b7280":"#fff",fontSize:15,fontWeight:700,cursor:(resetLoad||!resetEmail.trim())?"not-allowed":"pointer",marginBottom:10}}>{resetLoad?"Wird gesendet…":"Reset-E-Mail senden"}</button>
             <button onClick={()=>{setResetMode(false);setResetErr("");}} style={{width:"100%",padding:10,background:"transparent",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text3)",fontSize:13,cursor:"pointer"}}>← Zurück</button>
           </> : (
             <div style={{textAlign:"center",padding:"10px 0"}}>
@@ -3912,8 +3912,8 @@ function TurnierForm({ start, players=[], onAbbrechenAll, onSpeichern }){
           const an=schiriFilter[key];
           return <span onClick={()=>toggleSchiriFilter(key)} style={{
             padding:"4px 10px",borderRadius:14,fontSize:11,fontWeight:700,cursor:"pointer",userSelect:"none",
-            border:an?"1px solid #0ea5e9":"1px solid var(--border2)",
-            background:an?"#0ea5e9":"var(--bg2)",color:an?"#fff":"var(--text3)",
+            border:an?`1px solid ${TTC_ROT}`:"1px solid var(--border2)",
+            background:an?TTC_ROT:"var(--bg2)",color:an?"#fff":"var(--text3)",
           }}>{label}</span>;
         };
         const sortBtn=(key,label)=>{
@@ -5089,7 +5089,7 @@ function TurniererfolgeExportImport({ players=[], showToast }){
     <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
       <button onClick={exportieren} disabled={exportLaeuft} style={{flex:"1 1 180px",padding:"10px 12px",
         borderRadius:9,border:"none",fontSize:12,fontWeight:800,
-        background:exportLaeuft?"var(--bg3)":"#15803d", color:exportLaeuft?"var(--text4)":"#fff",
+        background:exportLaeuft?"var(--bg3)":TTC_ROT, color:exportLaeuft?"var(--text4)":"#fff",
         cursor:exportLaeuft?"wait":"pointer"}}>
         {exportLaeuft?"⏳ Wird erstellt…":T`⬇️ Export (${anzahlErfolge})`}
       </button>
@@ -5261,7 +5261,7 @@ function HistorieSpieleUpload({ showToast, players=[] }){
       App selbst. <b>Jeder Upload ersetzt alle bisher manuell hochgeladenen Einträge.</b>
       Stehen Saison, Mannschaft und Person zugleich in einer PDF, gilt der Wert aus der Excel-Datei.
     </div>
-    <label style={knopf("#15803d", excelLaeuft)}>
+    <label style={knopf(TTC_ROT, excelLaeuft)}>
       {excelLaeuft?"⏳ Wird gelesen…":"📗 Excel-Datei auswählen"}
       <input type="file" disabled={excelLaeuft} onChange={excelVerarbeiten} style={{display:"none"}}/>
     </label>
@@ -5546,7 +5546,7 @@ function SchweizerSystem({ konk, updKonk, players, qttrVon, isAdmin, darfAlle, m
       <button onClick={rundeAuslosen}
         disabled={teilnehmer.length<2 || gespielteRunden>=runden || (gespielteRunden>0 && !laufendeFertig)}
         style={{padding:"9px 14px",borderRadius:9,border:"none",fontSize:12,fontWeight:800,
-          background:(teilnehmer.length<2||gespielteRunden>=runden||(gespielteRunden>0&&!laufendeFertig))?"var(--bg3)":"#8b5cf6",
+          background:(teilnehmer.length<2||gespielteRunden>=runden||(gespielteRunden>0&&!laufendeFertig))?"var(--bg3)":TTC_ROT,
           color:(teilnehmer.length<2||gespielteRunden>=runden||(gespielteRunden>0&&!laufendeFertig))?"var(--text4)":"#fff",
           cursor:(teilnehmer.length<2||gespielteRunden>=runden||(gespielteRunden>0&&!laufendeFertig))?"default":"pointer"}}>{T`🎲 Runde ${Math.min(gespielteRunden+1,runden)} auslosen`}</button>
       {gespielteRunden>0 && <button onClick={letzteRundeVerwerfen} style={{padding:"9px 14px",borderRadius:9,
@@ -8108,8 +8108,8 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
       <div style={{display:"flex",gap:8,alignItems:"center"}}>
         {autoStatus==="speichert" && <span style={{fontSize:11,color:"var(--text3)",fontWeight:600}}>speichert…</span>}
         {autoStatus==="gespeichert" && <span style={{fontSize:11,color:"#10b981",fontWeight:700}}>✓ gespeichert</span>}
-        {(isAdmin||isTrainer) && <button onClick={()=>setBeamerOffen(true)} style={miniBtn("#0ea5e9")}>🖥️ Beamer</button>}
-        {onEdit && <button onClick={onEdit} style={miniBtn("#8b5cf6")}>⚙️ Parameter</button>}
+        {(isAdmin||isTrainer) && <button onClick={()=>setBeamerOffen(true)} style={miniBtn("#64748b")}>🖥️ Beamer</button>}
+        {onEdit && <button onClick={onEdit} style={miniBtn("#64748b")}>⚙️ Parameter</button>}
       </div>
     </div>
     {beamerOffen && <BeamerModus turnier={t} players={players} qttrVon={qttrVon} koHelpers={koHelpers} onClose={()=>setBeamerOffen(false)}/>}
@@ -8155,7 +8155,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         </div>
         <button onClick={()=>stationUmschalten(!istStation)} title="Dieses Gerät als Druckstation verwenden"
           style={{flexShrink:0,width:52,height:28,borderRadius:14,border:"none",cursor:"pointer",position:"relative",
-            background:istStation?"#0ea5e9":"var(--bg3)",transition:"background .15s"}}>
+            background:istStation?"#10b981":"var(--bg3)",transition:"background .15s"}}>
           <span style={{position:"absolute",top:3,left:istStation?27:3,width:22,height:22,borderRadius:"50%",
             background:"#fff",transition:"left .15s",boxShadow:"0 1px 3px rgba(0,0,0,.3)"}}/>
         </button>
@@ -8165,7 +8165,7 @@ function TurnierDetail({ turnier, players: playersRoh, qttrVon, ttrStichtag, isA
         Standarddrucker einstellen. Dieses Turnier hier geöffnet lassen.
         <button onClick={()=>zettelDrucken([{ turnier:t.name||"Turnier", konkurrenz:"Testzettel", phase:"", nr:"0", tisch:"1", a:"Spieler A", b:"Spieler B", schiri:"", gewinnsaetze:3,
             format:t.zettelFormat||"A6", vorgabe:(t.konkurrenzen||[]).some(k=>k.vorgabe==="ja")?{pts:3,gibt:"Spieler A",erhaelt:"Spieler B"}:null }])}
-          style={{...miniBtn("#0ea5e9"),marginInlineStart:6}}>Testzettel</button>
+          style={{...miniBtn("#64748b"),marginInlineStart:6}}>Testzettel</button>
       </div>}
     </div>}
 
@@ -10317,7 +10317,7 @@ function DoppelKoTableau({ konk, players, qttrVon, isAdmin, isTrainer, myPlayer,
       <div style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:6}}>Das Tableau enthält noch Einzelspieler statt Doppel.</div>
       <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>Bitte oben die Doppel bilden und dann das Tableau zurücksetzen. Bereits eingetragene Ergebnisse dieses Tableaus gehen dabei verloren.</div>
       <button onClick={()=>{ if(window.confirm(T("Tableau zurücksetzen und mit den Doppeln neu erstellen?"))) updKonk({ koSlots:null, koSpiele:{} }); }} disabled={!isAdmin}
-        style={{padding:"9px 14px",background:isAdmin?"#8b5cf6":"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
+        style={{padding:"9px 14px",background:isAdmin?TTC_ROT:"var(--bg3)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:isAdmin?"pointer":"default"}}>
         Tableau zurücksetzen
       </button>
     </div>;
@@ -12610,7 +12610,7 @@ function AdminTrainingTab({players,groupFilters,attendance,showToast}) {
         })}
       </div>}
 
-      <button onClick={save} disabled={loading} style={{width:"100%",padding:12,background:loading?"var(--border)":"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:loading?"#6b7280":"#fff",fontSize:14,fontWeight:700,cursor:loading?"not-allowed":"pointer"}}>
+      <button onClick={save} disabled={loading} style={{width:"100%",padding:12,background:loading?"var(--border)":TTC_ROT,border:"none",borderRadius:9,color:loading?"#6b7280":"#fff",fontSize:14,fontWeight:700,cursor:loading?"not-allowed":"pointer"}}>
         {loading?"Wird gespeichert…":"💾 Speichern"}
       </button>
     </>}
@@ -13747,7 +13747,7 @@ function UrkundenLayoutBereich({layout, setL, logo, farbe, muster, vorschauKey, 
     </div>
     <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
       <button onClick={onProbe} style={{flex:"1 1 160px",padding:"10px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text)",fontSize:13,fontWeight:700,cursor:"pointer"}}>📄 Probe-Urkunde</button>
-      <button onClick={onSpeichern} disabled={busy||!geaendert} style={{flex:"1 1 160px",padding:"10px 12px",background:(busy||!geaendert)?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:(busy||!geaendert)?"default":"pointer"}}>
+      <button onClick={onSpeichern} disabled={busy||!geaendert} style={{flex:"1 1 160px",padding:"10px 12px",background:(busy||!geaendert)?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:(busy||!geaendert)?"default":"pointer"}}>
         {busy?"⏳ Speichern …":"Layout speichern"}</button>
     </div>
   </div>;
@@ -13917,7 +13917,7 @@ function SaisonsEditor({showToast, onGespeichert}){
       Hinweis: Die Mannschafts-ID verknüpft hochgeladene Dateien (Spiel-PINs, Spielcodes) und Mannschaftsfotos.
       Bei einer neuen Saison werden die IDs übernommen – daher Mannschaften lieber umbenennen als löschen und neu anlegen.
     </div>
-    <button onClick={speichern} disabled={busy||!geaendert} style={{width:"100%",padding:"10px 12px",background:busy||!geaendert?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":(geaendert?"pointer":"default")}}>
+    <button onClick={speichern} disabled={busy||!geaendert} style={{width:"100%",padding:"10px 12px",background:busy||!geaendert?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":(geaendert?"pointer":"default")}}>
       {busy?"⏳ Speichern …":(geaendert?"Saisons & Mannschaften speichern":"Keine Änderungen")}
     </button>
   </div>;
@@ -14269,7 +14269,7 @@ function SicherungPanel({showToast, user}){
     {letzte && letzte.letzte && <div style={{fontSize:11,color:"var(--text2)",marginBottom:10}}>
       Letzte Sicherung: <b>{new Date(letzte.letzte).toLocaleString(SPR_LOC)}</b>{letzte.von?` · ${letzte.von}`:""}{letzte.appVersion?` · V${letzte.appVersion}`:""}
     </div>}
-    <button onClick={starten} disabled={laeuft} style={{...btn,width:"100%",background:laeuft?"#9ca3af":"#10b981",color:"#fff",cursor:laeuft?"wait":"pointer"}}>
+    <button onClick={starten} disabled={laeuft} style={{...btn,width:"100%",background:laeuft?"#9ca3af":TTC_ROT,color:"#fff",cursor:laeuft?"wait":"pointer"}}>
       {laeuft?"⏳ Sicherung läuft …":"💾 Sicherung jetzt erstellen"}
     </button>
     {meldung && <div style={{fontSize:11,color:beginntMit(meldung,"Fehler")?"#ef4444":"var(--text3)",marginTop:8}}>{meldung}</div>}
@@ -14557,7 +14557,7 @@ function VertragForm({vid, status, abrechnung, user, onFertig}){
     </div>
     {preis && <div style={{fontSize:12,fontWeight:700,color:"var(--text)",marginTop:8}}>{preis.jahr?T`Preis: ${euroText(preis.betrag)} im Jahr`:T`Preis: ${euroText(preis.betrag)} im Monat`}</div>}
     <div style={{fontSize:11,color:"var(--text3)",margin:"8px 0",lineHeight:1.5}}>{T("Aktiv und Überfällig: Bereiche nach Paket. Nur lesen und Beendet: Im Verein kann niemand mehr etwas ändern. Test und Kostenlos: alles frei, auch nach dem Testende. Die Angaben sehen auch die Admins des Vereins.")}</div>
-    <button onClick={speichern} disabled={busy||falsch} style={{width:"100%",padding:"9px 12px",background:busy||falsch?"#9ca3af":"#10b981",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:"pointer"}}>{T("Speichern")}</button>
+    <button onClick={speichern} disabled={busy||falsch} style={{width:"100%",padding:"9px 12px",background:busy||falsch?"#9ca3af":TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:"pointer"}}>{T("Speichern")}</button>
     {msg && <div style={{fontSize:11,color:"#ef4444",marginTop:6}}>{msg}</div>}
   </div>;
 }
@@ -14695,7 +14695,7 @@ function DemoVerein({user, verein, onFertig}){
       <input type="text" autoComplete="off" value={pass} onChange={e=>setPass(e.target.value.trim())} style={{width:"100%",marginTop:3,padding:"8px 10px",background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text)",fontSize:13,boxSizing:"border-box"}}/>
     </label>
     {!hatKonten && <div style={{...text,margin:"4px 0 0"}}>{T("Leer lassen: Der Demo-Verein entsteht ohne eigene Zugänge, nur du kannst ihn öffnen.")}</div>}
-    <button onClick={los} disabled={busy} style={{width:"100%",marginTop:8,padding:"9px 12px",background:busy?"#9ca3af":verein?"#f59e0b":"#10b981",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+    <button onClick={los} disabled={busy} style={{width:"100%",marginTop:8,padding:"9px 12px",background:busy?"#9ca3af":verein?"#f59e0b":TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
       {busy?"⏳":verein?T("Demo-Verein zurücksetzen"):T("Demo-Verein anlegen")}</button>
     {msg && <div style={{fontSize:11,color:fehler?"#ef4444":"var(--text2)",marginTop:6,lineHeight:1.5}}>{msg}</div>}
   </div>;
@@ -14758,7 +14758,7 @@ function VereineVerwaltungPanel({user}){
         {FARBSCHEMATA.map(f=><option key={f.key} value={f.key}>{f.label}</option>)}</select></div>
       <div><span style={lab}>E-Mail des ersten Admins *</span><input value={form.adminMail} onChange={e=>setForm(f=>({...f,adminMail:e.target.value}))} type="email" style={inp}/></div>
     </div>
-    <button onClick={anlegen} disabled={busy} style={{width:"100%",marginTop:10,padding:"10px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+    <button onClick={anlegen} disabled={busy} style={{width:"100%",marginTop:10,padding:"10px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
       {busy?"⏳ Lege an …":"Verein anlegen"}</button>
     {meldung && <div style={{fontSize:11,color:beginntMit(meldung,"Fehler")||beginntMit(meldung,"Bitte")||beginntMit(meldung,"Die Kennung")?"#ef4444":"var(--text2)",marginTop:8,lineHeight:1.5,wordBreak:"break-word"}}>{meldung}</div>}
   </div>;
@@ -14793,7 +14793,7 @@ function DomainEinstellungen({liste}){
       <span style={{fontSize:11,fontWeight:700,color:"var(--text2)",minWidth:140}}>{v.name||v.id}</span>
       <input value={eigen[v.id]||""} onChange={e=>setEigen(x=>({...x,[v.id]:e.target.value}))} placeholder={basis?`${v.id}.${host(basis)}`:"eigene Domain (optional)"} style={{...inp,flex:"1 1 200px",width:"auto"}}/>
     </div>)}
-    <button onClick={speichern} disabled={busy} style={{marginTop:4,padding:"8px 12px",background:busy?"#9ca3af":"#3b82f6",border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:800,cursor:busy?"wait":"pointer"}}>Adressen speichern</button>
+    <button onClick={speichern} disabled={busy} style={{marginTop:4,padding:"8px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:8,color:"#fff",fontSize:12,fontWeight:800,cursor:busy?"wait":"pointer"}}>Adressen speichern</button>
     {msg && <div style={{fontSize:11,color:beginntMit(msg,"Fehler")?"#ef4444":"var(--text2)",marginTop:6}}>{msg}</div>}
   </div>;
 }
@@ -15074,12 +15074,12 @@ function VereinsbereichPanel({user, players=[]}){
       {bereich&&bereich.seit?<span style={{fontWeight:500}}> · seit {new Date(bereich.seit).toLocaleString(SPR_LOC)}</span>:null}
       {bereich&&bereich.hinweis?<div style={{fontWeight:500,color:"#b45309",marginTop:3}}>{bereich.hinweis}</div>:null}
     </div>
-    {bereich && bereich.modus!=="verein" && <button onClick={umschalten} disabled={laeuft} style={{...btn,width:"100%",marginBottom:8,background:laeuft?"#9ca3af":"#10b981",color:"#fff"}}>
+    {bereich && bereich.modus!=="verein" && <button onClick={umschalten} disabled={laeuft} style={{...btn,width:"100%",marginBottom:8,background:laeuft?"#9ca3af":TTC_ROT,color:"#fff"}}>
       🚀 Jetzt auf Vereinsbereich umschalten</button>}
     {bereich && bereich.modus==="verein" && <button onClick={zurueckschalten} disabled={laeuft} style={{...btn,width:"100%",marginBottom:8,background:laeuft?"#9ca3af":"#f59e0b",color:"#fff"}}>
       ↩️ Zurück auf bisherige Ablage</button>}
     {bereich && bereich.modus!=="verein" && <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-      <button onClick={kopieren} disabled={laeuft} style={{...btn,background:laeuft?"#9ca3af":"#3b82f6",color:"#fff"}}>
+      <button onClick={kopieren} disabled={laeuft} style={{...btn,background:laeuft?"#9ca3af":TTC_ROT,color:"#fff"}}>
         {laeuft?"⏳ läuft …":(kopie?"🔁 Kopie erneuern + prüfen":"📦 In Vereinsbereich kopieren")}</button>
       <button onClick={zugang} disabled={laeuft} style={{...btn,background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border2)"}}>👥 Zugangsliste abgleichen</button>
     </div>}
@@ -15268,7 +15268,7 @@ function TrainingskalenderEditor({showToast}){
       </div>
     </div>)}
 
-    <button onClick={speichern} disabled={busy} style={{width:"100%",marginTop:12,padding:"10px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+    <button onClick={speichern} disabled={busy} style={{width:"100%",marginTop:12,padding:"10px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
       {busy?"⏳ Speichern …":"Trainingskalender speichern"}
     </button>
   </div>;
@@ -15381,7 +15381,7 @@ function BestellartikelEditor({showToast}){
       <span style={lab}>{l} (kommagetrennt)</span>
       <input value={groessen[k]||""} onChange={e=>setGroessen(g=>({...g,[k]:e.target.value}))} style={{...inp,width:"100%"}}/>
     </div>)}
-    <button onClick={speichern} disabled={busy} style={{width:"100%",marginTop:8,padding:"10px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+    <button onClick={speichern} disabled={busy} style={{width:"100%",marginTop:8,padding:"10px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
       {busy?"⏳ Speichern …":"Bestellartikel speichern"}
     </button>
   </div>;
@@ -15423,7 +15423,7 @@ function GruppenNamenEditor({showToast}){
       <input value={werte[k]||""} placeholder={k} onChange={e=>setWerte(w=>({...w,[k]:e.target.value}))} style={inp}/>
       <div style={{fontSize:10,color:"var(--text4)",marginTop:3}}>{ROLLE[k]}</div>
     </div>)}
-    <button onClick={speichern} disabled={busy} style={{width:"100%",padding:"10px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+    <button onClick={speichern} disabled={busy} style={{width:"100%",padding:"10px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
       {busy?"⏳ Speichern …":"Gruppenbezeichnungen speichern"}
     </button>
   </div>;
@@ -15487,7 +15487,7 @@ function VereinsdatenEditor({showToast}){
         : <input value={werte[f.k]||""} onChange={e=>setWerte(w=>({...w,[f.k]:e.target.value}))} style={inp}/>}
       {f.hilfe && <div style={{fontSize:10,color:"var(--text4)",marginTop:3}}>{f.hilfe}</div>}
     </div>)}
-    <button onClick={speichern} disabled={busy} style={{width:"100%",padding:"10px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
+    <button onClick={speichern} disabled={busy} style={{width:"100%",padding:"10px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:800,cursor:busy?"wait":"pointer"}}>
       {busy?"⏳ Speichern …":"Vereinsdaten speichern"}
     </button>
   </div>;
@@ -15614,7 +15614,7 @@ function BrandingEditor({showToast, teil="alles"}) {
 
     <button onClick={saveText} disabled={saving} style={{
       width:"100%",padding:"10px",borderRadius:9,fontSize:13,fontWeight:700,cursor:"pointer",
-      background:saving?"var(--bg3)":"#10b981",border:"none",color:saving?"var(--text3)":"#fff",
+      background:saving?"var(--bg3)":TTC_ROT,border:"none",color:saving?"var(--text3)":"#fff",
       marginBottom:14
     }}>{saving?"⏳ Speichern...":"💾 Name & Untertitel speichern"}</button>
 
@@ -16898,13 +16898,13 @@ function TtrUpload({ showToast }){
     }catch(e){ showToast("PDF konnte nicht geöffnet werden","❌"); }
   }
 
-  return <div style={{background:"#8b5cf610",border:"1px solid #8b5cf644",borderRadius:12,padding:14,marginBottom:14}}>
-    <div style={{fontSize:14,fontWeight:800,color:"#7c3aed",marginBottom:8}}>📊 Q-TTR-Liste hochladen</div>
+  return <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:14,marginBottom:14}}>
+    <div style={{fontSize:14,fontWeight:800,color:"var(--text)",marginBottom:8}}>📊 Q-TTR-Liste hochladen</div>
     <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:12}}>
       Die offizielle Q-TTR-PDF des HTTV hochladen. Werte werden automatisch ausgelesen. Bei jedem
       Upload kommt ein neues Quartal hinzu (vorhandene bleiben erhalten). Die Liste erscheint im Reiter „TTR“.
     </div>
-    <label style={{display:"block",padding:"10px",background:uploading?"var(--bg3)":"linear-gradient(135deg,#8b5cf6,#7c3aed)",
+    <label style={{display:"block",padding:"10px",background:uploading?"var(--bg3)":TTC_ROT,
       borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,textAlign:"center",cursor:uploading?"default":"pointer"}}>
       {uploading?"Wird verarbeitet…":"📄 Q-TTR-PDF auswählen"}
       <input type="file" accept="application/pdf,.pdf" disabled={uploading} style={{display:"none"}}
@@ -18224,7 +18224,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       <div style={{display:"flex",gap:8}}>
         <button onClick={doUpgradeLogin} disabled={upgrading||!upgradeEmail.trim()} style={{
           flex:1,padding:11,
-          background:(upgrading||!upgradeEmail.trim())?"var(--border)":"linear-gradient(135deg,#10b981,#059669)",
+          background:(upgrading||!upgradeEmail.trim())?"var(--border)":TTC_ROT,
           border:"none",borderRadius:9,
           color:(upgrading||!upgradeEmail.trim())?"#6b7280":"#fff",
           fontSize:14,fontWeight:700,cursor:(upgrading||!upgradeEmail.trim())?"not-allowed":"pointer",
@@ -18556,7 +18556,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
               ✅ <b>{flagFaelle.length}</b> {flagFaelle.length===1?"Person hat":"Personen haben"} bereits eine echte E-Mail, {flagFaelle.length===1?"wird":"werden"} aber noch als „kein Login" angezeigt (z.B. weil beim Einrichten das Konto schon bestand). Das lässt sich in einem Schritt korrigieren.
             </div>
             <button onClick={doFlagReparatur} disabled={flagFixLaeuft} style={{
-              padding:"7px 13px",background:flagFixLaeuft?"var(--border)":"linear-gradient(135deg,#10b981,#059669)",
+              padding:"7px 13px",background:flagFixLaeuft?"var(--border)":TTC_ROT,
               border:"none",borderRadius:8,color:flagFixLaeuft?"#6b7280":"#fff",fontSize:12,fontWeight:700,cursor:flagFixLaeuft?"wait":"pointer"}}>
               {flagFixLaeuft?"⏳ Korrigiere…":T`✅ ${flagFaelle.length} als „mit Login" markieren`}
             </button>
@@ -18600,7 +18600,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
           liegt (z. B. Max Mustermann), werden dabei automatisch auf ihre echte E-Mail umgestellt — alle Daten bleiben erhalten.
         </div>
         <button onClick={doSammelReparatur} disabled={sammelLauft||mitEchterMail.length===0} style={{
-          padding:"9px 16px",background:(sammelLauft||mitEchterMail.length===0)?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",
+          padding:"9px 16px",background:(sammelLauft||mitEchterMail.length===0)?"var(--border)":TTC_ROT,
           border:"none",borderRadius:8,color:(sammelLauft||mitEchterMail.length===0)?"#6b7280":"#fff",fontSize:12,fontWeight:700,cursor:sammelLauft?"wait":"pointer"}}>
           {sammelLauft?"⏳ Läuft…":T`🔧 Sammel-Reparatur für ${mitEchterMail.length} ${mitEchterMail.length===1?"Person":"Personen"} starten`}
         </button>
@@ -18704,7 +18704,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
             style={{width:"100%",padding:"10px 12px",background:"var(--bg)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text)",fontSize:14,outline:"none",boxSizing:"border-box"}}/>
         </div>
       </>}
-      <button onClick={addPlayer} disabled={saving||!newData.firstName.trim()} style={{width:"100%",padding:11,background:(saving||!newData.firstName.trim())?"var(--border)":"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,color:(saving||!newData.firstName.trim())?"#6b7280":"#fff",fontSize:14,fontWeight:700,cursor:(saving||!newData.firstName.trim())?"not-allowed":"pointer"}}>
+      <button onClick={addPlayer} disabled={saving||!newData.firstName.trim()} style={{width:"100%",padding:11,background:(saving||!newData.firstName.trim())?"var(--border)":TTC_ROT,border:"none",borderRadius:9,color:(saving||!newData.firstName.trim())?"#6b7280":"#fff",fontSize:14,fontWeight:700,cursor:(saving||!newData.firstName.trim())?"not-allowed":"pointer"}}>
         {saving?"Wird erstellt…":"Person anlegen"}
       </button>
     </div>}
@@ -19701,7 +19701,7 @@ function VerwaltungTab({players,attendance={},rackets,onPlayerAdded,showToast,is
       <div style={{fontSize:11,color:"var(--text3)",marginBottom:10,lineHeight:1.5}}>
         Die Teilnahme-Auswertung bezieht sich nur auf Trainingstage innerhalb dieses Zeitraums.
       </div>
-      <button onClick={saveTrainingRange} disabled={rangeSaving} style={{width:"100%",padding:9,background:rangeSaving?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",border:"none",borderRadius:9,color:rangeSaving?"#6b7280":"#fff",fontSize:13,fontWeight:700,cursor:rangeSaving?"not-allowed":"pointer"}}>
+      <button onClick={saveTrainingRange} disabled={rangeSaving} style={{width:"100%",padding:9,background:rangeSaving?"var(--border)":TTC_ROT,border:"none",borderRadius:9,color:rangeSaving?"#6b7280":"#fff",fontSize:13,fontWeight:700,cursor:rangeSaving?"not-allowed":"pointer"}}>
         {rangeSaving?"Wird gespeichert…":"💾 Zeitraum speichern"}
       </button>
       </div>}
@@ -20457,7 +20457,7 @@ function BestellungenView({me, isAdmin=false, showToast}) {
         }} disabled={saving||summe<=0} style={{
         padding:"11px",borderRadius:9,fontSize:13,fontWeight:800,border:"none",
         cursor:(saving||summe<=0)?"default":"pointer",
-        background:(saving||summe<=0)?"var(--bg3)":"linear-gradient(135deg,#10b981,#059669)",
+        background:(saving||summe<=0)?"var(--bg3)":TTC_ROT,
         color:(saving||summe<=0)?"var(--text3)":"#fff"}}>
         ✅ Verbindlich bestellen &amp; als überwiesen markieren</button>
       <div style={{fontSize:10,color:"var(--text4)",textAlign:"center"}}>
@@ -21367,7 +21367,7 @@ function FotofreigabeAbfrage({players=[]}){
     <div style={{fontSize:13,color:"var(--text2)",marginBottom:12,lineHeight:1.5}}>{liste.length>1?T("Dürfen Fotos dieser Personen verwendet werden? Bitte für jede Person einzeln entscheiden und speichern."):T`Dürfen Fotos verwendet werden, auf denen ${personAnzeigeName(liste[0])} zu sehen ist?`}</div>
     {liste.map(p=><FotofreigabeKarte key={p.id} person={p} onEntwurf={(id,x)=>{ entwurf.current[id]=x; }}/>)}
     <FotofreigabeHinweis/>
-    <button onClick={schliessen} style={{width:"100%",marginTop:12,padding:10,background:offen?"var(--bg3)":"#10b981",border:offen?"1px solid var(--border2)":"none",borderRadius:9,color:offen?"var(--text2)":"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{offen?T("Später entscheiden"):T("✅ Alles gespeichert – Schließen")}</button>
+    <button onClick={schliessen} style={{width:"100%",marginTop:12,padding:10,background:offen?"var(--bg3)":TTC_ROT,border:offen?"1px solid var(--border2)":"none",borderRadius:9,color:offen?"var(--text2)":"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{offen?T("Später entscheiden"):T("✅ Alles gespeichert – Schließen")}</button>
   </Modal>;
 }
 // „Meine Verwaltung": die angezeigte Person zuerst, danach die übrigen Personen dieses Logins.
@@ -21872,7 +21872,7 @@ function MeineVerwaltung({me, showToast, group, kachel=null, players=[]}) {
       <button onClick={save} disabled={saving||!dirty} style={{
         width:"100%",marginTop:14,padding:"10px",borderRadius:9,fontSize:13,fontWeight:700,
         cursor:(saving||!dirty)?"default":"pointer",border:"none",
-        background:(saving||!dirty)?"var(--bg3)":"#10b981",color:(saving||!dirty)?"var(--text3)":"#fff",
+        background:(saving||!dirty)?"var(--bg3)":TTC_ROT,color:(saving||!dirty)?"var(--text3)":"#fff",
       }}>{saving?"⏳ Speichern…":dirty?"💾 Änderungen speichern":"✓ Gespeichert"}</button>
     </> },
     { k:"persoenlich", icon:"👤", label:"Persönliche Daten", info:"nur durch Admin änderbar", inhalt:()=>
@@ -26969,7 +26969,7 @@ function SpiellokaleVerwaltung({ showToast }){
             </div>
           ))}
           <div style={{display:"flex",gap:8}}>
-            <button onClick={speichern} disabled={busy} style={{flex:1,padding:"9px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:700,cursor:busy?"not-allowed":"pointer"}}>{busy?"⏳ Speichern…":"Speichern"}</button>
+            <button onClick={speichern} disabled={busy} style={{flex:1,padding:"9px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:700,cursor:busy?"not-allowed":"pointer"}}>{busy?"⏳ Speichern…":"Speichern"}</button>
             <button onClick={abbrechen} style={{padding:"9px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:12,fontWeight:600,cursor:"pointer"}}>Abbrechen</button>
           </div>
         </div>
@@ -27352,7 +27352,7 @@ function HalleninfoVerwaltung({showToast}) {
             </label>}
           </div>
           <div style={{display:"flex",gap:8}}>
-            <button onClick={speichern} disabled={busy} style={{flex:1,padding:"9px 12px",background:busy?"#9ca3af":"#10b981",border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:700,cursor:busy?"not-allowed":"pointer"}}>{busy?"⏳ Speichern…":"Speichern"}</button>
+            <button onClick={speichern} disabled={busy} style={{flex:1,padding:"9px 12px",background:busy?"#9ca3af":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:12,fontWeight:700,cursor:busy?"not-allowed":"pointer"}}>{busy?"⏳ Speichern…":"Speichern"}</button>
             <button onClick={reset} style={{padding:"9px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:12,fontWeight:600,cursor:"pointer"}}>Abbrechen</button>
           </div>
         </div>}
@@ -31895,7 +31895,7 @@ function AustragungsortVerwaltung({showToast}){
       </div>
       {istVereinsinternesSpiel(gewaehlt) && <div style={{fontSize:11,color:"#b45309",marginTop:6}}>{T`Vereinsinternes Spiel: Der Ort gilt auch für ${gewaehlt.gegner}.`}</div>}
       <div style={{display:"flex",gap:8,marginTop:10}}>
-        <button onClick={speichern} disabled={speichert} style={{flex:1,padding:9,background:speichert?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:speichert?"not-allowed":"pointer"}}>
+        <button onClick={speichern} disabled={speichert} style={{flex:1,padding:9,background:speichert?"var(--border)":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:speichert?"not-allowed":"pointer"}}>
           {speichert?"Wird gespeichert…":"💾 Austragungsort speichern"}
         </button>
         {austragungsortVon(gewaehlt) && <button onClick={()=>schreiben(gewaehlt,null)} disabled={speichert} style={{padding:"9px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"#ef4444",fontSize:13,cursor:"pointer"}}>Entfernen</button>}
@@ -32037,7 +32037,7 @@ function ManuelleSpieleVerwaltung({showToast}){
       {T`Vereinsinternes Spiel: Es wird auch bei ${form.gegner.trim()} eingetragen (Ort und Ergebnis gespiegelt).`}
     </div>}
     <div style={{display:"flex",gap:8,marginTop:10}}>
-      <button onClick={speichern} disabled={speichert||!docDaten} style={{flex:1,padding:9,background:speichert?"var(--border)":"linear-gradient(135deg,#3b82f6,#2563eb)",border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:speichert?"not-allowed":"pointer"}}>
+      <button onClick={speichern} disabled={speichert||!docDaten} style={{flex:1,padding:9,background:speichert?"var(--border)":TTC_ROT,border:"none",borderRadius:9,color:"#fff",fontSize:13,fontWeight:700,cursor:speichert?"not-allowed":"pointer"}}>
         {speichert?"Wird gespeichert…":(bearbeiteId?"💾 Änderung speichern":"➕ Spiel eintragen")}
       </button>
       {bearbeiteId && <button onClick={()=>{setForm(leer); setBearbeiteId(null);}} style={{padding:"9px 12px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:9,color:"var(--text2)",fontSize:13,cursor:"pointer"}}>Abbrechen</button>}
@@ -34019,7 +34019,7 @@ function DatenschutzGate({playerId, verwandtePlayerIds=[], onAccepted, onSignOut
         📄 Drucken / als PDF speichern
       </button>
       <button onClick={akzeptieren} disabled={saving} style={{flex:1,minWidth:160,padding:"11px 14px",
-        background:saving?"var(--border2)":"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:9,
+        background:saving?"var(--border2)":TTC_ROT,border:"none",borderRadius:9,
         color:"#fff",fontSize:14,fontWeight:700,cursor:saving?"wait":"pointer"}}>
         {saving?"Speichern…":"✅ Ich akzeptiere die Datenschutzerklärung"}
       </button>
@@ -34739,7 +34739,7 @@ function AppInhalt() {
             setVerknuepfLaeuft(false);
           }
         }} style={{marginTop:16,width:"100%",padding:"11px 14px",
-          background:verknuepfLaeuft?"var(--border2)":"linear-gradient(135deg,#3b82f6,#2563eb)",
+          background:verknuepfLaeuft?"var(--border2)":TTC_ROT,
           border:"none",borderRadius:9,color:"#fff",fontSize:14,fontWeight:700,
           cursor:verknuepfLaeuft?"wait":"pointer"}}>
           {verknuepfLaeuft?"⏳ Wird verknüpft…":"Profil jetzt verknüpfen"}
