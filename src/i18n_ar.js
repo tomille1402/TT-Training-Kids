@@ -3125,9 +3125,7 @@ export const AR_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "تبقى {0} نجوم حتى هذه الشهادة",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "تحت كل مستوى عدد النجوم المطلوب؛ «noch … ★» = النجوم المتبقية حتى الشهادة التالية.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "بحد أقصى ⭐️⭐️⭐️⭐️⭐️ حتى الشهادة التالية",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 الشهادات: أفضل تحسن في الربع",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "مقارنة {0} → {1} (عمود «Δ الربع»). يُكرَّم أفضل 3 أشخاص نشطين حققوا تحسناً في كل فئة؛ تساوي النقاط يعني المركز نفسه.",  // V604
-"Keine Verbesserung im Quartal.": "لا يوجد تحسن في هذا الربع.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "مقارنة {0} → {1}. يُكرَّم أفضل 3 أشخاص نشطين حققوا تحسناً في كل فئة؛ تساوي النقاط يعني المركز نفسه.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 إضافة مرحلة أخرى",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "يحوّل مرحلة المجموعات هذه إلى بطولة مركّبة. تبقى المجموعات والنتائج؛ ثم تُحدَّد المرحلة التالية وقاعدة التأهل.",  // V606
 "In kombiniertes Turnier umwandeln": "تحويل إلى بطولة مركّبة",  // V606
@@ -3503,4 +3501,10 @@ export const AR_TEXTE = {
 "Quartal: seit {0}": "ربع السنة: منذ {0}",
 "Jahr und Kurve: seit {0}": "السنة والمنحنى: منذ {0}",
 "Verlauf von {0} auf {1}": "التطور من {0} إلى {1}",
+"📅 Liste": "📅 قائمة",
+"Alle Termine anzeigen": "إظهار كل المواعيد",
+"Keine Termine anzeigen": "عدم إظهار أي موعد",
+"Keine Verbesserung.": "لا يوجد تحسن.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "لا توجد بعد قيمة للمقارنة السنوية.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 الشهادات - أكبر تحسن في QTTR",
 };

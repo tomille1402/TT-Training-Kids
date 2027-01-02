@@ -3127,9 +3127,7 @@ export const FR_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Encore {0} étoiles jusqu’à ce diplôme",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sous chaque niveau figure le nombre d’étoiles requis ; « noch … ★ » = étoiles manquantes pour le prochain diplôme.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ jusqu’au prochain diplôme",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplômes : meilleure progression du trimestre",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparaison {0} → {1} (colonne « Δ trimestre »). Les 3 meilleures personnes actives en progression sont récompensées par catégorie ; à points égaux, place égale.",  // V604
-"Keine Verbesserung im Quartal.": "Aucune progression ce trimestre.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparaison {0} → {1}. Les 3 meilleures personnes actives en progression sont récompensées par catégorie ; à points égaux, place égale.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 Ajouter une phase",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Transforme cette phase de poules en tournoi combiné. Les poules et les résultats sont conservés ; définissez ensuite la phase suivante et la règle de qualification.",  // V606
 "In kombiniertes Turnier umwandeln": "Convertir en tournoi combiné",  // V606
@@ -3505,4 +3503,10 @@ export const FR_TEXTE = {
 "Quartal: seit {0}": "Trimestre : depuis le {0}",
 "Jahr und Kurve: seit {0}": "Année et courbe : depuis le {0}",
 "Verlauf von {0} auf {1}": "Évolution de {0} à {1}",
+"📅 Liste": "📅 Liste",
+"Alle Termine anzeigen": "Afficher toutes les dates",
+"Keine Termine anzeigen": "N’afficher aucune date",
+"Keine Verbesserung.": "Aucune progression.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "Il manque encore une valeur de comparaison pour l’année.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 Diplômes - plus fortes progressions QTTR",
 };

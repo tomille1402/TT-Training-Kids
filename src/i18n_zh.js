@@ -3127,9 +3127,7 @@ export const ZH_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "距此证书还差 {0} 颗星",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "每个等级下方为所需星数；“noch … ★” = 距下一张证书还差的星数。",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "距下一张证书最多 ⭐️⭐️⭐️⭐️⭐️",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 证书：本季度进步最大",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "比较 {0} → {1}（“Δ 季度”列）。每个类别表彰进步的前 3 名活跃人员；分数相同则名次相同。",  // V604
-"Keine Verbesserung im Quartal.": "本季度没有进步。",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "比较 {0} → {1}。每个类别表彰进步的前 3 名活跃人员；分数相同则名次相同。",  // V604
 "🔗 Weitere Phase anschließen": "🔗 追加下一阶段",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "将此小组赛转为组合赛制。小组和成绩保留；随后设置下一阶段和晋级规则。",  // V606
 "In kombiniertes Turnier umwandeln": "转为组合赛制",  // V606
@@ -3505,4 +3503,10 @@ export const ZH_TEXTE = {
 "Quartal: seit {0}": "季度：自 {0} 起",
 "Jahr und Kurve: seit {0}": "年度和曲线：自 {0} 起",
 "Verlauf von {0} auf {1}": "从 {0} 到 {1} 的走势",
+"📅 Liste": "📅 列表",
+"Alle Termine anzeigen": "显示所有活动",
+"Keine Termine anzeigen": "不显示活动",
+"Keine Verbesserung.": "没有进步。",
+"Für das Jahr fehlt noch ein Vergleichswert.": "尚缺年度比较值。",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 证书 - QTTR 最大进步",
 };

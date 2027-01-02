@@ -3127,9 +3127,7 @@ export const PL_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Jeszcze {0} gwiazdek do tego dyplomu",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Pod poziomem podana jest wymagana liczba gwiazdek; „noch … ★” = brakujące gwiazdki do następnego dyplomu.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Maks. ⭐️⭐️⭐️⭐️⭐️ do następnego dyplomu",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Dyplomy: największa poprawa w kwartale",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Porównanie {0} → {1} (kolumna „Δ kwartał”). Nagradzane są 3 najlepsze aktywne osoby z poprawą w każdej kategorii; przy równej liczbie punktów to samo miejsce.",  // V604
-"Keine Verbesserung im Quartal.": "Brak poprawy w kwartale.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Porównanie {0} → {1}. Nagradzane są 3 najlepsze aktywne osoby z poprawą w każdej kategorii; przy równej liczbie punktów to samo miejsce.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 Dołącz kolejną fazę",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Zamienia tę fazę grupową w turniej łączony. Grupy i wyniki zostają zachowane; następnie ustal kolejną fazę i zasadę awansu.",  // V606
 "In kombiniertes Turnier umwandeln": "Zamień na turniej łączony",  // V606
@@ -3505,4 +3503,10 @@ export const PL_TEXTE = {
 "Quartal: seit {0}": "Kwartał: od {0}",
 "Jahr und Kurve: seit {0}": "Rok i wykres: od {0}",
 "Verlauf von {0} auf {1}": "Przebieg od {0} do {1}",
+"📅 Liste": "📅 Lista",
+"Alle Termine anzeigen": "Pokaż wszystkie terminy",
+"Keine Termine anzeigen": "Nie pokazuj terminów",
+"Keine Verbesserung.": "Brak poprawy.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "Brakuje jeszcze wartości do porównania rocznego.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 Dyplomy - największa poprawa QTTR",
 };

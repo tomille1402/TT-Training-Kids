@@ -3127,9 +3127,7 @@ export const LA_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Adhuc {0} stellae usque ad hoc diploma",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sub quoque gradu numerus stellarum necessarius; „noch … ★“ = stellae deficientes usque ad proximum diploma.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ ad proximum diploma",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplomata: optimus profectus quadrimestris",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparatio {0} → {1} (columna „Δ quadrimestre“). Tres optimae personae activae cum profectu in quaque parte honorantur; puncta paria, locus par.",  // V604
-"Keine Verbesserung im Quartal.": "Nullus profectus hoc quadrimestri.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparatio {0} → {1}. Tres optimae personae activae cum profectu in quaque parte honorantur; puncta paria, locus par.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 Aliam phasem adiunge",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Hanc phasem gregum in certamen compositum convertit. Greges et eventus manent; deinde phasis proxima et regula ascensus statuuntur.",  // V606
 "In kombiniertes Turnier umwandeln": "In certamen compositum converte",  // V606
@@ -3505,4 +3503,10 @@ export const LA_TEXTE = {
 "Quartal: seit {0}": "Trimestre: ex {0}",
 "Jahr und Kurve: seit {0}": "Annus et linea: ex {0}",
 "Verlauf von {0} auf {1}": "Cursus ab {0} ad {1}",
+"📅 Liste": "📅 Index",
+"Alle Termine anzeigen": "Omnes dies ostendere",
+"Keine Termine anzeigen": "Nullos dies ostendere",
+"Keine Verbesserung.": "Nullus profectus.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "Numerus ad annum comparandum adhuc deest.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 Diplomata - maximi profectus QTTR",
 };

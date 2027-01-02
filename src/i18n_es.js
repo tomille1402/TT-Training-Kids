@@ -3125,9 +3125,7 @@ export const ES_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Faltan {0} estrellas para este diploma",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Debajo de cada nivel figura el número de estrellas necesario; «noch … ★» = estrellas que faltan para el siguiente diploma.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Máx. ⭐️⭐️⭐️⭐️⭐️ para el próximo diploma",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplomas: mayor mejora del trimestre",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparación {0} → {1} (columna «Δ trimestre»). Se premia a las 3 mejores personas activas con mejora por categoría; a igual puntuación, igual puesto.",  // V604
-"Keine Verbesserung im Quartal.": "Sin mejora en el trimestre.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparación {0} → {1}. Se premia a las 3 mejores personas activas con mejora por categoría; a igual puntuación, igual puesto.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 Añadir otra fase",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Convierte esta fase de grupos en un torneo combinado. Los grupos y resultados se conservan; después se definen la siguiente fase y la regla de clasificación.",  // V606
 "In kombiniertes Turnier umwandeln": "Convertir en torneo combinado",  // V606
@@ -3503,4 +3501,10 @@ export const ES_TEXTE = {
 "Quartal: seit {0}": "Trimestre: desde {0}",
 "Jahr und Kurve: seit {0}": "Año y curva: desde {0}",
 "Verlauf von {0} auf {1}": "Evolución de {0} a {1}",
+"📅 Liste": "📅 Lista",
+"Alle Termine anzeigen": "Mostrar todas las citas",
+"Keine Termine anzeigen": "No mostrar citas",
+"Keine Verbesserung.": "Ninguna mejora.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "Aún falta un valor de comparación para el año.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 Diplomas - mayores mejoras QTTR",
 };

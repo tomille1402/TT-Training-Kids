@@ -1,4 +1,4 @@
-// === TTC-App · Version 673 · erstellt 01.01.2027 ===
+// === TTC-App · Version 674 · erstellt 02.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "673";
+const APP_VERSION = "674";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -16311,7 +16311,10 @@ function TtrView({ players, person=null, urkundenErlaubt=false }) {
   const stAktuell = stichtage[0] || null;
   const stVorquartal = stichtage[1] || null;
   // Vorjahr = 4 Quartale zurück (gleicher Stichtag ein Jahr früher); Fallback: ältester.
-  const stVorjahr = stichtage[4] || stichtage[stichtage.length-1] || null;
+  // V674: bevorzugt genau derselbe Tag im Vorjahr, auch wenn dazwischen ein Stichtag fehlt.
+  const stVorjahrGenau = stAktuell ? stichtage.find(st=>st===stAktuell.replace(/(\d+)$/,z=>String(Number(z)-1).padStart(z.length,"0"))) : null;
+  const stVorjahr = stVorjahrGenau || stichtage[4] || stichtage[stichtage.length-1] || null;
+  const [qUrkArt,setQUrkArt]=useState("dQ");   // Urkunden: "dQ" Quartal | "dJ" Jahr
 
   // Zeilen aufbereiten
   const rows=useMemo(()=>{
@@ -16354,7 +16357,7 @@ function TtrView({ players, person=null, urkundenErlaubt=false }) {
     const z=(r,k)=>r[k]==null?-Infinity:r[k], d=k=>{ const x=z(a,k), y=z(b,k); return x===y?0:y-x; };
     return d(listenSort) || d("aktuell") || a.name.localeCompare(b.name,"de");
   });
-  const jahrStichtage=stichtage.slice(0,5).reverse();     // ein Jahr, alt → neu
+  const jahrStichtage=stichtage.slice(0,stichtage.indexOf(stVorjahr)+1).reverse();     // ein Jahr, alt → neu
   const kurve=r=>jahrStichtage.map(st=>ttrNum(r.werte[st]));
   const eigen=(()=>{
     if(!person) return null;
@@ -16368,7 +16371,9 @@ function TtrView({ players, person=null, urkundenErlaubt=false }) {
     else { setSortKey(k); setSortDir(k==="name"||k==="status"?"asc":"desc"); }
   }
   // V604
-  const qBeste = { Erwachsene: qttrBesteVerbesserung(rows,"Erwachsene"), Nachwuchs: qttrBesteVerbesserung(rows,"Nachwuchs") };
+  const qBeste = { Erwachsene: qttrBesteVerbesserung(rows,"Erwachsene",qUrkArt), Nachwuchs: qttrBesteVerbesserung(rows,"Nachwuchs",qUrkArt) };
+  const jahrMoeglich = !!(stVorjahrGenau || stichtage[4]);   // sonst gibt es noch keinen Vergleich über ein Jahr
+  if(qUrkArt==="dJ" && !jahrMoeglich){ qBeste.Erwachsene=[]; qBeste.Nachwuchs=[]; }
   async function qttrUrkunden(liste, titel, dateiname){
     if(qUrkAusgabe?.laeuft || !liste.length) return;
     if(!qUrkDatum){ window.alert(T("Bitte ein Datum für die Urkunden wählen.")); return; }
@@ -16425,16 +16430,18 @@ function TtrView({ players, person=null, urkundenErlaubt=false }) {
     {/* V604: Urkunden für die größte QTTR-Verbesserung gegenüber dem Vorquartal */}
     {urkundenErlaubt && bereichFrei("urkunden") && stAktuell && stVorquartal && <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:"10px 12px",marginBottom:12}}>
       <div onClick={()=>setQUrkOffen(o=>!o)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
-        <div style={{fontSize:13,fontWeight:800,color:"var(--text)"}}>{T("🏅 Urkunden: beste Verbesserung im Quartal")}</div>
+        <div style={{fontSize:13,fontWeight:800,color:"var(--text)"}}>{T("🏅 Urkunden - größte QTTR-Verbesserungen")}</div>
         <span style={{fontSize:12,color:"var(--text3)"}}>{qUrkOffen?"▲":"▼"}</span>
       </div>
       {qUrkOffen && (()=>{
         const alle=[...qBeste.Erwachsene, ...qBeste.Nachwuchs];
         const safe=(x)=>String(x||"").replace(/[^\wäöüÄÖÜß .\-]/g,"").replace(/\s+/g,"_").slice(0,60);
         const stDatei=String(stAktuell).replace(/\./g,"-");
+        const jahr=qUrkArt==="dJ", vergleich=jahr?stVorjahr:stVorquartal;
         return <div style={{marginTop:8}}>
+          <Umschalter label="Zeitraum" punkte={[["dQ","Quartal"],["dJ","Jahr"]]} wert={qUrkArt} onChange={setQUrkArt}/>
           <div style={{fontSize:11,color:"var(--text3)",marginBottom:8,lineHeight:1.45}}>
-            {T`Vergleich ${stVorquartal} → ${stAktuell} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.`}
+            {jahr&&!jahrMoeglich ? T("Für das Jahr fehlt noch ein Vergleichswert.") : T`Vergleich ${vergleich} → ${stAktuell}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.`}
           </div>
           <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10,flexWrap:"wrap"}}>
             <span style={{fontSize:12,color:"var(--text2)",fontWeight:700}}>{T("Datum der Urkunden:")}</span>
@@ -16444,18 +16451,18 @@ function TtrView({ players, person=null, urkundenErlaubt=false }) {
           {["Erwachsene","Nachwuchs"].map(b=><div key={b} style={{marginBottom:10}}>
             <div style={{fontSize:12,fontWeight:800,color:"var(--text2)",marginBottom:4}}>{gName(b)}</div>
             {qBeste[b].length===0
-              ? <div style={{fontSize:11,color:"var(--text4)"}}>{T("Keine Verbesserung im Quartal.")}</div>
+              ? <div style={{fontSize:11,color:"var(--text4)"}}>{T("Keine Verbesserung.")}</div>
               : qBeste[b].map((x,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0",borderBottom:"1px solid var(--border)"}}>
                   <span style={{width:26,fontSize:13,fontWeight:900,color:"var(--club, #c8102e)"}}>{x.platz}.</span>
                   <span style={{flex:1,fontSize:12,fontWeight:700,color:"var(--text)"}}>{x.vor} {x.nach}</span>
                   <span style={{fontSize:12,fontWeight:800,color:"#10b981"}}>+{x.delta}</span>
                   <button type="button" disabled={!!qUrkAusgabe?.laeuft} title={T("Urkunde als PDF erzeugen")}
-                    onClick={()=>qttrUrkunden([x], `${x.vor} ${x.nach}`, `QTTR-Urkunde_${stDatei}_${safe(x.vor+"_"+x.nach)}.pdf`)}
+                    onClick={()=>qttrUrkunden([x], `${x.vor} ${x.nach}`, `QTTR-Urkunde_${jahr?"Jahr":"Quartal"}_${stDatei}_${safe(x.vor+"_"+x.nach)}.pdf`)}
                     style={{padding:"4px 9px",background:"var(--club, #c8102e)",border:"none",borderRadius:6,color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer",whiteSpace:"nowrap"}}>📄 PDF</button>
                 </div>)}
           </div>)}
           <button type="button" disabled={!alle.length||!!qUrkAusgabe?.laeuft}
-            onClick={()=>qttrUrkunden(alle, T`${alle.length} Urkunden`, `QTTR-Urkunden_${stDatei}.pdf`)}
+            onClick={()=>qttrUrkunden(alle, T`${alle.length} Urkunden`, `QTTR-Urkunden_${jahr?"Jahr":"Quartal"}_${stDatei}.pdf`)}
             style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"none",fontSize:13,fontWeight:800,
               background:alle.length?"var(--club, #c8102e)":"var(--bg3)",color:alle.length?"#fff":"var(--text3)",cursor:alle.length?"pointer":"default"}}>
             {T`🖨️ Alle Urkunden als PDF (${alle.length})`}
@@ -30589,7 +30596,10 @@ const SENTINEL_LEER="__leer__";
 
 function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=false, myPlayer=null, onOpenLokal=null}) {
   const spiellokaleListe = useSpiellokale();
-  const schmal = useSchmal();                              // V672: Handy → Liste statt Tabelle
+  const schmal = useSchmal();                              // V672: Filter platzsparend auf dem Handy
+  // V674: „liste" (voreingestellt) oder „tabelle"; bleibt je Login auf dem Gerät erhalten
+  const [ansichtRoh,setAnsicht]=usePersistentState(`ttc_spielplan_ansicht_${auth.currentUser?.uid||"gast"}`,"liste");
+  const alsTabelle=ansichtRoh==="tabelle";
   const [mehrFilter,setMehrFilter]=useState(false);
   const [detail,setDetail]=useState({});                   // aufgeklappte Spiele der Liste
   const [spiele,setSpiele]=useState([]);
@@ -30919,7 +30929,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
   const detailFilterAktiv = !!(filters.ort || filters.gegner || filters.tag || filters.art || filters.verlegung);
   const rubrikenSel = filters.rubriken; // undefined = alle anzeigen
   const selSeasonStartjahr = spielplanKeyStartjahr(selSeason);
-  const terminRows = (nurNachwuchs||detailFilterAktiv) ? [] : vereinstermine
+  const terminRows = (nurNachwuchs||detailFilterAktiv||filters.termineAus) ? [] : vereinstermine
     .filter(t=>{
       if(!imZeitraum(terminBezugsDatum(t))) return false;   // V537: mehrtägig bis zum Ende
       // Rubrik-Filter: wenn gesetzt, nur passende Rubriken (Termin ohne Rubrik = "Alle")
@@ -30946,7 +30956,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
       _uhrzeitEnde:t.uhrzeitEnde,
     }));
   // V537: Termine, die NUR wegen des Rubrik-Filters fehlen (für den Hinweis)
-  const termineRubrikAusgeblendet = (nurNachwuchs||detailFilterAktiv||!Array.isArray(rubrikenSel)||rubrikenSel.length===0) ? [] :
+  const termineRubrikAusgeblendet = (nurNachwuchs||detailFilterAktiv||filters.termineAus||!Array.isArray(rubrikenSel)||rubrikenSel.length===0) ? [] :
     vereinstermine.filter(t=>imZeitraum(terminBezugsDatum(t))
       && (selSeasonStartjahr==null || terminSaisonStartjahr(t.datumStart)===selSeasonStartjahr)
       && !rubrikGewaehlt(rubrikenSel, terminRubrikVon(t)));
@@ -31042,7 +31052,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
       m.zeilen.push(s);
     }
     const klein={fontSize:13,lineHeight:"18px",color:"var(--text2)"};
-    return <div>
+    return <div style={{maxWidth:760}}>
       {monate.map(m=><section key={m.k||"ohne"} data-monat={m.k} style={{marginTop:10}}>
         <div style={{fontSize:14,fontWeight:800,color:"var(--text2)",margin:"0 2px 6px"}}>{m.k?new Date(m.k+"-15T12:00:00").toLocaleDateString(SPR_LOC,{month:"long",year:"numeric"}):T("Ohne Datum")}</div>
         <div style={{background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,overflow:"hidden"}}>
@@ -31116,6 +31126,7 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
           setTimeout(()=>URL.revokeObjectURL(blobUrl),5000);
         }} style={{padding:"8px 12px",borderRadius:10,fontSize:12,fontWeight:700,background:"var(--bg3)",color:"var(--text2)",border:"1px solid var(--border2)",cursor:"pointer",whiteSpace:"nowrap"}}>📄 PDF</button>}
     </div>
+    <Umschalter label="Ansicht" punkte={[["liste","📅 Liste"],["tabelle","📋 Tabelle"]]} wert={alsTabelle?"tabelle":"liste"} onChange={setAnsicht} style={{maxWidth:460}}/>
     <Umschalter punkte={[["neu","Kommende"],["alt","Vergangene"],["alle","Alle"]]} wert={zeitraum} onChange={k=>setFilters(p=>({...p,_userSet:true,zeitraum:k}))} style={{maxWidth:460}}/>
     {(()=>{
       const MANNS=[...new Set(spiele.map(s=>s.mannschaft).filter(Boolean))].sort();
@@ -31128,8 +31139,8 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
       const fs=schmal
         ? {width:"100%",minWidth:0,height:42,boxSizing:"border-box",padding:"0 8px",borderRadius:10,fontSize:13,background:"var(--bg2)",border:"1px solid var(--border2)",color:"var(--text)"}
         : {flex:"0 0 auto",width:"auto",padding:"5px 6px",borderRadius:7,fontSize:11,background:"var(--bg)",border:"1px solid var(--border2)",color:"var(--text)"};
-      const aktiv=[(filters.rubriken||[]).length,filters.ort,filters.betreuer,filters.fahrer,filters.verlegung,filters.gegner,filters.tag,filters.art,seasons.length>0&&selSeason!==(seasons.find(x=>x.id===aktSpielplanKey())||seasons[0]).id].filter(Boolean).length;
-      const gefiltert=(selManns.length>0||filters.ort||filters.gegner||filters.tag||filters.art||filters.betreuer||filters.fahrer||filters.verlegung||(filters.zeitraum&&filters.zeitraum!=="neu")||(filters.rubriken&&filters.rubriken.length>0));
+      const aktiv=[filters.termineAus||(filters.rubriken||[]).length,filters.ort,filters.betreuer,filters.fahrer,filters.verlegung,filters.gegner,filters.tag,filters.art,seasons.length>0&&selSeason!==(seasons.find(x=>x.id===aktSpielplanKey())||seasons[0]).id].filter(Boolean).length;
+      const gefiltert=(selManns.length>0||filters.termineAus||filters.ort||filters.gegner||filters.tag||filters.art||filters.betreuer||filters.fahrer||filters.verlegung||(filters.zeitraum&&filters.zeitraum!=="neu")||(filters.rubriken&&filters.rubriken.length>0));
       const mannschaftFeld=<>
         {/* Mannschaft Multi-Select als natives Dropdown */}
         <select value="" onChange={e=>{
@@ -31161,14 +31172,22 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
         {(()=>{
           // V537: alle Rubriken (inkl. „Vorstand" und eigener Rubriken aus der Termin-Verwaltung)
           const RUBRIKEN=alleTerminRubriken(vereinstermine);
-          const selR=filters.rubriken||[];
-          return <select value="" onChange={e=>{
+          // V674: Häkchen zeigen, was wirklich zu sehen ist. Leere Auswahl = alle; „Keine Termine" blendet alle aus.
+          const aus=!!filters.termineAus, leer=!(filters.rubriken||[]).length;
+          const selR=aus?[]:leer?RUBRIKEN:filters.rubriken;
+          const setzeTermine=(liste,keine)=>setFilters(p=>({...p,_userSet:true,rubriken:liste,termineAus:keine}));
+          return <select value="" aria-label={T("Termine")} onChange={e=>{
               const r=e.target.value; if(!r) return;
-              setFilters(p=>{const cur=Array.isArray(p.rubriken)?p.rubriken:[];return {...p,_userSet:true,rubriken:cur.includes(r)?cur.filter(x=>x!==r):[...cur,r]};});
+              if(r==="__alle__") return setzeTermine([],false);
+              if(r==="__keine__") return setzeTermine([],true);
+              const neu=rubrikGewaehlt(selR,r)?selR.filter(x=>!rubrikGewaehlt([x],r)):[...selR,r];
+              setzeTermine(RUBRIKEN.every(x=>rubrikGewaehlt(neu,x))?[]:neu, !neu.length);
             }}
             style={fs}>
-            <option value="">Termine{selR.length>0?` (${selR.length})`:""}</option>
-            {RUBRIKEN.map(r=><option key={r} value={r}>{selR.includes(r)?"☑ ":"☐ "}{r}</option>)}
+            <option value="">{T("Termine")}{aus?` (${T("keine")})`:leer?"":` (${selR.length})`}</option>
+            <option value="__alle__">{T("Alle Termine anzeigen")}</option>
+            <option value="__keine__">{T("Keine Termine anzeigen")}</option>
+            {RUBRIKEN.map(r=><option key={r} value={r}>{rubrikGewaehlt(selR,r)?"☑ ":"☐ "}{r==="Alle"?T("Für alle"):T(r)}</option>)}
           </select>;
         })()}
         {/* Ort */}
@@ -31240,10 +31259,10 @@ function VereinsSpielplan({nurNachwuchs=false, vorauswahlPlayer=null, istAdmin=f
         </span>;
       })}
     </div>}
-    <div style={{fontSize:schmal?12:10,color:"var(--text3)",marginBottom:6}}>{sorted.length} Spiele{nurNachwuchs?" (Nachwuchs)":""}{schmal?"":" · T=Terminänderung, V=Verlegung"}</div>
+    <div style={{fontSize:schmal?12:10,color:"var(--text3)",marginBottom:6}}>{sorted.length} Spiele{nurNachwuchs?" (Nachwuchs)":""}{alsTabelle?" · T=Terminänderung, V=Verlegung":""}</div>
     {/* Table */}
     {/* Sticky header wie Schlägerverwaltung: Container mit maxHeight+overflowY:auto, th mit top:0 */}
-    {schmal?spielListe():<div style={{maxHeight:"calc(100vh - var(--rsw-height, 88px) - 90px)",overflowY:"auto",overflowX:"auto",borderRadius:12,border:"1px solid var(--border)"}}>
+    {!alsTabelle?spielListe():<div style={{maxHeight:"calc(100vh - var(--rsw-height, 88px) - 90px)",overflowY:"auto",overflowX:"auto",borderRadius:12,border:"1px solid var(--border)"}}>
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:11,minWidth:480}}>
         <thead>
           <tr style={{background:"var(--bg2)"}}>
@@ -32487,7 +32506,7 @@ async function qttrUrkundenPdfErzeugen(liste, datumIso){
     pdf.text(name, mid, y, {align:"center"});
     // V627: keine Zierlinien mehr neben dem Namen
     y+=13;
-    setF(14,"normal",GRAU); pdf.text("hat sich im letzten Quartal um", mid, y, {align:"center"}); y+=13;
+    setF(14,"normal",GRAU); pdf.text(x.jahr?"hat sich im letzten Jahr um":"hat sich im letzten Quartal um", mid, y, {align:"center"}); y+=13;
     setF(27,"bold",ROT);    pdf.text(`${x.delta} TTR-${x.delta===1?"Punkt":"Punkte"}`, mid, y, {align:"center"}); y+=11;
     setF(14,"normal",GRAU); pdf.text("verbessert und belegt damit beim", mid, y, {align:"center"}); y+=8;
     const vz=pdf.splitTextToSize(verein, PW-40);
@@ -32515,13 +32534,14 @@ async function qttrUrkundenPdfErzeugen(liste, datumIso){
 // V604: die besten 3 (QTTR-Verbesserung Vorquartal → aktuell) je Bereich; nur aktive Personen
 // aus der Verwaltung mit Verbesserung > 0. Gleiche Verbesserung = gleicher Platz (1, 1, 3 …);
 // ausgezeichnet wird jeder mit Platz ≤ 3.
-function qttrBesteVerbesserung(rows, bereich){
-  const kand=(rows||[]).filter(r=>r.status==="aktiv" && r.gruppe===bereich && r.dQ!=null && r.dQ>0)
-    .sort((a,b)=>b.dQ-a.dQ || a.name.localeCompare(b.name,"de"));
+// V674: feld "dQ" = Quartal, "dJ" = Jahr
+function qttrBesteVerbesserung(rows, bereich, feld="dQ"){
+  const kand=(rows||[]).filter(r=>r.status==="aktiv" && r.gruppe===bereich && r[feld]!=null && r[feld]>0)
+    .sort((a,b)=>b[feld]-a[feld] || a.name.localeCompare(b.name,"de"));
   const erg=[];
   kand.forEach((r,i)=>{
-    const platz = (i>0 && kand[i-1].dQ===r.dQ) ? erg[i-1].platz : i+1;
-    erg.push({ vor:r.vorname, nach:r.nachname, delta:r.dQ, platz, bereich });
+    const platz = (i>0 && kand[i-1][feld]===r[feld]) ? erg[i-1].platz : i+1;
+    erg.push({ vor:r.vorname, nach:r.nachname, delta:r[feld], platz, bereich, jahr:feld==="dJ" });
   });
   return erg.filter(x=>x.platz<=3);
 }

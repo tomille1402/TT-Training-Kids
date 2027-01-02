@@ -3127,9 +3127,7 @@ export const IT_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Mancano {0} stelle a questo attestato",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sotto ogni livello è indicato il numero di stelle necessario; «noch … ★» = stelle mancanti per il prossimo attestato.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ al prossimo attestato",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Attestati: miglior progresso del trimestre",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Confronto {0} → {1} (colonna «Δ trimestre»). Vengono premiate le 3 migliori persone attive con un miglioramento per categoria; a parità di punti, stesso posto.",  // V604
-"Keine Verbesserung im Quartal.": "Nessun miglioramento nel trimestre.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Confronto {0} → {1}. Vengono premiate le 3 migliori persone attive con un miglioramento per categoria; a parità di punti, stesso posto.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 Aggiungi un'altra fase",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Trasforma questa fase a gironi in un torneo combinato. Gironi e risultati restano; poi si definiscono la fase successiva e la regola di qualificazione.",  // V606
 "In kombiniertes Turnier umwandeln": "Converti in torneo combinato",  // V606
@@ -3505,4 +3503,10 @@ export const IT_TEXTE = {
 "Quartal: seit {0}": "Trimestre: dal {0}",
 "Jahr und Kurve: seit {0}": "Anno e curva: dal {0}",
 "Verlauf von {0} auf {1}": "Andamento da {0} a {1}",
+"📅 Liste": "📅 Elenco",
+"Alle Termine anzeigen": "Mostra tutti gli appuntamenti",
+"Keine Termine anzeigen": "Non mostrare appuntamenti",
+"Keine Verbesserung.": "Nessun miglioramento.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "Manca ancora un valore di confronto per l’anno.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 Attestati - maggiori miglioramenti QTTR",
 };

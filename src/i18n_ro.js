@@ -3125,9 +3125,7 @@ export const RO_TEXTE = {
 "Noch {0} Sterne bis zu dieser Urkunde": "Încă {0} stele până la această diplomă",  // V602
 "Unter der Stufe steht die nötige Sternzahl; „noch … ★“ = fehlende Sterne bis zur jeweils nächsten Urkunde.": "Sub fiecare nivel este numărul de stele necesar; „noch … ★” = stele lipsă până la următoarea diplomă.",  // V602
 "Max ⭐️⭐️⭐️⭐️⭐️ zur nächsten Urkunde": "Max ⭐️⭐️⭐️⭐️⭐️ până la următoarea diplomă",  // V603
-"🏅 Urkunden: beste Verbesserung im Quartal": "🏅 Diplome: cea mai mare îmbunătățire din trimestru",  // V604
-"Vergleich {0} → {1} (Spalte „Δ Quartal“). Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparație {0} → {1} (coloana „Δ trimestru”). Sunt premiate cele mai bune 3 persoane active cu îmbunătățire pe categorie; la punctaj egal, loc egal.",  // V604
-"Keine Verbesserung im Quartal.": "Nicio îmbunătățire în trimestru.",  // V604
+"Vergleich {0} → {1}. Ausgezeichnet werden je Bereich die besten 3 aktiven Personen mit Verbesserung; bei gleicher Punktzahl gleicher Platz.": "Comparație {0} → {1}. Sunt premiate cele mai bune 3 persoane active cu îmbunătățire pe categorie; la punctaj egal, loc egal.",  // V604
 "🔗 Weitere Phase anschließen": "🔗 Adaugă o fază",  // V606
 "Macht aus dieser Gruppenphase ein kombiniertes Turnier. Gruppen und Ergebnisse bleiben erhalten; danach werden die nächste Phase und die Aufstiegsregel festgelegt.": "Transformă această fază pe grupe într-un turneu combinat. Grupele și rezultatele se păstrează; apoi se stabilesc faza următoare și regula de calificare.",  // V606
 "In kombiniertes Turnier umwandeln": "Transformă în turneu combinat",  // V606
@@ -3503,4 +3501,10 @@ export const RO_TEXTE = {
 "Quartal: seit {0}": "Trimestru: din {0}",
 "Jahr und Kurve: seit {0}": "An și grafic: din {0}",
 "Verlauf von {0} auf {1}": "Evoluție de la {0} la {1}",
+"📅 Liste": "📅 Listă",
+"Alle Termine anzeigen": "Arată toate evenimentele",
+"Keine Termine anzeigen": "Nu arăta evenimente",
+"Keine Verbesserung.": "Nicio îmbunătățire.",
+"Für das Jahr fehlt noch ein Vergleichswert.": "Lipsește încă o valoare de comparație pentru an.",
+"🏅 Urkunden - größte QTTR-Verbesserungen": "🏅 Diplome - cele mai mari creșteri QTTR",
 };
