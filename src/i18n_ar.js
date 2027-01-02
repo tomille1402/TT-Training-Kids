@@ -3533,4 +3533,25 @@ export const AR_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = برونز · S = فضة · G = ذهب · P = بلاتين · D = ألماس. الرقم البرتقالي = النجوم الناقصة حتى الشهادة التالية.",
 "gewonnen": "فوز",
 "verloren": "خسارة",
+"Nachrichten an alle": "رسائل للجميع",  // V680
+"Neue Nachricht": "رسالة جديدة",  // V680
+"Nachricht bearbeiten": "تعديل الرسالة",  // V680
+"Vorlage": "القالب",  // V680
+"Weihnachten": "عيد الميلاد",  // V680
+"Neues Jahr": "العام الجديد",  // V680
+"Ostern": "عيد الفصح",  // V680
+"Info": "معلومة",  // V680
+"Wie oft anzeigen?": "كم مرة تُعرض؟",  // V680
+"Nur einmal": "مرة واحدة فقط",  // V680
+"Bei jedem Öffnen": "عند كل فتح",  // V680
+"läuft": "جارية",  // V680
+"abgelaufen": "منتهية",  // V680
+"ausgeschaltet": "متوقفة",  // V680
+"Nachricht gespeichert": "تم حفظ الرسالة",  // V680
+"Nachricht gelöscht": "تم حذف الرسالة",  // V680
+"Diese Nachricht löschen?": "هل تريد حذف هذه الرسالة؟",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "تاريخ النهاية يسبق تاريخ البداية.",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "يرجى إدخال عنوان أو نص.",  // V680
+"Noch keine Nachricht angelegt.": "لا توجد رسائل بعد.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "تظهر عند فتح التطبيق خلال الفترة المحددة. إذا كانت عدة رسائل سارية في الوقت نفسه، تُعرض واحدة تلو الأخرى.",  // V680
 };

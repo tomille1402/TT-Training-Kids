@@ -3535,4 +3535,25 @@ export const PL_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = brąz · S = srebro · G = złoto · P = platyna · D = diament. Pomarańczowa liczba = gwiazdki brakujące do następnego dyplomu.",
 "gewonnen": "wygrane",
 "verloren": "przegrane",
+"Nachrichten an alle": "Wiadomości do wszystkich",  // V680
+"Neue Nachricht": "Nowa wiadomość",  // V680
+"Nachricht bearbeiten": "Edytuj wiadomość",  // V680
+"Vorlage": "Szablon",  // V680
+"Weihnachten": "Boże Narodzenie",  // V680
+"Neues Jahr": "Nowy Rok",  // V680
+"Ostern": "Wielkanoc",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "Jak często?",  // V680
+"Nur einmal": "Tylko raz",  // V680
+"Bei jedem Öffnen": "Przy każdym otwarciu",  // V680
+"läuft": "trwa",  // V680
+"abgelaufen": "wygasła",  // V680
+"ausgeschaltet": "wyłączona",  // V680
+"Nachricht gespeichert": "Wiadomość zapisana",  // V680
+"Nachricht gelöscht": "Wiadomość usunięta",  // V680
+"Diese Nachricht löschen?": "Usunąć tę wiadomość?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "„Pokazuj do” jest wcześniejsze niż „Pokazuj od”.",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Wpisz nagłówek lub tekst.",  // V680
+"Noch keine Nachricht angelegt.": "Brak wiadomości.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Pojawiają się przy otwarciu aplikacji w wybranym okresie. Jeśli kilka trwa jednocześnie, są pokazywane jedna po drugiej.",  // V680
 };

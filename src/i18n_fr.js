@@ -3535,4 +3535,25 @@ export const FR_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = bronze · S = argent · G = or · P = platine · D = diamant. Le nombre orange = étoiles manquantes jusqu’au prochain diplôme.",
 "gewonnen": "gagnés",
 "verloren": "perdus",
+"Nachrichten an alle": "Messages à tous",  // V680
+"Neue Nachricht": "Nouveau message",  // V680
+"Nachricht bearbeiten": "Modifier le message",  // V680
+"Vorlage": "Modèle",  // V680
+"Weihnachten": "Noël",  // V680
+"Neues Jahr": "Nouvel An",  // V680
+"Ostern": "Pâques",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "À quelle fréquence ?",  // V680
+"Nur einmal": "Une seule fois",  // V680
+"Bei jedem Öffnen": "À chaque ouverture",  // V680
+"läuft": "en cours",  // V680
+"abgelaufen": "expiré",  // V680
+"ausgeschaltet": "désactivé",  // V680
+"Nachricht gespeichert": "Message enregistré",  // V680
+"Nachricht gelöscht": "Message supprimé",  // V680
+"Diese Nachricht löschen?": "Supprimer ce message ?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "« Afficher jusqu’au » précède « Afficher à partir du ».",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Veuillez saisir un titre ou un texte.",  // V680
+"Noch keine Nachricht angelegt.": "Aucun message pour l’instant.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "S’affichent à l’ouverture de l’app pendant la période choisie. S’il y en a plusieurs en même temps, ils apparaissent l’un après l’autre.",  // V680
 };

@@ -3535,4 +3535,25 @@ export const ZH_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = 铜 · S = 银 · G = 金 · P = 铂金 · D = 钻石。橙色数字 = 距下一张证书还差的星数。",
 "gewonnen": "胜",
 "verloren": "负",
+"Nachrichten an alle": "致所有人的消息",  // V680
+"Neue Nachricht": "新消息",  // V680
+"Nachricht bearbeiten": "编辑消息",  // V680
+"Vorlage": "模板",  // V680
+"Weihnachten": "圣诞节",  // V680
+"Neues Jahr": "新年",  // V680
+"Ostern": "复活节",  // V680
+"Info": "信息",  // V680
+"Wie oft anzeigen?": "显示频率",  // V680
+"Nur einmal": "仅一次",  // V680
+"Bei jedem Öffnen": "每次打开时",  // V680
+"läuft": "进行中",  // V680
+"abgelaufen": "已过期",  // V680
+"ausgeschaltet": "已关闭",  // V680
+"Nachricht gespeichert": "消息已保存",  // V680
+"Nachricht gelöscht": "消息已删除",  // V680
+"Diese Nachricht löschen?": "删除此消息？",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "“显示至”早于“显示自”。",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "请输入标题或文字。",  // V680
+"Noch keine Nachricht angelegt.": "尚未创建消息。",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "在所选时段内打开应用时显示。如有多条同时有效，将依次显示。",  // V680
 };

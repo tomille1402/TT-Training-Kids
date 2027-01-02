@@ -3533,4 +3533,25 @@ export const PT_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = bronze · S = prata · G = ouro · P = platina · D = diamante. O número laranja = estrelas em falta até ao próximo diploma.",
 "gewonnen": "ganhos",
 "verloren": "perdidos",
+"Nachrichten an alle": "Mensagens para todos",  // V680
+"Neue Nachricht": "Nova mensagem",  // V680
+"Nachricht bearbeiten": "Editar mensagem",  // V680
+"Vorlage": "Modelo",  // V680
+"Weihnachten": "Natal",  // V680
+"Neues Jahr": "Ano Novo",  // V680
+"Ostern": "Páscoa",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "Com que frequência?",  // V680
+"Nur einmal": "Só uma vez",  // V680
+"Bei jedem Öffnen": "A cada abertura",  // V680
+"läuft": "a decorrer",  // V680
+"abgelaufen": "expirada",  // V680
+"ausgeschaltet": "desativada",  // V680
+"Nachricht gespeichert": "Mensagem guardada",  // V680
+"Nachricht gelöscht": "Mensagem eliminada",  // V680
+"Diese Nachricht löschen?": "Eliminar esta mensagem?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "«Mostrar até» é anterior a «Mostrar de».",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Introduza um título ou um texto.",  // V680
+"Noch keine Nachricht angelegt.": "Ainda não há mensagens.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Aparecem ao abrir a app no período escolhido. Se houver várias ao mesmo tempo, são mostradas uma após a outra.",  // V680
 };

@@ -3535,4 +3535,25 @@ export const IT_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = bronzo · S = argento · G = oro · P = platino · D = diamante. Il numero arancione = stelle mancanti al prossimo attestato.",
 "gewonnen": "vinte",
 "verloren": "perse",
+"Nachrichten an alle": "Messaggi a tutti",  // V680
+"Neue Nachricht": "Nuovo messaggio",  // V680
+"Nachricht bearbeiten": "Modifica messaggio",  // V680
+"Vorlage": "Modello",  // V680
+"Weihnachten": "Natale",  // V680
+"Neues Jahr": "Anno nuovo",  // V680
+"Ostern": "Pasqua",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "Quante volte?",  // V680
+"Nur einmal": "Solo una volta",  // V680
+"Bei jedem Öffnen": "A ogni apertura",  // V680
+"läuft": "in corso",  // V680
+"abgelaufen": "scaduto",  // V680
+"ausgeschaltet": "disattivato",  // V680
+"Nachricht gespeichert": "Messaggio salvato",  // V680
+"Nachricht gelöscht": "Messaggio eliminato",  // V680
+"Diese Nachricht löschen?": "Eliminare questo messaggio?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "«Mostra fino al» precede «Mostra dal».",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Inserisci un titolo o un testo.",  // V680
+"Noch keine Nachricht angelegt.": "Nessun messaggio creato.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Compaiono all’apertura dell’app nel periodo scelto. Se più messaggi sono attivi insieme, vengono mostrati uno dopo l’altro.",  // V680
 };

@@ -3533,4 +3533,25 @@ export const RO_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = bronz · S = argint · G = aur · P = platină · D = diamant. Numărul portocaliu = stele lipsă până la următoarea diplomă.",
 "gewonnen": "câștigate",
 "verloren": "pierdute",
+"Nachrichten an alle": "Mesaje pentru toți",  // V680
+"Neue Nachricht": "Mesaj nou",  // V680
+"Nachricht bearbeiten": "Editează mesajul",  // V680
+"Vorlage": "Șablon",  // V680
+"Weihnachten": "Crăciun",  // V680
+"Neues Jahr": "Anul Nou",  // V680
+"Ostern": "Paște",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "Cât de des?",  // V680
+"Nur einmal": "O singură dată",  // V680
+"Bei jedem Öffnen": "La fiecare deschidere",  // V680
+"läuft": "activ acum",  // V680
+"abgelaufen": "expirat",  // V680
+"ausgeschaltet": "dezactivat",  // V680
+"Nachricht gespeichert": "Mesaj salvat",  // V680
+"Nachricht gelöscht": "Mesaj șters",  // V680
+"Diese Nachricht löschen?": "Ștergi acest mesaj?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "„Afișează până la” este înainte de „Afișează de la”.",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Introdu un titlu sau un text.",  // V680
+"Noch keine Nachricht angelegt.": "Niciun mesaj creat încă.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Apar la deschiderea aplicației în perioada aleasă. Dacă sunt mai multe în același timp, se afișează pe rând.",  // V680
 };

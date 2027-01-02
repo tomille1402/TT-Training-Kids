@@ -3535,4 +3535,25 @@ export const LA_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = aes · S = argentum · G = aurum · P = platinum · D = adamas. Numerus luteus = stellae quae ad proximum diploma desunt.",
 "gewonnen": "victi",
 "verloren": "perditi",
+"Nachrichten an alle": "Nuntii ad omnes",  // V680
+"Neue Nachricht": "Nuntius novus",  // V680
+"Nachricht bearbeiten": "Nuntium recensere",  // V680
+"Vorlage": "Exemplar",  // V680
+"Weihnachten": "Nativitas Domini",  // V680
+"Neues Jahr": "Annus Novus",  // V680
+"Ostern": "Pascha",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "Quotiens?",  // V680
+"Nur einmal": "Semel tantum",  // V680
+"Bei jedem Öffnen": "Quotiens aperitur",  // V680
+"läuft": "currit",  // V680
+"abgelaufen": "finitus",  // V680
+"ausgeschaltet": "exstinctus",  // V680
+"Nachricht gespeichert": "Nuntius servatus",  // V680
+"Nachricht gelöscht": "Nuntius deletus",  // V680
+"Diese Nachricht löschen?": "Hunc nuntium delere?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "Finis ante initium est.",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Titulum aut textum inscribe.",  // V680
+"Noch keine Nachricht angelegt.": "Nullus nuntius adhuc.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Apparent cum app aperitur intra tempus electum. Si plures simul currunt, alius post alium monstratur.",  // V680
 };

@@ -3533,4 +3533,25 @@ export const ES_TEXTE = {
 "B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.": "B = bronce · S = plata · G = oro · P = platino · D = diamante. El número naranja = estrellas que faltan para el próximo diploma.",
 "gewonnen": "ganados",
 "verloren": "perdidos",
+"Nachrichten an alle": "Mensajes para todos",  // V680
+"Neue Nachricht": "Mensaje nuevo",  // V680
+"Nachricht bearbeiten": "Editar mensaje",  // V680
+"Vorlage": "Plantilla",  // V680
+"Weihnachten": "Navidad",  // V680
+"Neues Jahr": "Año Nuevo",  // V680
+"Ostern": "Pascua",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "¿Con qué frecuencia?",  // V680
+"Nur einmal": "Solo una vez",  // V680
+"Bei jedem Öffnen": "En cada apertura",  // V680
+"läuft": "en curso",  // V680
+"abgelaufen": "caducado",  // V680
+"ausgeschaltet": "desactivado",  // V680
+"Nachricht gespeichert": "Mensaje guardado",  // V680
+"Nachricht gelöscht": "Mensaje eliminado",  // V680
+"Diese Nachricht löschen?": "¿Eliminar este mensaje?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "«Mostrar hasta» es anterior a «Mostrar desde».",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Introduce un título o un texto.",  // V680
+"Noch keine Nachricht angelegt.": "Aún no hay mensajes.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Aparecen al abrir la app durante el período elegido. Si hay varios a la vez, se muestran uno tras otro.",  // V680
 };

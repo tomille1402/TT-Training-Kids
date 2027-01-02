@@ -3536,4 +3536,25 @@ export const EN_TEXTE = {
 "gewonnen": "won",
 "verloren": "lost",
 "Person": "person",
+"Nachrichten an alle": "Messages to everyone",  // V680
+"Neue Nachricht": "New message",  // V680
+"Nachricht bearbeiten": "Edit message",  // V680
+"Vorlage": "Template",  // V680
+"Weihnachten": "Christmas",  // V680
+"Neues Jahr": "New Year",  // V680
+"Ostern": "Easter",  // V680
+"Info": "Info",  // V680
+"Wie oft anzeigen?": "How often?",  // V680
+"Nur einmal": "Only once",  // V680
+"Bei jedem Öffnen": "Every time it opens",  // V680
+"läuft": "running",  // V680
+"abgelaufen": "expired",  // V680
+"ausgeschaltet": "switched off",  // V680
+"Nachricht gespeichert": "Message saved",  // V680
+"Nachricht gelöscht": "Message deleted",  // V680
+"Diese Nachricht löschen?": "Delete this message?",  // V680
+"„Anzeigen bis“ liegt vor „Anzeigen ab“.": "“Show until” is before “Show from”.",  // V680
+"Bitte eine Überschrift oder einen Text eingeben.": "Please enter a heading or a text.",  // V680
+"Noch keine Nachricht angelegt.": "No message created yet.",  // V680
+"Erscheinen beim Öffnen der App im gewählten Zeitraum. Laufen mehrere gleichzeitig, werden sie nacheinander gezeigt.": "Shown when the app opens during the selected period. If several run at the same time, they are shown one after another.",  // V680
 };
