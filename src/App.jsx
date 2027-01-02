@@ -1,9 +1,9 @@
-// === TTC-App · Version 676 · erstellt 02.01.2027 ===
+// === TTC-App · Version 677 · erstellt 02.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { initializeApp } from "firebase/app";
 import {
   getAuth, signInWithEmailAndPassword, signOut,
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "676";
+const APP_VERSION = "677";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -1214,6 +1214,21 @@ function Umschalter({punkte, wert, onChange, label="Zeitraum", style}){
         background:an?TTC_ROT:"transparent",color:an?"#fff":"var(--text2)"}}>{T(l)}</button>; })}
   </div>;
 }
+// V677: Umschalter „Liste / Tabelle" für breite Übersichten. Die Liste (nur nach unten scrollen) ist
+// voreingestellt; die Wahl bleibt je Login auf dem Gerät erhalten, wie beim Spielplan.
+function useListeOderTabelle(name){
+  const [roh,setRoh]=usePersistentState(`ttc_${name}_ansicht_${auth.currentUser?.uid||"gast"}`,"liste");
+  const alsTabelle=roh==="tabelle";
+  return [alsTabelle, <Umschalter label="Ansicht" punkte={[["liste","📅 Liste"],["tabelle","📋 Tabelle"]]} wert={alsTabelle?"tabelle":"liste"} onChange={setRoh} style={{maxWidth:460}}/>];
+}
+const LISTEN_FELD={width:"100%",minWidth:0,height:44,boxSizing:"border-box",padding:"0 10px",borderRadius:10,fontSize:13,fontWeight:700,
+  background:"var(--bg2)",border:"1px solid var(--border2)",color:"var(--text)"};
+const LISTEN_KARTE={background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:12,padding:"10px 12px",minWidth:0,boxSizing:"border-box"};
+// Eine Spalte auf dem Handy, auf breiten Bildschirmen mehrere Karten nebeneinander.
+const LISTEN_RASTER={display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,300px),1fr))",gap:8,alignItems:"start"};
+const LISTEN_NAME={minWidth:0,padding:0,border:"none",background:"none",font:"inherit",fontSize:15,fontWeight:700,textAlign:"start",color:"var(--text)",cursor:"pointer",
+  textDecoration:"underline",textDecorationColor:"var(--border2)",textUnderlineOffset:2,overflowWrap:"anywhere"};
+const suchText=x=>String(x||"").toLocaleLowerCase("de").replace(/\s+/g," ").trim();
 function AwardBadge({award,small}) {
   if (!award) return null;
   return <span style={{display:"inline-flex",alignItems:"center",gap:4,background:award.color+"22",
@@ -1463,6 +1478,8 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
   const [statusFilter,setStatusFilter]=useState(["aktiv"]);
   const [gruppeFilter,setGruppeFilter]=useState(["Profis","Fortgeschrittene","Anfänger"]);
   const [pushMap,setPushMap]=useState(null);
+  const [alsTabelle,schalter]=useListeOderTabelle("eltern");   // V677
+  const [suche,setSuche]=useState("");
 
   // Push-Abos laden (geräteübergreifend), Status je Person ermitteln.
   useEffect(()=>{
@@ -1500,6 +1517,7 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
     const sammel=(rolle,feld)=> roh.filter(t=>t.rolle===rolle).map(t=> feld==="name"?name(t):(t[feld]||"")).filter(Boolean).join(" / ");
 
     return {
+      teile: roh.map(t=>({ name:name(t), rolle:t.rolle||"", tel:t.handy, mail:t.mail })),   // V677: für die Karten
       mutterName: sammel("Mutter","name"),
       vaterName:  sammel("Vater","name"),
       mutterHandy:sammel("Mutter","handy"),
@@ -1523,7 +1541,7 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
       vorname:p.firstName||"",
       mutter:e.mutterName, vater:e.vaterName,
       handyM:e.mutterHandy, handyV:e.vaterHandy,
-      mailM:e.mutterMail, mailV:e.vaterMail,
+      mailM:e.mutterMail, mailV:e.vaterMail, teile:e.teile,
       login: p.datenschutzAccepted ? "ja" : "nein",
       push: pushStatus(p.id),
     };
@@ -1532,6 +1550,8 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
   const gefiltert=rows.filter(r=>{
     if(statusFilter.length>0 && !statusFilter.includes(r.status)) return false;
     if(gruppeFilter.length>0 && !gruppeFilter.includes(r.gruppe)) return false;
+    const q=suchText(suche);   // V677: Name des Kindes oder der Eltern
+    if(q && ![r.spieler,...r.teile.map(t=>t.name)].some(x=>suchText(x).includes(q))) return false;
     return true;
   });
 
@@ -1582,11 +1602,72 @@ function ElternTab({ players, isSuperAdmin=false, onSpielerKlick=null }) {
   const ELTERN_GRUPPEN=["Profis","Fortgeschrittene","Anfänger"];
   const gruppen=ELTERN_GRUPPEN.filter(g=>players.some(p=>p.group===g));
 
+  const sucheFeld=<input aria-label={T("Kind oder Eltern suchen")} placeholder={T("Kind oder Eltern suchen")} value={suche} autoComplete="off" onChange={e=>setSuche(e.target.value)}
+    style={{...LISTEN_FELD,fontSize:16,fontWeight:400}}/>;
+  const gruppenWahl=gruppeFilter.length===1?gruppeFilter[0]:(gruppeFilter.length===0||gruppen.every(g=>gruppeFilter.includes(g)))?"":"_";
+  const statusWahl=statusFilter.length===1?statusFilter[0]:"";
+  const knopf=(href,text,icon)=>{
+    const stil={flexShrink:0,width:44,height:44,borderRadius:10,background:"var(--bg3)",display:"flex",alignItems:"center",justifyContent:"center",color:TTC_ROT};
+    return href ? <a href={href} title={text} aria-label={text} style={stil}>{icon}</a>
+      : <span role="img" title={text} aria-label={text} style={{...stil,color:"var(--text4)",opacity:.45}}>{icon}</span>;
+  };
+  const symbol=(inhalt)=><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{inhalt}</svg>;
+  const telIcon=symbol(<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>);
+  const mailIcon=symbol(<><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></>);
+
+  // V677: Kontaktkarten – eine Karte je Kind, beide Eltern mit Anruf- und E-Mail-Knopf
+  if(!alsTabelle) return <div style={{padding:13,paddingBottom:40}}>
+    <div style={{fontSize:17,fontWeight:800,marginBottom:8}}>👨‍👩‍👧 Eltern-Übersicht</div>
+    {schalter}
+    <div style={{maxWidth:460,marginBottom:6}}>{sucheFeld}</div>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6,maxWidth:460,marginBottom:8}}>
+      <select aria-label={T("Gruppe")} value={gruppenWahl} onChange={e=>{ const v=e.target.value; if(v!=="_") setGruppeFilter(v?[v]:ELTERN_GRUPPEN); }} style={LISTEN_FELD}>
+        <option value="">Alle Gruppen</option>
+        {gruppen.map(g=><option key={g} value={g}>{gName(g)}</option>)}
+        {gruppenWahl==="_" && <option value="_">{T`${gruppeFilter.length} gewählt`}</option>}
+      </select>
+      <select aria-label={T("Status")} value={statusWahl} onChange={e=>setStatusFilter(e.target.value?[e.target.value]:["aktiv","passiv"])} style={LISTEN_FELD}>
+        <option value="aktiv">Nur Aktive</option>
+        <option value="passiv">Nur Passive</option>
+        <option value="">Aktive und Passive</option>
+      </select>
+    </div>
+    <div style={{fontSize:12,color:"var(--text3)",margin:"0 2px 8px"}}>{T`${sorted.length} von ${rows.length} Personen`}</div>
+    {sorted.length===0 && <div style={{fontSize:13,color:"var(--text4)",padding:"14px 2px"}}>Keine Treffer</div>}
+    <div style={LISTEN_RASTER}>
+      {[...sorted].sort((a,b)=>a.spieler.localeCompare(b.spieler,"de")).map(r=><div key={r.id} data-karte="" style={{...LISTEN_KARTE,paddingBottom:4}}>
+        <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:8}}>
+          {onSpielerKlick
+            ? <button onClick={()=>onSpielerKlick(r.id)} title="Zur Verwaltung dieses Spielers springen" style={{...LISTEN_NAME,fontWeight:800}}>{r.spieler}</button>
+            : <span style={{minWidth:0,fontSize:15,fontWeight:800,color:"var(--text)",overflowWrap:"anywhere"}}>{r.spieler}</span>}
+          <span style={{flexShrink:0,fontSize:12,color:"var(--text3)"}}><span>{gName(r.gruppe)}</span>{r.status==="passiv"?<span> · {T("passiv")}</span>:null}</span>
+        </div>
+        <div style={{margin:"3px 0 6px",fontSize:12,fontWeight:700}}>
+          <span style={{color:r.login==="ja"?"#10b981":"#ef4444"}}>{r.login==="ja"?"Angemeldet":"Noch nicht angemeldet"}</span>
+          <span style={{color:"var(--text4)"}}> · </span>
+          <span style={{color:r.push==="erteilt"?"#10b981":r.push==="abgelehnt"?"#ef4444":"#d97706"}}>{r.push==="erteilt"?"Push erlaubt":r.push==="abgelehnt"?"Push abgelehnt":"Push offen"}</span>
+        </div>
+        {r.teile.length===0 && <div style={{padding:"9px 0",borderTop:"1px solid var(--border)",fontSize:12,color:"var(--text4)"}}>Keine Kontaktdaten der Eltern eingetragen</div>}
+        {r.teile.map((t,i)=><div key={i} style={{minHeight:52,display:"flex",alignItems:"center",gap:6,borderTop:"1px solid var(--border)"}}>
+          <span style={{flex:1,minWidth:0}}>
+            <span style={{display:"block",fontSize:14,lineHeight:"18px",fontWeight:700,color:"var(--text)",overflowWrap:"anywhere"}}>{t.name||t.mail||"—"}</span>
+            <span style={{fontSize:12,color:"var(--text3)"}}><span>{t.rolle||"Elternteil"}</span>{t.tel?<span> · <bdi dir="ltr" style={{whiteSpace:"nowrap"}}>{t.tel}</bdi></span>:null}</span>
+          </span>
+          {knopf(t.tel?`tel:${String(t.tel).replace(/[^\d+]/g,"")}`:"", t.tel?T("Anrufen"):T("Keine Handynummer"), telIcon)}
+          {knopf(t.mail?`mailto:${t.mail}`:"", t.mail?`${T("E-Mail schreiben")}: ${t.mail}`:T("Keine E-Mail-Adresse"), mailIcon)}
+        </div>)}
+      </div>)}
+    </div>
+    <div style={{fontSize:10,color:"var(--text4)",marginTop:10,lineHeight:1.5}}>Angemeldet = Datenschutz bestätigt. Push offen = noch nicht entschieden.</div>
+  </div>;
+
   return <div style={{padding:13,paddingBottom:40}}>
     <div style={{fontSize:17,fontWeight:800,marginBottom:4}}>👨‍👩‍👧 Eltern-Übersicht</div>
     <div style={{fontSize:11,color:"var(--text3)",marginBottom:12}}>
       Kontaktdaten der Eltern je Spieler. Spalten anklicken zum Sortieren.
     </div>
+    {schalter}
+    <div style={{maxWidth:460,marginBottom:10}}>{sucheFeld}</div>
 
     {/* Filter */}
     <div style={{marginBottom:10}}>
@@ -4379,8 +4460,43 @@ function HistorieEigeneView({ myPlayer }){
 //   Spieler-Ansicht     → alle Nachwuchs-Mannschaften
 //   Admin-Ansicht       → alle Mannschaften
 // Personen ohne einen einzigen Einsatz in der gewählten Auswahl erscheinen nicht.
+// V677: eine Karte je Person – Spiele, Bilanz als Balken, Saldo, darunter Einzel und Doppel.
+function HistorieKarten({zeilen, sort, onNameKlick=null}){
+  if(zeilen.length===0) return <div style={{fontSize:12,color:"var(--text4)",padding:"14px 2px"}}>Keine Personen mit Einsätzen für diese Auswahl.</div>;
+  const nachName=(a,b)=>a.name.localeCompare(b.name,"de");
+  const liste=[...zeilen].sort(sort==="name"?nachName:(a,b)=>(b[sort]||0)-(a[sort]||0)||nachName(a,b));
+  return <div style={LISTEN_RASTER}>
+    {liste.map(r=>{
+      const n=r.summeG+r.summeV;
+      return <div key={r.id} data-karte="" style={{...LISTEN_KARTE,fontVariantNumeric:"tabular-nums"}}>
+        <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:8}}>
+          {(onNameKlick && r.ehrZiel)
+            ? <button onClick={()=>onNameKlick(r)} title={r.ehrZiel.offen?"Ehrung „Anzahl Spiele\" ausstehend – zur Verwaltung › Ehrungen":"Zur Verwaltung › Ehrungen"}
+                style={{...LISTEN_NAME,color:TTC_ROT,textDecorationColor:undefined}}>{r.name}{r.ehrZiel.offen?" 🏅":""}</button>
+            : <span style={{minWidth:0,fontSize:15,fontWeight:700,color:"var(--text)",overflowWrap:"anywhere"}}>{r.name}</span>}
+          <span style={{flexShrink:0,fontSize:13,color:"var(--text3)"}}><b style={{fontSize:16,fontWeight:800,color:"var(--text)"}}>{r.gesamtA}</b> <span>{r.gesamtA===1?"Spiel":"Spiele"}</span></span>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginTop:7,fontSize:13,fontWeight:800}}>
+          <span title={T("gewonnen")} style={{minWidth:26,color:"#10b981"}}>{r.summeG}</span>
+          <span aria-hidden="true" style={{flex:1,height:10,display:"flex",gap:2,borderRadius:5,overflow:"hidden",background:"var(--bg3)"}}>
+            {n>0 && <><span style={{flex:`${r.summeG} 1 0`,background:"#10b981"}}/><span style={{flex:`${r.summeV} 1 0`,background:"#f87171"}}/></>}
+          </span>
+          <span title={T("verloren")} style={{minWidth:26,textAlign:"end",color:"#ef4444"}}>{r.summeV}</span>
+          <span title={T("Saldo")} style={{minWidth:38,textAlign:"end",fontSize:15,color:saldoFarbe(r.saldo)}}>{saldoText(r.saldo)}</span>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:"2px 10px",marginTop:6,fontSize:12,color:"var(--text3)"}}>
+          <span><span>Einzel</span> <bdi dir="ltr">{r.einzelG}:{r.einzelV} ({saldoText(r.saldoE)})</bdi></span>
+          <span><span>Doppel</span> <bdi dir="ltr">{r.doppelG}:{r.doppelV} ({saldoText(r.doppelG-r.doppelV)})</bdi></span>
+        </div>
+      </div>; })}
+  </div>;
+}
+
 function HistorieVereinView({ players, modus="admin", onEhrungKlick=null }){
   const {store,laedt}=useHistorieStore();
+  const [alsTabelle,schalter]=useListeOderTabelle("historieverein");   // V677
+  const [kartenSort,setKartenSort]=useState("gesamtA");
+  const [filterAuf,setFilterAuf]=useState(false);
   const startFilter = modus==="erwachsene" ? HISTORIE_FILTER_ERW
                     : modus==="spieler"    ? HISTORIE_FILTER_NW : "";
   const [nurAktive,setNurAktive]=useState(true);
@@ -4406,38 +4522,52 @@ function HistorieVereinView({ players, modus="admin", onEhrungKlick=null }){
   const zeilen=historieZeilen(kreis, bilanzen).filter(r=>r.hatDaten)
     // V525: Sprungziel zur aktuellsten ausstehenden Ehrung „Anzahl Spiele"
     .map(r=>({...r, ehrZiel:(onEhrungKlick && !r.person?._ehemalig) ? anzSpieleEhrungZiel(r.person?.ehrungen) : null}));
-  const sel={padding:"6px 9px",borderRadius:8,fontSize:12,fontWeight:700,
-    background:"var(--bg2)",border:"1px solid var(--border2)",color:"var(--text)"};
+  const sel=LISTEN_FELD;
+  // Zusätzliche Filter (neben Alle/Erwachsene/Nachwuchs), die gerade von der Voreinstellung abweichen
+  const einzelTeam=!!mannschaftAktiv && mannschaftAktiv!==HISTORIE_FILTER_ERW && mannschaftAktiv!==HISTORIE_FILTER_NW;
+  const gesetzt=[einzelTeam, !!saison, gruppe!=="alle", !nurAktive].filter(Boolean).length;
+  const ehrKlick=onEhrungKlick ? (r=>onEhrungKlick(r.id, r.ehrZiel?.id||null)) : null;
   return <div style={{padding:13,paddingBottom:40,maxWidth:APP_MAX_BREITE,margin:"0 auto"}}>
     <div style={{fontSize:17,fontWeight:800,marginBottom:4}}>📊 Historie Spiele Verein</div>
     <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>
-      {zeilen.length} {zeilen.length===1?"Person":"Personen"} · Spaltenüberschrift antippen zum Sortieren
+      <span>{zeilen.length} {zeilen.length===1?"Person":"Personen"}</span>{saison?<span> · {saison}</span>:null}{einzelTeam?<span> · {mannschaftAktiv}</span>:null}{alsTabelle?<span> {T("· Spaltenüberschrift antippen zum Sortieren")}</span>:null}
     </div>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
-      <select value={mannschaftAktiv} onChange={e=>setMannschaft(e.target.value)} style={sel}>
+    {schalter}
+    <Umschalter label="Mannschaften" punkte={[["","Alle"],[HISTORIE_FILTER_ERW,"Erwachsene"],[HISTORIE_FILTER_NW,"Nachwuchs"]]} wert={mannschaftAktiv} onChange={setMannschaft} style={{maxWidth:460}}/>
+    <div style={{display:"grid",gridTemplateColumns:alsTabelle?"minmax(0,1fr)":"minmax(0,1.25fr) minmax(0,1fr)",gap:6,maxWidth:460,marginBottom:8}}>
+      {!alsTabelle && <select aria-label={T("Sortierung")} value={kartenSort} onChange={e=>setKartenSort(e.target.value)} style={sel}>
+        <option value="gesamtA">Meiste Spiele</option>
+        <option value="saldo">Bester Saldo</option>
+        <option value="name">Nach Name</option>
+      </select>}
+      <button onClick={()=>setFilterAuf(x=>!x)} aria-expanded={filterAuf} style={{...sel,padding:"0 4px",cursor:"pointer",
+        background:gesetzt?TTC_ROT:"var(--bg2)",color:gesetzt?"#fff":"var(--text2)"}}><span>Weitere Filter</span>{gesetzt?` (${gesetzt})`:""} {filterAuf?"▴":"▾"}</button>
+    </div>
+    {filterAuf && <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6,maxWidth:460,marginBottom:10}}>
+      <select aria-label={T("Mannschaft")} value={mannschaftAktiv} onChange={e=>setMannschaft(e.target.value)} style={{...sel,gridColumn:"1 / -1"}}>
         <option value="">alle Mannschaften</option>
         <option value={HISTORIE_FILTER_ERW}>alle Erwachsenen-Mannschaften</option>
         <option value={HISTORIE_FILTER_NW}>alle Nachwuchs-Mannschaften</option>
         {mannschaften.map(t=><option key={t} value={t}>{t}</option>)}
       </select>
-      <select value={saison} onChange={e=>setSaison(e.target.value)} style={sel}>
+      <select aria-label={T("Saison")} value={saison} onChange={e=>setSaison(e.target.value)} style={sel}>
         <option value="">alle Saisons</option>
         {saisons.map(x=><option key={x} value={x}>{x}</option>)}
       </select>
-      <select value={gruppe} onChange={e=>setGruppe(e.target.value)} style={sel}>
+      <select aria-label={T("Gruppe")} value={gruppe} onChange={e=>setGruppe(e.target.value)} style={sel}>
         <option value="alle">alle Funktionen</option>
         <option value="Herren">Herren</option>
         <option value="Damen">Damen</option>
         <option value="Nachwuchs">Nachwuchs</option>
       </select>
-      <button onClick={()=>setNurAktive(x=>!x)} style={{...sel,cursor:"pointer",
-        background:nurAktive?TTC_ROT:"var(--bg2)",color:nurAktive?"#fff":"var(--text3)"}}>
+      <button onClick={()=>setNurAktive(x=>!x)} style={{...sel,gridColumn:"1 / -1",cursor:"pointer",
+        background:nurAktive?"var(--bg2)":TTC_ROT,color:nurAktive?"var(--text2)":"#fff"}}>
         {nurAktive?"nur Aktive":"Aktive + Inaktive"}
       </button>
-    </div>
-    <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:10}}>
-      <HistorieTabelle zeilen={zeilen} onNameKlick={onEhrungKlick ? (r=>onEhrungKlick(r.id, r.ehrZiel?.id||null)) : null}/>
-    </div>
+    </div>}
+    {alsTabelle
+      ? <div style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:12,padding:10}}><HistorieTabelle zeilen={zeilen} onNameKlick={ehrKlick}/></div>
+      : <HistorieKarten zeilen={zeilen} sort={kartenSort} onNameKlick={ehrKlick}/>}
     {onEhrungKlick && <div style={{fontSize:10,color:"var(--text4)",marginTop:8,lineHeight:1.6}}>
       Ehrung „Anzahl Spiele": je volle 100 Spiele (alle Saisons und Mannschaften) wird in der Verwaltung
       automatisch eine Ehrung angelegt. Unterstrichene Namen führen dorthin, 🏅 = Ehrung noch ausstehend.
@@ -10504,6 +10634,18 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
   const alleGruppen = [...new Set(zeilen.map(z=>z.group))].sort((a,b)=>a.localeCompare(b,"de"));
   const [gruppenSel,setGruppenSel]=useState(["Profis","Fortgeschrittene","Anfänger"]);
   const [gruppenOffen,setGruppenOffen]=useState(false);
+  // V677: Liste (Stufenleiste je Spieler) oder Tabelle; die Namenssuche über die Lupe gilt in beiden
+  const [alsTabelle,schalter]=useListeOderTabelle("urkunden");
+  const [sucheAuf,setSucheAuf]=useState(false);
+  const sucheRef=useRef(null);
+  const suchName=filter.name||"";
+  const sucheOffen=sucheAuf||!!suchName;
+  const sucheUmschalten=()=>{
+    if(sucheOffen){ setSucheAuf(false); setFilter(f=>({...f,name:""})); return; }
+    flushSync(()=>setSucheAuf(true));   // Feld sofort anlegen: Nur beim Antippen selbst darf das iPhone die Tastatur öffnen
+    sucheRef.current?.focus();
+  };
+  const [listenSort,setListenSort]=useState("name");   // name | sum | faellig
   function toggleGruppe(g){
     setGruppenSel(prev=> prev.includes(g) ? prev.filter(x=>x!==g) : [...prev,g]);
   }
@@ -10530,6 +10672,7 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
     if(gruppenSel.length>0 && !gruppenSel.includes(z.group)) return false;
     for(const col of Object.keys(filter)){
       if(col==="group") continue;   // Gruppe läuft über Mehrfachauswahl
+      if(!alsTabelle && col!=="name") continue;   // V677: Die Spaltenfilter gibt es nur in der Tabelle
       const f=(filter[col]||"").trim().toLowerCase();
       if(!f) continue;
       if(!textVon(z,col).toLowerCase().includes(f)) return false;
@@ -10546,6 +10689,12 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
     let r = (typeof va==="number" && typeof vb==="number") ? va-vb : String(va).localeCompare(String(vb),"de");
     return sortDir==="asc" ? r : -r;
   });
+
+  // V677: Reihenfolge und Gruppenwahl der Liste
+  const anzFaellig=z=>Object.values(z.urk).filter(u=>u.faellig).length;
+  const karten=[...gefiltert].sort((a,b)=>(listenSort==="sum"?b.sum-a.sum:listenSort==="faellig"?anzFaellig(b)-anzFaellig(a):0)||a.name.localeCompare(b.name,"de"));
+  const STANDARD_GRUPPEN=["Profis","Fortgeschrittene","Anfänger"];
+  const gruppenWahl=gruppenSel.length===1?gruppenSel[0]:(gruppenSel.length===3&&STANDARD_GRUPPEN.every(g=>gruppenSel.includes(g)))?"":"_";
 
   const faelligeGesamt = zeilen.reduce((s,z)=>s+Object.values(z.urk).filter(u=>u.faellig).length,0);
   const knappGesamt = zeilen.filter(z=>(gruppenSel.length===0||gruppenSel.includes(z.group)) && istKnapp(z)).length;   // V603: Spieler
@@ -10568,9 +10717,78 @@ function UrkundenTab({ players, isSuperAdmin, onSpielerKlick=null }){
       placeholder="…" style={{width:"100%",boxSizing:"border-box",padding:"3px 4px",fontSize:10,background:"var(--bg2)",border:"1px solid var(--border2)",borderRadius:5,color:"var(--text)",outline:"none"}}/>
   </th>;
 
+  const kopfzeile=<>
+    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
+      <div style={{flex:1,minWidth:0,fontSize:17,fontWeight:800,color:"var(--text)"}}>📜 Urkunden ({gefiltert.length})</div>
+      <button onClick={sucheUmschalten} title={T("Name suchen")} aria-label={T("Name suchen")} aria-expanded={sucheOffen} style={{flexShrink:0,width:44,height:44,borderRadius:10,fontSize:18,lineHeight:1,cursor:"pointer",
+        background:sucheOffen?TTC_ROT:"var(--bg2)",color:sucheOffen?"#fff":"var(--text2)",border:"1px solid var(--border2)"}}>{sucheOffen?"✕":"🔍"}</button>
+    </div>
+    {sucheOffen && <input ref={sucheRef} aria-label={T("Name suchen")} placeholder={T("Name suchen")} value={suchName} autoComplete="off"
+      onChange={e=>{ const v=e.target.value; setSucheAuf(true); setFilter(f=>({...f,name:v})); }}
+      style={{...LISTEN_FELD,maxWidth:460,display:"block",fontSize:16,fontWeight:400,marginBottom:8}}/>}
+    {schalter}
+  </>;
+  if(!alsTabelle) return <div style={{padding:"13px 13px 40px"}}>
+    {kopfzeile}
+    <Umschalter label="Auswahl" punkte={[["alle","Alle"],["faellig","Nur fällige"],["knapp","Bald erreicht"]]} wert={nurFaellig&&nurKnapp?"":nurFaellig?"faellig":nurKnapp?"knapp":"alle"}
+      onChange={k=>{ setNurFaellig(k==="faellig"); setNurKnapp(k==="knapp"); }} style={{maxWidth:460}}/>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6,maxWidth:460,marginBottom:8}}>
+      <select aria-label={T("Gruppe")} value={gruppenWahl} onChange={e=>{ const v=e.target.value; if(v!=="_") setGruppenSel(v?[v]:STANDARD_GRUPPEN); }} style={LISTEN_FELD}>
+        <option value="">Alle Gruppen</option>
+        {alleGruppen.map(g=><option key={g} value={g}>{gName(g)}</option>)}
+        {gruppenWahl==="_" && <option value="_">{gruppenSel.length===0?"alle":T`${gruppenSel.length} gewählt`}</option>}
+      </select>
+      <select aria-label={T("Sortierung")} value={listenSort} onChange={e=>setListenSort(e.target.value)} style={LISTEN_FELD}>
+        <option value="name">Nach Name</option>
+        <option value="sum">Meiste Sterne</option>
+        <option value="faellig">Fällige zuerst</option>
+      </select>
+    </div>
+    <div style={{fontSize:12,color:"var(--text3)",margin:"0 2px 8px"}}>{T`Fällige Urkunden: ${faelligeGesamt} · Bald erreicht: höchstens 5 Sterne fehlen`}</div>
+    {karten.length===0 && <div style={{fontSize:13,color:"var(--text4)",padding:"14px 2px"}}>Keine Spieler gefunden.</div>}
+    <div style={LISTEN_RASTER}>
+      {karten.map(z=><div key={z.id} data-karte="" style={{...LISTEN_KARTE,padding:"10px 10px 11px"}}>
+        <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:8}}>
+          <span style={{minWidth:0}}>
+            {onSpielerKlick
+              ? <button onClick={()=>onSpielerKlick(z.id, z.sprungKey)} title="Zur Verwaltung springen – zum Datum der letzten fälligen Urkunde" style={LISTEN_NAME}>{z.name}</button>
+              : <span style={{fontSize:15,fontWeight:700,color:"var(--text)",overflowWrap:"anywhere"}}>{z.name}</span>}
+            <span style={{display:"block",fontSize:11,color:"var(--text3)"}}>{gName(z.group)}</span>
+          </span>
+          <span style={{flexShrink:0,fontSize:13,color:"var(--text3)"}}><b style={{fontWeight:800,color:"var(--text)"}}>{z.sum}</b> <span>Sterne</span></span>
+        </div>
+        {[["AF","Anfänger",afCols],["FG","Fortgeschrittene",fgCols]].map(([b,titel,cols])=>{
+          const us=cols.map(c=>({c,u:z.urk[c.bereich+"_"+c.kurz]}));
+          // Bei Anfängern die zweite Reihe erst zeigen, wenn die erste Fortgeschrittenen-Urkunde in Sicht ist
+          if(b==="FG" && z.group==="Anfänger" && !us.some(({u})=>u.datum||u.erreicht||(u.fehlt!=null&&u.fehlt<=10))) return null;
+          return <div key={b} style={{marginTop:8}}>
+            <div style={{fontSize:12,color:"var(--text3)"}}>{gName(titel)}</div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(5,minmax(0,1fr))",gap:2,marginTop:4}}>
+              {us.map(({c,u})=>{
+                const hat=!!u.datum||u.faellig;
+                const inhalt=<>
+                  <span aria-hidden="true" style={{width:28,height:28,boxSizing:"border-box",borderRadius:14,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,
+                    background:hat?c.color:"transparent",color:hat?"#111827":"var(--text3)",border:u.faellig?"3px solid #047857":hat?"1px solid #6b7280":"2px dashed var(--text4)"}}>{c.kurz[0]}</span>
+                  <span style={{padding:"1px 2px",borderRadius:5,fontSize:11,lineHeight:"15px",fontWeight:700,whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums",
+                    background:u.faellig?"#047857":"transparent",color:u.faellig?"#fff":(u.fehlt!=null&&!u.datum)?"#d97706":"var(--text3)"}}>{u.datum?fmtDatum(u.datum):u.faellig?T("fällig"):u.fehlt!=null?`${T("noch")} ${u.fehlt}`:"–"}</span>
+                </>;
+                const stil={display:"flex",flexDirection:"column",alignItems:"center",gap:3,minWidth:0};
+                const text=`${T(c.kurz)} (${c.stars} ★)`;
+                return (u.faellig && onSpielerKlick)
+                  ? <button key={c.key} onClick={()=>onSpielerKlick(z.id,u.key)} title={T("Zur Verwaltung springen und Urkundendatum eintragen")} aria-label={`${text}: ${T("fällig")}`} style={{...stil,padding:0,border:"none",background:"none",font:"inherit",cursor:"pointer"}}>{inhalt}</button>
+                  : <div key={c.key} title={text} style={stil}>{inhalt}</div>; })}
+            </div>
+          </div>; })}
+      </div>)}
+    </div>
+    <div style={{fontSize:10,color:"var(--text4)",marginTop:10,lineHeight:1.5}}>
+      B = Bronze · S = Silber · G = Gold · P = Platin · D = Diamant. „noch …“ = fehlende Sterne bis zur nächsten Urkunde.
+    </div>
+  </div>;
+
   return <div style={{padding:"13px 8px 40px"}}>
+    {kopfzeile}
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,flexWrap:"wrap"}}>
-      <div style={{flexBasis:"100%",fontSize:17,fontWeight:800,color:"var(--text)"}}>📜 Urkunden ({gefiltert.length})</div>
       <label style={{display:"flex",alignItems:"center",gap:7,cursor:"pointer",fontSize:12,fontWeight:700,
         background:nurFaellig?"#10b98122":"var(--bg2)",border:`1px solid ${nurFaellig?"#10b981":"var(--border2)"}`,borderRadius:9,padding:"6px 11px",color:nurFaellig?"#10b981":"var(--text2)"}}>
         <input type="checkbox" checked={nurFaellig} onChange={e=>setNurFaellig(e.target.checked)} style={{width:15,height:15,cursor:"pointer"}}/>
