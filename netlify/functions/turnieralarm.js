@@ -1,4 +1,4 @@
-// === TTC-App · Version 643 · netlify/functions/turnieralarm.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
+// === TTC-App · Version 675 · netlify/functions/turnieralarm.js · erstellt 02.01.2027 (V675: gleiche Nachricht je Gerät nur einmal) ===
 // Benachrichtigt die beiden Seiten einer anstehenden Turnier-Begegnung per Web-Push:
 // „Bitte an Tisch X zum Spiel gegen Y einfinden.“ Zusätzlich wird eine In-App-Nachricht
 // (appNachrichten) abgelegt, damit die Meldung auch hinter der Glocke erscheint.
@@ -14,7 +14,7 @@
 //
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
-const { sendePush } = require("./webpush.js");
+const { einmalJeGeraet } = require("./webpush.js");
 const { zugangSperre } = require("./zugangpruefung.js");   // V643
 const { getCollection, patchDoc, legeDocAnFallsNeu, normName, setzeVerein } = require("./pushversand.js");
 
@@ -114,6 +114,7 @@ exports.handler = async (event) => {
       }
     }
 
+    const sendeEinmal = einmalJeGeraet();   // V675
     let gesendet=0, fehler=0;
     const empfaengerStatus = [];
     const empfaengerIds = [];
@@ -127,7 +128,7 @@ exports.handler = async (event) => {
       let erfolg=false;
       for(const g of geraete){
         try{
-          const r = await sendePush(
+          const r = await sendeEinmal(
             { endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth },
             { titel:p.titel, text:p.text, url:"/", tag:sendeId },
             vapid

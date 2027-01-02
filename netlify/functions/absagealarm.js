@@ -1,4 +1,4 @@
-// === TTC-App · Version 643 · netlify/functions/absagealarm.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
+// === TTC-App · Version 675 · netlify/functions/absagealarm.js · erstellt 02.01.2027 (V675: gleiche Nachricht je Gerät nur einmal) ===
 // Sofort-Benachrichtigung, wenn Eltern (oder das Kind selbst) in der App ein Training
 // absagen. Empfänger: alle aktiven Trainer und Admins (Funktion „Trainer" bzw. „Admin"
 // im Personendatensatz). Es wird Web-Push an deren angemeldete Geräte verschickt und
@@ -13,7 +13,7 @@
 //
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
-const { sendePush } = require("./webpush.js");
+const { einmalJeGeraet } = require("./webpush.js");
 const { zugangSperre } = require("./zugangpruefung.js");   // V643
 const { getDocData, getCollection, patchDoc, setzeVerein } = require("./pushversand.js");
 
@@ -75,11 +75,12 @@ exports.handler = async (event) => {
     const text  = `${deDatumMitTag(datum)}${gruppe?` · ${gruppe}`:""}${grund?` · Grund: ${grund}`:""}`;
     const sendeId = `trainingsabsage_${datum}_${playerId}_${Date.now()}`;
 
+    const sendeEinmal = einmalJeGeraet();   // V675
     let gesendet = 0, fehler = 0;
     for(const pid of ids){
       for(const g of (aboMap[pid] || [])){
         try{
-          const r = await sendePush({ endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth },
+          const r = await sendeEinmal({ endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth },
             { titel, text, url:"/", tag:sendeId }, vapid);
           if(r && r.ok) gesendet++; else fehler++;
         }catch(e){ fehler++; }

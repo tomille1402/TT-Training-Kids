@@ -1,4 +1,4 @@
-// === TTC-App · Version 643 · netlify/functions/einsatzalarm.js · erstellt 31.12.2026 (V643: nur für angemeldete Mitglieder) ===
+// === TTC-App · Version 675 · netlify/functions/einsatzalarm.js · erstellt 02.01.2027 (V675: gleiche Nachricht je Gerät nur einmal) ===
 // Sofort-Benachrichtigung, wenn ein Spieler seinen Einsatz-Status von "verfügbar"
 // (grüner Haken / "ja") auf einen anderen Status ändert. Empfänger: der zuständige
 // Mannschaftsführer der betroffenen Mannschaft sowie alle Admins. Es wird sowohl
@@ -10,7 +10,7 @@
 //
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
-const { sendePush } = require("./webpush.js");
+const { einmalJeGeraet } = require("./webpush.js");
 const { zugangSperre } = require("./zugangpruefung.js");   // V643
 const {
   getDocData, getCollection, patchDoc, normName, setzeVerein
@@ -138,6 +138,7 @@ exports.handler = async (event) => {
     };
 
     // Push senden – je Empfänger den Zustellstatus festhalten.
+    const sendeEinmal = einmalJeGeraet();   // V675
     let gesendet=0, fehler=0;
     const zustellDetails = [];     // technische Diagnose (Dienst + HTTP-Status)
     const empfaengerStatus = [];   // je Empfänger: hatte Gerät? angekommen?
@@ -150,7 +151,7 @@ exports.handler = async (event) => {
       let einsErfolg=false;
       for(const g of geraete){
         try{
-          const r = await sendePush(
+          const r = await sendeEinmal(
             { endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth },
             { titel, text, url:"/", tag:sendeId },
             vapid

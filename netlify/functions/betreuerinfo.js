@@ -1,4 +1,4 @@
-// === TTC-App · Version 665 · netlify/functions/betreuerinfo.js · erstellt 01.01.2027 (neu: Anfragen an Betreuer) ===
+// === TTC-App · Version 675 · netlify/functions/betreuerinfo.js · erstellt 02.01.2027 (V675: gleiche Nachricht je Gerät nur einmal) ===
 // Benachrichtigungen rund um die Betreuer der Nachwuchsmannschaften. Inhalt und Empfänger kommen
 // ausschließlich aus der Datenbank; die App nennt nur Spiele und Personen.
 //
@@ -10,7 +10,7 @@
 //
 // Benötigte Umgebungsvariablen wie bei pushversand.js (Service-Account + VAPID).
 
-const { sendePush } = require("./webpush.js");
+const { einmalJeGeraet } = require("./webpush.js");
 const pv = require("./pushversand.js");
 const { pruefeMitglied, pruefeAdmin, fehlerAntwort } = require("./zugangpruefung.js");
 
@@ -24,13 +24,14 @@ const nameVon = p => `${(p&&p.firstName)||""} ${(p&&p.lastName)||""}`.trim();
 async function senden(ids, titel, text, sendeId, abos){
   const vapid = { publicKey:process.env.VAPID_PUBLIC_KEY||"", privateKey:process.env.VAPID_PRIVATE_KEY||"",
     subject:process.env.VAPID_SUBJECT||"mailto:admin@ttc-niederzeuzheim.de" };
+  const sendeEinmal = einmalJeGeraet();   // V675
   const erg = {};
   for(const id of ids){
     const a = abos.find(x=>(x.playerId||x.id)===id);
     const geraete = a && a.aktiv!==false ? Object.values(a.geraete||{}).filter(g=>g&&g.endpoint&&g.p256dh&&g.auth) : [];
     erg[id] = false;
     for(const g of geraete){
-      try{ const r = await sendePush({ endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth }, { titel, text, url:"/", tag:sendeId }, vapid); if(r && r.ok) erg[id]=true; }
+      try{ const r = await sendeEinmal({ endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth }, { titel, text, url:"/", tag:sendeId }, vapid); if(r && r.ok) erg[id]=true; }
       catch(e){ /* nächstes Gerät */ }
     }
   }

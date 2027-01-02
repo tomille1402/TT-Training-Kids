@@ -1,4 +1,4 @@
-// === TTC-App · Version 665 · netlify/functions/pushversand.js · erstellt 01.01.2027 (V665: Erinnerung an die Betreuer, Ablehnungen berücksichtigt) ===
+// === TTC-App · Version 675 · netlify/functions/pushversand.js · erstellt 02.01.2027 (V675: je Termin und Gerät nur eine Nachricht, Sperre gegen doppelte Läufe) ===
 // Netlify Scheduled Function: täglicher Versand der Termin-Erinnerungen.
 // Liest die Push-Regeln (config/pushRegeln) und ermittelt, welche Spiele und
 // Vereinstermine heute eine Erinnerung auslösen, bestimmt die Empfänger und
@@ -11,7 +11,7 @@
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT – für Web-Push
 //   PUSH_ADMIN_TOKEN      – (optional) schützt den manuellen Testaufruf
 
-const { sendePush } = require("./webpush.js");
+const { einmalJeGeraet } = require("./webpush.js");
 
 const crypto = require("crypto");
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "";
@@ -681,10 +681,11 @@ module.exports.handler = async (event) => {
   if(ids.length===1){ setzeVerein(ids[0]); try{ return await versandFuerVerein(event); } finally{ setzeVerein(null); } }
   const teile = [];
   let status = 200;
+  const sendeEinmal = einmalJeGeraet();   // V675: gilt über alle Vereine eines Laufs
   for(const vid of ids){
     setzeVerein(vid);
     try{
-      const r = await versandFuerVerein(event);
+      const r = await versandFuerVerein(event, sendeEinmal);
       if(r && r.statusCode && r.statusCode>=400) status = r.statusCode;
       teile.push((vid?`[${vid}] `:"")+String(r && r.body || ""));
     }catch(e){ status=500; teile.push((vid?`[${vid}] `:"")+"Fehler: "+(e && e.message || e)); }
@@ -692,7 +693,7 @@ module.exports.handler = async (event) => {
   setzeVerein(null);
   return { statusCode: status, body: teile.join("\n\n") };
 };
-async function versandFuerVerein(event){
+async function versandFuerVerein(event, sendeEinmal = einmalJeGeraet()){
   try{
     if(!PROJECT_ID) return { statusCode:500, body:"FIREBASE_PROJECT_ID fehlt" };
     const vapid = {
@@ -972,35 +973,55 @@ async function versandFuerVerein(event){
       if(/notify\.windows\.com|wns/.test(ep)) return "Windows";
       return "andere";
     };
+    // V675: Gleiche Erinnerung (gleiche sendeId, z. B. doppelt angelegter Termin) nur einmal senden.
+    const jobs = [];
+    for(const job of zuSenden){
+      const da = jobs.find(j=>j.sendeId===job.sendeId);
+      if(!da){ jobs.push(job); continue; }
+      da.empfaengerIds = [...new Set([...da.empfaengerIds, ...job.empfaengerIds])];
+      if(!da.text.split("\n").includes(job.text)) da.text += "\n"+job.text;
+    }
+    zuSenden.length = 0; zuSenden.push(...jobs);
+    const nachricht = job => ({ titel:job.titel, text:job.text, empfaenger:job.empfaengerIds,
+      ...(job.kategorie ? { kategorie:job.kategorie } : {}), erstellt:heute, ts:Date.now() });
+    const offenAbzulegen = [];   // Glocken-Nachrichten, die vor dem Versand nicht angelegt werden konnten
+    let doppeltGespart = 0;
     for(const job of zuSenden){
       if(!force && historie[job.sendeId]===heute){ uebersprungen++; continue; }
-      // Erreichbare Empfänger = solche mit mindestens einem Push-Abo. Nur sie können
-      // überhaupt einen Push bekommen; Empfänger ohne Abo dürfen NICHT dazu führen,
-      // dass der Job als "erledigt" gilt (sonst wird er nie erneut versucht).
+      // V675: Die Glocken-Nachricht wird VOR dem Versand angelegt und dient zugleich als Sperre
+      // (gelingt genau einmal). Bricht ein Lauf ab oder startet er ein zweites Mal, gehen bereits
+      // begonnene Erinnerungen nicht erneut hinaus. Bisher wurde das erst ganz am Ende vermerkt.
+      if(!dryRun){
+        let st="fehler";
+        try{ st = await legeDocAnFallsNeu("appNachrichten/"+job.sendeId, nachricht(job)); }catch(e){}
+        if(st==="vorhanden"){
+          if(!force){ uebersprungen++; continue; }
+          offenAbzulegen.push(job);
+        } else if(st!=="angelegt") offenAbzulegen.push(job);
+      }
+      // Erreichbare Empfänger = solche mit mindestens einem Push-Abo.
       const erreichbareEmpf = job.empfaengerIds.filter(pid => (aboMap[pid]||[]).length>0);
-      let empfMitErfolg = 0;   // Empfänger, bei denen mind. 1 Gerät erfolgreich war
-      for(const pid of erreichbareEmpf){
-        const geraete = aboMap[pid] || [];
-        let pidErfolg = false;
-        for(const g of geraete){
-          if(dryRun){ pidErfolg=true; continue; }
+      const erfolg = new Set();   // Empfänger, bei denen mind. 1 Gerät erfolgreich war
+      // V675: je Gerät einmal, auch wenn es bei mehreren Personen angemeldet ist. Beim Geburtstag
+      // zählen die Fassungen mit und ohne Alter als dieselbe Nachricht.
+      const gleichheit = /_(mitalter|ohnealter)$/.test(job.sendeId) ? job.sendeId.replace(/_(mitalter|ohnealter)$/,"") : null;
+      const ziele = erreichbareEmpf.flatMap(pid => aboMap[pid].map(g=>({pid,g})));
+      for(let i=0;i<ziele.length;i+=25){
+        await Promise.all(ziele.slice(i,i+25).map(async ({pid,g})=>{
+          if(dryRun){ erfolg.add(pid); return; }
           try{
-            const r = await sendePush(
+            const r = await sendeEinmal(
               { endpoint:g.endpoint, p256dh:g.p256dh, auth:g.auth },
               { titel:job.titel, text:job.text, url:job.url, tag:job.sendeId },
-              vapid
+              vapid, gleichheit
             );
-            if(r.ok){ gesendet++; pidErfolg=true; }
-            else { fehler++; sendeDiagnose.push({ sendeId:job.sendeId, dienst:dienstVon(g.endpoint||""), status:r.status, playerId:pid }); }
+            if(r.doppelt) doppeltGespart++;
+            if(r.ok){ if(!r.doppelt) gesendet++; erfolg.add(pid); }
+            else if(!r.doppelt){ fehler++; sendeDiagnose.push({ sendeId:job.sendeId, dienst:dienstVon(g.endpoint||""), status:r.status, playerId:pid }); }
           }catch(e){ fehler++; sendeDiagnose.push({ sendeId:job.sendeId, dienst:dienstVon(g.endpoint||""), status:"Ausnahme", fehler:(e&&e.message)||String(e), playerId:pid }); }
-        }
-        if(pidErfolg) empfMitErfolg++;
+        }));
       }
-      // Der Job gilt nur dann als erledigt (Historie), wenn ALLE erreichbaren
-      // Empfänger mindestens ein erfolgreich zugestelltes Gerät hatten. Schlägt die
-      // Zustellung bei einem erreichbaren Empfänger fehl, bleibt der Job offen und
-      // wird beim nächsten Lauf erneut versucht – statt fälschlich als "gesendet"
-      // markiert zu werden (Ursache dafür, dass Nachwuchs-Pushes ausblieben).
+      const empfMitErfolg = erfolg.size;
       const vollstaendig = erreichbareEmpf.length>0 && empfMitErfolg===erreichbareEmpf.length;
       if(vollstaendig) neuHistorie[job.sendeId]=heute;
       // Pro-Job-Zustellbilanz für den Bericht (auch im echten Lauf sichtbar).
@@ -1013,27 +1034,18 @@ async function versandFuerVerein(event){
         alsErledigtMarkiert: vollstaendig
       });
     }
+    // Fürs Netlify-Protokoll, ohne Namen
+    if(!dryRun) console.log(`Push-Versand ${FEST_VEREIN||"Standard"} ${heute}: ${zuSenden.length} Erinnerungen, ${gesendet} Sendungen, ${doppeltGespart} doppelte vermieden, ${uebersprungen} bereits erledigt, ${fehler} Fehler`);
 
     if(!dryRun && Object.keys(neuHistorie).length){
       const zusammen = { ...historie, ...neuHistorie };
       await patchDoc("config/pushVersand", { gesendet: zusammen, lastRun: Date.now() });
     }
 
-    // Nachrichten für die Anzeige in der App ablegen – UNABHÄNGIG davon, ob ein
-    // Push tatsächlich zugestellt wurde. So erscheint die Meldung hinter der Glocke
-    // auch für Personen ohne aktives Push-Abo. Die sendeId (Datum + Termin + Zeitpunkt)
-    // ist der Dokumentname, daher entstehen bei erneuten Läufen keine Duplikate.
-    if(!dryRun){
-      for(const job of zuSenden){
-        try{
-          await patchDoc("appNachrichten/"+job.sendeId, {
-            titel: job.titel, text: job.text,
-            empfaenger: job.empfaengerIds,
-            ...(job.kategorie ? { kategorie: job.kategorie } : {}),
-            erstellt: heute, ts: Date.now()
-          });
-        }catch(e){ /* Anzeige ist Zusatz – Fehler hier nicht kritisch */ }
-      }
+    // Anzeige hinter der Glocke (auch ohne Push-Abo): normalerweise schon vor dem Versand angelegt,
+    // hier nur noch nachholen, was dabei nicht geklappt hat.
+    for(const job of offenAbzulegen){
+      try{ await patchDoc("appNachrichten/"+job.sendeId, nachricht(job)); }catch(e){ /* Anzeige ist Zusatz */ }
     }
 
     // Namensauflösung Person-ID → "Vorname Nachname" (für den Trockenlauf-Bericht).
@@ -1046,7 +1058,7 @@ async function versandFuerVerein(event){
     const bericht = {
       datum: heute, dryRun,
       jobs: zuSenden.length,
-      gesendet, uebersprungen, fehler,
+      gesendet, uebersprungen, fehler, doppeltVermieden: doppeltGespart,
       glockenNachrichtenAktualisiert: nachgezogen,
       details: zuSenden.map(j=>{
         const d = {

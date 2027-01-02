@@ -1,4 +1,4 @@
-// === TTC-App · Version 268 · netlify/functions/webpush.js · erstellt 29.07.2026 ===
+// === TTC-App · Version 675 · netlify/functions/webpush.js · erstellt 02.01.2027 (V675: gleiche Nachricht je Gerät nur einmal) ===
 // Web-Push mit Node-Bordmitteln (ohne externe Bibliothek).
 // Umsetzt: VAPID-Authentifizierung (JWT, ES256) und Payload-Verschlüsselung
 // nach RFC 8291 (aes128gcm). Reicht für Chrome/Firefox/Edge/Safari-Web-Push.
@@ -101,4 +101,18 @@ async function sendePush(abo, nachricht, vapid){
   return { ok: res.status>=200 && res.status<300, status: res.status };
 }
 
-module.exports = { sendePush, encryptPayload, vapidAuthHeader, b64url, b64urlToBuf };
+// V675: Sender für EINEN Versandvorgang – dieselbe Nachricht geht je Gerät nur einmal hinaus,
+// auch wenn das Gerät bei mehreren Personen angemeldet ist (Familie, Verwalter). Jede Person
+// bekommt das Ergebnis der einen Zustellung; "doppelt" kennzeichnet die eingesparten Sendungen.
+function einmalJeGeraet(senden = sendePush){
+  const schon = new Map();
+  return (abo, nachricht, vapid, gleichheit) => {
+    const k = abo.endpoint + "\n" + (gleichheit || (nachricht.titel + "\n" + nachricht.text));
+    if(schon.has(k)) return schon.get(k).then(r => ({ ...r, doppelt:true }));
+    const p = senden(abo, nachricht, vapid);
+    schon.set(k, p);
+    return p;
+  };
+}
+
+module.exports = { sendePush, einmalJeGeraet, encryptPayload, vapidAuthHeader, b64url, b64urlToBuf };
