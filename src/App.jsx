@@ -1,4 +1,4 @@
-// === TTC-App · Version 675 · erstellt 02.01.2027 ===
+// === TTC-App · Version 676 · erstellt 02.01.2027 ===
 /** @jsxRuntime classic */
 /** @jsx ttcH */
 /** @jsxFrag React.Fragment */
@@ -155,7 +155,7 @@ try{ if(typeof document!=="undefined") document.documentElement.dir=(SPRACHE==="
 
 // Zentrale Versionskennung – auch im Browser sichtbar (siehe Anzeige im Footer/Login),
 // damit jederzeit erkennbar ist, welche Version tatsächlich live ist.
-const APP_VERSION = "675";
+const APP_VERSION = "676";
 const APP_DATUM = "26.09.2026";
 
 // Maximale Breite der App. Bis V467 fest 1024 Pixel – auf dem iPad im Querformat
@@ -14600,8 +14600,10 @@ const KOPFKNOEPFE_CSS=`.ttc-kopfknoepfe{display:flex;align-items:center;flex:0 1
 @media (max-width:430px){.ttc-kopfknoepfe{gap:4px}
 .ttc-kopfknoepfe>button,.ttc-kopfknoepfe>label,.ttc-kopfknoepfe>span{flex:0 1 40px!important;width:40px;min-width:0!important;height:34px;box-sizing:border-box;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap}
 .ttc-kopfknoepfe>span{font-size:10px!important}
+.ttc-kopfreihe-eng .ttc-kopfknoepfe>button,.ttc-kopfreihe-eng .ttc-kopfknoepfe>label,.ttc-kopfreihe-eng .ttc-kopfknoepfe>span{flex-basis:36px!important;width:36px}
 .ttc-rollenknoepfe{gap:3px!important}
-.ttc-rollenknoepfe>button{flex:1 1 auto!important;min-width:0;max-width:72px;box-sizing:border-box;justify-content:center;padding:5px 2px!important;gap:2px!important;font-size:11px!important;white-space:nowrap}}`;
+.ttc-rollenknoepfe>button{flex:1 1 auto!important;min-width:0;max-width:72px;box-sizing:border-box;justify-content:center;padding:5px 2px!important;gap:2px!important;font-size:11px!important;white-space:nowrap}
+.ttc-kopfreihe-eng .ttc-rollenknoepfe>button{padding:5px 5px!important}}`;
 // V659: Gruppen- und Personenzeile ein-/ausblenden. Gemerkt wird es auf dem Gerät; Filter und
 // gewählte Person bleiben beim Ausblenden unverändert.
 const LEISTEN_ZU_LS="ttc_leisten_zu";
@@ -22102,7 +22104,21 @@ function SpielerHome({ myPlayer, players=[], onOpen, verfuegbar, aus=new Set() }
   </div>;
 }
 
-function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onSignOut,hideHeader,forcePlayer,clubConfig={}}) {
+// V676: Eltern-Zugang – beim Wechsel zu einem anderen Kind bleibt das offene Menü stehen. Die Ansicht
+// selbst wird je Person neu aufgebaut, damit keine angefangene Eingabe beim anderen Kind landet.
+// platz = Ref { ansicht, tab, leiste } aus ElternView; ohne platz beginnt die Ansicht bei „Start".
+function usePlatzMerken(platz, activeTab, leisteRef){
+  useEffect(()=>{ if(platz) platz.current.tab=activeTab; },[activeTab]);
+  useLayoutEffect(()=>{
+    const n=leisteRef.current;
+    if(!platz || !n) return;
+    n.scrollLeft=platz.current.leiste||0;
+    const merken=()=>{ platz.current.leiste=n.scrollLeft; };
+    n.addEventListener("scroll",merken,{passive:true});
+    return ()=>n.removeEventListener("scroll",merken);
+  },[]);
+}
+function PlayerView({platz=null,user,players,attendance,isDark,onSetUserTheme,userTheme,onSignOut,hideHeader,forcePlayer,clubConfig={}}) {
   // Maßgeblich ist die eingeloggte Person (forcePlayer hat Vorrang). Login-Auflösung
   // case-insensitiv über findLoginPlayer – ein früherer case-sensitiver Vergleich
   // (p.email===user.email) konnte zur falschen Person führen.
@@ -22126,7 +22142,8 @@ function PlayerView({user,players,attendance,isDark,onSetUserTheme,userTheme,onS
   // Anfänger/Fortgeschrittener nur den Nachwuchs-Artikel, auch wenn ein Trainer
   // oder Elternteil die Ansicht geöffnet hat.
   const activePlayers=players.filter(p=>p.status!=="passiv"&&p.group!=="Trainer");
-  const [activeTab,setActiveTab]=useState("home");
+  const [activeTab,setActiveTab]=useState(()=>platz?.current.tab||"home");
+  usePlatzMerken(platz, activeTab, reiterRef);
   const tbRange=useTrainingRange();   // V533: allgemeiner Trainingszeitraum
   const absagen=useAbsagen();         // V547: Trainings-Absagen der Eltern
   const [absageForm,setAbsageForm]=useState(null);   // {d, grund, text}
@@ -33050,8 +33067,10 @@ function ErwachseneHome({ myPlayer, players, onOpen, isMF=false, aus=new Set() }
   </div>;
 }
 
-function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,forcePlayer,inRSW=false,isMF=false}) {
-  const [activeTab,setActiveTab]=useState("home");
+function ErwachseneView({platz=null,user,players,isDark,onSetUserTheme,userTheme,onSignOut,forcePlayer,inRSW=false,isMF=false}) {
+  const [activeTab,setActiveTab]=useState(()=>platz?.current.tab||"home");
+  const reiterRef=useRef(null);
+  usePlatzMerken(platz, activeTab, reiterRef);
   // Zielmannschaft für die Aufstellung-Ansicht (gesetzt beim Klick auf die Home-Kachel).
   const [aufstellungTeam,setAufstellungTeam]=useState("");
   const [lokalZiel,setLokalZiel]=useState(null); // {verein,nr} für Sprung in die Spiellokale
@@ -33111,7 +33130,7 @@ function ErwachseneView({user,players,isDark,onSetUserTheme,userTheme,onSignOut,
       background:REITER_GRUND("var(--bg2)"),borderBottom:"2px solid var(--club-33, #c8102e33)",
       paddingTop:inRSW?0:"var(--sat, 0px)"}}>
       <div style={{display:"flex",alignItems:"center",padding:"4px 8px 0",gap:4}}>
-        <div style={{flex:1,display:"flex",overflowX:"auto"}}>
+        <div ref={reiterRef} style={{flex:1,display:"flex",overflowX:"auto"}}>
           {tabsNachKacheln(TABS,EW_HOME_GRUPPEN).map(t=>{
             // Vereinsfarbe aus dem Farbschema; getoenter Grund fuer den aktiven Reiter.
             const aktiv = activeTab===t.key;
@@ -33215,7 +33234,31 @@ class ErrorBoundary extends React.Component {
 }
 
 // ─── RSW HEADER mit dynamischer Höhenmessung ────────────────────────────────
-function RSWHeader({switchBarContent, parentBarContent, chipsContent}) {
+// V676: Die Knopfreihe und das, was links davon steht, teilen sich eine Zeile, sobald es passt.
+// Links stehen die Funktionen (rollenContent) oder, wenn es nur eine Funktion gibt, die Kinder
+// (parentBarContent). Ausprobiert wird der Reihe nach: 0 normal, 1 Kurznamen, 2 Kurznamen schmal;
+// passt nichts davon, bleiben es zwei Zeilen. Gemessen wird vor dem Zeichnen, es flackert nicht.
+function RSWHeader({switchBarContent, parentBarContent, chipsContent, rollenContent=null, kennung=""}) {
+  const reiheRef = useRef(null), kennRef = useRef(""), pruefRef = useRef(null);
+  const [stufe,setStufe] = useState(0);
+  const letzte = rollenContent ? 3 : parentBarContent ? 1 : 0;
+  pruefRef.current = () => {
+    const r = reiheRef.current, k = r && r.querySelector(".ttc-kopfknoepfe");
+    if(!k) return;
+    const neu = [r.clientWidth, k.children.length, kennung, letzte, SPRACHE].join("~");
+    if(kennRef.current !== neu){ kennRef.current = neu; if(stufe!==0){ setStufe(0); return; } }
+    const l = r.querySelector("[data-links]");
+    if(l && stufe<letzte && k.getBoundingClientRect().top >= l.getBoundingClientRect().bottom-2) setStufe(stufe+1);
+  };
+  useLayoutEffect(()=>{ pruefRef.current(); });
+  useLayoutEffect(()=>{
+    const r = reiheRef.current, k = r && r.querySelector(".ttc-kopfknoepfe");
+    if(!r || typeof ResizeObserver==="undefined") return;
+    const ro = new ResizeObserver(()=>pruefRef.current());
+    ro.observe(r); if(k) ro.observe(k);
+    return ()=>ro.disconnect();
+  },[]);
+  const kinderOben = !!parentBarContent && !rollenContent && stufe===0;
   const containerRef = useRef(null);
   const [height, setHeight] = useState(0);
 
@@ -33247,11 +33290,13 @@ function RSWHeader({switchBarContent, parentBarContent, chipsContent}) {
           umbrechende Reihe nebeneinander. Ist genug Platz — etwa auf dem Handy
           im Querformat —, bleiben sie in einer Zeile; sonst rutscht der zweite
           Bereich wie bisher darunter. */}
-      <div style={{padding:"8px 10px",display:"flex",flexWrap:"wrap",alignItems:"center",gap:6}}>
+      <div ref={reiheRef} className={stufe===2?"ttc-kopfreihe-eng":undefined} style={{padding:"8px 10px",display:"flex",flexWrap:"wrap",alignItems:"center",gap:6}}>
+        {rollenContent && rollenContent(stufe)}
+        {kinderOben && <div data-links="" style={{display:"flex",gap:6,alignItems:"center",flex:"0 1 auto",minWidth:0,maxWidth:"100%",overflowX:"auto"}}>{parentBarContent}</div>}
         {switchBarContent}
       </div>
       {/* Eltern-/Kind-Umschaltleiste — direkt unter der Funktionsleiste, über allen anderen Menüs */}
-      {parentBarContent && <div style={{padding:"6px 14px",borderTop:"1px solid var(--club-22)",display:"flex",gap:6,alignItems:"center",overflowX:"auto"}}>
+      {parentBarContent && !kinderOben && <div style={{padding:"6px 14px",borderTop:"1px solid var(--club-22)",display:"flex",gap:6,alignItems:"center",overflowX:"auto"}}>
         {parentBarContent}
       </div>}
       {/* Chips */}
@@ -33267,9 +33312,13 @@ function RSWHeader({switchBarContent, parentBarContent, chipsContent}) {
 // ─── ROLE SWITCH WRAPPER ──────────────────────────────────────────────────────
 // Zeigt Switch-Bar oben und wechselt zwischen Player/Trainer/Admin-View
 function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableViews,hasAdminRole,clubConfig={},
-  globalTheme,onSetGlobalTheme,onPlayerAdded,isDark,onSetUserTheme,userTheme,onSignOut,lockedPlayer=false,parentBar=null}) {
+  globalTheme,onSetGlobalTheme,onPlayerAdded,isDark,onSetUserTheme,userTheme,onSignOut,lockedPlayer=false,parentBar=null,platz=null}) {
 
-  const [activeView,setActiveView] = useState(availableViews[0]||"player");
+  const [activeView,setActiveView] = useState(()=>{
+    const a=platz?.current.ansicht;   // V676: zuletzt offene Ansicht, falls diese Person sie auch hat
+    return a && availableViews.includes(a) ? a : (availableViews[0]||"player");
+  });
+  useEffect(()=>{ if(platz) platz.current.ansicht=activeView; },[activeView]);
   // Falls sich die verfügbaren Ansichten nach dem ersten Render ändern (z. B. weil die
   // Admin-Rolle erst nach dem Laden der Daten feststeht), sicherstellen, dass der aktive
   // Reiter gültig bleibt. Ist er nicht mehr verfügbar, auf die erste verfügbare Ansicht
@@ -33383,25 +33432,27 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
 
   return <div style={{background:"var(--bg)",minHeight:"100vh",maxWidth:APP_MAX_BREITE,margin:"0 auto"}}>
     {/* Header-Container — misst seine eigene Höhe */}
-    <RSWHeader parentBarContent={parentBar} switchBarContent={
-      <>
-        {/* Bereich 1: alle Funktions-Schaltflächen nebeneinander (bei Bedarf seitlich scrollbar).
-            V658: Mit den Kurznamen (Admin) teilen sie sich auf dem Handy die Zeile und passen immer. */}
-        <div className={hasAdminRole?"ttc-rollenknoepfe":undefined} style={{display:"flex",alignItems:"center",gap:5,flexWrap:"nowrap",overflowX:"auto",
-          flex:hasAdminRole?"1 1 auto":"1 1 240px",minWidth:0}}>
+    <RSWHeader parentBarContent={parentBar} kennung={availableViews.join("|")}
+      rollenContent={availableViews.length<2 ? null : (stufe)=>
+        /* Bereich 1: Funktions-Schaltflächen. V676: nur bei mindestens zwei Funktionen – mit einer
+           einzigen gibt es nichts zu wählen. stufe 0/3 = übliche Größe, 1 = Kurznamen, 2 = zusätzlich
+           schmal (siehe RSWHeader). Stufe 3: passt nicht in eine Zeile, bei Bedarf seitlich wischbar. */
+        <div data-links="" className={(hasAdminRole||stufe===2)?"ttc-rollenknoepfe":undefined} style={{display:"flex",alignItems:"center",gap:5,flexWrap:"nowrap",overflowX:"auto",
+          flex:hasAdminRole?"1 1 auto":"0 1 auto",minWidth:0,maxWidth:"100%"}}>
         {availableViews.map(v=>{
           const cfg=VIEW_CONFIG[v]; const isActive=activeView===v;
-          // Punkt 4: Für Admins die Rollen-Buttons abkürzen, damit auf dem Handy in der
-          // obersten Leiste mehr Platz bleibt. Nur für Admin-Login, sonst volle Labels.
           const KURZ={player:"SP",trainer:"TR",admin:"AD",erwachsene:"ERW",mannschaftsfuehrer:"MF",ttc:(VEREIN.kuerzel||"Verein")};
-          const label = hasAdminRole ? (KURZ[v]||cfg.label) : cfg.label;
-          return <button key={v} onClick={()=>{setActiveView(v);setViewAsPlayer(null);setGroupFilter("all");}} style={{
+          const kurz = hasAdminRole || stufe===1 || stufe===2;
+          const label = kurz ? (KURZ[v]||cfg.label) : cfg.label;
+          return <button key={v} title={kurz?cfg.label:undefined} aria-label={kurz?T(cfg.label):undefined} aria-pressed={isActive} onClick={()=>{ if(platz && v!==activeView){ platz.current.tab="home"; platz.current.leiste=0; } setActiveView(v);setViewAsPlayer(null);setGroupFilter("all");}} style={{
             padding:"5px 7px",borderRadius:20,border:`1px solid ${isActive?cfg.color:cfg.color+"44"}`,
             background:isActive?cfg.color+"22":"transparent",color:isActive?cfg.color:"var(--text3)",
-            fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:4,flexShrink:0,
+            fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:4,flexShrink:0,whiteSpace:"nowrap",
           }}>{cfg.icon} {label}</button>;
         })}
-        </div>
+        </div>}
+      switchBarContent={
+      <>
         {/* Bereich 2: Benachrichtigungen, Ansicht, Suche, Abmelden und Version.
             marginInlineStart:auto haelt ihn rechtsbuendig — ob er nun neben Bereich 1
             steht oder allein in der naechsten Zeile. */}
@@ -33521,7 +33572,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
     {activeView==="player"&&selectedPlayer&&
       <ErrorBoundary resetKey={selectedPlayer.id}>
         <PlayerView user={user} players={players} attendance={attendance}
-          forcePlayer={selectedPlayer} hideHeader {...sharedProps}/>
+          platz={platz} forcePlayer={selectedPlayer} hideHeader {...sharedProps}/>
       </ErrorBoundary>}
     {activeView==="player"&&!selectedPlayer&&
       <div style={{padding:40,textAlign:"center",color:"var(--text3)"}}>
@@ -33532,7 +33583,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
     {/* Erwachsene-View */}
     {activeView==="erwachsene"&&selectedPlayer&&
       <ErrorBoundary resetKey={selectedPlayer.id}>
-        <ErwachseneView user={user} players={players} forcePlayer={selectedPlayer}
+        <ErwachseneView platz={platz} user={user} players={players} forcePlayer={selectedPlayer}
           isDark={isDark} onSetUserTheme={onSetUserTheme} userTheme={userTheme} onSignOut={onSignOut} inRSW={true}/>
       </ErrorBoundary>}
     {activeView==="erwachsene"&&!selectedPlayer&&
@@ -33543,7 +33594,7 @@ function RoleSwitchWrapper({user,players,attendance,rackets,myPlayer,availableVi
     {/* Mannschaftsführer-View — gleiche Ansicht wie Erwachsene */}
     {activeView==="mannschaftsfuehrer"&&selectedPlayer&&
       <ErrorBoundary resetKey={selectedPlayer.id}>
-        <ErwachseneView user={user} players={players} forcePlayer={selectedPlayer} isMF
+        <ErwachseneView platz={platz} user={user} players={players} forcePlayer={selectedPlayer} isMF
           isDark={isDark} onSetUserTheme={onSetUserTheme} userTheme={userTheme} onSignOut={onSignOut} inRSW={true}/>
       </ErrorBoundary>}
     {activeView==="mannschaftsfuehrer"&&!selectedPlayer&&
@@ -33774,6 +33825,7 @@ function ElternView({user, players, attendance, rackets, kinder, ownProfile, vie
     ...kinder.slice().sort((a,b)=>(a.firstName||"").localeCompare(b.firstName||"","de")),
   ];
   const [selId,setSelId]=useState(personen[0]?.id||null);
+  const platz=useRef({ansicht:null,tab:"home",leiste:0});   // V676
   const selected = personen.find(p=>p.id===selId)||personen[0];
 
   // Eltern-/Kind-Umschaltleiste – wird in den fixierten Kopf des RoleSwitchWrapper
@@ -33787,7 +33839,7 @@ function ElternView({user, players, attendance, rackets, kinder, ownProfile, vie
         flexShrink:0,display:"flex",alignItems:"center",gap:5,
         background:aktiv?TTC_ROT:"var(--bg3)",
         border:aktiv?"none":"1px solid var(--border2)",borderRadius:20,
-        color:aktiv?"#fff":"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer",padding:"6px 12px"}}>
+        color:aktiv?"#fff":"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer",padding:"6px 12px",whiteSpace:"nowrap"}}>
         <span style={{fontSize:14}}>{p.avatar||(eigen?"🧑":"🏓")}</span>
         {p.firstName}{eigen?" (ich)":""}
       </button>;
@@ -33798,7 +33850,7 @@ function ElternView({user, players, attendance, rackets, kinder, ownProfile, vie
     ? <RoleSwitchWrapper key={selected.id}
         user={user} players={players} attendance={attendance} rackets={rackets}
         myPlayer={selected} availableViews={viewsForPerson(selected)} hasAdminRole={false} lockedPlayer
-        parentBar={parentBar}
+        parentBar={parentBar} platz={platz}
         globalTheme={globalTheme} onSetGlobalTheme={onSetGlobalTheme}
         onPlayerAdded={()=>{}} {...sharedProps}/>
     : <div style={{minHeight:"100vh",background:"var(--bg)",padding:30,textAlign:"center",color:"var(--text3)"}}>Keine Person zugeordnet.</div>;
